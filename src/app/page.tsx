@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
+import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { LogoMark } from '@/components/Logo';
 import SearchAutocomplete from '@/components/SearchAutocomplete';
 import { NAV_GROUPS, type NavGroup } from '@/lib/nav-tree';
@@ -162,6 +163,7 @@ export default function Home() {
                 </Link>
               ))}
             </div>
+            <RequestQuoteButton placement="home_hero" variant="outline" className="mt-8 px-6 py-3 font-semibold" />
           </div>
           <div className="relative hidden aspect-[4/5] w-full overflow-hidden rounded-3xl shadow-lg ring-1 ring-black/5 lg:block">
             <Image

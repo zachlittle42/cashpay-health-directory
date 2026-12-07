@@ -5,6 +5,8 @@ import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import { mexicoStemCellClinics, getMexicoCitiesWithClinics } from '@/data/stem-cell-clinics-mexico';
 import { countryMetadata } from '@/data/stem-cell-clinics-index';
+import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
+import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
 
 export const metadata: Metadata = {
   title: 'Mexico Stem Cell Clinics: Tijuana, Cancun, Puerto Vallarta',
@@ -166,14 +168,17 @@ export default function MexicoStemCells() {
                           {clinic.patientVolume}
                         </div>
                       )}
-                      <a
-                        href={clinic.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block text-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
-                      >
-                        Visit Website
-                      </a>
+                      <div className="flex flex-col gap-2">
+                        <RequestQuoteButton placement="stemcell_country_card" clinicId={clinic.id} clinicName={clinic.name} service="Stem cell therapy" where={`${clinic.city}, ${clinic.country}`} />
+                        <a
+                          href={clinic.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`block text-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium ${AFTER_QUOTE_BUTTON}`}
+                        >
+                          Visit Website
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </div>

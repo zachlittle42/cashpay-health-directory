@@ -132,7 +132,7 @@ export default function SidebarNav() {
       {/* Mobile: toggle + drawer */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg"
+        className="lg:hidden fixed bottom-[calc(1.25rem+var(--quote-bar,0px))] left-5 z-40 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-[bottom] duration-300 motion-reduce:transition-none"
         aria-label="Open navigation"
       >
         <Menu className="h-4 w-4" /> Browse

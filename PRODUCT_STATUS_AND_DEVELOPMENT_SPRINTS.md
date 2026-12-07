@@ -1,11 +1,21 @@
 # VitalityScout - Project Status & Development Sprints
 
-**Last Updated:** October 18, 2026
+**Last Updated:** December 6, 2026
 **Live Site:** https://vitalityscout.com
 **Status:** ✅ Live in Production
 
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
+
+### 2026-12-06 Request a quote, site-wide
+
+- One quote dialog for the whole site (`src/components/quote/`). Buttons: the header (desktop, phone, and the menu drawer), a band above the footer links, the home hero, clinic cards on the DEXA, hormone, weight-loss and med-spa city pages, the Bay Area and Southern California local-clinic cards, the Mexico and Panama stem-cell cards, a section callout and every researched record on the destination hubs, and each clinic in the verified destination price tables.
+- Requests use the existing contact pipeline as a new `quote_request` type: name, email, what and where, optional phone, timing and note, the clinic whose button was pressed, and an opt-in to share with clinics (off by default). Reply-to is the requester.
+- **Not live until configured.** Buttons render only when `RESEND_API_KEY` and `LEAD_NOTIFICATION_EMAIL` are set in Vercel and a deployment has run. Until then the site is unchanged. The sender must also be verified in Resend: verify vitalityscout.com there, or set `LEAD_FROM_EMAIL` to a sender that is.
+- A floating bar at the bottom of every page ("Rather hand it off?") opens the same form. It can be dismissed for the visit, hides at the footer, and is off on `/for-clinics` and `/centurioncoach`. `/search` also has the offer under its results.
+- City pages and `/search` tell the form what they list, so a request made from the header, footer or floating bar arrives with the service and place filled in.
+- Measurement, and how to add the button to a new template: [`docs/growth-measurement.md`](docs/growth-measurement.md#quote-requests).
+- Not done: there is no privacy policy page, and the form collects contact details with a health-related request; the only bot check is a hidden field, with no rate limit; `/beta` and the health-system pages have no button.
 
 ### 2026-10-18 Index cuts + 9 national cash-pay cost guides
 

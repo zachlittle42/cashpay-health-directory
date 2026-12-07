@@ -12,6 +12,9 @@ import { getDexaClinicsByCity, getDexaCitiesWithClinics } from '@/data/dexa-clin
 import { getCityPricingStats, getStandardDexaPrice, getStandardDexaAsOf } from '@/lib/pricing';
 import { DEXA_STATES } from '@/lib/dexa-clinic-types';
 import { gridRobots } from '@/lib/indexability';
+import { QuoteTopic } from '@/components/quote/QuoteProvider';
+import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
+import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
 
 interface Props {
   params: Promise<{ state: string; city: string }>;
@@ -123,6 +126,7 @@ export default async function CityDexa({ params }: Props) {
   return (
     <main className="min-h-screen bg-white">
       <Navigation />
+      <QuoteTopic service="DEXA scan" where={`${cityName}, ${stateInfo.name}`} />
       <SidebarShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
@@ -231,11 +235,12 @@ export default async function CityDexa({ params }: Props) {
                     Best for: {clinic.bestFor}
                   </div>
                   <div className="flex flex-col gap-2">
+                    <RequestQuoteButton placement="dexa_city_card" clinicId={clinic.id} clinicName={clinic.name} service="DEXA scan" where={`${clinic.city}, ${clinic.state}`} />
                     <a
                       href={clinic.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block text-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                      className={`block text-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium ${AFTER_QUOTE_BUTTON}`}
                     >
                       Visit Website
                     </a>
