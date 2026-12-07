@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "test:growth": "node --test tests/growth-funnel.test.cjs",
+    "geo:clinics": "node scripts/geo/geocode-clinics.cjs",
     "analytics:google": "node scripts/growth/google-analytics.mjs",
     "test:analytics": "node --test tests/google-analytics-cli.test.mjs",
     "test:destinations": "node --test tests/destination-journeys.test.mjs tests/registries.test.mjs"
@@ -16,11 +17,13 @@
     "@vercel/analytics": "^1.6.1",
     "@vercel/speed-insights": "^1.3.1",
     "lucide-react": "^1.21.0",
+    "maplibre-gl": "^6.21.0",
     "next": "14.2.0",
     "posthog-js": "^1.376.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "resend": "^6.9.2",
+    "supercluster": "^9.1.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -28,6 +31,7 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@types/supercluster": "^7.1.3",
     "autoprefixer": "^10.4.18",
     "eslint": "^8",
     "eslint-config-next": "14.2.0",

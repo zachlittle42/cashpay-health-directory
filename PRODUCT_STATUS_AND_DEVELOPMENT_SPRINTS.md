@@ -7,6 +7,16 @@
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
 
+### 2026-12-06 Clinic map at `/find`
+
+- **What it is.** One page that plots the DEXA, hormone-therapy, weight-loss and med-spa directories on a map beside a list: a price on the pin where we have verified one, "Quote" where we have not. Filters for service, city, "Near me" (the location stays in the browser) and verified prices only; a typical price when at least three listed clinics price the same thing; each card opens to the clinic's other verified prices with the source link. On a phone the list is a sheet over the map that drags between three heights.
+- **Coverage.** 884 clinics are pinned, in 74 cities (889 of 1,119 listings). 173 addresses did not match and are listed in `scripts/geo/unmatched.csv`; 57 listings have no street address. Unpinned clinics still appear in their city's list, marked "Not on the map yet".
+- **Where the data comes from.** Coordinates: the US Census geocoder, stored by address in `src/data/geo/clinic-coordinates.json` (`npm run geo:clinics` adds new addresses; hand corrections go in `scripts/geo/manual-pins.json`). Prices: the same verified pricing stores the city pages use (`src/data/pricing/`), built into one JSON file per service at `/find/data/<service>` by `src/lib/find/listings.ts`.
+- **No map fees.** MapLibre GL draws OpenStreetMap tiles served by OpenFreeMap: no key, no per-view charge. It is a free public service with no uptime promise; if it becomes a problem the tiles can be self-hosted or the `STYLE` address in `src/components/find/ClinicMap.tsx` pointed elsewhere.
+- **Search.** `/find` is indexable, in the sitemap, canonical to itself whatever the `?service=…&city=…` view, and lists every city guide as plain links under the map. The header has a "Map" link and each city page links to its own clinics on the map.
+- **Quote requests.** The "Rather hand it off?" block sits under the list (inside the closed sheet on a phone) and every card has "Request a quote". Like every quote button, they render only once the two email settings exist.
+- **Known gaps.** (1) Twelve DEXA clinics have a membership price filed as a per-scan price, so a city page can show "$39.95/month" where the map shows that clinic's $59.95 single scan; the map reads the per-scan row only, the city pages are unchanged. (2) Few clinics outside DEXA and med spa have a verified price yet (13 of 401 hormone, 22 of 386 weight-loss), so those maps are mostly "Quote" pins. (3) Medical-tourism clinics abroad are not on the map.
+
 ### 2026-12-06 Request a quote, site-wide
 
 - One quote dialog for the whole site (`src/components/quote/`). Buttons: the header (desktop, phone, and the menu drawer), a band above the footer links, the home hero, clinic cards on the DEXA, hormone, weight-loss and med-spa city pages, the Bay Area and Southern California local-clinic cards, the Mexico and Panama stem-cell cards, a section callout and every researched record on the destination hubs, and each clinic in the verified destination price tables.

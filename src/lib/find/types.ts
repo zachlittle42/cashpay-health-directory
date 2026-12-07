@@ -1,0 +1,55 @@
+// What the clinic map (/find) passes between the server and the browser.
+
+export const SERVICES = [
+  { key: 'dexa', label: 'DEXA scans', one: 'DEXA scan', many: 'DEXA scan clinics', directory: '/dexa-scans' },
+  { key: 'hormone', label: 'Hormone therapy', one: 'Hormone therapy', many: 'Hormone therapy clinics', directory: '/hormone-therapy' },
+  { key: 'weight-loss', label: 'Weight loss', one: 'Weight loss program', many: 'Weight loss clinics', directory: '/weight-loss' },
+  { key: 'med-spa', label: 'Med spa', one: 'Med spa treatment', many: 'Med spas', directory: '/med-spa' },
+] as const;
+
+export type ServiceKey = (typeof SERVICES)[number]['key'];
+
+/** A price read from the clinic's own site, with the month it was checked. */
+export interface ListingPrice {
+  label: string;   // as the directory prints it: "$59.95/scan"
+  short: string;   // for the map pin: "$59.95", "$199/mo"
+  amount: number;
+  what: string;    // what it buys: "DEXA scan", "Botox"
+  asOf: string;    // "Jul 2026"
+  source: string;  // the page the price was read from
+  note?: string;   // "medication included"
+  // Prices compare only within a group: "one DEXA scan", "a month, medication included", "Botox, per unit".
+  group?: string;
+}
+
+export interface Listing {
+  key: string;             // unique on the map
+  id: string;              // the clinic's id; a chain shares one across its cities
+  name: string;
+  address?: string;
+  city: string;
+  state: string;
+  place: string;           // "texas/austin"
+  pin?: [number, number];  // [latitude, longitude]; absent when the address has no confident match
+  price?: ListingPrice;
+  more: { label: string; price: string }[];
+  estimate: string;        // the directory's own unverified figure
+  rating?: number;
+  reviews?: number;
+  reviewSource?: string;
+  tags: string[];
+  website: string;
+}
+
+export interface City {
+  place: string;
+  name: string;
+  state: string;
+  page: boolean;              // the directory has a page for this city
+  center?: [number, number];  // the middle of its pinned clinics, in any service
+}
+
+export interface FinderData {
+  listings: Listing[];
+  cities: City[];
+}

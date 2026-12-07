@@ -8,6 +8,7 @@ import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { Search, Menu, X } from 'lucide-react';
 
 const UTILITY_LINKS = [
+  { href: '/find', label: 'Map' },
   { href: '/guides', label: 'Guides' },
   { href: '/price-index', label: 'Price Index' },
   { href: '/medical-tourism', label: 'Medical Tourism' },
@@ -43,7 +44,8 @@ export default function Navigation() {
           </div>
 
           {/* Utility links (desktop) */}
-          <div className="ml-auto hidden shrink-0 items-center gap-6 whitespace-nowrap lg:flex">
+          {/* Tighter below xl, so the search box keeps its room beside six items. */}
+          <div className="ml-auto hidden shrink-0 items-center gap-4 whitespace-nowrap lg:flex xl:gap-6">
             {UTILITY_LINKS.map((l) => (
               <Link key={l.href} href={l.href} className="text-sm font-medium text-gray-600 hover:text-gray-900">
                 {l.label}

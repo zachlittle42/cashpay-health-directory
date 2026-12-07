@@ -1,0 +1,640 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { ChevronDown, ExternalLink, LocateFixed, MapPin, Star } from 'lucide-react';
+import { SERVICES, type City, type FinderData, type Listing, type ServiceKey } from '@/lib/find/types';
+import { QuoteTopic, useQuote } from '@/components/quote/QuoteProvider';
+import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
+import type { Box, MapView } from './ClinicMap';
+
+// The map library only runs in a browser, and only this page needs it.
+const ClinicMap = dynamic(() => import('./ClinicMap'), {
+  ssr: false,
+  loading: () => <div className="h-full w-full animate-pulse bg-gray-100" />,
+});
+
+type Service = (typeof SERVICES)[number];
+// On a phone the list is a sheet over the map, at one of three heights.
+type Sheet = 'peek' | 'half' | 'full';
+// Closed, the sheet is as tall as its title and the hand-off offer. These are its open heights.
+const OPEN = { half: '55%', full: 'calc(100% - 0.5rem)' };
+const PAGE = 40;
+
+const CHIP = 'inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ';
+const chip = (on: boolean) => CHIP + (on ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400');
+const SELECT = 'h-9 appearance-none rounded-full border border-gray-300 bg-white pr-8 text-[13px] font-semibold text-gray-900 hover:border-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300';
+
+const money = (amount: number) => '$' + (Number.isInteger(amount) ? amount : amount.toFixed(2));
+const inBox = (box: Box, point?: [number, number]) =>
+  Boolean(point && point[0] >= box.south && point[0] <= box.north && point[1] >= box.west && point[1] <= box.east);
+
+/** Straight-line miles between two [latitude, longitude] points. */
+function miles(a: [number, number], b: [number, number]) {
+  const rad = (degrees: number) => (degrees * Math.PI) / 180;
+  const h = Math.sin(rad(b[0] - a[0]) / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2;
+  return 2 * 3958.8 * Math.asin(Math.sqrt(h));
+}
+
+function Card({ listing: l, service, active, away, onPick, onHover }: {
+  listing: Listing;
+  service: Service;
+  active: boolean;
+  away?: number;
+  onPick: (key: string | null) => void;
+  onHover: (key: string | null) => void;
+}) {
+  const { enabled } = useQuote();
+  const rows = [...(l.price ? [{ label: l.price.what, price: l.price.label }] : []), ...l.more];
+  // The directory's own figure is sometimes a sentence; only a short one fits beside the name.
+  const estimate = /\d/.test(l.estimate) && l.estimate.length <= 24 ? l.estimate : '';
+
+  return (
+    <li
+      id={'find-' + l.key}
+      onMouseEnter={() => onHover(l.key)}
+      onMouseLeave={() => onHover(null)}
+      className={`rounded-xl border bg-white ${active ? 'border-blue-600 ring-4 ring-blue-600/15' : 'border-gray-200 hover:border-gray-300'}`}
+    >
+      <button
+        type="button"
+        aria-expanded={active}
+        onClick={() => onPick(active ? null : l.key)}
+        className="block w-full rounded-xl px-4 pb-2.5 pt-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+      >
+        <span className="flex items-start justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block text-[15px] font-bold leading-snug text-gray-900">{l.name}</span>
+            <span className="mt-0.5 block text-[13px] leading-snug text-gray-600">{l.address || `${l.city}, ${l.state}`}</span>
+          </span>
+          <span className="shrink-0 text-right">
+            {l.price ? (
+              <>
+                <span className="block text-lg font-bold leading-6 tracking-tight text-gray-900">{l.price.short}</span>
+                <span className="block max-w-[9rem] text-xs text-gray-600">{l.price.what}</span>
+              </>
+            ) : (
+              <>
+                <span className="block text-sm font-semibold leading-6 text-gray-700">Quote</span>
+                <span className="block text-xs text-gray-500">no verified price</span>
+              </>
+            )}
+          </span>
+        </span>
+        <span className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-gray-600">
+          {l.price
+            ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">Verified {l.price.asOf}</span>
+            : estimate && <span className="rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-600">Est. {estimate}</span>}
+          {l.price?.note && <span>{l.price.note}</span>}
+          {l.rating !== undefined && (
+            <span className="inline-flex items-center gap-1">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+              {l.rating}{l.reviews ? ` (${l.reviews})` : ''}
+            </span>
+          )}
+          {away !== undefined && <span>{away < 10 ? away.toFixed(1) : Math.round(away)} mi away</span>}
+          {l.tags.map((tag) => <span key={tag}>{tag}</span>)}
+          {!l.pin && <span>Not on the map yet</span>}
+        </span>
+      </button>
+
+      {active && (
+        <div className="mx-4 mb-3 border-t border-gray-100 pt-2.5 text-[13px] text-gray-700">
+          {rows.length > 0 && (
+            <dl>
+              {rows.map((row, index) => (
+                <div key={index} className="flex items-baseline justify-between gap-4 border-b border-gray-100 py-1.5">
+                  <dt className={index === 0 && l.price ? 'font-semibold text-gray-900' : ''}>{row.label}</dt>
+                  <dd className={`text-right ${index === 0 && l.price ? 'font-semibold text-gray-900' : ''}`}>{row.price}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {l.price ? (
+            <p className="mt-2 text-xs text-gray-500">
+              Read from{' '}
+              <a href={l.price.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-700">the clinic&rsquo;s site</a>
+              , checked {l.price.asOf}. Prices change, so confirm before you book.
+            </p>
+          ) : (
+            <p className="mt-2 text-xs text-gray-500">
+              {rows.length > 0 ? 'These are the prices we could verify. ' : 'We have not verified a price here yet. '}
+              The directory&rsquo;s estimate: {l.estimate}.{enabled && ' Request a quote and we follow up by email.'}
+            </p>
+          )}
+          {l.reviewSource && l.rating !== undefined && (
+            <p className="mt-1 text-xs text-gray-500">Rating from {l.reviewSource}.</p>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-3.5">
+        <RequestQuoteButton
+          placement="find_card"
+          clinicId={l.id}
+          clinicName={l.name}
+          service={service.one}
+          where={`${l.city}, ${l.state}`}
+          className="px-3 py-1.5 text-[13px] font-semibold"
+        />
+        <a
+          href={l.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue-700 hover:underline"
+        >
+          Website <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      </div>
+    </li>
+  );
+}
+
+export default function ClinicFinder() {
+  const quote = useQuote();
+  const [ready, setReady] = useState(false);
+  const [service, setService] = useState<ServiceKey>('dexa');
+  const [data, setData] = useState<Partial<Record<ServiceKey, FinderData>>>({});
+  const [failed, setFailed] = useState(false);
+  const [place, setPlace] = useState('');
+  const [you, setYou] = useState<[number, number] | null>(null);
+  const [nearest, setNearest] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
+  const [view, setView] = useState<MapView>({});
+  const [sheet, setSheet] = useState<Sheet>('peek');
+  const [peek, setPeek] = useState(168);
+  const [wide, setWide] = useState(true);
+  const [shown, setShown] = useState(PAGE);
+  const stage = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const header = useRef<HTMLDivElement>(null);
+  const offer = useRef<HTMLDivElement>(null);
+  const requested = useRef<Partial<Record<ServiceKey, boolean>>>({});
+  const reveal = useRef(false);
+  // A link straight to a city opens the map there, without flying in from the whole country.
+  const linked = useRef(false);
+  const grip = useRef<{ y: number; height: number; moved: boolean } | null>(null);
+
+  const load = useCallback((key: ServiceKey) => {
+    if (requested.current[key]) return;
+    requested.current[key] = true;
+    fetch(`/find/data/${key}`)
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+      .then((json: FinderData) => setData((all) => ({ ...all, [key]: json })))
+      .catch(() => {
+        requested.current[key] = false;
+        setFailed(true);
+      });
+  }, []);
+
+  // Start from the address bar, so a city page can link straight to its map.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const wanted = SERVICES.find((s) => s.key === params.get('service'))?.key ?? 'dexa';
+    const city = params.get('city') ?? '';
+    setService(wanted);
+    if (/^[a-z-]+\/[a-z0-9-]+$/.test(city)) {
+      linked.current = true;
+      setPlace(city);
+    }
+    setReady(true);
+    // The chosen service first; the rest follow, for the counts on the other tabs.
+    load(wanted);
+    SERVICES.forEach((s) => load(s.key));
+    const media = window.matchMedia('(min-width: 1024px)');
+    const measure = () => setWide(media.matches);
+    measure();
+    media.addEventListener('change', measure);
+    return () => media.removeEventListener('change', measure);
+  }, [load]);
+
+  // Keep the address bar in step, so the current view can be shared.
+  useEffect(() => {
+    if (!ready) return;
+    const query = [service !== 'dexa' || place ? `service=${service}` : '', place ? `city=${place}` : ''].filter(Boolean).join('&');
+    window.history.replaceState(null, '', '/find' + (query ? '?' + query : ''));
+  }, [ready, service, place]);
+
+  const svc = SERVICES.find((s) => s.key === service)!;
+  const current = data[service];
+  const city = current?.cities.find((c) => c.place === place);
+  const where = city ? `${city.name}, ${city.state}` : undefined;
+
+  // Choosing a city, or a service while in one, points the map at its clinics.
+  useEffect(() => {
+    if (!current || !place) return;
+    const jump = linked.current;
+    linked.current = false;
+    const target = current.cities.find((c) => c.place === place);
+    if (!target) {
+      setPlace('');
+      return;
+    }
+    const pins = current.listings.filter((l) => l.place === place && l.pin).map((l) => l.pin as [number, number]);
+    if (pins.length) {
+      const lats = pins.map((pin) => pin[0]);
+      const lngs = pins.map((pin) => pin[1]);
+      setView({ bounds: [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], jump });
+    } else if (target.center) {
+      setView({ center: target.center, zoom: 11, jump });
+    }
+  }, [current, place]);
+
+  const listings = useMemo(() => (current?.listings ?? []).filter((l) => !verifiedOnly || l.price), [current, verifiedOnly]);
+  const pinned = useMemo(() => listings.filter((l) => l.pin), [listings]);
+  // Clinics per city, under the current filter.
+  const counts = useMemo(() => {
+    const perCity: Record<string, number> = {};
+    for (const l of listings) perCity[l.place] = (perCity[l.place] ?? 0) + 1;
+    return perCity;
+  }, [listings]);
+
+  // In a city: its clinics. Otherwise: the clinics in the part of the map on screen.
+  const matches = useMemo(() => {
+    if (place) return listings.filter((l) => l.place === place);
+    if (!box || !current) return [];
+    const centers: Record<string, [number, number] | undefined> = {};
+    for (const c of current.cities) centers[c.place] = c.center;
+    // A clinic without a pin is listed when its city is on screen.
+    return listings.filter((l) => (l.pin ? inBox(box, l.pin) : box.zoom >= 8 && inBox(box, centers[l.place])));
+  }, [listings, place, box, current]);
+
+  // Zoomed out, a list of every clinic helps nobody: offer the cities instead.
+  const overview = !place && (!box || box.zoom < 7 || matches.length > 60);
+  const cities = useMemo(() => {
+    const listed = (current?.cities ?? []).filter((c) => counts[c.place]);
+    const onScreen = box && box.zoom >= 5 ? listed.filter((c) => inBox(box, c.center)) : [];
+    return (onScreen.length ? onScreen : listed).sort((a, b) => counts[b.place] - counts[a.place]);
+  }, [current, box, counts]);
+
+  // Prices compare only within a group (one scan, Botox per unit). This is the group most clinics here price.
+  const common = useMemo(() => {
+    const groups: Record<string, number[]> = {};
+    for (const l of matches) {
+      if (l.price?.group) (groups[l.price.group] = groups[l.price.group] ?? []).push(l.price.amount);
+    }
+    const best = Object.entries(groups).sort((a, b) => b[1].length - a[1].length)[0];
+    if (!best) return null;
+    const amounts = best[1].sort((a, b) => a - b);
+    const mid = Math.floor(amounts.length / 2);
+    return {
+      what: best[0],
+      n: amounts.length,
+      low: amounts[0],
+      high: amounts[amounts.length - 1],
+      median: amounts.length % 2 ? amounts[mid] : (amounts[mid - 1] + amounts[mid]) / 2,
+    };
+  }, [matches]);
+  // A typical price needs at least three clinics pricing the same thing.
+  const typical = common && common.n >= 3 ? common : null;
+
+  const cards = useMemo(() => {
+    const from = nearest ? you : null;
+    const away = (l: Listing) => (from && l.pin ? miles(from, l.pin) : Infinity);
+    // By price: the common group first, then the other groups, then clinics without a verified price.
+    const rank = (l: Listing) => (!l.price ? 2 : l.price.group === common?.what ? 0 : 1);
+    return matches.slice().sort((a, b) => (from ? away(a) - away(b) : 0)
+      || rank(a) - rank(b)
+      || (a.price?.group ?? '').localeCompare(b.price?.group ?? '')
+      || (a.price?.amount ?? Infinity) - (b.price?.amount ?? Infinity)
+      || Number(!a.pin) - Number(!b.pin)
+      || a.name.localeCompare(b.name));
+  }, [matches, nearest, you, common]);
+
+  const picked = selected ? listings.find((l) => l.key === selected) : undefined;
+  const visible = overview ? [] : cards.slice(0, shown);
+  // A clinic picked on the map is shown even when the list would not include it.
+  const list = picked && !visible.includes(picked) ? [picked, ...visible] : visible;
+  const priced = matches.filter((l) => l.price).length;
+
+  const count = (key: ServiceKey) => {
+    const set = data[key];
+    if (!set) return null;
+    return set.listings.filter((l) => (!verifiedOnly || l.price)
+      && (place ? l.place === place : !box || box.zoom < 7 || inBox(box, l.pin))).length;
+  };
+
+  const onView = useCallback((next: Box, byHand: boolean) => {
+    setBox(next);
+    setShown(PAGE);
+    // Moving the map by hand turns "this city" into "this part of the map".
+    if (byHand) setPlace('');
+  }, []);
+
+  const pickOnMap = useCallback((key: string | null) => {
+    setSelected(key);
+    if (key) {
+      reveal.current = true;
+      setSheet((height) => (height === 'peek' ? 'half' : height));
+    }
+  }, []);
+
+  // Bring the card for a clinic picked on the map to the top of the list.
+  useEffect(() => {
+    if (!reveal.current) return;
+    reveal.current = false;
+    const card = selected ? document.getElementById('find-' + selected) : null;
+    if (card && panel.current) panel.current.scrollTo({ top: card.offsetTop - (header.current?.offsetHeight ?? 0) - 8 });
+  }, [selected]);
+
+  useEffect(() => {
+    if (sheet === 'peek') panel.current?.scrollTo({ top: 0 });
+  }, [sheet]);
+
+  const locate = () => {
+    if (!navigator.geolocation) {
+      setNotice('This browser does not share a location. Pick a city instead.');
+      return;
+    }
+    setNotice('Finding where you are…');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const here: [number, number] = [coords.latitude, coords.longitude];
+        setYou(here);
+        setNearest(true);
+        setPlace('');
+        setSelected(null);
+        setNotice('');
+        setView({ center: here, zoom: 10.5 });
+      },
+      () => {
+        setNearest(false);
+        setNotice('We could not get your location. Pick a city instead.');
+      },
+      { maximumAge: 600000, timeout: 10000 },
+    );
+  };
+
+  const choose = (next: { service?: ServiceKey; place?: string }) => {
+    if (next.service) setService(next.service);
+    if (next.place !== undefined) setPlace(next.place);
+    setSelected(null);
+    setNotice('');
+    setShown(PAGE);
+    if (next.place) setSheet((height) => (height === 'peek' ? 'half' : height));
+  };
+
+  // The closed sheet shows its title and the hand-off offer, however the title wraps.
+  useEffect(() => {
+    const measure = () => setPeek((header.current?.offsetHeight ?? 0) + (offer.current?.offsetHeight ?? 0));
+    const observer = new ResizeObserver(measure);
+    if (header.current) observer.observe(header.current);
+    if (offer.current) observer.observe(offer.current);
+    return () => observer.disconnect();
+  }, [quote.enabled]);
+  const tall = (height: Sheet) => (height === 'peek' ? peek + 'px' : OPEN[height]);
+
+  // Dragging the top of the sheet resizes it; a tap opens or closes it.
+  const settle = (next: Sheet) => {
+    stage.current?.style.setProperty('--sheet', tall(next));
+    setSheet(next);
+  };
+  const toggle = () => settle(sheet === 'peek' ? 'half' : 'peek');
+  const onGripDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (wide || !panel.current) return;
+    grip.current = { y: event.clientY, height: panel.current.offsetHeight, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const onGripMove = (event: PointerEvent<HTMLDivElement>) => {
+    const start = grip.current;
+    if (!start || !panel.current) return;
+    const lift = start.y - event.clientY;
+    if (Math.abs(lift) > 6) start.moved = true;
+    if (!start.moved) return;
+    panel.current.style.transition = 'none';
+    stage.current?.style.setProperty('--sheet', Math.max(96, start.height + lift) + 'px');
+  };
+  const onGripUp = () => {
+    const start = grip.current;
+    const element = panel.current;
+    grip.current = null;
+    if (!start || !element) return;
+    element.style.transition = '';
+    if (!start.moved) return toggle();
+    const share = element.offsetHeight / (stage.current?.clientHeight || 1);
+    settle(share > 0.78 ? 'full' : share > 0.3 ? 'half' : 'peek');
+  };
+
+  const states = useMemo(() => {
+    const groups: Record<string, City[]> = {};
+    for (const c of current?.cities ?? []) {
+      if (counts[c.place] || c.place === place) (groups[c.state] = groups[c.state] ?? []).push(c);
+    }
+    return Object.entries(groups);
+  }, [current, counts, place]);
+
+  const heading = where ? `${svc.many} in ${where}` : overview ? `${svc.many} on the map` : `${svc.many} in this area`;
+  const summary = !current ? (failed ? '' : 'Loading clinics…')
+    : overview ? `${listings.length} clinics in ${Object.keys(counts).length} cities. Pick a city or zoom in.`
+    : `${matches.length} ${matches.length === 1 ? 'clinic' : 'clinics'} · ${priced} with a verified price${nearest && you ? ' · nearest first' : ''}`;
+  // How much of the map's bottom edge the sheet covers, for centring a pin above it.
+  const inset = wide ? 0 : sheet === 'peek' ? peek : Math.round((stage.current?.clientHeight ?? 700) * 0.55);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <QuoteTopic service={svc.one} where={where} />
+
+      {/* Where, then what. One row on a wide screen; on a narrow one the city gets a row of its own. */}
+      <div className="shrink-0 border-b border-gray-200 bg-white xl:flex xl:items-center xl:px-4">
+        <div className="flex items-center gap-2 px-3 pt-2.5 sm:px-4 xl:px-0 xl:py-2.5">
+          <label className="relative min-w-0 flex-1 sm:max-w-xs xl:flex-none">
+            <span className="sr-only">City</span>
+            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" aria-hidden="true" />
+            <select value={city ? place : ''} onChange={(event) => choose({ place: event.target.value })} className={`${SELECT} w-full pl-8`}>
+              <option value="">Anywhere on the map</option>
+              {states.map(([state, list]) => (
+                <optgroup key={state} label={state}>
+                  {list.map((c) => <option key={c.place} value={c.place}>{c.name} ({counts[c.place] ?? 0})</option>)}
+                </optgroup>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" aria-hidden="true" />
+          </label>
+          <button type="button" onClick={locate} className={chip(false)}>
+            <LocateFixed className="h-4 w-4 text-blue-600" aria-hidden="true" />
+            Near me
+          </button>
+        </div>
+        <div className="flex items-center gap-2 overflow-x-auto px-3 py-2.5 [scrollbar-width:none] sm:px-4 xl:min-w-0 xl:flex-1 xl:px-2 [&::-webkit-scrollbar]:hidden">
+          <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-gray-200 max-xl:hidden" />
+          {SERVICES.map((s) => (
+            <button key={s.key} type="button" aria-pressed={s.key === service} onClick={() => choose({ service: s.key })} className={chip(s.key === service)}>
+              {s.label}
+              {count(s.key) !== null && <span className={`font-medium ${s.key === service ? 'text-blue-100' : 'text-gray-500'}`}>{count(s.key)}</span>}
+            </button>
+          ))}
+          <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-gray-200" />
+          <button type="button" aria-pressed={verifiedOnly} onClick={() => setVerifiedOnly(!verifiedOnly)} className={chip(verifiedOnly)}>
+            Verified prices only
+          </button>
+          <label className="relative ml-auto shrink-0">
+            <span className="sr-only">Sort</span>
+            <select
+              value={nearest ? 'near' : 'price'}
+              onChange={(event) => {
+                if (event.target.value === 'price') setNearest(false);
+                else if (you) setNearest(true);
+                else locate();
+              }}
+              className={`${SELECT} pl-3.5`}
+            >
+              <option value="price">Lowest price first</option>
+              <option value="near">Nearest first</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" aria-hidden="true" />
+          </label>
+        </div>
+      </div>
+
+      {/* --sheet is the phone list's height; the map's credit line sits just above it. */}
+      <div ref={stage} style={{ '--sheet': tall(sheet) } as CSSProperties} className="relative min-h-0 flex-1 overflow-hidden lg:flex">
+        <section
+          ref={panel}
+          aria-label="Clinics"
+          className={`z-10 flex flex-col overscroll-contain bg-white motion-reduce:transition-none max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-[var(--sheet)] max-lg:rounded-t-2xl max-lg:shadow-[0_-10px_30px_rgba(17,24,39,0.16)] max-lg:transition-[height] max-lg:duration-300 lg:relative lg:w-[27rem] lg:shrink-0 lg:border-r lg:border-gray-200 ${sheet === 'peek' ? 'max-lg:overflow-hidden lg:overflow-y-auto' : 'overflow-y-auto'}`}
+        >
+          <div
+            ref={header}
+            onPointerDown={onGripDown}
+            onPointerMove={onGripMove}
+            onPointerUp={onGripUp}
+            onPointerCancel={onGripUp}
+            className="sticky top-0 z-10 shrink-0 bg-white px-4 pb-3 pt-2 max-lg:cursor-grab max-lg:touch-none max-lg:rounded-t-2xl lg:pt-5"
+          >
+            <span aria-hidden="true" className="mx-auto mb-2 block h-1.5 w-10 rounded-full bg-gray-300 lg:hidden" />
+            <h1 className="text-lg font-bold tracking-tight text-gray-900 lg:text-xl">{heading}</h1>
+            <p className="mt-0.5 text-[13px] text-gray-600" role="status">{summary}</p>
+            {/* For a keyboard: the sheet's handle is otherwise pointer-only. */}
+            <button
+              type="button"
+              onClick={(event) => { if (event.detail === 0) toggle(); }}
+              className="sr-only focus:not-sr-only focus:absolute focus:right-3 focus:top-3 focus:rounded-lg focus:bg-white focus:px-2 focus:py-1 focus:text-xs focus:font-semibold focus:text-blue-700 focus:ring-2 focus:ring-blue-300 lg:hidden"
+            >
+              {sheet === 'peek' ? 'Show the list' : 'Show the map'}
+            </button>
+          </div>
+
+          {quote.enabled && (
+            <div ref={offer} className="shrink-0 bg-white px-3 pb-3 lg:sticky lg:bottom-0 lg:order-last lg:mt-auto lg:border-t lg:border-gray-200 lg:px-4 lg:pt-3">
+              <div className="flex items-center gap-3 rounded-2xl bg-gray-900 p-3 lg:pl-4">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-white">Rather hand it off?</p>
+                  <p className="text-xs text-gray-300">
+                    <span className="sm:hidden">We email you options.</span>
+                    <span className="max-sm:hidden">Tell us what you need and where. We reply by email with options.</span>
+                  </p>
+                </div>
+                <RequestQuoteButton placement="find_handoff" service={svc.one} where={where} className="shrink-0 px-3.5 py-2 text-sm font-semibold" />
+              </div>
+            </div>
+          )}
+
+          <div className="shrink-0 grow px-3 pb-4 lg:px-4">
+            {notice && <p role="status" className="mb-3 rounded-lg bg-blue-50 px-3 py-2 text-[13px] text-blue-900">{notice}</p>}
+
+            {!current && failed && (
+              <div className="rounded-xl border border-gray-200 p-4 text-sm text-gray-700">
+                <p>The clinic list did not load.</p>
+                <button type="button" onClick={() => { setFailed(false); load(service); }} className="mt-2 font-semibold text-blue-700 hover:underline">Try again</button>
+              </div>
+            )}
+            {!current && !failed && (
+              <div aria-hidden="true" className="space-y-2.5">
+                {[0, 1, 2].map((row) => <div key={row} className="h-24 animate-pulse rounded-xl bg-gray-100" />)}
+              </div>
+            )}
+
+            {current && !overview && typical && (
+              <div className="mb-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">Typical price for {typical.what}</p>
+                <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-2xl font-bold tracking-tight text-gray-900">{money(typical.median)}</span>
+                  <span className="text-[13px] text-gray-600">middle of {typical.n} verified prices, {money(typical.low)} to {money(typical.high)}</span>
+                </p>
+              </div>
+            )}
+
+            {list.length > 0 && (
+              <ul className="space-y-2.5">
+                {list.map((l) => (
+                  <Card
+                    key={l.key}
+                    listing={l}
+                    service={svc}
+                    active={l.key === selected}
+                    away={you && l.pin ? miles(you, l.pin) : undefined}
+                    onPick={setSelected}
+                    onHover={setHovered}
+                  />
+                ))}
+              </ul>
+            )}
+
+            {current && overview && (
+              <ul className={`grid grid-cols-2 gap-2 ${list.length ? 'mt-4' : ''}`}>
+                {cities.map((c) => (
+                  <li key={c.place}>
+                    <button
+                      type="button"
+                      onClick={() => choose({ place: c.place })}
+                      className="flex w-full items-baseline justify-between gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-left hover:border-blue-300 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-gray-900">{c.name}</span>
+                        <span className="block truncate text-xs text-gray-500">{c.state}</span>
+                      </span>
+                      <span className="text-sm font-semibold text-blue-700">{counts[c.place]}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {current && !overview && list.length === 0 && (
+              <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-600">
+                No {svc.many.toLowerCase().replace('dexa', 'DEXA')} listed here{verifiedOnly ? ' with a verified price' : ''}. Zoom out or pick another city.
+              </p>
+            )}
+
+            {current && !overview && cards.length > shown && (
+              <button
+                type="button"
+                onClick={() => setShown(shown + PAGE)}
+                className="mt-3 w-full rounded-xl border border-gray-300 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Show {Math.min(PAGE, cards.length - shown)} more
+              </button>
+            )}
+
+            {city?.page && (
+              <p className="mt-4 text-[13px]">
+                <Link href={`${svc.directory}/${city.place}`} className="font-semibold text-blue-700 hover:underline">
+                  Read the full {city.name} guide: every clinic, what it offers and how prices compare
+                </Link>
+              </p>
+            )}
+          </div>
+        </section>
+
+        <div className="absolute inset-0 lg:relative lg:inset-auto lg:min-w-0 lg:flex-1 max-lg:[&_.maplibregl-ctrl-bottom-right]:bottom-[calc(var(--sheet)+0.25rem)] max-lg:[&_.maplibregl-ctrl-top-right]:hidden">
+          <ClinicMap listings={pinned} selected={selected} hovered={hovered} you={you} view={view} inset={inset} onSelect={pickOnMap} onView={onView} />
+          <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs text-gray-700 shadow">
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-3 w-5 rounded-full border border-gray-400 bg-white" />
+              Verified price
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-3 w-5 rounded-full border border-dashed border-gray-500 bg-white" />
+              No verified price yet
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

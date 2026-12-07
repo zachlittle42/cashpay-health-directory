@@ -12,6 +12,7 @@ import { MEDSPA_STATES } from '@/lib/medspa-clinic-types';
 import { getMedspaClinicBadgeRows, formatPrice } from '@/lib/pricing';
 import { buildFAQSchema } from '@/lib/jsonLd';
 import { gridRobots } from '@/lib/indexability';
+import MapLink from '@/components/find/MapLink';
 import { QuoteTopic } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
@@ -174,6 +175,7 @@ export default async function CityMedspa({ params }: Props) {
       {/* All Providers */}
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Med-Spa &amp; Aesthetics Providers in {cityName}</h2>
+        <MapLink service="med-spa" place={`${stateSlug}/${citySlug}`} clinics={clinics} />
         {hasVerifiedPricing && (
           <div className="mb-8 space-y-1">
             <p className="text-sm text-gray-600">
