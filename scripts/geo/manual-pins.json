@@ -1,0 +1,10 @@
+{
+  "about": "Hand-placed pins for addresses the Census geocoder cannot read. Keyed by the listing's address text. Each needs a note saying where the point came from.",
+  "pins": {
+    "Bellmont Hall, Room 946, University of Texas at Austin, Austin, TX 78712": {
+      "lat": 30.28335,
+      "lng": -97.73398,
+      "note": "Census geocoder result for Bellmont Hall's street address, 2109 San Jacinto Blvd, Austin, TX 78712"
+    }
+  }
+}
