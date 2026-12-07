@@ -1,0 +1,200 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import Supercluster from 'supercluster';
+import type { Listing } from '@/lib/find/types';
+
+// The map draws its tiles in a web worker, loaded from the library's own file.
+setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href);
+
+// OpenFreeMap serves OpenStreetMap data with no key and no per-view fee.
+const STYLE = 'https://tiles.openfreemap.org/styles/positron';
+const USA: [[number, number], [number, number]] = [[-125, 24.5], [-66.5, 49.5]];
+const MAX_ZOOM = 17;
+
+export interface Box { west: number; south: number; east: number; north: number; zoom: number }
+/** Where to point the camera. A new object moves it. */
+export interface MapView { bounds?: [[number, number], [number, number]]; center?: [number, number]; zoom?: number }
+
+const PIN = 'flex h-7 cursor-pointer items-center whitespace-nowrap rounded-full border px-2.5 text-[13px] font-bold tracking-tight shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 ';
+const LOOKS = {
+  verified: 'border-gray-300 bg-white text-gray-900 hover:border-gray-900',
+  quote: 'border-dashed border-gray-500 bg-white text-gray-600 hover:border-gray-900 hover:text-gray-900',
+  hovered: 'border-gray-900 bg-gray-900 text-white',
+  selected: 'border-blue-600 bg-blue-600 text-white ring-4 ring-blue-600/25',
+};
+const CLUSTER = 'flex h-9 min-w-[2.25rem] cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 px-2 text-sm font-bold text-white shadow-md hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400';
+const YOU = 'h-4 w-4 rounded-full border-2 border-white bg-blue-600 shadow ring-8 ring-blue-600/20';
+
+interface Props {
+  listings: Listing[];               // the ones with a pin
+  selected: string | null;
+  hovered: string | null;
+  you: [number, number] | null;
+  view: MapView;
+  inset: number;                     // pixels of the map's bottom edge that the list covers
+  onSelect: (key: string | null) => void;
+  onView: (box: Box, byHand: boolean) => void;
+}
+
+export default function ClinicMap({ listings, selected, hovered, you, view, inset, onSelect, onView }: Props) {
+  const container = useRef<HTMLDivElement>(null);
+  const map = useRef<MapLibre | null>(null);
+  const clusters = useRef<Supercluster<{ key: string }> | null>(null);
+  const byKey = useRef<Record<string, Listing>>({});
+  const markers = useRef<Record<string, Marker>>({});
+  const draw = useRef(() => {});
+  // The map's handlers are attached once; they read the latest props from here.
+  const props = useRef({ selected, hovered, inset, onSelect, onView });
+  props.current = { selected, hovered, inset, onSelect, onView };
+
+  useEffect(() => {
+    const instance = new MapLibre({
+      container: container.current!,
+      style: STYLE,
+      bounds: USA,
+      fitBoundsOptions: { padding: 24 },
+      minZoom: 2.5,
+      maxZoom: MAX_ZOOM,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
+      attributionControl: { compact: true },
+    });
+    instance.touchZoomRotate.disableRotation();
+    instance.keyboard.disableRotation();
+    instance.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    map.current = instance;
+
+    const button = (className: string, label: string, text: string, onClick: (event: MouseEvent) => void) => {
+      const element = document.createElement('button');
+      element.type = 'button';
+      element.className = className;
+      element.textContent = text;
+      // A press on a pin is not a press on the map behind it.
+      element.addEventListener('click', (event) => { event.stopPropagation(); onClick(event); });
+      return { element, label };
+    };
+
+    draw.current = () => {
+      const index = clusters.current;
+      if (!index) return;
+      const bounds = instance.getBounds();
+      const live: Record<string, true> = {};
+      for (const feature of index.getClusters([bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()], Math.floor(instance.getZoom()))) {
+        const [lng, lat] = feature.geometry.coordinates;
+        const group = 'cluster_id' in feature.properties ? feature.properties : null;
+        const listing = group ? null : byKey.current[feature.properties.key];
+        const id = group ? 'c' + group.cluster_id : feature.properties.key;
+        live[id] = true;
+        if (!markers.current[id]) {
+          const made = group
+            ? button(CLUSTER, `${group.point_count} clinics here. Zoom in.`, String(group.point_count), (event) => {
+              const zoom = index.getClusterExpansionZoom(group.cluster_id);
+              // Clinics at one address never separate: open the first instead.
+              if (zoom > MAX_ZOOM) props.current.onSelect(index.getLeaves(group.cluster_id, 1)[0].properties.key);
+              else instance.easeTo({ center: [lng, lat], zoom }, { originalEvent: event });
+            })
+            : button(PIN, `${listing!.name}: ${listing!.price?.short ?? 'no verified price'}`, listing!.price?.short ?? 'Quote', () => props.current.onSelect(id));
+          markers.current[id] = new Marker({ element: made.element }).setLngLat([lng, lat]).addTo(instance);
+          // After addTo, which gives every marker the same generic label.
+          made.element.setAttribute('aria-label', made.label);
+        }
+        if (listing) {
+          const element = markers.current[id].getElement();
+          const look = id === props.current.selected ? 'selected' : id === props.current.hovered ? 'hovered' : listing.price ? 'verified' : 'quote';
+          const was = element.dataset.look as keyof typeof LOOKS | undefined;
+          if (was !== look) {
+            // classList, not className: the map library keeps its own classes on the marker.
+            if (was) element.classList.remove(...LOOKS[was].split(' '));
+            element.classList.add(...LOOKS[look].split(' '));
+            element.dataset.look = look;
+            element.style.zIndex = look === 'selected' ? '3' : look === 'hovered' ? '2' : '';
+          }
+        }
+      }
+      for (const id of Object.keys(markers.current)) {
+        if (!live[id]) {
+          markers.current[id].remove();
+          delete markers.current[id];
+        }
+      }
+    };
+
+    let frame = 0;
+    const report = (event?: { originalEvent?: unknown }) => {
+      const bounds = instance.getBounds();
+      props.current.onView(
+        { west: bounds.getWest(), south: bounds.getSouth(), east: bounds.getEast(), north: bounds.getNorth(), zoom: instance.getZoom() },
+        Boolean(event?.originalEvent),
+      );
+    };
+    instance.on('move', () => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw.current(); });
+    });
+    instance.on('moveend', report);
+    instance.on('load', () => report());
+    instance.on('click', () => props.current.onSelect(null));
+
+    return () => {
+      cancelAnimationFrame(frame);
+      draw.current = () => {};
+      instance.remove();
+      map.current = null;
+      markers.current = {};
+    };
+  }, []);
+
+  useEffect(() => {
+    // Clinics too close to tell apart share one counted marker, at every zoom.
+    const index = new Supercluster<{ key: string }>({ radius: 54, maxZoom: 20 });
+    index.load(listings.map((listing) => ({
+      type: 'Feature' as const,
+      properties: { key: listing.key },
+      geometry: { type: 'Point' as const, coordinates: [listing.pin![1], listing.pin![0]] },
+    })));
+    clusters.current = index;
+    byKey.current = Object.fromEntries(listings.map((listing) => [listing.key, listing]));
+    for (const marker of Object.values(markers.current)) marker.remove();
+    markers.current = {};
+    draw.current();
+  }, [listings]);
+
+  useEffect(() => {
+    draw.current();
+  }, [selected, hovered]);
+
+  // Bring the selected clinic into the part of the map the list does not cover.
+  useEffect(() => {
+    const instance = map.current;
+    const pin = selected ? byKey.current[selected]?.pin : undefined;
+    if (!instance || !pin) return;
+    const { x, y } = instance.project([pin[1], pin[0]]);
+    const { clientWidth, clientHeight } = instance.getContainer();
+    const inSight = x > 48 && x < clientWidth - 48 && y > 48 && y < clientHeight - props.current.inset - 48;
+    const zoom = Math.max(instance.getZoom(), 12);
+    if (!inSight || zoom > instance.getZoom()) instance.easeTo({ center: [pin[1], pin[0]], zoom, offset: [0, -props.current.inset / 2] });
+  }, [selected]);
+
+  useEffect(() => {
+    const instance = map.current;
+    if (!instance) return;
+    const bottom = props.current.inset;
+    if (view.bounds) instance.fitBounds(view.bounds, { padding: { top: 72, bottom: bottom + 48, left: 48, right: 48 }, maxZoom: 13 });
+    else if (view.center) instance.easeTo({ center: [view.center[1], view.center[0]], zoom: view.zoom ?? 11, offset: [0, -bottom / 2] });
+  }, [view]);
+
+  useEffect(() => {
+    const instance = map.current;
+    if (!instance || !you) return;
+    const element = document.createElement('div');
+    element.className = YOU;
+    const marker = new Marker({ element }).setLngLat([you[1], you[0]]).addTo(instance);
+    element.setAttribute('aria-label', 'Your location');
+    return () => { marker.remove(); };
+  }, [you]);
+
+  return <div ref={container} className="h-full w-full" role="region" aria-label="Map of clinics" />;
+}
