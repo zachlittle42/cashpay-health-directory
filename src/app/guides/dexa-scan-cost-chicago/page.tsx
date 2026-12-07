@@ -10,7 +10,7 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Chicago: 2026 Price Guide & Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-chicago' },
-  description: 'What a DEXA scan costs in Chicago in 2026 — from $39.95 BodySpec vans to $150 Hologic clinics. Real Chicago providers, prices, and how to save.',
+  description: 'What a DEXA scan costs in Chicago in 2026 — from $59.95 at BodySpec to $150 Hologic clinics. Real Chicago providers, prices, and how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -21,12 +21,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Chicago?',
     answer:
-      'A single body-composition DEXA scan in Chicago ranges from about $39.95 (BodySpec, Gold Coast clinic and mobile pop-ups) to roughly $150 (Moonshot Medical in Park Ridge), with most Chicago studios charging $75-$150 per scan. Packages lower the per-scan price — Live Lean Rx markets a $425 Starting Line bundle of 2 DEXA scans plus RMR and consults. BodySpec itself cites a $90-$250 Chicago average for the broader market. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in Chicago ranges from about $59.95 (BodySpec, Gold Coast clinic and mobile pop-ups; $39.95 a month on its membership) to roughly $150 (Moonshot Medical in Park Ridge), with most Chicago studios charging $75-$150 per scan. Packages lower the per-scan price — Live Lean Rx markets a $425 Starting Line bundle of 2 DEXA scans plus RMR and consults. BodySpec itself cites a $90-$250 Chicago average for the broader market. These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Chicago?',
     answer:
-      'On a per-scan basis, BodySpec advertises the lowest entry price at $39.95 from its Gold Coast clinic and mobile pop-ups, and Live Lean Rx in Andersonville is the cheapest independent studio at $75 per scan. Cheapest is not always best — also weigh the neighborhood, the scanner, and whether you want bundled metabolic or bloodwork testing. Verify current pricing with each provider before booking.',
+      'BodySpec charges the lowest single-scan price listed here, $59.95, at its Gold Coast clinic and mobile pop-ups ($39.95 a month on a membership), and Live Lean Rx in Andersonville is the cheapest independent studio at $75 per scan. Cheapest is not always best — also weigh the neighborhood, the scanner, and whether you want bundled metabolic or bloodwork testing. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Do any Chicago clinics accept HSA or FSA for a DEXA scan?',
@@ -70,9 +70,9 @@ const CHICAGO_CLINICS = [
   {
     name: 'BodySpec Chicago',
     neighborhood: 'Gold Coast — 1 E Delaware Pl, Ste 310 (+ mobile pop-ups)',
-    price: 'From $39.95/scan',
-    addOns: 'DEXA only; multi-scan packages lower per-scan cost',
-    note: 'National DEXA chain running a fixed Gold Coast clinic plus mobile vans and pop-ups across Chicago neighborhoods. Flat $39.95 entry fee, no referral, in and out in under 15 minutes; over 500,000 scans performed.',
+    price: '$59.95/scan',
+    addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
+    note: 'National DEXA chain running a fixed Gold Coast clinic plus mobile vans and pop-ups across Chicago neighborhoods. $59.95 for a single scan, no referral, in and out in under 15 minutes; over 500,000 scans performed.',
     website: 'https://www.bodyspec.com/dexa-scan-chicago',
   },
   {
@@ -135,7 +135,7 @@ export default function DexaScanCostChicago() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-06',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Chicago pricing', url: 'https://www.bodyspec.com/dexa-scan-chicago' },
       { '@type': 'CreativeWork', name: 'BodySpec — How Much Does a DEXA Scan Cost in Major Cities', url: 'https://www.bodyspec.com/blog/post/how_much_does_a_dexa_scan_cost_in_major_cities' },
@@ -183,9 +183,9 @@ export default function DexaScanCostChicago() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Chicago costs roughly{' '}
-              <strong>$39.95 to $150</strong>, with most independent studios in the{' '}
-              <strong>$75-$150</strong> range. The cheapest entry point is BodySpec&apos;s
-              Gold Coast clinic and mobile pop-ups at $39.95; Live Lean Rx in Andersonville
+              <strong>$59.95 to $150</strong>, with most independent studios in the{' '}
+              <strong>$75-$150</strong> range. The cheapest single scan is BodySpec&apos;s
+              Gold Coast clinic and mobile pop-ups at $59.95 ($39.95 a month on a membership); Live Lean Rx in Andersonville
               runs $75; Park Ridge&apos;s Moonshot Medical charges $150 with a Hologic scanner.
               Packages and bundles lower the per-scan price. These are advertised estimates to
               confirm with the provider. This is information, not medical advice.
@@ -193,7 +193,7 @@ export default function DexaScanCostChicago() {
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -226,7 +226,7 @@ export default function DexaScanCostChicago() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. Confirm current
+          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/illinois/chicago" className="text-blue-600 hover:underline">
@@ -242,7 +242,7 @@ export default function DexaScanCostChicago() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              Chicago&apos;s cash-pay DEXA range is roughly $40 to $150 for a single scan — and
+              Chicago&apos;s cash-pay DEXA range is roughly $60 to $150 for a single scan — and
               BodySpec&apos;s own market survey pegs the broader Chicago average at $90-$250 once
               hospital and radiology pricing is folded in. A few concrete things move the number:
             </p>
@@ -250,7 +250,7 @@ export default function DexaScanCostChicago() {
               <li>
                 <strong>Chain pop-up vs independent clinic.</strong> BodySpec runs a single Gold
                 Coast storefront plus mobile pop-ups rather than a network of leased studios, which
-                keeps the entry price at $39.95. Independent clinics like Bracey Performance in River
+                keeps a single scan at $59.95. Independent clinics like Bracey Performance in River
                 West or Moonshot in Park Ridge carry their own lab, scanner, and staff, landing at
                 $100-$150.
               </li>
@@ -313,15 +313,15 @@ export default function DexaScanCostChicago() {
           <div className="prose prose-lg max-w-none">
             <p>
               Chicago body-composition DEXA pricing sits a touch below the coastal markets. BodySpec
-              advertises its flat <strong>$39.95</strong> scan nationwide, and its own survey puts a
+              charges <strong>$59.95</strong> for a single scan in most of its cities, and its own survey puts a
               U.S. average around <strong>$150-$300</strong> per scan once hospitals and radiology
               centers are included, with Chicago specifically at <strong>$90-$250</strong>. By
-              comparison, New York&apos;s independent studios reach $255 (Fitnescity) and Los Angeles
+              comparison, New York&apos;s independent studios reach $270 (Fitnescity) and Los Angeles
               hospital pricing climbs to $400.
             </p>
             <p>
               The practical takeaway: Chicago is a relatively affordable DEXA market. A sub-$80 scan
-              is easy to find in the city core — BodySpec at $39.95, Live Lean Rx at $75 — while the
+              is easy to find in the city core — BodySpec at $59.95, Live Lean Rx at $75 — while the
               fuller, provider-reviewed or fully-bundled experience runs $125-$150, still under what
               the same workup costs in NYC or LA.
             </p>
@@ -370,7 +370,7 @@ export default function DexaScanCostChicago() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec Chicago</strong> from $39.95 — Gold Coast clinic plus citywide pop-ups</span>
+                  <span><strong>BodySpec Chicago</strong> at $59.95 a scan ($39.95 a month on a membership) — Gold Coast clinic plus citywide pop-ups</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>

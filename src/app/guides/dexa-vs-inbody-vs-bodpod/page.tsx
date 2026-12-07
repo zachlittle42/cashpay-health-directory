@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: { absolute: 'DEXA vs InBody vs Bod Pod: Body Composition Test Guide' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-vs-inbody-vs-bodpod' },
   description:
-    'DEXA vs InBody body composition test compared with Bod Pod: accuracy, cost ($45-179), radiation, and what each method measures. Pick the right scan.',
+    'DEXA vs InBody body composition test compared with Bod Pod: accuracy, cost ($60-179), radiation, and what each method measures. Pick the right scan.',
 };
 
 // Real PAA / conversational long-tail questions. Each answer is drawn only from
@@ -25,7 +25,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does each body composition test cost?',
     answer:
-      'Estimates vary by city and provider. DEXA body composition scans commonly run about $45-50 at BodySpec, $119-179 at DexaFit, and roughly $75-200 at university and research-grade labs. InBody scans are often $15-30 and are frequently free or included at gyms. Bod Pod sessions typically run about $30-45 where available. These are ranges to confirm directly with each provider, as pricing and packages change.',
+      'Estimates vary by city and provider. DEXA body composition scans commonly run $59.95 at BodySpec in most cities, $119-179 at DexaFit, and roughly $75-200 at university and research-grade labs. InBody scans are often $15-30 and are frequently free or included at gyms. Bod Pod sessions typically run about $30-45 where available. These are ranges to confirm directly with each provider, as pricing and packages change.',
   },
   {
     question: 'Does an InBody scan use radiation like DEXA?',
@@ -144,7 +144,7 @@ export default function DexaVsInBodyVsBodPod() {
             <p className="aeo-answer text-base text-gray-800">
               For a <strong>DEXA vs InBody body composition test</strong> decision: DEXA is the most
               detailed and is treated as the reference method (it also reports bone density and
-              visceral fat) but costs more (about <strong>$45-179</strong>) and uses a very low X-ray
+              visceral fat) but costs more (about <strong>$60-179</strong>) and uses a very low X-ray
               dose. <strong>InBody</strong> (bioelectrical impedance) is cheap or free and great for
               frequent tracking, but tends to read body fat lower than DEXA. <strong>Bod Pod</strong>{' '}
               (air displacement) sits in between. Pick one method and stay consistent. This is
@@ -183,7 +183,7 @@ export default function DexaVsInBodyVsBodPod() {
               </tr>
               <tr>
                 <td className="border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900">Typical cost (estimate)</td>
-                <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">~$45-179 per scan</td>
+                <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">~$60-179 per scan</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">~$15-30; often free at gyms</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">~$30-45 per session</td>
               </tr>
@@ -334,7 +334,7 @@ export default function DexaVsInBodyVsBodPod() {
                 <tr>
                   <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">DEXA (budget)</td>
                   <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">BodySpec mobile units &amp; studios</td>
-                  <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">~$45-50/scan</td>
+                  <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">$59.95/scan</td>
                 </tr>
                 <tr className="bg-gray-50">
                   <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">DEXA (premium)</td>

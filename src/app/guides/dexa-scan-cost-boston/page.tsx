@@ -10,7 +10,7 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Boston: 2026 Price Guide & Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-boston' },
-  description: 'What a body-composition DEXA scan costs in Boston in 2026 — $39.95 BodySpec vans to $180 Brookline studios. Real clinics, the spread, how to save.',
+  description: 'What a body-composition DEXA scan costs in Boston in 2026 — $59.95 BodySpec vans to $180 Brookline studios. Real clinics, the spread, how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -21,12 +21,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Boston?',
     answer:
-      'A single body-composition DEXA scan in the Boston metro runs from about $39.95 (BodySpec mobile vans) to $180 (Fitnescity, single scan at its Brookline partner). The two Brookline and Cambridge studios — DEXA Scan Boston and DexaFit Boston — price in a roughly $40-$150 per-scan band that they confirm at booking. Multi-scan bundles lower the cost: Fitnescity drops to $155 per scan on a 4-pack. These are advertised estimates that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in the Boston metro runs from about $59.95 (BodySpec mobile vans; $39.95 a month on its membership) to $180 (Fitnescity, single scan at its Brookline partner). The two Brookline and Cambridge studios — DEXA Scan Boston and DexaFit Boston — price in a roughly $40-$150 per-scan band that they confirm at booking. Multi-scan bundles lower the cost: Fitnescity drops to $155 per scan on a 4-pack. These are advertised estimates that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Boston?',
     answer:
-      'On a per-scan basis, BodySpec advertises the lowest entry price in Boston at $39.95 through its mobile vans and neighborhood pop-ups. Unlike some larger metros, Boston does not have a sub-$100 fixed independent studio — the budget tier here is mobile. DEXA Scan Boston offers 40% off a first scan with code FIRST40, which can bring an introductory visit down. Cheapest is not always best; also weigh location, equipment, and whether you want physician review. Verify current pricing with each provider before booking.',
+      'BodySpec charges the lowest single-scan price listed here, $59.95, through its mobile vans and neighborhood pop-ups ($39.95 a month on a membership). Unlike some larger metros, Boston does not have a sub-$100 fixed independent studio — the budget tier here is mobile. DEXA Scan Boston offers 40% off a first scan with code FIRST40, which can bring an introductory visit down. Cheapest is not always best; also weigh location, equipment, and whether you want physician review. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Is a DEXA scan covered by insurance in Massachusetts?',
@@ -70,9 +70,9 @@ const BOSTON_CLINICS = [
   {
     name: 'BodySpec',
     neighborhood: 'Mobile vans + pop-ups (metro-wide)',
-    price: 'From $39.95/scan',
-    addOns: 'DEXA only; flat pricing, no added fees',
-    note: 'National mobile DEXA chain that serves Boston through vans and neighborhood pop-ups rather than a fixed lab. Under-15-minute scan with segmental and visceral-fat analysis; the cheapest entry point in the metro.',
+    price: '$59.95/scan',
+    addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
+    note: 'National mobile DEXA chain that serves Boston through vans and neighborhood pop-ups rather than a fixed lab. Under-15-minute scan with segmental and visceral-fat analysis; one of the lowest published prices in the metro.',
     website: 'https://www.bodyspec.com/dexa-scan-boston',
   },
   {
@@ -119,7 +119,7 @@ export default function DexaScanCostBoston() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-06',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Boston pricing', url: 'https://www.bodyspec.com/dexa-scan-boston' },
       { '@type': 'CreativeWork', name: 'Fitnescity — DEXA Scan in Boston, MA (pricing & bundles)', url: 'https://www.fitnescity.com/dexa-scan-in-boston-ma' },
@@ -168,8 +168,8 @@ export default function DexaScanCostBoston() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Boston costs roughly{' '}
-              <strong>$39.95 to $180</strong>. The cheapest entry point is BodySpec&apos;s
-              mobile vans at $39.95; the Brookline and Cambridge studios price in a{' '}
+              <strong>$59.95 to $180</strong>. The cheapest single scan is BodySpec&apos;s
+              mobile vans at $59.95 ($39.95 a month on a membership); the Brookline and Cambridge studios price in a{' '}
               <strong>$40-$150</strong> band confirmed at booking; Fitnescity&apos;s single
               scan is $180, dropping to $155 on a 4-pack. Boston has no sub-$100 fixed
               independent studio. These are advertised estimates to confirm with the
@@ -178,7 +178,7 @@ export default function DexaScanCostBoston() {
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -211,7 +211,7 @@ export default function DexaScanCostBoston() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. DexaFit
+          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. DexaFit
           Boston and DEXA Scan Boston confirm the exact per-scan figure at booking; both
           run limited-time promotions. Confirm current pricing, location, and equipment
           directly with each clinic before booking. See the full, regularly updated list on the{' '}
@@ -298,8 +298,8 @@ export default function DexaScanCostBoston() {
             <p>
               Boston body-composition DEXA pricing tracks the national picture, with a
               narrower top end than the priciest metros. National per-scan rates run roughly{' '}
-              <strong>$40-$180</strong>: BodySpec sits at the bottom nationwide
-              ($39.95-$50 typical) and DexaFit studios at $119-$179. Boston shows the same
+              <strong>$60-$180</strong>: BodySpec sits at the bottom nationwide
+              ($59.95 for a single scan in most cities) and DexaFit studios at $119-$179. Boston shows the same
               chains at similar numbers, with the local independent and marketplace options
               topping out at $180 (Fitnescity single scan).
             </p>
@@ -355,7 +355,7 @@ export default function DexaScanCostBoston() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> mobile vans from $39.95 — quick, no-frills, metro-wide</span>
+                  <span><strong>BodySpec</strong> mobile vans at $59.95 a scan ($39.95 a month on a membership) — quick, no-frills, metro-wide</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>

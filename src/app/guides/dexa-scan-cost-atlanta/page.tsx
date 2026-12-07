@@ -217,7 +217,7 @@ export default function DexaScanCostAtlanta() {
           <div className="prose prose-lg max-w-none">
             <p>
               Atlanta&apos;s DEXA market is tighter than coastal cities like New York or LA — there
-              is no race-to-the-bottom $40 mobile van here, and the fixed studios cluster between
+              is no low-cost mobile-van chain here, and the fixed studios cluster between
               $75 and $150. A few concrete factors explain the spread:
             </p>
             <ul>
@@ -289,17 +289,18 @@ export default function DexaScanCostAtlanta() {
           <div className="prose prose-lg max-w-none">
             <p>
               Atlanta sits comfortably in the middle of the national DEXA picture. A single
-              body-composition scan in the U.S. runs roughly <strong>$40 to $300</strong> out of
-              pocket — BodySpec&apos;s mobile-van model anchors the bottom nationally at about
-              $45 per scan (or $40 with a membership), while hospital bone-density exams average
+              body-composition scan in the U.S. runs roughly <strong>$60 to $300</strong> out of
+              pocket — BodySpec&apos;s mobile-van model anchors the bottom nationally at $59.95
+              per scan in most cities (or $39.95 a month on a membership), while hospital bone-density exams average
               $300 or more. Atlanta&apos;s independent studios at <strong>$75</strong> land toward
               the affordable end of that range.
             </p>
             <p>
-              The practical difference from a coastal market: Atlanta has no ultra-cheap $40 mobile
-              van blanketing the metro the way BodySpec does in NYC or LA, but its fixed-studio floor
-              ($75) is actually lower than the typical $99-$179 Manhattan studio scan. A body-comp
-              tracker in Atlanta trades the sub-$50 van option for a consistently affordable
+              The practical difference from a coastal market: Atlanta has no mobile-van chain
+              blanketing the metro the way BodySpec does in LA (BodySpec lists Atlanta on a waitlist),
+              but its fixed-studio floor ($75) is close to BodySpec&apos;s $59.95 and lower than the
+              typical $99-$179 Manhattan studio scan. A body-comp
+              tracker in Atlanta trades the van option for a consistently affordable
               studio scan with coaching or AI reporting built in.
             </p>
           </div>

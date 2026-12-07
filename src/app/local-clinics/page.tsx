@@ -69,7 +69,7 @@ export default function LocalClinicsHub() {
           <ul>
             <li><strong>Per-Service:</strong> Pay for each visit (DEXA scan, VO2 max test, etc.)</li>
             <li><strong>Membership/DPC:</strong> Monthly fee for unlimited access to primary care (Direct Primary Care model)</li>
-            <li><strong>Package Deals:</strong> Discounted bundles (4 DEXA scans for $160 vs $45 each)</li>
+            <li><strong>Package Deals:</strong> Discounted bundles (for example, BodySpec&apos;s 2-scan pack at $114.95 vs $59.95 each)</li>
           </ul>
 
           <h3>Why Choose Local Cash-Pay?</h3>
@@ -177,7 +177,7 @@ export default function LocalClinicsHub() {
               Southern California
             </h3>
             <p className="text-sm text-gray-600 mb-3">
-              Los Angeles, Orange County, San Diego, Inland Empire. DEXA scans from $40, IV therapy, longevity clinics, VO2 max testing.
+              Los Angeles, Orange County, San Diego, Inland Empire. DEXA scans from $59.95, IV therapy, longevity clinics, VO2 max testing.
             </p>
             <div className="flex flex-wrap gap-2 text-xs">
               <span className="bg-white text-gray-600 px-2 py-1 rounded">60+ clinics</span>
@@ -194,7 +194,7 @@ export default function LocalClinicsHub() {
               San Francisco Bay Area
             </h3>
             <p className="text-sm text-gray-600 mb-3">
-              San Francisco, Peninsula, South Bay, East Bay. DEXA from $45, IV therapy, longevity clinics, performance testing.
+              San Francisco, Peninsula, South Bay, East Bay. DEXA from $59.95, IV therapy, longevity clinics, performance testing.
             </p>
             <div className="flex flex-wrap gap-2 text-xs">
               <span className="bg-white text-gray-600 px-2 py-1 rounded">35+ clinics</span>

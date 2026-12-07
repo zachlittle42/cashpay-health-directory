@@ -233,7 +233,7 @@ export default function DexaScanCostLasVegas() {
           <div className="prose prose-lg max-w-none">
             <p>
               The Las Vegas DEXA market is tighter and higher-floored than bigger coastal metros.
-              There is no $40 mobile van here, so the spread runs from about $139 to $200 — and the
+              There is no low-cost mobile van here (BodySpec lists Las Vegas on a waitlist), so the spread runs from about $139 to $200 — and the
               real difference is less about rent and more about <strong>who books you and on what
               machine</strong>:
             </p>
@@ -305,8 +305,8 @@ export default function DexaScanCostLasVegas() {
             <p>
               Las Vegas body-composition DEXA pricing lands in the middle of the national picture on
               the top end, but its <strong>floor is higher</strong> than big coastal metros. National
-              single-scan prices run roughly <strong>$40-$179</strong>: BodySpec&apos;s mobile vans
-              anchor the cheap end nationwide ($45-$50 typical) and DexaFit studios run $119-$179.
+              single-scan prices run roughly <strong>$60-$179</strong>: BodySpec&apos;s mobile vans
+              anchor the cheap end nationwide ($59.95 for a single scan in most cities) and DexaFit studios run $119-$179.
               Las Vegas does not have the mobile-van or sub-$100 budget-studio options that New York
               and Los Angeles do, so the cheapest clearly-listed single scan here is DexaFit&apos;s
               <strong> $139</strong>.

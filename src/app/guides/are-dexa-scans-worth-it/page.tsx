@@ -27,7 +27,7 @@ const FAQ_ITEMS = [
   },
   {
     question: 'Are DEXA scans expensive?',
-    answer: 'A body-composition DEXA scan costs roughly $40 to $300 out-of-pocket in 2026 depending on where you go. Community providers like BodySpec start around $40-$60 (about $40 with a monthly membership), while a hospital or imaging-center scan often runs $150-$300+. So it is not inherently expensive — the price spread is wide, and the cheapest options are mobile vans and memberships. These are estimates that change with promotions and location; confirm the current price with the provider.',
+    answer: 'A body-composition DEXA scan costs roughly $60 to $300 out-of-pocket in 2026 depending on where you go. Community providers like BodySpec charge about $60 for a single scan in most cities ($39.95 a month on a membership), while a hospital or imaging-center scan often runs $150-$300+. So it is not inherently expensive — the price spread is wide, and the cheapest options are mobile vans and memberships. These are estimates that change with promotions and location; confirm the current price with the provider.',
   },
   {
     question: 'What is a DEXA Plus scan, and is the premium tier worth it?',
@@ -306,7 +306,7 @@ export default function AreDexaScansWorthIt() {
 
             <p className="text-gray-700 mb-4">
               Short answer: not inherently &mdash; but the price spread is wide. BodySpec states a
-              body-composition DEXA scan costs <strong>$40 to $300 out-of-pocket in 2026</strong>,
+              body-composition DEXA scan costs <strong>$60 to $300 out-of-pocket in 2026</strong>,
               depending entirely on where you go. The figures below are <strong>estimates drawn from
               published provider pricing</strong>, not live quotes; confirm the current number with
               the provider before booking.
@@ -324,8 +324,8 @@ export default function AreDexaScansWorthIt() {
                 <tbody>
                   <tr>
                     <td className="border border-gray-300 px-4 py-3 font-medium">Mobile van (e.g. BodySpec)</td>
-                    <td className="border border-gray-300 px-4 py-3">~$40 - $60</td>
-                    <td className="border border-gray-300 px-4 py-3">~$40 with a monthly membership; cheapest option</td>
+                    <td className="border border-gray-300 px-4 py-3">$59.95 in most cities</td>
+                    <td className="border border-gray-300 px-4 py-3">$39.95 a month on a membership; cheapest option</td>
                   </tr>
                   <tr className="bg-gray-50">
                     <td className="border border-gray-300 px-4 py-3 font-medium">Body-comp studio (e.g. DexaFit)</td>
@@ -348,7 +348,7 @@ export default function AreDexaScansWorthIt() {
 
             <p className="text-gray-700 mb-4">
               So the answer to <strong>&quot;are DEXA scans expensive?&quot;</strong> depends on the
-              door you walk through. The same precise scan can cost $40 at a van or $300+ at a
+              door you walk through. The same precise scan can cost $60 at a van or $300+ at a
               hospital. If cost is your blocker, the value question changes &mdash; chase the floor.
             </p>
 
@@ -442,7 +442,7 @@ export default function AreDexaScansWorthIt() {
               <h4 className="font-bold text-gray-900 mb-2">Budget the cadence, not just the scan</h4>
               <p className="text-gray-700">
                 If you&apos;ll scan four times a year, a membership or multi-scan package
-                (e.g. BodySpec&apos;s ~$40/scan membership) changes the math &mdash; the per-scan
+                (e.g. BodySpec&apos;s $39.95-a-month membership) changes the math &mdash; the per-scan
                 cost drops and the trend is what delivers the value. Price the year, not the
                 one-off, when deciding if it&apos;s worth it.
               </p>

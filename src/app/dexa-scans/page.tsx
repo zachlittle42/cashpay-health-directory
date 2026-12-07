@@ -45,9 +45,9 @@ export const metadata: Metadata = {
 const chains = [
   {
     name: 'BodySpec',
-    priceRange: '$45-50/scan',
+    priceRange: '$59.95/scan',
     model: 'Mobile units + fixed studios',
-    blurb: 'The most affordable DEXA option. Mobile trucks visit gyms and wellness centers across CA, TX, CO, and WA. Package deals drop the per-scan price further.',
+    blurb: 'Among the most affordable DEXA options: $59.95 a scan in most cities ($109.95 in New York), with memberships from $39.95 a month. Mobile trucks visit gyms and wellness centers across CA, TX, CO, WA and other states.',
     website: 'https://www.bodyspec.com',
   },
   {

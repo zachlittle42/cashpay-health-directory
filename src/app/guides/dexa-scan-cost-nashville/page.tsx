@@ -10,7 +10,7 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Nashville: 2026 Prices & Local Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-nashville' },
-  description: 'What a body-composition DEXA scan costs in Nashville in 2026 — $39.95 to $215 across real local clinics, the Tennessee physician-order rule, how to save.',
+  description: 'What a body-composition DEXA scan costs in Nashville in 2026 — $150 to $215 across real local clinics, the Tennessee physician-order rule, how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -21,7 +21,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Nashville?',
     answer:
-      'A single body-composition DEXA scan in Nashville ranges from about $39.95 (BodySpec mobile, on a launch waitlist locally) to roughly $215 (Fitnescity), with the two independent local labs sitting in the middle — Live Lean Rx at $150 and Transformat10n Lab at $159 per scan. Multi-scan bundles drop the per-scan price: Live Lean Rx reaches about $58.33 per scan on a 12-pack, and Fitnescity falls to roughly $200 per scan on a 4-pack. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in Nashville ranges from $150 (Live Lean Rx) to roughly $215 (Fitnescity), with Transformat10n Lab at $159 per scan in between. BodySpec, which charges $59.95 a scan in most of its cities, lists Nashville on a launch waitlist and is not scanning here yet. Multi-scan bundles drop the per-scan price: Live Lean Rx reaches about $58.33 per scan on a 12-pack, and Fitnescity falls to roughly $200 per scan on a 4-pack. These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Do I need a doctor’s order for a DEXA scan in Tennessee?',
@@ -31,7 +31,7 @@ const FAQ_ITEMS = [
   {
     question: 'Where is the cheapest DEXA scan in Nashville?',
     answer:
-      'On a single-scan basis, BodySpec advertises the lowest price at $39.95, but as of June 2026 BodySpec lists Nashville on a launch waitlist rather than running active vans, so verify availability before counting on it. Among clinics operating today, Live Lean Rx is the lowest fixed-studio single scan at $150, and its 12-pack bundle drops to about $58.33 per scan for repeat tracking. Cheapest is not always best — also weigh location, the physician-order handling, and whether you want add-on testing. Verify current pricing with each provider.',
+      'Among clinics operating today, Live Lean Rx is the lowest single scan at $150, and its 12-pack bundle drops to about $58.33 per scan for repeat tracking. BodySpec would undercut that ($59.95 a scan in most of its cities), but as of December 2026 it lists Nashville on a launch waitlist rather than running active vans, so do not count on it yet. Cheapest is not always best — also weigh location, the physician-order handling, and whether you want add-on testing. Verify current pricing with each provider.',
   },
   {
     question: 'Is a body-composition DEXA scan covered by insurance in Nashville?',
@@ -68,10 +68,10 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 const NASHVILLE_CLINICS = [
   {
     name: 'BodySpec',
-    neighborhood: 'Mobile vans + pop-ups (launch waitlist as of June 2026)',
-    price: 'From $39.95/scan',
-    addOns: 'DEXA only; no membership required',
-    note: 'National mobile-DEXA provider known for the lowest cash-pay pricing in the category. As of June 2026 Nashville is on a launch waitlist rather than running active vans — verify current availability before booking.',
+    neighborhood: 'Mobile vans + pop-ups (launch waitlist as of December 2026)',
+    price: 'Waitlist: no Nashville price yet',
+    addOns: 'DEXA only; $59.95 a scan in most of its cities',
+    note: 'National mobile-DEXA provider known for low cash-pay pricing. As of December 2026 Nashville is on a launch waitlist rather than running active vans — verify current availability before booking.',
     website: 'https://www.bodyspec.com/dexa-scan-nashville',
   },
   {
@@ -118,7 +118,7 @@ export default function DexaScanCostNashville() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-06',
     citation: [
       { '@type': 'CreativeWork', name: 'Transformat10n Lab — Nashville DEXA Scan pricing', url: 'https://transformat10n.com/services/nashville-dexa-scan/' },
       { '@type': 'CreativeWork', name: 'Live Lean Rx Nashville — pricing & packages', url: 'https://liveleanrx.com/locations/nashville-tn' },
@@ -165,9 +165,9 @@ export default function DexaScanCostNashville() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Nashville costs roughly{' '}
-              <strong>$39.95 to $215</strong>, with the two independent local labs at{' '}
+              <strong>$150 to $215</strong>, with the two independent local labs at{' '}
               <strong>$150 (Live Lean Rx)</strong> and <strong>$159 (Transformat10n Lab)</strong>.
-              BodySpec advertises $39.95 but lists Nashville on a launch waitlist; Fitnescity reaches
+              BodySpec ($59.95 in most of its cities) lists Nashville on a launch waitlist and is not scanning here yet; Fitnescity reaches
               $215. Tennessee law requires a physician order even for elective scans — local clinics
               handle that for you. Multi-scan bundles lower the per-scan price. These are advertised
               estimates to confirm with the provider. This is information, not medical advice.
@@ -175,7 +175,7 @@ export default function DexaScanCostNashville() {
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -208,7 +208,7 @@ export default function DexaScanCostNashville() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. Confirm current
+          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/tennessee/nashville" className="text-blue-600 hover:underline">
@@ -329,8 +329,8 @@ export default function DexaScanCostNashville() {
           <div className="prose prose-lg max-w-none">
             <p>
               Nashville sits in the middle of the national body-composition DEXA picture, not the top.
-              National pricing runs roughly <strong>$40-$215</strong> per scan: BodySpec anchors the
-              bottom nationwide ($45-$50 typical) and platform bookings reach the low $200s. Nashville
+              National pricing runs roughly <strong>$60-$215</strong> per scan: BodySpec anchors the
+              bottom nationwide ($59.95 for a single scan in most cities) and platform bookings reach the low $200s. Nashville
               lacks the sub-$100 budget studio that exists in a denser market like NYC, so the
               practical floor for an operating local clinic is the <strong>$150</strong> Live Lean Rx
               single scan rather than a $99 walk-in.
@@ -338,7 +338,7 @@ export default function DexaScanCostNashville() {
             <p>
               The practical takeaway: Nashville body-composition pricing is reasonable and clustered —
               two independent labs within nine dollars of each other ($150 and $159) form the core of
-              the market. The cheapest advertised option, BodySpec at $39.95, depends on its mobile
+              the market. The cheapest prospect, BodySpec at $59.95 a scan in its other cities, depends on its mobile
               vans actually launching here; until then, the independent labs are the dependable choice,
               and bundles are the real way to lower your per-scan cost.
             </p>
@@ -391,7 +391,7 @@ export default function DexaScanCostNashville() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> at $39.95 if its mobile vans launch in Nashville — check the waitlist first</span>
+                  <span><strong>BodySpec</strong> if its mobile vans launch in Nashville ($59.95 a scan in most of its cities) — check the waitlist first</span>
                 </li>
               </ul>
             </div>

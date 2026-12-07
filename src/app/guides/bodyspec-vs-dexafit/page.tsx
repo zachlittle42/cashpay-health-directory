@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: { absolute: 'BodySpec vs DexaFit: DEXA Scan Comparison (2025)' },
   alternates: { canonical: 'https://vitalityscout.com/guides/bodyspec-vs-dexafit' },
-  description: 'BodySpec vs DexaFit DEXA scan comparison. Compare pricing ($40-60 vs $119-179), locations, reports, and which body composition scanning service is best for you.',
+  description: 'BodySpec vs DexaFit DEXA scan comparison. Compare pricing ($59.95 vs $119-179), locations, reports, and which body composition scanning service is best for you.',
   keywords: ['BodySpec', 'DexaFit', 'DEXA scan', 'body composition', 'body fat test', 'DEXA near me', 'bone density scan'],
 };
 
@@ -88,9 +88,9 @@ export default function BodySpecVsDexaFitGuide() {
               <div className="bg-white rounded-lg p-4 border border-gray-200">
                 <div className="font-bold text-green-600 mb-2">BodySpec</div>
                 <ul className="space-y-1 text-gray-700">
-                  <li>• $45-50 per scan (packages from $40)</li>
+                  <li>• $59.95 per scan in most cities ($39.95 a month on a membership)</li>
                   <li>• Mobile vans + fixed locations</li>
-                  <li>• California, Texas, Washington, Arizona</li>
+                  <li>• California, Texas, Seattle, New York, Chicago and more</li>
                   <li>• Best for: Budget-conscious, tracking over time</li>
                 </ul>
               </div>
@@ -114,7 +114,7 @@ export default function BodySpecVsDexaFitGuide() {
                 <div className="font-semibold text-blue-600 mb-1">Choose BodySpec if:</div>
                 <ul className="text-gray-700 space-y-1">
                   <li>• Price is your primary concern</li>
-                  <li>• You&apos;re in California or Texas</li>
+                  <li>• You&apos;re in one of its metros (listed below)</li>
                   <li>• You want to track body composition over time affordably</li>
                 </ul>
               </div>
@@ -191,9 +191,9 @@ export default function BodySpecVsDexaFitGuide() {
                 <tbody>
                   <tr>
                     <td className="border border-gray-300 px-4 py-3 font-medium">BodySpec</td>
-                    <td className="border border-gray-300 px-4 py-3">$45-50</td>
-                    <td className="border border-gray-300 px-4 py-3">$80 ($40/scan)</td>
-                    <td className="border border-gray-300 px-4 py-3">$150 ($37.50/scan)</td>
+                    <td className="border border-gray-300 px-4 py-3">$59.95</td>
+                    <td className="border border-gray-300 px-4 py-3">$114.95 ($57.48/scan)</td>
+                    <td className="border border-gray-300 px-4 py-3">No 4-pack; quarterly membership $49.95 a scan</td>
                   </tr>
                   <tr className="bg-gray-50">
                     <td className="border border-gray-300 px-4 py-3 font-medium">DexaFit</td>
@@ -206,7 +206,7 @@ export default function BodySpecVsDexaFitGuide() {
             </div>
 
             <p className="text-gray-700 mb-4">
-              <strong>The math:</strong> BodySpec is roughly 60-70% cheaper than DexaFit. For regular tracking (quarterly scans), you&apos;d spend $150-200/year with BodySpec vs $500-700/year with DexaFit.
+              <strong>The math:</strong> BodySpec is roughly 50-65% cheaper than DexaFit. For regular tracking (quarterly scans), you&apos;d spend about $200-240/year with BodySpec vs $500-700/year with DexaFit. One exception: BodySpec charges $109.95 a scan in New York.
             </p>
 
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">Why the Price Difference?</h3>
@@ -228,10 +228,11 @@ export default function BodySpecVsDexaFitGuide() {
             </p>
 
             <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-6">
-              <li><strong>California:</strong> Los Angeles, San Francisco Bay Area, San Diego, Orange County, Sacramento</li>
+              <li><strong>California:</strong> Los Angeles, San Francisco Bay Area, San Diego, Orange County</li>
               <li><strong>Texas:</strong> Dallas-Fort Worth, Houston, Austin</li>
               <li><strong>Washington:</strong> Seattle area</li>
-              <li><strong>Arizona:</strong> Phoenix metro</li>
+              <li><strong>Elsewhere:</strong> New York City, Chicago, Boston, Denver, Miami, and the Washington, DC area</li>
+              <li><strong>Waitlist only (December 2026):</strong> Phoenix, Las Vegas, Atlanta, Nashville, Raleigh/Durham</li>
             </ul>
 
             <p className="text-gray-700 mb-4">
@@ -258,7 +259,7 @@ export default function BodySpecVsDexaFitGuide() {
             <div className="bg-green-50 border border-green-200 rounded-lg p-6 my-8">
               <h4 className="font-bold text-gray-900 mb-2">Location Winner: DexaFit</h4>
               <p className="text-gray-700">
-                If you&apos;re in California or Texas, BodySpec likely has convenient options. For everyone else, DexaFit&apos;s nationwide footprint makes it the only choice for consumer DEXA scans.
+                If you&apos;re in one of the metros above, BodySpec likely has convenient options. For everyone else, DexaFit&apos;s wider footprint makes it the only choice of the two.
               </p>
             </div>
 
@@ -382,7 +383,7 @@ export default function BodySpecVsDexaFitGuide() {
             <div className="bg-green-50 rounded-lg p-6 my-8">
               <h3 className="font-bold text-gray-900 mb-4 text-lg">Choose BodySpec If:</h3>
               <ul className="list-disc pl-6 space-y-2 text-gray-700">
-                <li>You&apos;re in California, Texas, Seattle, or Phoenix</li>
+                <li>You&apos;re in one of its metros (California, Texas, Seattle, New York, Chicago, Boston, Denver, Miami, or the DC area)</li>
                 <li>You want the most affordable DEXA scans for regular tracking</li>
                 <li>You&apos;re comfortable with a mobile van or gym location</li>
                 <li>You only need body composition data (not RMR/VO2)</li>
@@ -439,7 +440,7 @@ export default function BodySpecVsDexaFitGuide() {
           <div className="mt-12 rounded-lg bg-gray-100 p-6">
             <h3 className="font-semibold text-gray-800 mb-2">Disclaimer</h3>
             <p className="text-sm text-gray-600">
-              Pricing and availability information is based on publicly available data as of January 2025 and may vary by location. We are not affiliated with BodySpec or DexaFit. Always verify current pricing directly with the provider before booking. DEXA involves minimal radiation exposure and may not be appropriate for pregnant women or those who have had recent contrast imaging.
+              Pricing and availability information is based on publicly available data as of January 2025 (BodySpec prices and cities re-checked on its own site in December 2026) and may vary by location. We are not affiliated with BodySpec or DexaFit. Always verify current pricing directly with the provider before booking. DEXA involves minimal radiation exposure and may not be appropriate for pregnant women or those who have had recent contrast imaging.
             </p>
           </div>
 

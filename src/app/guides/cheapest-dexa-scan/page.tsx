@@ -10,7 +10,7 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 export const metadata: Metadata = {
   title: { absolute: 'Cheapest DEXA Scan: How to Pay Under $50 (2026)' },
   alternates: { canonical: 'https://vitalityscout.com/guides/cheapest-dexa-scan' },
-  description: 'The cheapest ways to get a DEXA scan in 2026 — mobile vans, memberships (~$40/scan), multi-scan packages, and university labs — plus what to watch for.',
+  description: 'The cheapest ways to get a DEXA scan in 2026 — mobile vans, memberships (from $39.95 a month), multi-scan packages, and university labs — plus what to watch for.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -21,12 +21,12 @@ const FAQ_ITEMS = [
   {
     question: 'What is the cheapest way to get a DEXA scan?',
     answer:
-      'The cheapest single body-composition DEXA scan is usually a mobile-van provider — BodySpec advertises single scans starting around $45 (its direct-to-consumer range is about $40-$60). If you plan to scan more than once, a membership or multi-scan package lowers the per-scan price further; BodySpec advertises a monthly membership at $39.95 (about $40 per scan) with credits that do not expire. University human-performance labs sometimes run cheaper than boutique studios too. These are advertised prices that change; confirm current pricing directly with the provider.',
+      'The cheapest single body-composition DEXA scan is usually a mobile-van provider — BodySpec charges $59.95 for a single scan in most cities ($109.95 in New York). If you plan to scan more than once, a membership or multi-scan package lowers the per-scan price further; BodySpec has a monthly membership at $39.95 (one scan a month, about $40 per scan) with credits that do not expire. University human-performance labs sometimes run cheaper than boutique studios too. These are advertised prices that change; confirm current pricing directly with the provider.',
   },
   {
     question: 'How much does the cheapest DEXA scan cost in 2026?',
     answer:
-      'Out-of-pocket body-composition DEXA scans run roughly $40 to $300 in 2026. The low end is mobile vans (single scans about $45-$60) and monthly membership pricing (around $40 per scan). Boutique studios sit at $99-$250, university labs around $80-$150 (Colorado State University lists $210), and hospital bone-density scans without insurance can reach $150-$400 or more. The cash prices here are body-composition scans, not diagnostic bone-density studies. Verify current pricing with each provider before booking.',
+      'Out-of-pocket body-composition DEXA scans run roughly $40 to $300 in 2026. The low end is monthly membership pricing (around $40 per scan) and mobile vans (single scans about $60). Boutique studios sit at $99-$250, university labs around $80-$150 (Colorado State University lists $210), and hospital bone-density scans without insurance can reach $150-$400 or more. The cash prices here are body-composition scans, not diagnostic bone-density studies. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Do DEXA scan packages or memberships actually save money?',
@@ -63,20 +63,21 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 }
 
 // The cheapest routes to a body-composition DEXA, cheapest-first. Prices are
-// advertised national estimates checked in June 2026 against the cited sources;
+// advertised national estimates checked in June 2026 against the cited sources
+// (BodySpec re-checked on its own city pages, December 2026);
 // they are estimates to confirm with the provider, never stated as fact.
 const CHEAP_ROUTES = [
   {
     route: 'Mobile vans / pop-ups',
     example: 'BodySpec mobile vans',
-    price: 'From ~$45/scan (one-time)',
+    price: '$59.95/scan (one-time)',
     bestFor: 'Lowest single-scan price; quick baseline',
-    note: 'Vans and pop-ups skip leased storefront overhead, so they advertise the cheapest entry price nationally — BodySpec single scans start around $45. Scan takes under 15 minutes; you book a slot at a host gym, office, or public site.',
+    note: 'Vans and pop-ups skip leased storefront overhead, so they post some of the lowest single-scan prices nationally — a BodySpec single scan is $59.95 in most cities. Scan takes under 15 minutes; you book a slot at a host gym, office, or public site.',
   },
   {
     route: 'Membership',
     example: 'BodySpec monthly membership',
-    price: '~$40/scan (membership)',
+    price: '$39.95/month (membership)',
     bestFor: 'Frequent scanners tracking over time',
     note: 'BodySpec advertises a monthly membership at $39.95 — about $40 per scan — with credits that never expire; its quarterly plan runs $49.95. A membership only wins if you scan more than once or twice a year.',
   },
@@ -127,8 +128,8 @@ export default function CheapestDexaScan() {
     },
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
-    lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    lastReviewed: '2026-12-06',
+    dateModified: '2026-12-06',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — Pricing & Packages', url: 'https://www.bodyspec.com/pricing-packages' },
       { '@type': 'CreativeWork', name: 'BodySpec — What’s the Real Cost of a DEXA Scan?', url: 'https://www.bodyspec.com/blog/post/whats_the_real_cost_of_a_dexa_scan' },
@@ -175,7 +176,7 @@ export default function CheapestDexaScan() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               The cheapest DEXA scan is usually a <strong>mobile-van provider</strong>, with
-              BodySpec advertising single scans from around <strong>$45</strong>. To pay even less
+              BodySpec charging <strong>$59.95</strong> for a single scan in most cities. To pay less
               per scan, use a <strong>membership</strong> (BodySpec&apos;s monthly plan is $39.95,
               about $40 per scan) or a <strong>multi-scan package</strong> (roughly 20-40% off).
               University performance labs and recruiting research studies are other low-cost routes.
@@ -185,7 +186,7 @@ export default function CheapestDexaScan() {
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -218,7 +219,8 @@ export default function CheapestDexaScan() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised national estimates checked in June 2026 and change frequently.
+          Prices are advertised national estimates checked in June 2026 (BodySpec re-checked in
+          December 2026) and change frequently.
           Confirm current pricing, location, and equipment directly with each provider before booking.
           To find providers near you, browse the{' '}
           <Link href="/dexa-scans" className="text-blue-600 hover:underline">
@@ -235,11 +237,11 @@ export default function CheapestDexaScan() {
             <p>
               The lowest entry price nationally comes from mobile DEXA providers. A van skips the rent
               and front-desk staffing of a leased storefront, so the per-scan price drops. BodySpec, a
-              national mobile chain, advertises single scans <strong>starting around $45</strong> (its
-              direct-to-consumer range is about <strong>$40-$60</strong>), and drops the per-scan rate
+              national mobile chain, charges <strong>$59.95</strong> for a single scan in most cities
+              ($109.95 in New York), and drops the per-scan rate
               to roughly <strong>$40</strong> on its $39.95 monthly membership. For context, Primary.MD&apos;s
               2026 cost breakdown puts body-composition scans at wellness centers at <strong>$40 to $200</strong>
-              and per-scan costs through mobile providers at <strong>$65 to $150</strong> — so a sub-$50
+              and per-scan costs through mobile providers at <strong>$65 to $150</strong> — so a $59.95
               mobile-van scan sits at the bottom of the national range.
             </p>
             <p>
@@ -371,8 +373,8 @@ export default function CheapestDexaScan() {
           <div className="prose prose-lg max-w-none">
             <p>
               Body-composition DEXA scans run roughly <strong>$40 to $300</strong> out of pocket in 2026.
-              The cheap end is mobile vans (single scans from ~$45) and membership pricing (about $40 per
-              scan); boutique studios sit at <strong> $99-$250</strong>; university labs land around
+              The cheap end is membership pricing (about $40 per scan) and mobile vans (single scans
+              about $60); boutique studios sit at <strong> $99-$250</strong>; university labs land around
               <strong> $80-$150</strong> (Colorado State University&apos;s lab lists $210); and hospital
               bone-density scans without insurance can reach <strong>$150-$400+</strong>. GoodRx data
               cited by BodySpec puts hospital-based bone-density exams above $300 on average.

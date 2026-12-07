@@ -154,7 +154,7 @@ export default function BayAreaHub() {
                 <p className="text-sm text-gray-600 mb-3">
                   Gold standard body fat and bone density. BodySpec ($59.95 a scan) and DexaFit ($119-179) across all regions.
                 </p>
-                <div className="text-sm text-green-600 font-medium">From $45/scan</div>
+                <div className="text-sm text-green-600 font-medium">From $59.95/scan</div>
               </div>
 
               <div className="bg-white rounded-lg p-6 border border-gray-200">
@@ -233,9 +233,9 @@ export default function BayAreaHub() {
                       <div className="font-semibold text-gray-900">BodySpec</div>
                       <div className="text-sm text-gray-500">All Bay Area regions</div>
                     </div>
-                    <div className="text-green-600 font-bold">$45-50</div>
+                    <div className="text-green-600 font-bold">$59.95</div>
                   </div>
-                  <p className="text-sm text-gray-600 mt-2">Mobile units visit gyms weekly. Package deals available.</p>
+                  <p className="text-sm text-gray-600 mt-2">Mobile units visit gyms weekly. Memberships from $39.95 a month.</p>
                 </div>
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
                   <div className="flex justify-between items-start">
