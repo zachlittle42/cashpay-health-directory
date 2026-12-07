@@ -63,6 +63,17 @@ Until both required values exist, the form components expose no contact inputs. 
 
 A resolved Resend error, missing receipt ID, exception, or missing configuration is a failed submission. A PostHog event can never produce form success. Contact details go only in the operational notification body; analytics receives an opaque contact ID and consented acquisition fields after success. Repeating an unchanged submission uses the same notification idempotency key and attribution snapshot. If consent is withdrawn and a new journey starts before a retry succeeds, success telemetry is suppressed instead of connecting the old contact to that new journey. Changed form contents produce a new submission ID. No confirmation email or newsletter sequence is sent by this implementation; the UI does not promise one. Operational follow-up ownership, inbox monitoring and a newsletter process still need an owner.
 
+## Quote requests
+
+"Request a quote" is one site-wide dialog (`src/components/quote/`) opened by `RequestQuoteButton`. It submits through `submitQuoteRequest` as contact type `quote_request` and follows every rule above: success only when the email service accepts the notification, contact details only in the notification, and one `contact_received` per `lead_id` (`form_type: quote_request`). Quote requests have no legacy alias.
+
+- **Hidden until configured.** The root layout passes `contactDeliveryConfigured()` to `QuoteProvider`. Without both required values no quote button renders anywhere and every page looks as it did before. Static pages take the value at build time, so adding the values needs a new deployment.
+- **Click event.** Each button sends `cta_click` with `ctaName: request_quote`, `ctaLocation` (the placement token, such as `nav`, `footer`, `dexa_city_card` or `destination_hub_record`) and, on clinic cards that have one, `provider_id` (the clinic's stable id). The form's `form_source` is `quote_` plus the same token. A click is interest in a clinic. It is not a referral.
+- **Sharing is opt-in.** The notification says `May share with clinics: yes` only when the person ticked the box. Otherwise the request is for the team to answer and must not be forwarded.
+- **Reply-to.** Quote notifications set reply-to to the requester, so replying from the inbox answers them. Other contact types are unchanged.
+- **Adding it to a clinic card.** Put the button first in the action group and add `AFTER_QUOTE_BUTTON` (`src/components/quote/styles.ts`) to the website link after it. That link becomes the secondary action only while a quote button is rendered. Keep prefilled `service` and `where` short: the form allows 120 characters each.
+- **Local check without credentials.** Set `RESEND_API_KEY` and `LEAD_NOTIFICATION_EMAIL` to placeholders and point `RESEND_BASE_URL` at a local server that answers `{"id":"local"}`. Nothing leaves the machine.
+
 ## Weekly scorecard and outcome reconciliation
 
 Report aggregate impressions/clicks/CTR/position by query and landing page from GSC and Bing, separately. In analytics report consented page visits, provider clicks by provider/placement, distinct contact requests, and attribution coverage. Use the same date window and filters for numerator and denominator. Inspect bot/internal/test filtering rather than assuming every historical analytics event was a person.

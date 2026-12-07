@@ -4,6 +4,7 @@ import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
+import RequestQuoteButton, { QuoteCallout } from '@/components/quote/RequestQuoteButton';
 import { buildFAQSchema } from '@/lib/jsonLd';
 import { JOURNEYS } from '@/lib/destinations/journeys';
 import { getRegistry, formatCount, clinicAnchor } from '@/lib/registries';
@@ -264,6 +265,13 @@ export default function DestinationHub({ dossier, providers }: { dossier: Destin
         <section className="bg-gray-50 px-4 py-12">
           <div className="mx-auto max-w-5xl">
             <SectionHeading id="clinics" eyebrow="Question 2" title={`Which clinics in ${d.displayName}?`} intro={d.clinicsBar} />
+            <QuoteCallout
+              className="mb-6"
+              placement="destination_hub"
+              where={d.displayName}
+              title={`Want a quote for treatment in ${d.displayName}?`}
+              body="Tell us the procedure and your dates. Our team follows up by email."
+            />
             {registry && (
               <div className="mb-6 rounded-2xl border border-purple-200 bg-white p-5">
                 <p className="text-xs font-bold uppercase tracking-wide text-purple-700">The whole field, not a shortlist</p>
@@ -315,11 +323,20 @@ export default function DestinationHub({ dossier, providers }: { dossier: Destin
                           </div>
                         </summary>
                         <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-                          {c.url && (
-                            <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-purple-700 hover:underline">
-                              Provider website <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                            </a>
-                          )}
+                          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <RequestQuoteButton
+                              placement="destination_hub_record"
+                              className="px-4 py-2 text-sm"
+                              clinicName={c.name}
+                              service={c.specialties.length === 1 ? c.specialties[0] : undefined}
+                              where={d.displayName}
+                            />
+                            {c.url && (
+                              <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-purple-700 hover:underline">
+                                Provider website <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                              </a>
+                            )}
+                          </div>
                           <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                                                     <div className="rounded-lg bg-gray-50 p-3">
                                                       <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Named doctors</dt>

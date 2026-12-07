@@ -5,7 +5,7 @@ import { sendGoogleEvent } from './google';
 import { getAttributionData } from './utm';
 
 export interface TrackingEventMap {
-  cta_click: { ctaName: string; ctaLocation: string; destinationUrl: string };
+  cta_click: { ctaName: string; ctaLocation: string; destinationUrl?: string; provider_id?: string };
   form_start: { form_type: string; form_source: string };
   form_complete: { form_type: string; form_source: string; lead_id: string };
   provider_click: { provider_id: string; category?: string; placement?: string; destination_host: string };

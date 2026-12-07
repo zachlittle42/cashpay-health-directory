@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { LogoMark } from '@/components/Logo';
 import SearchAutocomplete from '@/components/SearchAutocomplete';
+import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { Search, Menu, X } from 'lucide-react';
 
 const UTILITY_LINKS = [
@@ -42,16 +43,21 @@ export default function Navigation() {
           </div>
 
           {/* Utility links (desktop) */}
-          <div className="ml-auto hidden items-center gap-6 lg:flex">
+          <div className="ml-auto hidden shrink-0 items-center gap-6 whitespace-nowrap lg:flex">
             {UTILITY_LINKS.map((l) => (
               <Link key={l.href} href={l.href} className="text-sm font-medium text-gray-600 hover:text-gray-900">
                 {l.label}
               </Link>
             ))}
+            <RequestQuoteButton placement="nav" className="px-4 py-2 text-sm font-semibold" />
           </div>
 
           {/* Mobile: search + menu */}
           <div className="ml-auto flex items-center gap-1 lg:hidden">
+            <RequestQuoteButton placement="nav_mobile" className="whitespace-nowrap px-3 py-2 text-sm font-semibold max-[339px]:hidden">
+              <span className="min-[375px]:hidden">Quote</span>
+              <span className="max-[374px]:hidden">Get a quote</span>
+            </RequestQuoteButton>
             <Link href="/search" aria-label="Search" className="rounded-md p-2 text-gray-500 hover:bg-gray-100">
               <Search className="h-5 w-5" />
             </Link>
@@ -74,6 +80,7 @@ export default function Navigation() {
               </button>
             </div>
             <nav className="px-2 py-2">
+              <RequestQuoteButton placement="nav_drawer" onOpen={() => setMobileOpen(false)} className="mb-2 block w-full px-4 py-2.5 text-sm font-semibold" />
               {[...UTILITY_LINKS, { href: '/search', label: 'Search' }].map((l) => (
                 <Link
                   key={l.href}

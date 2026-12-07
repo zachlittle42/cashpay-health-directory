@@ -12,6 +12,8 @@ import { MEDSPA_STATES } from '@/lib/medspa-clinic-types';
 import { getMedspaClinicBadgeRows, formatPrice } from '@/lib/pricing';
 import { buildFAQSchema } from '@/lib/jsonLd';
 import { gridRobots } from '@/lib/indexability';
+import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
+import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
 
 interface Props {
   params: Promise<{ state: string; city: string }>;
@@ -221,14 +223,17 @@ export default async function CityMedspa({ params }: Props) {
                   )}
                   {clinic.membership && <div className="text-sm text-gray-600 mb-2">{clinic.membership}</div>}
                   <div className="text-sm text-gray-500 mb-4">Best for: {clinic.bestFor}</div>
-                  <a
-                    href={clinic.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-center px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 font-medium"
-                  >
-                    Find Locations
-                  </a>
+                  <div className="flex flex-col gap-2">
+                    <RequestQuoteButton placement="medspa_city_card" clinicId={clinic.id} clinicName={clinic.name} service="Med spa treatment" where={`${clinic.city}, ${clinic.state}`} />
+                    <a
+                      href={clinic.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`block text-center px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 font-medium ${AFTER_QUOTE_BUTTON}`}
+                    >
+                      Find Locations
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

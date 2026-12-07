@@ -55,6 +55,7 @@ src/
 - Use JSON-LD schema markup for SEO
 - Export metadata with title and description
 - Include breadcrumb navigation back to parent sections
+- Clinic cards carry a `<RequestQuoteButton>` first in their action group (see `docs/growth-measurement.md`, "Quote requests")
 
 ## Data Patterns
 
