@@ -123,7 +123,7 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
           ) : (
             <p className="mt-2 text-xs text-gray-500">
               {rows.length > 0 ? 'These are the prices we could verify. ' : 'We have not verified a price here yet. '}
-              The directory&rsquo;s estimate: {l.estimate}.{enabled && ' Request a quote and we follow up by email.'}
+              {/\d/.test(l.estimate) && <>The directory&rsquo;s estimate: </>}{l.estimate}.{enabled && ' Request a quote and we follow up by email.'}
             </p>
           )}
           {!l.pin && (

@@ -113,9 +113,11 @@ export default async function CityDexa({ params }: Props) {
   // renders at >= 3 priced clinics; the standing disclaimer renders once
   // whenever the page carries any verified price.
   const clinicIds = clinics.map((c) => c.id);
-  const cityStats = getCityPricingStats(clinicIds);
-  const priceAsOf = getStandardDexaAsOf(clinicIds);
-  const hasVerifiedPricing = clinics.some((c) => getStandardDexaPrice(c.id));
+  // A chain's price can differ by city, so every lookup is for this city.
+  const place = `${stateSlug}/${citySlug}`;
+  const cityStats = getCityPricingStats(clinicIds, place);
+  const priceAsOf = getStandardDexaAsOf(clinicIds, place);
+  const hasVerifiedPricing = clinics.some((c) => getStandardDexaPrice(c.id, place));
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -222,8 +224,8 @@ export default async function CityDexa({ params }: Props) {
                 </div>
 
                 <div className="md:text-right md:min-w-[200px]">
-                  {getStandardDexaPrice(clinic.id) ? (
-                    <PriceBadge clinicId={clinic.id} />
+                  {getStandardDexaPrice(clinic.id, place) ? (
+                    <PriceBadge clinicId={clinic.id} place={place} />
                   ) : (
                     <>
                       <div className="text-2xl font-bold text-blue-600 mb-1">{clinic.priceRange}</div>

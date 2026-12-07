@@ -11,6 +11,8 @@ import PriceEstimateDisclaimer from './PriceEstimateDisclaimer';
 const MAX_ROWS = 15;
 // A conditional price is only ever shown with what the condition is.
 const QUALIFIER: Partial<Record<PriceType, string>> = { intro: 'intro offer', floor: 'starting price', member: 'member price' };
+// "new-york/new-york-city" -> "New York City": where a chain's city-specific price applies.
+const cityOf = (place: string) => place.split('/')[1].split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 
 export default function ProviderPricingSection({ clinicId }: { clinicId: string }) {
   const rows = getClinicPricing(clinicId).slice(0, MAX_ROWS);
@@ -28,6 +30,7 @@ export default function ProviderPricingSection({ clinicId }: { clinicId: string 
             <div className="min-w-0">
               <div className="text-sm font-medium text-gray-900">
                 {p.serviceLabel ?? p.serviceKey}
+                {p.places && <span className="font-normal text-gray-500"> &middot; {p.places.map(cityOf).join(', ')}</span>}
               </div>
               <div className="mt-0.5 text-xs font-medium text-green-700">
                 verified from clinic site &middot; {formatAsOfMonth(p.asOf)}

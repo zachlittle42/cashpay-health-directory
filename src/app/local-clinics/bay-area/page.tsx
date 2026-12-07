@@ -152,7 +152,7 @@ export default function BayAreaHub() {
                   <h3 className="font-bold text-gray-900">DEXA Body Composition</h3>
                 </div>
                 <p className="text-sm text-gray-600 mb-3">
-                  Gold standard body fat and bone density. BodySpec ($45-50) and DexaFit ($119-179) across all regions.
+                  Gold standard body fat and bone density. BodySpec ($59.95 a scan) and DexaFit ($119-179) across all regions.
                 </p>
                 <div className="text-sm text-green-600 font-medium">From $45/scan</div>
               </div>
@@ -299,7 +299,7 @@ export default function BayAreaHub() {
                 <tbody className="divide-y divide-gray-200">
                   <tr>
                     <td className="px-4 py-3 font-medium">DEXA Scan</td>
-                    <td className="px-4 py-3 text-green-600">BodySpec: $45-50</td>
+                    <td className="px-4 py-3 text-green-600">BodySpec: $59.95</td>
                     <td className="px-4 py-3 text-blue-600">DexaFit: $119-179</td>
                   </tr>
                   <tr>
