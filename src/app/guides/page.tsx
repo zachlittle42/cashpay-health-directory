@@ -880,7 +880,7 @@ const guides = [
     slug: 'are-dexa-scans-worth-it',
     title: 'Are DEXA Scans Worth It? 2026 Value & Reviews Guide',
     description:
-      'Are DEXA scans worth it in 2026? What a body-comp DEXA tells you, how accurate it is (1-2% margin), who benefits, the real cost ($40-$300), what "DEXA Plus" tiers add, and what reviewers report.',
+      'Are DEXA scans worth it in 2026? What a body-comp DEXA tells you, how accurate it is (1-2% margin), who benefits, the real cost ($60-$300), what "DEXA Plus" tiers add, and what reviewers report.',
     category: 'Local Services',
     readTime: '10 min',
     icon: '📊',
@@ -978,7 +978,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-san-francisco',
     title: 'DEXA Scan Cost in San Francisco (2026): Bay Area Prices',
-    description: 'What a body-composition DEXA scan costs in San Francisco in 2026 — mobile units from ~$40, UCSF research scans $100-200, Cow Hollow studios $119-179 — plus real SF Bay Area providers and how to save.',
+    description: 'What a body-composition DEXA scan costs in San Francisco in 2026 — BodySpec mobile units $59.95, UCSF research scans $100-200, Cow Hollow studios $119-179 — plus real SF Bay Area providers and how to save.',
     category: 'Local Services',
     readTime: '10 min',
     icon: '📊',
@@ -986,7 +986,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-san-diego',
     title: 'DEXA Scan Cost in San Diego (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs in San Diego in 2026 — from ~$45 BodySpec mobile vans to $210 La Jolla studio scans. Four real, verified providers, what drives the price, and how to save.',
+    description: 'What a body-composition DEXA scan costs in San Diego in 2026 — from $59.95 BodySpec mobile vans to $210 La Jolla studio scans. Four real, verified providers, what drives the price, and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -994,7 +994,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-orange-county',
     title: 'DEXA Scan Cost in Orange County (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs across Orange County in 2026 — BodySpec mobile vans from ~$39, DexaFit Irvine $119-179 — plus real OC providers and how to save.',
+    description: 'What a body-composition DEXA scan costs across Orange County in 2026 — BodySpec mobile vans $59.95, DexaFit Irvine $119-179 — plus real OC providers and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1002,7 +1002,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-houston',
     title: 'DEXA Scan Cost in Houston (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs in Houston in 2026 — $39.95 BodySpec mobile vans up to ~$200 concierge studios. Six real, verified Houston clinics, what drives the price, and how to save.',
+    description: 'What a body-composition DEXA scan costs in Houston in 2026 — $59.95 BodySpec mobile vans up to ~$200 concierge studios. Six real, verified Houston clinics, what drives the price, and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1010,7 +1010,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-austin',
     title: 'DEXA Scan Cost in Austin (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs in Austin in 2026 — BodySpec from $45, studios $65-99, franchise up to $150 — plus six real Austin providers and how to save.',
+    description: 'What a body-composition DEXA scan costs in Austin in 2026 — BodySpec $59.95, studios $65-99, franchise up to $150 — plus six real Austin providers and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1018,7 +1018,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-dallas',
     title: 'DEXA Scan Cost in Dallas (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs across Dallas-Fort Worth in 2026 — $99 DexaFit specials, $149-150 studios, $235 Fitnescity — plus real DFW providers and how to save.',
+    description: 'What a body-composition DEXA scan costs across Dallas-Fort Worth in 2026 — BodySpec $59.95, $99 DexaFit specials, $149-150 studios, $235 Fitnescity — plus real DFW providers and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1026,7 +1026,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-chicago',
     title: 'DEXA Scan Cost in Chicago (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs in Chicago in 2026 — BodySpec from $39.95, studios $75-150, Hologic clinics $150 — plus real Chicago providers and how to save.',
+    description: 'What a body-composition DEXA scan costs in Chicago in 2026 — BodySpec $59.95, studios $75-150, Hologic clinics $150 — plus real Chicago providers and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1042,7 +1042,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-seattle',
     title: 'DEXA Scan Cost in Seattle (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs in Seattle in 2026 — BodySpec from $39, Nomad Fit Lab $59.95, DexaFit $150, Fitnescity to $195 — plus real local providers and how to save.',
+    description: 'What a body-composition DEXA scan costs in Seattle in 2026 — BodySpec and Nomad Fit Lab $59.95, DexaFit $150, Fitnescity to $195 — plus real local providers and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1058,7 +1058,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-miami',
     title: 'DEXA Scan Cost in Miami (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs in Miami in 2026 — independent clinics ~$100-150, Fitnescity $260, UM BOD POD from ~$35 — plus real Miami providers and why there is no $40 mobile van here yet.',
+    description: 'What a body-composition DEXA scan costs in Miami in 2026 — BodySpec $59.95, independent clinics ~$100-150, Fitnescity $275, UM BOD POD from ~$35 — plus real Miami providers and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1066,7 +1066,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-denver',
     title: 'DEXA Scan Cost in Denver (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs in Denver in 2026 — from $39.95 BodySpec to $235 Fitnescity, with $75 Live Lean Rx and $85 Body Fat USA in between. Five real, verified Denver-metro clinics, what drives the price, and how to save.',
+    description: 'What a body-composition DEXA scan costs in Denver in 2026 — from $59.95 BodySpec to $235 Fitnescity, with $75 Live Lean Rx and $85 Body Fat USA in between. Five real, verified Denver-metro clinics, what drives the price, and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1074,7 +1074,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-washington-dc',
     title: 'DEXA Scan Cost in Washington, DC (2026 Price Guide)',
-    description: 'What a body-composition DEXA scan costs in Washington, DC in 2026 — $150-$255, the physician-order rule, and real DC clinics (Composition ID, GWU, Fitnescity). BodySpec vans are waitlist-only here.',
+    description: 'What a body-composition DEXA scan costs in Washington, DC in 2026 — $59.95-$230, the physician-order rule, and real DC-area clinics (BodySpec in Bethesda, Composition ID, GWU, Fitnescity).',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1082,7 +1082,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-nashville',
     title: 'DEXA Scan Cost in Nashville (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs in Nashville in 2026 — $39.95 BodySpec (waitlist) to $215 Fitnescity, with independent labs at $150-159 — plus the Tennessee physician-order rule and how to save.',
+    description: 'What a body-composition DEXA scan costs in Nashville in 2026 — $150-159 at independent labs, $215 at Fitnescity; BodySpec is waitlist-only — plus the Tennessee physician-order rule and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1090,7 +1090,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-raleigh',
     title: 'DEXA Scan Cost in Raleigh (2026): Prices by Provider',
-    description: 'What a body-composition scan costs in Raleigh in 2026 — InBody from $30, mobile DEXA from ~$40, and true full-body DEXA at $230 in nearby Cary. Real local clinics and how to save.',
+    description: 'What a body-composition scan costs in Raleigh in 2026 — InBody from $30 and true full-body DEXA at $230 in nearby Cary; BodySpec is waitlist-only. Real local clinics and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1098,7 +1098,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-boston',
     title: 'DEXA Scan Cost in Boston (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs across the Boston metro in 2026 — BodySpec mobile vans from $39.95, Brookline & Cambridge studios $40-180 — plus four real verified clinics, the price spread, and how to save.',
+    description: 'What a body-composition DEXA scan costs across the Boston metro in 2026 — BodySpec mobile vans $59.95, Brookline & Cambridge studios $40-180 — plus four real verified clinics, the price spread, and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1200,7 +1200,7 @@ const guides = [
   {
     slug: 'cheapest-dexa-scan',
     title: 'Cheapest DEXA Scan (2026): How to Pay Under $50',
-    description: 'The cheapest ways to get a body-composition DEXA scan in 2026 — mobile vans, memberships (~$40/scan), multi-scan packages, and university labs — plus what to watch for before booking the lowest price.',
+    description: 'The cheapest ways to get a body-composition DEXA scan in 2026 — mobile vans, memberships (from $39.95 a month), multi-scan packages, and university labs — plus what to watch for before booking the lowest price.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '💰',
@@ -1272,7 +1272,7 @@ const guides = [
     slug: 'bodyspec-dexa-scan-cost',
     title: 'BodySpec DEXA Scan Cost (2026): Prices & Membership',
     description:
-      'What a BodySpec DEXA scan costs in 2026 — one-time scans from ~$40 (baseline ~$59.95), $39.95/mo & $49.95/qtr memberships, the mobile-van model, what is included, and how it compares to hospital, DexaFit, InBody & Bod Pod.',
+      'What a BodySpec DEXA scan costs in 2026 — one-time scans $59.95 in most cities ($109.95 in New York), $39.95/mo & $49.95/qtr memberships, the mobile-van model, what is included, and how it compares to hospital, DexaFit, InBody & Bod Pod.',
     category: 'Comparison',
     readTime: '9 min',
     icon: '📊',
@@ -1331,7 +1331,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-los-angeles',
     title: 'DEXA Scan Cost in Los Angeles (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs across LA in 2026 — mobile vans from ~$39, studios $99-179, hospital $150-400 — plus real LA providers and how to save.',
+    description: 'What a body-composition DEXA scan costs across LA in 2026 — mobile vans $59.95, studios $99-179, hospital $150-400 — plus real LA providers and how to save.',
     category: 'Local Services',
     readTime: '10 min',
     icon: '📊',
@@ -1339,7 +1339,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-new-york',
     title: 'DEXA Scan Cost in New York City (2026 Price Guide)',
-    description: 'What a body-composition DEXA scan costs in NYC in 2026 — from $39.95 BodySpec mobile vans to $255 studio packages. Six real, verified New York clinics, what drives the price, and how to book.',
+    description: 'What a body-composition DEXA scan costs in NYC in 2026 — from $99 studio scans to $270 premium platforms, with BodySpec at $109.95. Six real, verified New York clinics, what drives the price, and how to book.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
@@ -1348,7 +1348,7 @@ const guides = [
     slug: 'dexa-vs-inbody-vs-bodpod',
     title: 'DEXA vs InBody vs Bod Pod: Body Composition Test Guide',
     description:
-      'Compare the three common body composition tests — DEXA, InBody (BIA), and Bod Pod (air displacement) — on accuracy, cost ($45-179), radiation, and what each actually measures.',
+      'Compare the three common body composition tests — DEXA, InBody (BIA), and Bod Pod (air displacement) — on accuracy, cost ($60-179), radiation, and what each actually measures.',
     category: 'Comparison',
     readTime: '10 min',
     icon: '📊',

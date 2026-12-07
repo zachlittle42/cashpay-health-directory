@@ -154,7 +154,7 @@ export default function SouthernCaliforniaHub() {
                 <p className="text-sm text-gray-600 mb-3">
                   Gold standard body fat, muscle, and bone density measurement. BodySpec ($59.95 a scan) and DexaFit ($120-180) across all regions.
                 </p>
-                <div className="text-sm text-green-600 font-medium">From $40/scan</div>
+                <div className="text-sm text-green-600 font-medium">From $59.95/scan</div>
               </div>
 
               <div className="bg-white rounded-lg p-6 border border-gray-200">
@@ -233,9 +233,9 @@ export default function SouthernCaliforniaHub() {
                       <div className="font-semibold text-gray-900">BodySpec</div>
                       <div className="text-sm text-gray-500">All SoCal regions</div>
                     </div>
-                    <div className="text-green-600 font-bold">$40-50</div>
+                    <div className="text-green-600 font-bold">$59.95</div>
                   </div>
-                  <p className="text-sm text-gray-600 mt-2">Mobile units visit gyms weekly. Package deals bring cost to $40/scan.</p>
+                  <p className="text-sm text-gray-600 mt-2">Mobile units visit gyms weekly. Memberships from $39.95 a month.</p>
                 </div>
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
                   <div className="flex justify-between items-start">

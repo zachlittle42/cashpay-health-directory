@@ -312,11 +312,11 @@ export default function DexaScanCostPhoenix() {
           <div className="prose prose-lg max-w-none">
             <p>
               Phoenix is a relative bargain for body-composition DEXA. National per-scan pricing runs
-              roughly <strong>$40-$180</strong>, and the Valley sits in the friendly middle: a flat
+              roughly <strong>$60-$180</strong>, and the Valley sits in the friendly middle: a flat
               $99 is the going rate at independent studios here, versus $99-$179 at fixed studios in
               New York and the same general band in Los Angeles. Lower commercial rents across
               Scottsdale and the East Valley keep studio prices below what Manhattan charges, where
-              the top of the range reaches $255.
+              the top of the range reaches $270.
             </p>
             <p>
               The practical takeaway: a Phoenix resident can get a sub-$100 physician-reviewed scan

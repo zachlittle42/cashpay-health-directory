@@ -7,6 +7,14 @@
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
 
+### 2026-12-06 Guides and hub pages quote BodySpec at its real price
+
+- **What was wrong.** About 30 pages restated BodySpec's price by hand as "$39", "$39.95", "$45" or "$45-50" a scan: 19 city DEXA guides, the BodySpec cost guide (title "From $40"), the cheapest-scan guide, four comparison guides, the guides index, the DEXA hub's chain grid, the two regional pages and the Bay Area / SoCal regional data. $39.95 is the monthly membership, not a scan price.
+- **What they say now.** $59.95 for a single scan in most cities, $114.95 for two, memberships from $39.95 a month; New York is $109.95 (membership from $89.95 a month). All read on BodySpec's own city pages on 2026-12-06. Ranges, "cheapest" claims and spread ratios in each guide were recomputed from the new floor. In New York the cheapest single scan cited is now NYC Dexa Scans at $99.
+- **Cities that had changed status.** BodySpec is now open in Miami (store at 2319 N Miami Ave), Dallas (store at 6310 Lemmon Ave plus stops across DFW) and the DC area (store in Bethesda, MD): those three guides said "not launched" or "waitlist" and were rewritten. Nashville, Raleigh/Durham, Atlanta, Phoenix and Las Vegas are still waitlists; guides for those cities no longer quote a local BodySpec price.
+- **Fitnescity in guides.** New York ($270), Miami ($275; 4-pack $250 a scan) and DC ($230 at the Arlington, VA site) now match the prices read on 2026-12-06. Fitnescity figures for other cities are still the June ones.
+- **Follow-ups.** The directory has no BodySpec listing for Miami or Dallas yet (the guides name them; the map does not). The BodySpec vs DexaFit guide still carries January 2025 DexaFit prices and a "(2025)" title. Guides restate prices by hand, so a chain price change means a grep through `src/app/guides`, `src/lib/*-clinics-data.ts` and the hub pages (noted in `CLAUDE.md`).
+
 ### 2026-12-06 A chain's price is looked up per city
 
 - **The problem.** A chain keeps one clinic id across its cities (that is the id contract in `scripts/ingest/README.md`), and price rows are keyed by that id. So every city listing of a chain showed the same rows, and the headline took the cheapest. BodySpec New York showed the national $59.95 (New York is $109.95; its membership is $89.95 a month, not $39.95). Fitnescity showed its Arlington price in New York and Miami. BodySpec Nashville showed a verified price although Nashville is still a waitlist page.
@@ -22,7 +30,7 @@
 - **What moved.** BodySpec shows $59.95 with "Membership from $39.95/month" under it (checked against bodyspec.com/pricing-packages on 2026-12-06; the crossed-out $139 there is BodySpec's figure for the average DEXA price, not its own). The typical DEXA price changed in 14 cities (Los Angeles $39.95 to $59.95; the national range now starts at $59.95). The national Botox median went from $11.99 over 27 clinics to $12 over 18, because members-only rates no longer count. BodySpec's 20 directory records were corrected to match.
 - **Verified, as a vocabulary.** Every clinic card, on the map and on the four city templates, now says whether its price and its location are verified: "Price verified" (read on the clinic's site, with the month), "Price not verified" (the directory's estimate), "Location verified" (the street address matched US Census address data, so it has a pin) and "Location not verified" (no street address, or no match; listed under its city, off the map). The marks live in `src/components/Verified.tsx` and `src/components/LocationCheck.tsx`; `/find#verified` defines them for readers and links to `/for-clinics`.
 - **Where things stand.** Of 1,119 listings, 135 have a verified price (48 of 97 DEXA, 52 of 235 med spa, 22 of 386 weight loss, 13 of 401 hormone) and 889 a verified location. 173 addresses did not match the geocoder and 57 listings have no street address (17 of them mobile DEXA units).
-- **Not done here.** The DEXA cost guides still describe BodySpec as "from $39.95"; they are being corrected separately.
+- **Guides.** The DEXA cost guides that described BodySpec as "from $39.95" were corrected the same day (entry above).
 
 ### 2026-12-06 Clinic map at `/find`
 

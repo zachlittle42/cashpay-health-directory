@@ -10,7 +10,7 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Washington, DC: 2026 Price Guide' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-washington-dc' },
-  description: 'What a body-composition DEXA scan costs in Washington, DC in 2026 — $150-$255, the physician-order rule, real DC clinics, and how to save.',
+  description: 'What a body-composition DEXA scan costs in Washington, DC in 2026 — $59.95-$230, the physician-order rule, real DC clinics, and how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -21,7 +21,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Washington, DC?',
     answer:
-      'A single body-composition DEXA scan in Washington, DC runs roughly $150 to $255. Composition ID in Shaw is the lowest fixed-studio price at $150, GWU’s university exercise lab charges $200, and the Fitnescity marketplace ranges $180-$255 depending on the partner facility. BodySpec’s $39.95 mobile vans are not live in DC yet — the company is taking a waitlist. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in the Washington, DC area runs roughly $59.95 to $230. BodySpec, which now has a store in Bethesda, MD, charges $59.95 for a single scan ($39.95 a month on a membership). Inside the District, Composition ID in Shaw is the lowest fixed-studio price at $150, GWU’s university exercise lab charges $200, and the Fitnescity marketplace charges $230 at its Arlington, VA partner site (other sites vary). These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Do I need a doctor’s order for a DEXA scan in DC?',
@@ -31,7 +31,7 @@ const FAQ_ITEMS = [
   {
     question: 'Where is the cheapest body-composition DEXA scan in DC?',
     answer:
-      'Among fixed DC studios, Composition ID in Shaw is the lowest at $150 for a single scan, with discounts on multi-scan bundles. GWU’s lab is $200 (with military, first-responder, and student discounts). The lowest theoretical price — BodySpec’s $39.95 mobile van — is not yet available in DC; they are running a waitlist. Cheapest is not always best; also weigh location, equipment, and whether you want bundled testing. Verify current pricing with each provider before booking.',
+      'The lowest price listed here is BodySpec at $59.95 for a single scan, at its Bethesda, MD store (as of December 2026). Among studios inside the District, Composition ID in Shaw is the lowest at $150 for a single scan, with discounts on multi-scan bundles. GWU’s lab is $200 (with military, first-responder, and student discounts). Cheapest is not always best; also weigh location, equipment, and whether you want bundled testing. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Is a body-composition DEXA scan covered by insurance in DC?',
@@ -68,20 +68,20 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 // advertised estimates to confirm with the provider.
 const DC_CLINICS = [
   {
+    name: 'BodySpec',
+    neighborhood: 'Bethesda, MD — 7768 Woodmont Ave, Suite 202',
+    price: '$59.95/scan',
+    addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
+    note: 'A national DEXA chain (under-15-minute scans). As of December 2026 it is open in the DC area with a store in Bethesda, MD, and has the lowest single-scan price listed here.',
+    website: 'https://www.bodyspec.com/dexa-scan-washington-dc',
+  },
+  {
     name: 'Composition ID',
     neighborhood: 'Shaw — 760 N St NW',
     price: '$150/scan',
     addOns: 'Bundle discounts; RMR, VO2 max, nutrition coaching; DMV "Scan Van"',
     note: 'Dedicated body-composition studio in Shaw, billed as DC’s first exercise and sports-performance testing lab. Pairs DEXA with RMR, VO2 max, and nutrition coaching, and also runs a mobile "Scan Van" across the DMV.',
     website: 'https://www.compositionid.com/locations/washington-dc/services/dexa-scan/',
-  },
-  {
-    name: 'Fitnescity',
-    neighborhood: 'Multiple DC-area partner facilities',
-    price: '$180-255/scan',
-    addOns: 'Coordinates the required physician order; RMR, VO2 max, Bod Pod',
-    note: 'A booking marketplace that places cash-pay DEXA scans at fixed partner facilities (hospitals, diagnostic and academic centers) — never mobile units — and coordinates the physician order DC requires, then delivers results via dashboard plus a follow-up call.',
-    website: 'https://www.fitnescity.com/dexa-scan-in-washington-dc',
   },
   {
     name: 'GWU Metabolism & Exercise Testing Lab',
@@ -92,12 +92,12 @@ const DC_CLINICS = [
     website: 'https://bodycomposition.gwu.edu/tests-services',
   },
   {
-    name: 'BodySpec',
-    neighborhood: 'Mobile vans + pop-ups (waitlist / pre-launch in DC)',
-    price: 'From $39.95/scan',
-    addOns: 'DEXA + RMR; no added fees',
-    note: 'A national mobile-DEXA chain (under-15-minute scans) that is the cheapest option nationally but is not yet live in DC — it is expanding into the metro via a waitlist. Listed here for price context; not currently bookable in DC.',
-    website: 'https://www.bodyspec.com/dexa-scan-washington-dc',
+    name: 'Fitnescity',
+    neighborhood: 'Multiple DC-area partner facilities',
+    price: '$230/scan',
+    addOns: 'Arlington, VA partner site; 4-pack $205/scan; DEXA + RMR $415; coordinates the required physician order',
+    note: 'A booking marketplace that places cash-pay DEXA scans at fixed partner facilities (hospitals, diagnostic and academic centers) — never mobile units — and coordinates the physician order DC requires, then delivers results via dashboard plus a follow-up call.',
+    website: 'https://www.fitnescity.com/dexa-scan-in-washington-dc',
   },
 ];
 
@@ -119,13 +119,13 @@ export default function DexaScanCostWashingtonDc() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-06',
     citation: [
       { '@type': 'CreativeWork', name: 'Composition ID — DEXA Scan Washington DC pricing', url: 'https://www.compositionid.com/locations/washington-dc/services/dexa-scan/' },
       { '@type': 'CreativeWork', name: 'Composition ID — Top DEXA Scan Providers in the Washington DC Area', url: 'https://www.compositionid.com/blog/dexa/blog-dexa-top-dexa-scan-providers-washington-dc/' },
       { '@type': 'CreativeWork', name: 'GWU Metabolism & Exercise Testing Laboratory — Tests & Services', url: 'https://bodycomposition.gwu.edu/tests-services' },
       { '@type': 'CreativeWork', name: 'Fitnescity — DEXA Body Composition Scan in Washington, DC', url: 'https://www.fitnescity.com/dexa-scan-in-washington-dc' },
-      { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Washington DC (pricing & waitlist)', url: 'https://www.bodyspec.com/dexa-scan-washington-dc' },
+      { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Washington DC (pricing)', url: 'https://www.bodyspec.com/dexa-scan-washington-dc' },
       { '@type': 'CreativeWork', name: 'UCSF Radiology — Why DXA/DEXA beats BMI', url: 'https://radiology.ucsf.edu/blog/dxadexa-beats-bmi-using-x-ray-exam-measure-body-composition-fat-loss' },
       { '@type': 'CreativeWork', name: 'Medicare — Bone mass measurements coverage', url: 'https://www.medicare.gov/coverage/bone-mass-measurements' },
     ],
@@ -167,18 +167,18 @@ export default function DexaScanCostWashingtonDc() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Washington, DC costs roughly{' '}
-              <strong>$150 to $255</strong>. The lowest fixed-studio price is{' '}
-              <strong>Composition ID</strong> at $150 in Shaw; <strong>GWU&apos;s</strong>{' '}
-              university lab is $200; the <strong>Fitnescity</strong> marketplace runs
-              $180-$255. BodySpec&apos;s $39.95 mobile vans are not live in DC yet
-              (waitlist only), so DC&apos;s real floor is higher than van markets.
+              <strong>$59.95 to $230</strong>. <strong>BodySpec</strong> charges $59.95 for a
+              single scan at its Bethesda, MD store. Inside the District the lowest fixed-studio
+              price is <strong>Composition ID</strong> at $150 in Shaw; <strong>GWU&apos;s</strong>{' '}
+              university lab is $200; the <strong>Fitnescity</strong> marketplace is
+              $230 at its Arlington, VA partner site.
               These are advertised estimates to confirm with the provider. This is
               information, not medical advice.
             </p>
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -211,7 +211,7 @@ export default function DexaScanCostWashingtonDc() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. Confirm current
+          Prices are advertised rates checked in June 2026 (BodySpec and Fitnescity re-checked December 2026) and change frequently. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/washington-dc/washington" className="text-blue-600 hover:underline">
@@ -251,22 +251,21 @@ export default function DexaScanCostWashingtonDc() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              The DC range — roughly $150 to $255 for a body-composition scan — is narrower at the
-              bottom than markets like NYC or LA, for one big reason: the cheap mobile-van option
-              isn&apos;t live here yet. A few concrete factors set the spread:
+              The DC range — roughly $59.95 to $230 for a body-composition scan — is wide, and
+              most of the gap sits between one low-cost chain store in Bethesda and the studios
+              inside the District. A few concrete factors set the spread:
             </p>
             <ul>
               <li>
-                <strong>No budget van floor (yet).</strong> BodySpec, which anchors the under-$50
-                tier in other cities, is still pre-launch in DC and running a waitlist. Until it
-                arrives, DC&apos;s realistic floor is Composition ID at $150 — not the $40 you see
-                advertised nationally.
+                <strong>One low-cost chain, just outside the District.</strong> BodySpec, which
+                charges $59.95 a scan in most of its cities, now has a store in Bethesda, MD.
+                Inside the District the realistic floor is still Composition ID at $150.
               </li>
               <li>
                 <strong>Dedicated studio vs marketplace vs university lab.</strong> Composition ID
                 runs its own Shaw studio at $150. GWU&apos;s research lab charges $200 for
                 research-grade hardware. Fitnescity is a marketplace that routes you to a partner
-                facility, so its $180-$255 reflects the host site, not a single price.
+                facility, so its price ($230 at the Arlington, VA site) reflects the host site and can differ at others.
               </li>
               <li>
                 <strong>Bundled testing.</strong> Composition ID, GWU, and Fitnescity all add VO2
@@ -287,8 +286,7 @@ export default function DexaScanCostWashingtonDc() {
       <section className="mx-auto max-w-4xl px-4 py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in DC</h2>
         <p className="text-gray-600 mb-6">
-          Four real DC-area DEXA providers, from the lowest currently-bookable price to the
-          national budget option that is still pre-launch here. Each listing was verified against
+          Four real DC-area DEXA providers, lowest price first. Each listing was verified against
           the clinic&apos;s own site in June 2026.
         </p>
 
@@ -322,17 +320,17 @@ export default function DexaScanCostWashingtonDc() {
             <p>
               DC body-composition DEXA pricing sits in the upper-middle of the national picture, but
               for a different reason than New York. National body-comp scans run roughly{' '}
-              <strong>$40-$255</strong>: van services like BodySpec anchor the bottom ($40-$50) and
-              full studios run $99-$255. In DC, the bottom of that range is simply missing for now —
-              BodySpec hasn&apos;t launched — so the entry point is Composition ID&apos;s $150 rather
-              than a sub-$100 walk-in.
+              <strong>$60-$275</strong>: BodySpec anchors the bottom ($59.95 for a single scan in
+              most cities) and full studios run $99-$275. In the DC area that bottom exists only at
+              BodySpec&apos;s Bethesda, MD store; inside the District the entry point is
+              Composition ID&apos;s $150 rather than a sub-$100 walk-in.
             </p>
             <p>
               The practical takeaway: a DC resident can still get a high-quality scan in the
               $150-$200 zone, and the university-lab option (GWU) is a genuinely DC-specific
-              advantage you won&apos;t find in most cities. But if you want the rock-bottom van
-              price, you may need to join BodySpec&apos;s waitlist or cross into Virginia, where
-              lower-cost options exist.
+              advantage you won&apos;t find in most cities. But if you want the lowest
+              price, plan on a trip to BodySpec&apos;s store in Bethesda, MD, or look across the
+              river in Virginia, where lower-cost options exist.
             </p>
           </div>
         </div>
@@ -379,11 +377,11 @@ export default function DexaScanCostWashingtonDc() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>Composition ID</strong> at $150 in Shaw — lowest currently-bookable DC studio, with bundle discounts for repeat tracking</span>
+                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) — its DC-area store is in Bethesda, MD</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> from $39.95 if you can wait — join the DC waitlist for the cheapest option once it launches</span>
+                  <span><strong>Composition ID</strong> at $150 in Shaw — the lowest studio price inside the District, with bundle discounts for repeat tracking</span>
                 </li>
               </ul>
             </div>
@@ -506,7 +504,7 @@ export default function DexaScanCostWashingtonDc() {
             <li>• <a href="https://www.compositionid.com/blog/dexa/blog-dexa-top-dexa-scan-providers-washington-dc/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Composition ID — Top DEXA Providers in the DC Area</a></li>
             <li>• <a href="https://bodycomposition.gwu.edu/tests-services" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">GWU Metabolism & Exercise Testing Lab — Tests & Services</a></li>
             <li>• <a href="https://www.fitnescity.com/dexa-scan-in-washington-dc" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Fitnescity — DEXA Body Composition Scan in Washington, DC</a></li>
-            <li>• <a href="https://www.bodyspec.com/dexa-scan-washington-dc" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">BodySpec — DEXA Scan Washington DC (pricing & waitlist)</a></li>
+            <li>• <a href="https://www.bodyspec.com/dexa-scan-washington-dc" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">BodySpec — DEXA Scan Washington DC (pricing)</a></li>
             <li>• <a href="https://radiology.ucsf.edu/blog/dxadexa-beats-bmi-using-x-ray-exam-measure-body-composition-fat-loss" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">UCSF Radiology — Why DXA/DEXA beats BMI</a></li>
             <li>• <a href="https://www.medicare.gov/coverage/bone-mass-measurements" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Medicare — Bone mass measurements coverage</a></li>
           </ul>

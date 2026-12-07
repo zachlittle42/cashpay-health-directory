@@ -41,7 +41,7 @@ const FAQ_ITEMS = [
   {
     question: 'How does DexaFit compare to BodySpec on price?',
     answer:
-      'For a standalone DEXA body-composition scan, BodySpec is generally cheaper — its mobile-van scans advertise around $40-$60 — while DexaFit DEXA scans run roughly $119-$199. DexaFit costs more partly because it is a fixed studio that also offers VO2 max, RMR, and bundle packages under one roof, whereas BodySpec focuses on low-cost DEXA. If you only want a DEXA scan, BodySpec is usually the budget pick; if you want metabolic and cardio testing bundled, DexaFit packages them. Verify current pricing with each provider.',
+      'For a standalone DEXA body-composition scan, BodySpec is generally cheaper — it charges $59.95 for a single scan in most cities — while DexaFit DEXA scans run roughly $119-$199. DexaFit costs more partly because it is a fixed studio that also offers VO2 max, RMR, and bundle packages under one roof, whereas BodySpec focuses on low-cost DEXA. If you only want a DEXA scan, BodySpec is usually the budget pick; if you want metabolic and cardio testing bundled, DexaFit packages them. Verify current pricing with each provider.',
   },
   {
     question: 'Do DexaFit purchases or packages expire?',

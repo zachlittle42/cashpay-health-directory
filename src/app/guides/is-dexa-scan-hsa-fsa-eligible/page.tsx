@@ -35,7 +35,7 @@ const FAQ_ITEMS = [
   },
   {
     question: 'How much does a DEXA scan cost if I pay with HSA/FSA?',
-    answer: 'Cash-pay body-composition DEXA scans commonly run about $40-$200 per scan in 2026 depending on the provider; mobile services such as BodySpec advertise scans starting around $40-$60, while studio chains and clinic body-comp scans often fall in the $75-$200 range. Bone-density DEXA at a medical facility is usually higher, roughly $150-$400. These are estimates that vary by location and package — confirm current pricing with the provider, then use HSA/FSA funds the same way you would for any qualified expense.',
+    answer: 'Cash-pay body-composition DEXA scans commonly run about $60-$200 per scan in 2026 depending on the provider; mobile services such as BodySpec charge about $60 for a single scan, while studio chains and clinic body-comp scans often fall in the $75-$200 range. Bone-density DEXA at a medical facility is usually higher, roughly $150-$400. These are estimates that vary by location and package — confirm current pricing with the provider, then use HSA/FSA funds the same way you would for any qualified expense.',
   },
   {
     question: 'How do I actually pay for a DEXA scan with my HSA or FSA?',

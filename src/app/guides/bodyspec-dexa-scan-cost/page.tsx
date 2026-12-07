@@ -8,9 +8,9 @@ import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import { buildFAQSchema } from '@/lib/jsonLd';
 
 export const metadata: Metadata = {
-  title: { absolute: 'BodySpec DEXA Scan Cost (2026): From $40, Plans $39.95' },
+  title: { absolute: 'BodySpec DEXA Scan Cost (2026): $59.95, Plans From $39.95/mo' },
   alternates: { canonical: 'https://vitalityscout.com/guides/bodyspec-dexa-scan-cost' },
-  description: 'BodySpec DEXA scan cost in 2026: one-time scans from about $40 ($59.95 baseline), memberships at $39.95/mo or $49.95/qtr, vs $150-$300 at a hospital.',
+  description: 'BodySpec DEXA scan cost in 2026: $59.95 for a single scan in most cities ($109.95 in New York), memberships at $39.95/mo or $49.95/qtr, vs $150-$300 at a hospital.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -21,12 +21,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a BodySpec DEXA scan cost?',
     answer:
-      'A one-time BodySpec DEXA body-composition appointment starts around $40, with single scans typically in the $40-$60 range depending on city; BodySpec’s pricing page lists a one-time baseline scan at $59.95. Memberships lower the per-scan price: a monthly plan is $39.95/month for one credit and a quarterly plan is $49.95/quarter for one credit, with two-credit tiers at $64.95/month and $79.95/quarter. Credits never expire and can be transferred to friends or family. These are advertised prices that change by location and over time; confirm current pricing on BodySpec’s own pricing page before booking.',
+      'A one-time BodySpec DEXA body-composition scan is $59.95 in most cities, and two scans bought together (a baseline and a follow-up) are $114.95. New York is the exception, at $109.95 for a single scan. Memberships lower the per-scan price: a monthly plan is $39.95/month for one credit and a quarterly plan is $49.95/quarter for one credit, with two-credit tiers at $69.95/month and $79.95/quarter. Credits never expire and can be transferred to friends or family. These are advertised prices that change by location and over time; confirm current pricing on BodySpec’s own pricing page before booking.',
   },
   {
     question: 'Is BodySpec cheaper than a hospital DEXA scan?',
     answer:
-      'Usually, yes. BodySpec’s one-time body-composition scans run about $40-$60, while hospital-based DEXA scans commonly run $150-$300 or more out of pocket, and some facilities add a $50-$100 radiologist reading fee. The trade-off is purpose: BodySpec scans are for body composition (fat, lean mass, visceral fat), whereas a hospital DEXA is typically ordered for bone-density diagnosis and may be billable to insurance. Compare the actual scan you need, and verify current pricing with each provider.',
+      'Usually, yes. A one-time BodySpec body-composition scan is $59.95 in most cities ($109.95 in New York), while hospital-based DEXA scans commonly run $150-$300 or more out of pocket, and some facilities add a $50-$100 radiologist reading fee. The trade-off is purpose: BodySpec scans are for body composition (fat, lean mass, visceral fat), whereas a hospital DEXA is typically ordered for bone-density diagnosis and may be billable to insurance. Compare the actual scan you need, and verify current pricing with each provider.',
   },
   {
     question: 'What is included in a BodySpec DEXA scan?',
@@ -36,7 +36,7 @@ const FAQ_ITEMS = [
   {
     question: 'How does the BodySpec mobile van work?',
     answer:
-      'BodySpec runs DEXA machines inside mobile vans that park at gyms, offices, and public locations, plus fixed pop-up sites, rather than operating only out of leased clinics. You book a time slot online, show up at the scheduled van or location, and complete a sub-15-minute scan. The mobile model is a big reason the entry price stays near $40 — there is no permanent storefront rent baked into every scan. Check BodySpec’s site for the nearest van or location to you.',
+      'BodySpec runs DEXA machines inside mobile vans that park at gyms, offices, and public locations, plus fixed pop-up sites, rather than operating only out of leased clinics. You book a time slot online, show up at the scheduled van or location, and complete a sub-15-minute scan. The mobile model is a big reason a single scan stays near $60 — there is no permanent storefront rent baked into every scan. Check BodySpec’s site for the nearest van or location to you.',
   },
   {
     question: 'How much radiation is in a BodySpec scan?',
@@ -62,15 +62,15 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
   );
 }
 
-// BodySpec pricing tiers — advertised rates checked June 2026 against
-// bodyspec.com/pricing-packages and BodySpec's own pricing blog posts. Prices
-// are estimates that change by location; confirm with the provider before booking.
+// BodySpec pricing tiers — the standard price list, read on BodySpec's own city
+// pages on 6 December 2026 (New York is priced higher; see the note under the
+// table). Prices change by location; confirm with the provider before booking.
 const BODYSPEC_PRICING = [
   {
     plan: 'Single scan (one-time)',
-    price: 'From ~$40',
-    perScan: 'Baseline scan $59.95',
-    note: 'Pay-as-you-go DEXA, no commitment. Appointments start near $40; the listed one-time baseline scan is $59.95. Best for a one-off baseline or an occasional check.',
+    price: '$59.95',
+    perScan: '$59.95/scan',
+    note: 'Pay-as-you-go DEXA, no commitment. Best for a one-off baseline or an occasional check. Two scans bought together (a baseline and a follow-up) are $114.95.',
   },
   {
     plan: 'Monthly membership — 1 credit',
@@ -80,8 +80,8 @@ const BODYSPEC_PRICING = [
   },
   {
     plan: 'Monthly membership — 2 credits',
-    price: '$64.95/mo',
-    perScan: '~$32.48/scan',
+    price: '$69.95/mo',
+    perScan: '~$34.98/scan',
     note: 'Two credits a month, the lowest per-scan rate — useful for couples or fast recomp tracking.',
   },
   {
@@ -104,9 +104,9 @@ const BODYSPEC_PRICING = [
 const COMPARISON_ROWS = [
   {
     option: 'BodySpec (mobile + pop-up DEXA)',
-    typical: '~$40-$60 single ($39.95/mo membership)',
+    typical: '$59.95 single ($39.95/mo membership)',
     measures: 'Body fat %, lean mass, bone density, visceral fat',
-    notes: 'Lowest national entry price; mobile-van model; same-day results consult.',
+    notes: 'Among the lowest entry prices nationally; mobile-van model; same-day results consult.',
   },
   {
     option: 'DexaFit (fixed franchise DEXA)',
@@ -151,8 +151,8 @@ export default function BodySpecDexaScanCost() {
     },
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
-    lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    lastReviewed: '2026-12-06',
+    dateModified: '2026-12-06',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — Pricing & Packages', url: 'https://www.bodyspec.com/pricing-packages' },
       { '@type': 'CreativeWork', name: 'BodySpec — What Is a DEXA Membership', url: 'https://www.bodyspec.com/blog/post/what_is_a_dexa_membership' },
@@ -193,16 +193,16 @@ export default function BodySpecDexaScanCost() {
 
           <p className="text-xl text-gray-600 mb-6">
             What a BodySpec scan actually costs in 2026, how the mobile-van model
-            keeps the price near $40, what is in the report, and how it compares.
+            keeps the price near $60, what is in the report, and how it compares.
           </p>
 
           {/* Direct-answer lead: a self-contained 40-80 word summary of the head
               query, restating facts detailed below — the extractable answer box. */}
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
-              A one-time BodySpec DEXA body-composition scan starts around <strong>$40</strong>, with
-              most single scans in the <strong>$40-$60</strong> range (a one-time baseline scan is
-              listed at <strong>$59.95</strong>). Memberships cut the per-scan price:
+              A one-time BodySpec DEXA body-composition scan costs <strong>$59.95</strong> in most
+              cities and <strong>$109.95</strong> in New York; two scans bought together are
+              <strong> $114.95</strong>. Memberships cut the per-scan price:
               <strong> $39.95/month</strong> or <strong>$49.95/quarter</strong> for one credit, and
               credits never expire. BodySpec runs DEXA inside mobile vans rather than leased clinics,
               which is why it undercuts the $150-$300 hospital scan. These are advertised estimates to
@@ -211,7 +211,7 @@ export default function BodySpecDexaScanCost() {
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -244,8 +244,13 @@ export default function BodySpecDexaScanCost() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Membership per-scan figures assume you use every credit. Advertised rates checked June 2026
-          and change by city and over time. Confirm current pricing on{' '}
+          Membership per-scan figures assume you use every credit. Rates were read on BodySpec&apos;s
+          city pages in December 2026 and change by city and over time. New York is priced
+          separately: $109.95 for a single scan, $214.95 for two, and memberships from $89.95/month
+          or $99.95/quarter. Where BodySpec has only a waitlist (Atlanta, Las Vegas, Nashville,
+          Phoenix and Raleigh/Durham as of December 2026), its page advertises &ldquo;starting at
+          $39.95 per scan&rdquo;, which matches the monthly-membership rate in its live cities, not
+          the single-scan price. Confirm current pricing on{' '}
           <a href="https://www.bodyspec.com/pricing-packages" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">
             BodySpec&apos;s pricing page
           </a>{' '}
@@ -267,7 +272,7 @@ export default function BodySpecDexaScanCost() {
               scan in roughly 6-10 minutes.
             </p>
             <p>
-              That structure is the reason the entry price sits near $40 instead of the $150-$300 a
+              That structure is the reason a single scan sits near $60 instead of the $150-$300 a
               hospital charges. There is no permanent storefront baked into the cost of each scan, and
               one machine can serve many neighborhoods in a week. BodySpec advertises coverage across
               roughly ten-plus US metros — including Los Angeles, San Francisco, San Diego, Austin,
@@ -365,8 +370,8 @@ export default function BodySpecDexaScanCost() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Single Scan vs Membership: The Math</h2>
         <div className="prose prose-lg max-w-none">
           <p>
-            If you are getting one baseline scan, the one-time single-scan price (from ~$40; a listed
-            baseline scan is $59.95) is the simplest choice — no commitment. The membership math only
+            If you are getting one baseline scan, the one-time single-scan price ($59.95 in most
+            cities) is the simplest choice — no commitment. The membership math only
             wins if you actually scan on a cadence:
           </p>
           <ul>
@@ -380,9 +385,9 @@ export default function BodySpecDexaScanCost() {
               tighter feedback. Because credits never expire, an unused month is not wasted.
             </li>
             <li>
-              <strong>Two-credit tiers ($64.95/month, $79.95/quarter)</strong> give the lowest
+              <strong>Two-credit tiers ($69.95/month, $79.95/quarter)</strong> give the lowest
               per-scan rate when you use both credits — the monthly two-credit plan works out to about
-              $32 a scan — and credits are transferable, so a couple can split one plan.
+              $35 a scan — and credits are transferable, so a couple can split one plan.
             </li>
           </ul>
           <p>
@@ -435,7 +440,7 @@ export default function BodySpecDexaScanCost() {
             <ul className="space-y-3 text-sm text-gray-700">
               <li className="flex items-start gap-2">
                 <span className="text-green-500 mt-1">✓</span>
-                <span>You want the lowest-priced accurate DEXA — single scans from ~$40, mobile vans citywide</span>
+                <span>You want a low-priced, accurate DEXA — single scans at $59.95 in most cities, mobile vans citywide</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-green-500 mt-1">✓</span>

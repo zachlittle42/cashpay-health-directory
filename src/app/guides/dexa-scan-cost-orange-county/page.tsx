@@ -10,7 +10,7 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Orange County: 2026 Price Guide' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-orange-county' },
-  description: 'What a DEXA body-composition scan costs in Orange County in 2026 — from ~$39 BodySpec mobile to $119-179 DexaFit Irvine. OC clinics and how to save.',
+  description: 'What a DEXA body-composition scan costs in Orange County in 2026 — from $59.95 BodySpec mobile to $119-179 DexaFit Irvine. OC clinics and how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -21,17 +21,17 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Orange County?',
     answer:
-      'A single body-composition DEXA scan in Orange County ranges from about $39 (BodySpec, which serves OC through mobile vans) up to roughly $119-$179 at DexaFit in Irvine, where the scan is bundled with metabolic testing. BodySpec packages bring the per-scan price down further for repeat tracking. These are advertised prices that change frequently; confirm current pricing directly with the clinic before booking.',
+      'A single body-composition DEXA scan in Orange County ranges from $59.95 (BodySpec, which serves OC through mobile vans) up to roughly $119-$179 at DexaFit in Irvine, where the scan is bundled with metabolic testing. A BodySpec membership ($39.95 a month for one scan a month) lowers the cost of repeat tracking. These are advertised prices that change frequently; confirm current pricing directly with the clinic before booking.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Orange County?',
     answer:
-      'BodySpec advertises the lowest entry price in Orange County, from about $39 per scan, and serves OC through mobile vans that visit Irvine, Newport Beach, Costa Mesa, Huntington Beach, and South OC stops. Its multi-scan packages lower the per-scan cost further. Cheapest is not always the best fit — also weigh location, whether you want add-on testing, and using the same machine each visit. Verify current pricing with the provider.',
+      'BodySpec has the lowest single-scan price in Orange County, $59.95, and serves OC through mobile vans that visit Irvine, Newport Beach, Costa Mesa, Huntington Beach, and South OC stops. Its membership is $39.95 a month for one scan a month. Cheapest is not always the best fit — also weigh location, whether you want add-on testing, and using the same machine each visit. Verify current pricing with the provider.',
   },
   {
     question: 'Is there a DEXA scan in Irvine?',
     answer:
-      'Yes. DexaFit operates an Orange County studio in Irvine (Sky Park Circle) offering DEXA body composition alongside VO2 max, RMR, and 3D body scanning, typically in the $119-$179 range for a scan. BodySpec mobile vans also make regular Irvine stops from about $39. Irvine is the densest part of the OC market for body-composition testing. Confirm current pricing and the Irvine schedule with each provider.',
+      'Yes. DexaFit operates an Orange County studio in Irvine (Sky Park Circle) offering DEXA body composition alongside VO2 max, RMR, and 3D body scanning, typically in the $119-$179 range for a scan. BodySpec mobile vans also make regular Irvine stops at $59.95 a scan. Irvine is the densest part of the OC market for body-composition testing. Confirm current pricing and the Irvine schedule with each provider.',
   },
   {
     question: 'Is a DEXA scan covered by insurance in California?',
@@ -64,23 +64,23 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 // Real, pre-verified Orange County DEXA clinics (source: src/data/dexa-clinics-
 // california.ts rows where citySlug === 'orange-county', lastVerified 2026-06-10;
-// BodySpec entry price ("as low as $39") and the DexaFit Irvine address
-// independently re-checked against each clinic's own site, June 2026). Prices are
+// the DexaFit Irvine address independently re-checked against the clinic's own
+// site, June 2026; BodySpec price re-checked on its own site, December 2026). Prices are
 // advertised estimates to confirm with the provider.
 const OC_CLINICS = [
   {
     name: 'BodySpec — Orange County',
     where: 'Mobile vans (Irvine, Newport Beach, Costa Mesa, Huntington Beach)',
-    price: 'From ~$39/scan',
-    addOns: 'DEXA only; multi-scan packages',
+    price: '$59.95/scan',
+    addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
     note: 'The most affordable DEXA in OC. BodySpec runs mobile vans that visit Irvine, Newport Beach, Costa Mesa, and Huntington Beach on a weekly rotating schedule — book where you live or work. Under-15-minute scan with segmental and visceral-fat analysis.',
     website: 'https://www.bodyspec.com/dexa-scan-orange-county',
   },
   {
     name: 'BodySpec — South OC',
     where: 'Mobile vans (Mission Viejo, Laguna Niguel, San Juan Capistrano)',
-    price: 'From ~$39/scan',
-    addOns: 'DEXA only; multi-scan packages',
+    price: '$59.95/scan',
+    addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
     note: 'Same BodySpec service covering the South County corridor, where fixed studios are sparse. Mobile units visit gyms in Mission Viejo, Laguna Niguel, and San Juan Capistrano on a rotating schedule — check the site for the current stop list.',
     website: 'https://www.bodyspec.com/dexa-scan-orange-county',
   },
@@ -112,7 +112,7 @@ export default function DexaScanCostOrangeCounty() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-06',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Orange County (pricing)', url: 'https://www.bodyspec.com/dexa-scan-orange-county' },
       { '@type': 'CreativeWork', name: 'DexaFit — Orange County (Irvine) location', url: 'https://www.dexafit.com/locations/california/orange-county' },
@@ -158,17 +158,17 @@ export default function DexaScanCostOrangeCounty() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Orange County costs roughly{' '}
-              <strong>$39 to $179</strong>. The cheapest option is BodySpec, from{' '}
-              <strong>~$39</strong> via mobile vans across the county; the priciest is
+              <strong>$59.95 to $179</strong>. The cheapest option is BodySpec, at{' '}
+              <strong>$59.95</strong> via mobile vans across the county; the priciest is
               DexaFit in Irvine at <strong>$119-$179</strong>, where the scan is bundled
-              with VO2 max and metabolic testing. BodySpec packages lower the per-scan
-              price for repeat tracking. These are advertised estimates to confirm with
+              with VO2 max and metabolic testing. A BodySpec membership ($39.95 a month)
+              lowers the cost of repeat tracking. These are advertised estimates to confirm with
               the provider. This is information, not medical advice.
             </p>
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -201,7 +201,7 @@ export default function DexaScanCostOrangeCounty() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. Confirm current
+          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/california/orange-county" className="text-blue-600 hover:underline">
@@ -217,13 +217,13 @@ export default function DexaScanCostOrangeCounty() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              The OC range is roughly a 4x spread — from a ~$40 mobile-van scan to a $179
+              The OC range is roughly a 3x spread — from a $59.95 mobile-van scan to a $179
               full-suite studio booking — and the gap comes down to a few concrete things:
             </p>
             <ul>
               <li>
                 <strong>Mobile vans vs a fixed studio.</strong> BodySpec runs mobile vans across
-                OC rather than leasing a studio in every city, which keeps the entry price near $40.
+                OC rather than leasing a studio in every city, which keeps the entry price at $59.95.
                 DexaFit&apos;s fixed Irvine studio carries Spectrum-corridor rent and staffing that
                 show up in a $119-$179 scan.
               </li>
@@ -241,7 +241,7 @@ export default function DexaScanCostOrangeCounty() {
               </li>
               <li>
                 <strong>Packages and repeat tracking.</strong> Per-scan cost drops with volume —
-                BodySpec&apos;s multi-scan packages bring the price toward ~$40 each. If you plan to
+                BodySpec&apos;s membership is $39.95 a month for one scan a month. If you plan to
                 track body recomposition over months, package math usually wins over single scans.
               </li>
             </ul>
@@ -294,13 +294,13 @@ export default function DexaScanCostOrangeCounty() {
             <p>
               Orange County DEXA pricing sits close to the national picture and a touch below the
               Los Angeles range — OC has fewer ultra-premium boutique labs than LA or NYC, so the
-              top of the range stops near <strong>$179</strong> rather than the $255+ you see in
-              Manhattan. National body-composition DEXA prices run roughly <strong>$40-$179</strong>:
-              BodySpec sits at the bottom nationwide (from ~$39) and DexaFit studios at $119-$179,
+              top of the range stops near <strong>$179</strong> rather than the $270 you see in
+              Manhattan. National body-composition DEXA prices run roughly <strong>$60-$179</strong>:
+              BodySpec sits at the bottom nationwide ($59.95 for a single scan in most cities) and DexaFit studios at $119-$179,
               and OC tracks both of those chains directly.
             </p>
             <p>
-              The practical takeaway: an Orange County resident can get a sub-$50 scan almost
+              The practical takeaway: an Orange County resident can get a $59.95 scan almost
               anywhere in the county thanks to BodySpec&apos;s mobile route, while the fully-bundled
               Irvine metabolic workup costs about what it would in any major metro. Compared with
               neighboring{' '}
@@ -308,8 +308,7 @@ export default function DexaScanCostOrangeCounty() {
                 Los Angeles
               </Link>
               , OC has a tighter spread — no hospital-imaging $400 outliers in the consumer
-              body-composition lane, and no $39 floor that LA&apos;s denser van network occasionally
-              undercuts.
+              body-composition lane, and the same $59.95 BodySpec floor.
             </p>
           </div>
         </div>
@@ -355,11 +354,11 @@ export default function DexaScanCostOrangeCounty() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> from ~$39 — mobile vans countywide, quick and no-frills</span>
+                  <span><strong>BodySpec</strong> at $59.95 a scan — mobile vans countywide, quick and no-frills</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec multi-scan packages</strong> toward ~$40/scan for repeat body-recomp tracking</span>
+                  <span><strong>BodySpec membership</strong> at $39.95 a month for repeat body-recomp tracking</span>
                 </li>
               </ul>
             </div>
