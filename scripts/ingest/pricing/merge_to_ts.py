@@ -12,6 +12,10 @@ the same batch yields a byte-identical file — clean reviewable diffs. The file
 carries a header comment (batch id, asOf, row count) and is marked
 "generated — do not hand-edit".
 
+Before writing, every row passes through normalize(): a recurring plan filed as
+the price of one scan becomes a membership, and a members-only rate becomes
+priceType "member". See the comment above normalize().
+
 Usage:
   python3 scripts/ingest/pricing/merge_to_ts.py <extractions.json> \
       [--out src/data/pricing/dexa-pricing.ts] \
@@ -21,6 +25,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import date
 
@@ -83,6 +88,45 @@ def render_row(row):
     return "\n".join(lines)
 
 
+# --- What counts as the price of one visit ----------------------------------
+# The site's headline price is what anyone pays for one visit. Two kinds of
+# extracted row are something else. They are refiled here, at the last step
+# before the store is written, so regenerating from a reviewed batch always
+# applies the rule:
+#   1. A recurring plan filed as a scan ("1 scan / month, paid monthly $39.95")
+#      is a membership. Filed as a dexa-scan price it became the clinic's
+#      headline, below what one scan bought on its own costs.
+#   2. A rate that only paying members get ("Botox, member price, $9/unit") is
+#      priceType "member": shown with that label, never as the headline and
+#      never in a typical-price figure.
+RECURRING_UNITS = ("month", "quarter", "year")
+PERIOD_WORDING = (
+    ("month", re.compile(r"/\s*mo(nth)?\b|paid monthly|per month", re.I)),
+    ("quarter", re.compile(r"/\s*(qtr|quarter)\b|paid quarterly|per quarter", re.I)),
+    ("year", re.compile(r"/\s*(yr|year)\b|paid (annually|yearly)|per year", re.I)),
+)
+# "member price", "VIP membership price", "member rate", "member add-on" and the
+# like in the service label. Not "Non Member ...", which is the regular price.
+MEMBER_RATE = re.compile(
+    r"(?<!non )(?<!non-)\bmember(ship)?\b[^)]*\b(price|pricing|rate|preferred|add-on|perk|per unit)\b",
+    re.I,
+)
+
+
+def normalize(row):
+    key, kind, unit = row.get("serviceKey"), row.get("priceType"), row.get("unit")
+    if key == "dexa-scan" and kind == "standard":
+        text = "%s %s" % (row.get("display", ""), (row.get("citation") or {}).get("quote", ""))
+        period = unit if unit in RECURRING_UNITS else next(
+            (name for name, wording in PERIOD_WORDING if wording.search(text)), None)
+        if period:
+            return {**row, "serviceKey": "membership", "unit": period}
+    if (kind in ("standard", "per-unit") and key != "membership" and unit not in RECURRING_UNITS
+            and MEMBER_RATE.search(row.get("serviceLabel") or "")):
+        return {**row, "priceType": "member"}
+    return row
+
+
 def sort_key(row):
     low = row.get("low")
     low_num = float(low) if isinstance(low, (int, float)) else float("inf")
@@ -107,7 +151,7 @@ def main():
     batch_id = args.batch_id or os.path.basename(os.path.dirname(os.path.abspath(args.extractions)))
     as_of = max((r.get("asOf", "") for r in rows), default="") or date.today().isoformat()
 
-    rows_sorted = sorted(rows, key=sort_key)
+    rows_sorted = sorted((normalize(r) for r in rows), key=sort_key)
 
     out_path = args.out if os.path.isabs(args.out) else os.path.join(REPO_ROOT, args.out)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)

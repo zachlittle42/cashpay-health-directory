@@ -9,7 +9,8 @@
 // intro/floor/range/package promotional rows never show as a headline. A clinic
 // with no verified steady price in the curated set renders nothing — the card
 // falls back to its estimate. See wiki/centurion/gtm/vitalityscout-pricing-pipeline.md §2.
-import { getMedspaClinicBadgeRows, formatAsOfMonth } from '@/lib/pricing';
+import { PriceVerified } from './Verified';
+import { getMedspaClinicBadgeRows, getMedspaMemberRows, formatAsOfMonth } from '@/lib/pricing';
 
 export default function MedspaPriceBadge({ clinicId }: { clinicId: string }) {
   const rows = getMedspaClinicBadgeRows(clinicId);
@@ -18,6 +19,7 @@ export default function MedspaPriceBadge({ clinicId }: { clinicId: string }) {
   if (rows.length === 0) return null;
 
   const [headline, ...rest] = rows;
+  const members = getMedspaMemberRows(clinicId);
 
   return (
     <div>
@@ -25,12 +27,15 @@ export default function MedspaPriceBadge({ clinicId }: { clinicId: string }) {
         {headline.price.display}
         <span className="ml-1 text-xs font-medium text-gray-500">{headline.label}</span>
       </div>
-      <div className="text-xs font-medium text-green-700 mb-2">
-        verified from clinic site &middot; {formatAsOfMonth(headline.price.asOf)}
-      </div>
+      <PriceVerified month={formatAsOfMonth(headline.price.asOf)} className="mb-2" />
       {rest.map((r) => (
         <div key={`${r.label}-${r.price.display}`} className="text-xs text-gray-500 mb-1">
           {r.price.display} <span className="text-gray-400">&middot; {r.label}</span>
+        </div>
+      ))}
+      {members.map((r) => (
+        <div key={`member-${r.label}`} className="text-xs text-gray-500 mb-1">
+          {r.from && 'from '}{r.price.display} <span className="text-gray-400">&middot; {r.label}, member price</span>
         </div>
       ))}
     </div>

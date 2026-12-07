@@ -8,6 +8,8 @@ import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import PriceBadge from '@/components/PriceBadge';
 import PriceAggregate from '@/components/PriceAggregate';
 import PriceEstimateDisclaimer from '@/components/PriceEstimateDisclaimer';
+import LocationCheck from '@/components/LocationCheck';
+import { PriceNotVerified } from '@/components/Verified';
 import { getDexaClinicsByCity, getDexaCitiesWithClinics } from '@/data/dexa-clinics-index';
 import { getCityPricingStats, getStandardDexaPrice, getStandardDexaAsOf } from '@/lib/pricing';
 import { DEXA_STATES } from '@/lib/dexa-clinic-types';
@@ -196,7 +198,10 @@ export default async function CityDexa({ params }: Props) {
                     )}
                   </div>
 
-                  {clinic.address && <p className="text-sm text-gray-500 mb-2">{clinic.address}</p>}
+                  <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-gray-500">
+                    {clinic.address && <span>{clinic.address}</span>}
+                    <LocationCheck address={clinic.address} className="text-xs" />
+                  </p>
                   <p className="text-gray-600 mb-4">{clinic.description}</p>
 
                   <div className="flex flex-wrap gap-2 mb-4">
@@ -222,7 +227,7 @@ export default async function CityDexa({ params }: Props) {
                   ) : (
                     <>
                       <div className="text-2xl font-bold text-blue-600 mb-1">{clinic.priceRange}</div>
-                      <div className="text-xs text-gray-400 mb-2">estimate — verify with provider</div>
+                      <PriceNotVerified estimate={clinic.priceRange} className="mb-2" />
                     </>
                   )}
                   {clinic.membership && (

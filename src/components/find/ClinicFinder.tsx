@@ -7,6 +7,7 @@ import { ChevronDown, ExternalLink, LocateFixed, MapPin, Star } from 'lucide-rea
 import { SERVICES, type City, type FinderData, type Listing, type ServiceKey } from '@/lib/find/types';
 import { QuoteTopic, useQuote } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
+import { NotVerified, Verified } from '@/components/Verified';
 import type { Box, MapView } from './ClinicMap';
 
 // The map library only runs in a browser, and only this page needs it.
@@ -27,6 +28,7 @@ const chip = (on: boolean) => CHIP + (on ? 'border-blue-600 bg-blue-600 text-whi
 const SELECT = 'h-9 appearance-none rounded-full border border-gray-300 bg-white pr-8 text-[13px] font-semibold text-gray-900 hover:border-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300';
 
 const money = (amount: number) => '$' + (Number.isInteger(amount) ? amount : amount.toFixed(2));
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const inBox = (box: Box, point?: [number, number]) =>
   Boolean(point && point[0] >= box.south && point[0] <= box.north && point[1] >= box.west && point[1] <= box.east);
 
@@ -77,15 +79,17 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
             ) : (
               <>
                 <span className="block text-sm font-semibold leading-6 text-gray-700">Quote</span>
-                <span className="block text-xs text-gray-500">no verified price</span>
+                <span className="block text-xs text-gray-500">price not verified</span>
               </>
             )}
           </span>
         </span>
         <span className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-gray-600">
           {l.price
-            ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">Verified {l.price.asOf}</span>
+            ? <Verified className="rounded-full bg-emerald-50 px-2 py-0.5">Price verified {l.price.asOf}</Verified>
             : estimate && <span className="rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-600">Est. {estimate}</span>}
+          {/* A pin on the map is a verified location; the rest are listed under their city only. */}
+          {l.pin ? <Verified>Location verified</Verified> : <NotVerified>Location not verified</NotVerified>}
           {l.price?.note && <span>{l.price.note}</span>}
           {l.rating !== undefined && (
             <span className="inline-flex items-center gap-1">
@@ -95,7 +99,6 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
           )}
           {away !== undefined && <span>{away < 10 ? away.toFixed(1) : Math.round(away)} mi away</span>}
           {l.tags.map((tag) => <span key={tag}>{tag}</span>)}
-          {!l.pin && <span>Not on the map yet</span>}
         </span>
       </button>
 
@@ -121,6 +124,12 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
             <p className="mt-2 text-xs text-gray-500">
               {rows.length > 0 ? 'These are the prices we could verify. ' : 'We have not verified a price here yet. '}
               The directory&rsquo;s estimate: {l.estimate}.{enabled && ' Request a quote and we follow up by email.'}
+            </p>
+          )}
+          {!l.pin && (
+            <p className="mt-1 text-xs text-gray-500">
+              {l.address ? 'This address did not match a mapped street address' : 'We have no street address for this clinic'}
+              , so it is not on the map. Confirm where to go with the clinic.
             </p>
           )}
           {l.reviewSource && l.rating !== undefined && (
@@ -311,6 +320,7 @@ export default function ClinicFinder() {
   // A clinic picked on the map is shown even when the list would not include it.
   const list = picked && !visible.includes(picked) ? [picked, ...visible] : visible;
   const priced = matches.filter((l) => l.price).length;
+  const placed = matches.filter((l) => l.pin).length;
 
   const count = (key: ServiceKey) => {
     const set = data[key];
@@ -431,7 +441,7 @@ export default function ClinicFinder() {
   const heading = where ? `${svc.many} in ${where}` : overview ? `${svc.many} on the map` : `${svc.many} in this area`;
   const summary = !current ? (failed ? '' : 'Loading clinics…')
     : overview ? `${listings.length} clinics in ${Object.keys(counts).length} cities. Pick a city or zoom in.`
-    : `${matches.length} ${matches.length === 1 ? 'clinic' : 'clinics'} · ${priced} with a verified price${nearest && you ? ' · nearest first' : ''}`;
+    : `${plural(matches.length, 'clinic')} · ${plural(priced, 'verified price')} · ${plural(placed, 'verified location')}${nearest && you ? ' · nearest first' : ''}`;
   // How much of the map's bottom edge the sheet covers, for centring a pin above it.
   const inset = wide ? 0 : sheet === 'peek' ? peek : Math.round((stage.current?.clientHeight ?? 700) * 0.55);
 
@@ -618,6 +628,11 @@ export default function ClinicFinder() {
                 </Link>
               </p>
             )}
+            {current && (
+              <p className="mt-3 text-[13px]">
+                <a href="#verified" className="font-semibold text-blue-700 hover:underline">What &ldquo;verified&rdquo; means</a>
+              </p>
+            )}
           </div>
         </section>
 
@@ -626,11 +641,11 @@ export default function ClinicFinder() {
           <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs text-gray-700 shadow">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="h-3 w-5 rounded-full border border-gray-400 bg-white" />
-              Verified price
+              Price verified
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="h-3 w-5 rounded-full border border-dashed border-gray-500 bg-white" />
-              No verified price yet
+              Price not verified
             </span>
           </div>
         </div>

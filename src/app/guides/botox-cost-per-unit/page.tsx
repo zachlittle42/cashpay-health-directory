@@ -159,8 +159,8 @@ export default function BotoxCostPerUnitPage() {
           <h2 className="mb-2 text-2xl font-bold text-gray-900">Verified Botox prices by clinic</h2>
           <p className="mb-4 text-gray-600">
             Clinics with a per-unit Botox price published on their own website. Each row links to its
-            source. Intro offers and &quot;from&quot; floors are excluded so a promotional number never
-            distorts the typical price.
+            source. Intro offers, &quot;from&quot; floors and members-only rates are excluded so a
+            promotional number never distorts the typical price.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] border-collapse text-sm">
