@@ -12,6 +12,7 @@ import { getHormoneClinicsByCity, getCitiesWithClinics } from '@/data/hormone-cl
 import { HORMONE_STATES } from '@/lib/hormone-clinic-types';
 import { getHormoneProgramStats, getHormoneProgramAsOf, getHormoneProgramPrice } from '@/lib/pricing';
 import { gridRobots } from '@/lib/indexability';
+import MapLink from '@/components/find/MapLink';
 import { QuoteTopic } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
@@ -153,6 +154,7 @@ export default async function CityHormoneTherapy({ params }: Props) {
       {/* All Clinics */}
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">All Hormone Clinics in {cityName}</h2>
+        <MapLink service="hormone" place={`${stateSlug}/${citySlug}`} clinics={clinics} />
 
         {(programStats.medsIncluded.n >= 3) || hasVerifiedPricing ? (
           <div className="mb-8 space-y-2">

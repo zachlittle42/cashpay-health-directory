@@ -10,6 +10,7 @@ VitalityScout is a cash-pay healthcare directory comparing traditional healthcar
 npm run dev      # Development server
 npm run build    # Production build (verify before committing)
 npm run lint     # ESLint check
+npm run geo:clinics   # Geocode clinic addresses that have no map coordinates yet
 ```
 
 ## Project Structure
@@ -56,6 +57,14 @@ src/
 - Export metadata with title and description
 - Include breadcrumb navigation back to parent sections
 - Clinic cards carry a `<RequestQuoteButton>` first in their action group (see `docs/growth-measurement.md`, "Quote requests")
+
+## Clinic map (`/find`)
+
+- Page `src/app/find/page.tsx`; screen `src/components/find/ClinicFinder.tsx`; map `src/components/find/ClinicMap.tsx` (MapLibre GL, OpenFreeMap tiles, loaded only in the browser).
+- Data: `src/lib/find/listings.ts` builds one static JSON file per service (`/find/data/<service>`) from the clinic directories and the pricing stores. Coordinates live in `src/data/geo/clinic-coordinates.json`, keyed by address (`src/lib/address-key.ts`), because one clinic id can cover several cities.
+- A new clinic appears on the map once `npm run geo:clinics` has added its address. Addresses the geocoder cannot match go to `scripts/geo/unmatched.csv`; fix them by hand in `scripts/geo/manual-pins.json`.
+- **Gotcha: the map's web worker.** MapLibre 6 ships its worker as a separate ES module. Do not hand that file to webpack (`new URL('maplibre-gl/dist/…worker.mjs', import.meta.url)`): `next dev` works, but `next build` fails in the minifier ("'import', and 'export' cannot be used outside of module code"). The site serves the file from the static route `src/app/find/worker/route.ts`, and `ClinicMap.tsx` points the library at it with `setWorkerUrl('/find/worker')`.
+- Prices on the map compare only within a group (one scan, Botox per unit, a month with medication included); never rank or average across groups.
 
 ## Data Patterns
 

@@ -2,8 +2,6 @@
 // prices and the geocoded coordinates. Server-only: the browser gets the result
 // as JSON from /find/data/<service>.
 
-import geo from '@/data/geo/clinic-coordinates.json';
-import { addressKey } from '@/lib/address-key';
 import type { ClinicPrice, PriceType } from '@/lib/pricing-types';
 import { formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows } from '@/lib/pricing';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
@@ -14,9 +12,8 @@ import { allDexaClinics, getDexaCitiesWithClinics } from '@/data/dexa-clinics-in
 import { allHormoneClinics, getCitiesWithClinics as getHormoneCitiesWithClinics } from '@/data/hormone-clinics-index';
 import { allWeightLossClinics, getWeightLossCitiesWithClinics } from '@/data/weightloss-clinics-index';
 import { allMedspaClinics, getMedspaCitiesWithClinics } from '@/data/medspa-clinics-index';
+import { pinFor } from './pins';
 import type { City, FinderData, Listing, ListingPrice, ServiceKey } from './types';
-
-const PINS = geo.coordinates as Record<string, number[] | undefined>;
 
 /** The fields every directory's clinic has. */
 interface Clinic {
@@ -102,7 +99,7 @@ function toPrice(service: ServiceKey, names: Record<string, string>, { row, what
   const monthly = service === 'hormone' || service === 'weight-loss';
   const note = !monthly || row.medsIncluded === undefined ? undefined
     : row.medsIncluded ? 'medication included' : 'medication billed separately';
-  const groupLabel = service === 'dexa' ? 'one DEXA scan'
+  const group = service === 'dexa' ? 'one DEXA scan'
     : monthly ? note && `a month, ${note}`
     : `${item}${row.unit ? `, per ${row.unit}` : ''}`;
   return {
@@ -113,8 +110,7 @@ function toPrice(service: ServiceKey, names: Record<string, string>, { row, what
     asOf: formatAsOfMonth(row.asOf),
     source: row.citation.url,
     note,
-    group: groupLabel,
-    groupLabel,
+    group,
   };
 }
 
@@ -124,7 +120,7 @@ function middle(points: number[][]): [number, number] {
   return [mid(points.map((p) => p[0])), mid(points.map((p) => p[1]))];
 }
 
-const pinOf = (clinic: Clinic) => (clinic.address ? PINS[addressKey(clinic.address)] : undefined);
+const pinOf = (clinic: Clinic) => pinFor(clinic.address);
 const placeOf = (clinic: Clinic) => `${clinic.stateSlug}/${clinic.citySlug}`;
 
 let centers: Map<string, [number, number]> | undefined;
@@ -153,8 +149,7 @@ export function finderData(service: ServiceKey): FinderData {
   const cities = new Map<string, City>();
   const listings = clinics.map((clinic, index): Listing => {
     const place = placeOf(clinic);
-    const city = cities.get(place) ?? { place, name: clinic.city, state: clinic.state, count: 0, center: cityCenters().get(place) };
-    cities.set(place, { ...city, count: city.count + 1 });
+    if (!cities.has(place)) cities.set(place, { place, name: clinic.city, state: clinic.state, page: pages.has(place), center: cityCenters().get(place) });
 
     const rows = byClinic.get(clinic.id) ?? [];
     const top = headline(clinic, rows);
@@ -167,8 +162,7 @@ export function finderData(service: ServiceKey): FinderData {
       city: clinic.city,
       state: clinic.state,
       place,
-      page: pages.has(place),
-      pin: pin && [pin[0], pin[1]],
+      pin,
       price: top && toPrice(service, names, top),
       more: rows
         .filter((p) => p !== top?.row && names[p.serviceKey])

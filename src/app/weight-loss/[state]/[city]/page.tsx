@@ -13,6 +13,7 @@ import { getWeightLossClinicsByCity, getWeightLossCitiesWithClinics } from '@/da
 import { WEIGHTLOSS_STATES } from '@/lib/weightloss-clinic-types';
 import { getGlp1ProgramStats, getGlp1ProgramAsOf, getGlp1ProgramPrice } from '@/lib/pricing';
 import { gridRobots } from '@/lib/indexability';
+import MapLink from '@/components/find/MapLink';
 import { QuoteTopic } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
@@ -142,6 +143,7 @@ export default async function CityWeightLoss({ params }: Props) {
       {/* All Clinics */}
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">All Weight Loss Clinics in {cityName}</h2>
+        <MapLink service="weight-loss" place={`${stateSlug}/${citySlug}`} clinics={clinics} />
 
         {(programStats.medsIncluded.n >= 3) || hasVerifiedPricing ? (
           <div className="mb-8 space-y-2">

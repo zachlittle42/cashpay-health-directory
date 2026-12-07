@@ -1,10 +1,10 @@
 // What the clinic map (/find) passes between the server and the browser.
 
 export const SERVICES = [
-  { key: 'dexa', label: 'DEXA scans', one: 'DEXA scan', directory: '/dexa-scans' },
-  { key: 'hormone', label: 'Hormone therapy', one: 'Hormone therapy', directory: '/hormone-therapy' },
-  { key: 'weight-loss', label: 'Weight loss', one: 'Weight loss program', directory: '/weight-loss' },
-  { key: 'med-spa', label: 'Med spa', one: 'Med spa treatment', directory: '/med-spa' },
+  { key: 'dexa', label: 'DEXA scans', one: 'DEXA scan', many: 'DEXA scan clinics', directory: '/dexa-scans' },
+  { key: 'hormone', label: 'Hormone therapy', one: 'Hormone therapy', many: 'Hormone therapy clinics', directory: '/hormone-therapy' },
+  { key: 'weight-loss', label: 'Weight loss', one: 'Weight loss program', many: 'Weight loss clinics', directory: '/weight-loss' },
+  { key: 'med-spa', label: 'Med spa', one: 'Med spa treatment', many: 'Med spas', directory: '/med-spa' },
 ] as const;
 
 export type ServiceKey = (typeof SERVICES)[number]['key'];
@@ -18,9 +18,8 @@ export interface ListingPrice {
   asOf: string;    // "Jul 2026"
   source: string;  // the page the price was read from
   note?: string;   // "medication included"
-  // Prices compare only within a group: one scan, a month with medication, Botox per unit.
+  // Prices compare only within a group: "one DEXA scan", "a month, medication included", "Botox, per unit".
   group?: string;
-  groupLabel?: string;
 }
 
 export interface Listing {
@@ -31,7 +30,6 @@ export interface Listing {
   city: string;
   state: string;
   place: string;           // "texas/austin"
-  page: boolean;           // the directory has a page for this city
   pin?: [number, number];  // [latitude, longitude]; absent when the address has no confident match
   price?: ListingPrice;
   more: { label: string; price: string }[];
@@ -47,7 +45,7 @@ export interface City {
   place: string;
   name: string;
   state: string;
-  count: number;
+  page: boolean;              // the directory has a page for this city
   center?: [number, number];  // the middle of its pinned clinics, in any service
 }
 

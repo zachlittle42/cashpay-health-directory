@@ -8,6 +8,7 @@ import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { Search, Menu, X } from 'lucide-react';
 
 const UTILITY_LINKS = [
+  { href: '/find', label: 'Map' },
   { href: '/guides', label: 'Guides' },
   { href: '/price-index', label: 'Price Index' },
   { href: '/medical-tourism', label: 'Medical Tourism' },

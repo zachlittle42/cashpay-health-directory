@@ -6,17 +6,20 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import Supercluster from 'supercluster';
 import type { Listing } from '@/lib/find/types';
 
-// The map draws its tiles in a web worker, loaded from the library's own file.
-setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href);
+// The map draws its tiles in a web worker. The site serves the library's worker file itself
+// (src/app/find/worker): the library's own default address does not survive bundling.
+setWorkerUrl('/find/worker');
 
 // OpenFreeMap serves OpenStreetMap data with no key and no per-view fee.
 const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const USA: [[number, number], [number, number]] = [[-125, 24.5], [-66.5, 49.5]];
 const MAX_ZOOM = 17;
+// Twice the library's flying speed: coast to coast in under two seconds.
+const SPEED = 2.4;
 
 export interface Box { west: number; south: number; east: number; north: number; zoom: number }
-/** Where to point the camera. A new object moves it. */
-export interface MapView { bounds?: [[number, number], [number, number]]; center?: [number, number]; zoom?: number }
+/** Where to point the camera. A new object moves it; `jump` skips the flight there. */
+export interface MapView { bounds?: [[number, number], [number, number]]; center?: [number, number]; zoom?: number; jump?: boolean }
 
 const PIN = 'flex h-7 cursor-pointer items-center whitespace-nowrap rounded-full border px-2.5 text-[13px] font-bold tracking-tight shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 ';
 const LOOKS = {
@@ -95,7 +98,7 @@ export default function ClinicMap({ listings, selected, hovered, you, view, inse
               const zoom = index.getClusterExpansionZoom(group.cluster_id);
               // Clinics at one address never separate: open the first instead.
               if (zoom > MAX_ZOOM) props.current.onSelect(index.getLeaves(group.cluster_id, 1)[0].properties.key);
-              else instance.easeTo({ center: [lng, lat], zoom }, { originalEvent: event });
+              else instance.flyTo({ center: [lng, lat], zoom, speed: SPEED }, { originalEvent: event });
             })
             : button(PIN, `${listing!.name}: ${listing!.price?.short ?? 'no verified price'}`, listing!.price?.short ?? 'Quote', () => props.current.onSelect(id));
           markers.current[id] = new Marker({ element: made.element }).setLngLat([lng, lat]).addTo(instance);
@@ -166,24 +169,33 @@ export default function ClinicMap({ listings, selected, hovered, you, view, inse
     draw.current();
   }, [selected, hovered]);
 
-  // Bring the selected clinic into the part of the map the list does not cover.
+  // Bring the selected clinic into the part of the map the list does not cover,
+  // close enough that its pin stands apart from its neighbours.
   useEffect(() => {
     const instance = map.current;
+    const index = clusters.current;
     const pin = selected ? byKey.current[selected]?.pin : undefined;
-    if (!instance || !pin) return;
-    const { x, y } = instance.project([pin[1], pin[0]]);
+    if (!instance || !index || !pin) return;
+    const [lat, lng] = pin;
+    const alone = (zoom: number) => index
+      .getClusters([lng - 1e-4, lat - 1e-4, lng + 1e-4, lat + 1e-4], Math.floor(zoom))
+      .some((feature) => feature.properties.key === selected);
+    // From far out, go to street level; otherwise only as close as it takes.
+    let zoom = instance.getZoom() < 9 ? 12 : instance.getZoom();
+    while (zoom < 16 && !alone(zoom)) zoom = Math.floor(zoom) + 1;
+    const { x, y } = instance.project([lng, lat]);
     const { clientWidth, clientHeight } = instance.getContainer();
     const inSight = x > 48 && x < clientWidth - 48 && y > 48 && y < clientHeight - props.current.inset - 48;
-    const zoom = Math.max(instance.getZoom(), 12);
-    if (!inSight || zoom > instance.getZoom()) instance.easeTo({ center: [pin[1], pin[0]], zoom, offset: [0, -props.current.inset / 2] });
+    if (!inSight || zoom > instance.getZoom()) instance.flyTo({ center: [lng, lat], zoom, offset: [0, -props.current.inset / 2], speed: SPEED });
   }, [selected]);
 
   useEffect(() => {
     const instance = map.current;
     if (!instance) return;
     const bottom = props.current.inset;
-    if (view.bounds) instance.fitBounds(view.bounds, { padding: { top: 72, bottom: bottom + 48, left: 48, right: 48 }, maxZoom: 13 });
-    else if (view.center) instance.easeTo({ center: [view.center[1], view.center[0]], zoom: view.zoom ?? 11, offset: [0, -bottom / 2] });
+    const motion = view.jump ? { duration: 0 } : { speed: SPEED };
+    if (view.bounds) instance.fitBounds(view.bounds, { padding: { top: 72, bottom: bottom + 48, left: 48, right: 48 }, maxZoom: 13, ...motion });
+    else if (view.center) instance.flyTo({ center: [view.center[1], view.center[0]], zoom: view.zoom ?? 11, offset: [0, -bottom / 2], ...motion });
   }, [view]);
 
   useEffect(() => {

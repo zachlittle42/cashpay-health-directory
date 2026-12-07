@@ -7,8 +7,8 @@ import { getConsentState } from '@/lib/tracking/consent';
 import { useQuote } from './QuoteProvider';
 import RequestQuoteButton from './RequestQuoteButton';
 
-// Pages written for clinics or for another product, not for someone looking for care.
-const WITHOUT_BAR = ['/for-clinics', '/centurioncoach'];
+// Pages written for clinics or for another product, and the map, which carries the offer in its own list.
+const WITHOUT_BAR = ['/for-clinics', '/centurioncoach', '/find'];
 const CLOSED = 'vs_quote_bar_closed';
 
 function closedThisVisit() {
