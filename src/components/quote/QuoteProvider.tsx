@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import QuoteForm from './QuoteForm';
 
 /** What a quote button knows about where it was pressed. `source` is a plain token. */
@@ -12,11 +12,28 @@ export interface QuoteSubject {
   clinicName?: string;
 }
 
-const QuoteContext = createContext<{ enabled: boolean; open: (subject: QuoteSubject) => void }>({
+/** What the page a visitor is on is about. */
+type Topic = Pick<QuoteSubject, 'service' | 'where'>;
+
+const QuoteContext = createContext<{ enabled: boolean; open: (subject: QuoteSubject) => void; topic: MutableRefObject<Topic> }>({
   enabled: false,
   open: () => {},
+  topic: { current: {} },
 });
 export const useQuote = () => useContext(QuoteContext);
+
+/**
+ * Put on a results page to say what it lists. A quote button that is not about
+ * one clinic (header, footer, floating bar) then starts the form with it.
+ */
+export function QuoteTopic({ service, where }: Topic) {
+  const { topic } = useQuote();
+  useEffect(() => {
+    topic.current = { service, where };
+    return () => { topic.current = {}; };
+  }, [topic, service, where]);
+  return null;
+}
 
 /**
  * One quote dialog for the whole site. `enabled` comes from the server: while
@@ -26,7 +43,16 @@ export default function QuoteProvider({ enabled, children }: { enabled: boolean;
   const [subject, setSubject] = useState<QuoteSubject | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const value = useMemo(() => ({ enabled, open: setSubject }), [enabled]);
+  const topic = useRef<Topic>({});
+  const value = useMemo(() => ({
+    enabled,
+    topic,
+    open: (next: QuoteSubject) => setSubject({
+      ...next,
+      service: next.service ?? topic.current.service,
+      where: next.where ?? topic.current.where,
+    }),
+  }), [enabled]);
 
   useEffect(() => {
     const element = dialog.current;

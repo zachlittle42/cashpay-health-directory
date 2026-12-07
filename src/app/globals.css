@@ -11,3 +11,8 @@ body {
   color: rgb(var(--foreground-rgb));
   background: rgb(var(--background-rgb));
 }
+
+/* Keyboard focus and in-page links stop above the floating quote bar. */
+html {
+  scroll-padding-bottom: var(--quote-bar, 0px);
+}

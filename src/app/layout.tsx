@@ -6,6 +6,7 @@ import UTMCapture from '@/components/tracking/UTMCapture';
 import OutboundClickTracker from '@/components/tracking/OutboundClickTracker';
 import PostHogProvider from '@/components/tracking/PostHogProvider';
 import QuoteProvider from '@/components/quote/QuoteProvider';
+import QuoteBar from '@/components/quote/QuoteBar';
 import { contactDeliveryConfigured } from '@/lib/forms/delivery';
 import './globals.css';
 
@@ -50,7 +51,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="font-sans antialiased">
-        <QuoteProvider enabled={contactDeliveryConfigured()}>{children}</QuoteProvider>
+        <QuoteProvider enabled={contactDeliveryConfigured()}>
+          {children}
+          <QuoteBar />
+        </QuoteProvider>
         <TrackingScripts />
         <CookieConsent />
         <UTMCapture />

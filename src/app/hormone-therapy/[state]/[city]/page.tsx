@@ -12,6 +12,7 @@ import { getHormoneClinicsByCity, getCitiesWithClinics } from '@/data/hormone-cl
 import { HORMONE_STATES } from '@/lib/hormone-clinic-types';
 import { getHormoneProgramStats, getHormoneProgramAsOf, getHormoneProgramPrice } from '@/lib/pricing';
 import { gridRobots } from '@/lib/indexability';
+import { QuoteTopic } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
 
@@ -102,6 +103,7 @@ export default async function CityHormoneTherapy({ params }: Props) {
   return (
     <main className="min-h-screen bg-white">
       <Navigation />
+      <QuoteTopic service="Hormone therapy" where={`${cityName}, ${stateInfo.name}`} />
       <SidebarShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 

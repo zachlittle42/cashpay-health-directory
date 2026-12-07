@@ -13,6 +13,7 @@ import { getWeightLossClinicsByCity, getWeightLossCitiesWithClinics } from '@/da
 import { WEIGHTLOSS_STATES } from '@/lib/weightloss-clinic-types';
 import { getGlp1ProgramStats, getGlp1ProgramAsOf, getGlp1ProgramPrice } from '@/lib/pricing';
 import { gridRobots } from '@/lib/indexability';
+import { QuoteTopic } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
 
@@ -100,6 +101,7 @@ export default async function CityWeightLoss({ params }: Props) {
   return (
     <main className="min-h-screen bg-white">
       <Navigation />
+      <QuoteTopic service="Weight loss program" where={`${cityName}, ${stateInfo.name}`} />
       <SidebarShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
