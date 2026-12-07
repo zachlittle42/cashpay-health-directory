@@ -6,6 +6,8 @@ import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import HormonePriceBadge from '@/components/HormonePriceBadge';
+import LocationCheck from '@/components/LocationCheck';
+import { PriceNotVerified } from '@/components/Verified';
 import HormoneProgramAggregate from '@/components/HormoneProgramAggregate';
 import PriceEstimateDisclaimer from '@/components/PriceEstimateDisclaimer';
 import { getHormoneClinicsByCity, getCitiesWithClinics } from '@/data/hormone-clinics-index';
@@ -188,7 +190,10 @@ export default async function CityHormoneTherapy({ params }: Props) {
                     </div>
                   </div>
 
-                  <p className="text-sm text-gray-500 mb-2">{clinic.address}</p>
+                  <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-gray-500">
+                    {clinic.address && <span>{clinic.address}</span>}
+                    <LocationCheck address={clinic.address} className="text-xs" />
+                  </p>
                   <p className="text-gray-600 mb-4">{clinic.description}</p>
 
                   <div className="flex flex-wrap gap-2 mb-4">
@@ -214,7 +219,10 @@ export default async function CityHormoneTherapy({ params }: Props) {
                       <HormonePriceBadge clinicId={clinic.id} />
                     </div>
                   ) : (
-                    <div className="text-2xl font-bold text-green-600 mb-1">{clinic.priceRange}</div>
+                    <>
+                      <div className="text-2xl font-bold text-green-600 mb-1">{clinic.priceRange}</div>
+                      <PriceNotVerified estimate={clinic.priceRange} className="mb-2" />
+                    </>
                   )}
                   {clinic.rating && (
                     <div className="text-sm text-gray-600 mb-3">

@@ -66,6 +66,12 @@ src/
 - **Gotcha: the map's web worker.** MapLibre 6 ships its worker as a separate ES module. Do not hand that file to webpack (`new URL('maplibre-gl/dist/…worker.mjs', import.meta.url)`): `next dev` works, but `next build` fails in the minifier ("'import', and 'export' cannot be used outside of module code"). The site serves the file from the static route `src/app/find/worker/route.ts`, and `ClinicMap.tsx` points the library at it with `setWorkerUrl('/find/worker')`.
 - Prices on the map compare only within a group (one scan, Botox per unit, a month with medication included); never rank or average across groups.
 
+## Prices and verification
+
+- **The headline price is what anyone pays for one visit.** A membership (`serviceKey: 'membership'`) or a members-only rate (`priceType: 'member'`) is shown under it with its label, never as the headline and never in a typical-price figure. The same goes for intro offers and "from" floors.
+- The files in `src/data/pricing/` are generated: do not hand-edit them. `scripts/ingest/pricing/merge_to_ts.py` writes them from a reviewed batch and its `normalize()` step files memberships and member rates correctly, so a regenerated store keeps the rule. The batches are not in this repo; to re-run the step on an existing store, dump its rows to JSON and pass that file to the script (a round trip with no rule change is byte-identical).
+- **One vocabulary for what has been checked:** "Price verified" / "Price not verified" and "Location verified" / "Location not verified". Use the marks in `src/components/Verified.tsx` (and `LocationCheck.tsx` on server-rendered cards) rather than new wording. A location is verified when its address has coordinates in `src/data/geo/clinic-coordinates.json`. `/find#verified` holds the reader-facing definitions; keep it in step with any change.
+
 ## Data Patterns
 
 ### Clinic/Provider Structure

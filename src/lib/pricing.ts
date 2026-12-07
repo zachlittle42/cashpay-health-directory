@@ -6,6 +6,11 @@
 // numeric compare/sort/aggregation. intro/floor/package + membership rows never
 // distort a "typical cost" figure. See
 // wiki/centurion/gtm/vitalityscout-pricing-pipeline.md §2.
+//
+// The headline is what anyone pays for one visit. A membership is its own
+// serviceKey and a members-only rate is priceType 'member'; both are shown with
+// their label under the headline, never in its place.
+// scripts/ingest/pricing/merge_to_ts.py files rows that way when it writes a store.
 
 import { ClinicPrice, PriceType } from './pricing-types';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
@@ -48,9 +53,12 @@ function isComparable(p: ClinicPrice): boolean {
   return p.priceType === 'standard' && COMPARABLE_KEYS.has(p.serviceKey);
 }
 
-// DEXA store restricted to its comparable rows (only dexa-scan qualifies there).
+// DEXA store restricted to its comparable rows: one scan, bought on its own. A
+// plan billed by the month or quarter is a membership; the unit check keeps one
+// out of the headline even if it reaches the store filed as a scan.
+const RECURRING_UNITS = new Set(['month', 'quarter', 'year']);
 function isStandardDexa(p: ClinicPrice): boolean {
-  return p.serviceKey === 'dexa-scan' && isComparable(p);
+  return p.serviceKey === 'dexa-scan' && isComparable(p) && !RECURRING_UNITS.has(p.unit ?? '');
 }
 
 // All pricing rows for one clinic (keyed by stable entity id), across stores.
@@ -75,6 +83,16 @@ export function getQualifiedDexaPrices(clinicId: string): ClinicPrice[] {
   return getClinicPricing(clinicId).filter(
     (p) => p.serviceKey === 'dexa-scan' && (p.priceType === 'intro' || p.priceType === 'floor'),
   );
+}
+
+// The clinic's lowest membership price (a plan billed by the month or quarter).
+// Rendered under the headline with its label, never in its place.
+export function getDexaMembershipPrice(clinicId: string): ClinicPrice | undefined {
+  const rows = DEXA_PRICING.filter(
+    (p) => p.clinicId === clinicId && p.serviceKey === 'membership' && typeof p.low === 'number',
+  );
+  if (rows.length === 0) return undefined;
+  return rows.reduce((a, b) => ((a.low ?? Infinity) <= (b.low ?? Infinity) ? a : b));
 }
 
 function statsFromClinicMap(perClinic: Map<string, number>): CityPricingStats | null {
@@ -467,7 +485,7 @@ export function getTrtProgramStats(): CityPricingStats | null {
 // Injectable and aesthetic prices are quoted per-unit (Botox/Dysport per unit),
 // per-syringe (filler), or per-treatment. The comparable "steady-state" set is
 // priceType standard OR per-unit (the per-unit analog of standard); intro,
-// floor, range, and package promotional rows never feed a median. Aggregation is
+// floor, range, package and members-only rows never feed a median. Aggregation is
 // per-service (a botox-per-unit price never pools with a filler-per-syringe
 // price) and always per-clinic-deduped. See the medspa batch Gate-P1 audit + §2.
 
@@ -529,7 +547,7 @@ const MEDSPA_BADGE_SERVICES: { key: string; label: string }[] = [
   { key: 'membership', label: 'Membership' },
 ];
 
-export interface MedspaBadgeRow { label: string; price: ClinicPrice; }
+export interface MedspaBadgeRow { label: string; price: ClinicPrice; from?: boolean; }
 
 // The verified anchor prices for a med-spa clinic card: the cheapest steady-state
 // row for each curated service the clinic prices, in priority order. Empty when
@@ -543,6 +561,24 @@ export function getMedspaClinicBadgeRows(clinicId: string): MedspaBadgeRow[] {
     if (matches.length === 0) continue;
     const cheapest = matches.reduce((a, b) => ((a.low ?? Infinity) <= (b.low ?? Infinity) ? a : b));
     out.push({ label: svc.label, price: cheapest });
+  }
+  return out;
+}
+
+// Members-only rates for the curated services, cheapest per service (`from` when
+// the clinic has more than one tier). Rendered under the regular prices with the
+// "member price" label: a walk-in customer does not pay them, so they are never
+// the headline.
+export function getMedspaMemberRows(clinicId: string): MedspaBadgeRow[] {
+  const rows = MEDSPA_PRICING.filter(
+    (p) => p.clinicId === clinicId && p.priceType === 'member' && typeof p.low === 'number',
+  );
+  const out: MedspaBadgeRow[] = [];
+  for (const svc of MEDSPA_BADGE_SERVICES) {
+    const matches = rows.filter((p) => p.serviceKey === svc.key);
+    if (matches.length === 0) continue;
+    const price = matches.reduce((a, b) => ((a.low ?? Infinity) <= (b.low ?? Infinity) ? a : b));
+    out.push({ label: svc.label, price, from: matches.some((p) => p.low !== price.low) });
   }
   return out;
 }

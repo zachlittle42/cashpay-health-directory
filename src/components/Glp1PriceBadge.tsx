@@ -9,6 +9,7 @@
 // program price exists — never alone as if it were program pricing. A clinic
 // with no standard monthly program price renders nothing; the card falls back
 // to its estimate. See wiki/centurion/gtm/vitalityscout-pricing-pipeline.md §2.
+import { PriceVerified } from './Verified';
 import {
   getGlp1ProgramPrice,
   getGlp1QualifiedPrices,
@@ -35,9 +36,7 @@ export default function Glp1PriceBadge({ clinicId }: { clinicId: string }) {
     <div>
       <div className="text-2xl font-bold text-green-600 mb-0.5">{standard.display}</div>
       {medsTag && <div className="text-xs font-medium text-gray-600 mb-0.5">{medsTag}</div>}
-      <div className="text-xs font-medium text-green-700 mb-2">
-        verified from clinic site &middot; {formatAsOfMonth(standard.asOf)}
-      </div>
+      <PriceVerified month={formatAsOfMonth(standard.asOf)} className="mb-2" />
       {qualified.map((p) => (
         <div key={`${p.priceType}-${p.display}`} className="text-xs text-gray-500 mb-1">
           {p.display}{' '}

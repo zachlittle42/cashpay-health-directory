@@ -5,9 +5,12 @@
 // nothing (never a placeholder). No price schema markup (deliberate, per §2).
 // See wiki/centurion/gtm/vitalityscout-pricing-pipeline.md §2.
 import { getClinicPricing, formatAsOfMonth } from '@/lib/pricing';
+import type { PriceType } from '@/lib/pricing-types';
 import PriceEstimateDisclaimer from './PriceEstimateDisclaimer';
 
 const MAX_ROWS = 15;
+// A conditional price is only ever shown with what the condition is.
+const QUALIFIER: Partial<Record<PriceType, string>> = { intro: 'intro offer', floor: 'starting price', member: 'member price' };
 
 export default function ProviderPricingSection({ clinicId }: { clinicId: string }) {
   const rows = getClinicPricing(clinicId).slice(0, MAX_ROWS);
@@ -32,10 +35,8 @@ export default function ProviderPricingSection({ clinicId }: { clinicId: string 
             </div>
             <div className="shrink-0 text-right">
               <div className="text-base font-semibold text-blue-600">{p.display}</div>
-              {(p.priceType === 'intro' || p.priceType === 'floor') && (
-                <div className="text-xs text-gray-500">
-                  {p.priceType === 'intro' ? 'intro offer' : 'starting price'}
-                </div>
+              {QUALIFIER[p.priceType] && (
+                <div className="text-xs text-gray-500">{QUALIFIER[p.priceType]}</div>
               )}
             </div>
           </div>

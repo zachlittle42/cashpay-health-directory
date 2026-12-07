@@ -3,7 +3,7 @@
 // as JSON from /find/data/<service>.
 
 import type { ClinicPrice, PriceType } from '@/lib/pricing-types';
-import { formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows } from '@/lib/pricing';
+import { formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows, getStandardDexaPrice } from '@/lib/pricing';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
 import { HORMONE_PRICING } from '@/data/pricing/hormone-pricing';
 import { WEIGHTLOSS_PRICING } from '@/data/pricing/weightloss-pricing';
@@ -37,11 +37,10 @@ interface Directory<C extends Clinic> {
   citiesWithPages: (stateSlug: string) => { citySlug: string }[];
   // The priced services worth listing on a card. The "other" catch-alls are left out.
   names: Record<string, string>;
-  headline: (clinic: C, rows: ClinicPrice[]) => { row: ClinicPrice; what?: string } | undefined;
+  headline: (clinic: C) => { row: ClinicPrice; what?: string } | undefined;
   tags: (clinic: C) => (string | false | undefined)[];
 }
 
-const cheapest = (rows: ClinicPrice[]) => rows.reduce((a, b) => ((a.low ?? Infinity) <= (b.low ?? Infinity) ? a : b));
 const found = (row: ClinicPrice | undefined) => (row ? { row } : undefined);
 const directory = <C extends Clinic>(value: Directory<C>) => value as unknown as Directory<Clinic>;
 
@@ -50,13 +49,9 @@ const DIRECTORIES: Record<ServiceKey, Directory<Clinic>> = {
     clinics: allDexaClinics,
     prices: DEXA_PRICING,
     citiesWithPages: getDexaCitiesWithClinics,
-    names: { 'dexa-scan': 'DEXA scan', 'body-comp-package': 'Package', 'rmr-test': 'RMR test', 'vo2max-test': 'VO2 max test' },
-    // What one scan costs. Memberships are stored as scan prices too, per month
-    // or per quarter; those are listed on the card but are not the headline.
-    headline: (_, rows) => {
-      const scans = rows.filter((p) => p.serviceKey === 'dexa-scan' && p.priceType === 'standard' && p.unit === 'scan' && typeof p.low === 'number');
-      return scans.length ? { row: cheapest(scans) } : undefined;
-    },
+    names: { 'dexa-scan': 'DEXA scan', membership: 'Membership', 'body-comp-package': 'Package', 'rmr-test': 'RMR test', 'vo2max-test': 'VO2 max test' },
+    // What one scan costs, bought on its own. A membership is listed on the card under it.
+    headline: (c) => found(getStandardDexaPrice(c.id)),
     tags: (c) => [c.mobile && 'Mobile unit'],
   }),
   hormone: directory({
@@ -89,9 +84,11 @@ const DIRECTORIES: Record<ServiceKey, Directory<Clinic>> = {
 };
 
 const SHORT_UNIT: Record<string, string> = { month: '/mo', quarter: '/qtr', unit: '/unit', syringe: '/syringe' };
-// An intro or "from" price is only ever shown with its qualifier.
-const QUALIFIER: Partial<Record<PriceType, string>> = { intro: ' (intro offer)', floor: ' (starting price)' };
-const ORDER: PriceType[] = ['standard', 'per-unit', 'range', 'package', 'floor', 'intro'];
+// An intro, "from" or members-only price is only ever shown with its qualifier.
+const QUALIFIER: Partial<Record<PriceType, string>> = { intro: ' (intro offer)', floor: ' (starting price)', member: ' (member price)' };
+const ORDER: PriceType[] = ['standard', 'per-unit', 'range', 'package', 'member', 'floor', 'intro'];
+// Most member rates already say so in their own label.
+const qualifier = (row: ClinicPrice, label: string) => (row.priceType === 'member' && /member/i.test(label) ? '' : QUALIFIER[row.priceType] ?? '');
 
 function toPrice(service: ServiceKey, names: Record<string, string>, { row, what }: { row: ClinicPrice; what?: string }): ListingPrice {
   const amount = row.low as number;
@@ -152,7 +149,7 @@ export function finderData(service: ServiceKey): FinderData {
     if (!cities.has(place)) cities.set(place, { place, name: clinic.city, state: clinic.state, page: pages.has(place), center: cityCenters().get(place) });
 
     const rows = byClinic.get(clinic.id) ?? [];
-    const top = headline(clinic, rows);
+    const top = headline(clinic);
     const pin = pinOf(clinic);
     return {
       key: `${service}-${index}`,
@@ -168,7 +165,10 @@ export function finderData(service: ServiceKey): FinderData {
         .filter((p) => p !== top?.row && names[p.serviceKey])
         .sort((a, b) => ORDER.indexOf(a.priceType) - ORDER.indexOf(b.priceType))
         .slice(0, 5)
-        .map((p) => ({ label: (p.serviceLabel || names[p.serviceKey]) + (QUALIFIER[p.priceType] ?? ''), price: p.display })),
+        .map((p) => {
+          const label = p.serviceLabel || names[p.serviceKey];
+          return { label: label + qualifier(p, label), price: p.display };
+        }),
       estimate: clinic.priceRange,
       rating: clinic.rating,
       reviews: clinic.reviewCount,

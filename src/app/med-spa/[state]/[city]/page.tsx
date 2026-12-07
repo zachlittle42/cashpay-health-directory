@@ -6,6 +6,8 @@ import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import MedspaPriceBadge from '@/components/MedspaPriceBadge';
+import LocationCheck from '@/components/LocationCheck';
+import { PriceNotVerified } from '@/components/Verified';
 import PriceEstimateDisclaimer from '@/components/PriceEstimateDisclaimer';
 import { getMedspaClinicsByCity, getMedspaCitiesWithClinics, countMedspaIndependents } from '@/data/medspa-clinics-index';
 import { MEDSPA_STATES } from '@/lib/medspa-clinic-types';
@@ -198,7 +200,10 @@ export default async function CityMedspa({ params }: Props) {
                     <h3 className="text-xl font-bold text-gray-900">{clinic.name}</h3>
                     {clinic.chain && <span className="text-xs px-2 py-0.5 rounded bg-rose-50 text-rose-700">National Chain</span>}
                   </div>
-                  {clinic.address && <p className="text-sm text-gray-500 mb-2">{clinic.address}</p>}
+                  <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-gray-500">
+                    {clinic.address && <span>{clinic.address}</span>}
+                    <LocationCheck address={clinic.address} className="text-xs" />
+                  </p>
                   <p className="text-gray-600 mb-4">{clinic.description}</p>
                   <div className="flex flex-wrap gap-2 mb-4">
                     {clinic.services.map((svc) => (
@@ -222,7 +227,7 @@ export default async function CityMedspa({ params }: Props) {
                   ) : (
                     <>
                       <div className="text-lg font-bold text-rose-600 mb-1">{clinic.priceRange}</div>
-                      <div className="text-xs text-gray-400 mb-2">estimate — verify with provider</div>
+                      <PriceNotVerified estimate={clinic.priceRange} className="mb-2" />
                     </>
                   )}
                   {clinic.membership && <div className="text-sm text-gray-600 mb-2">{clinic.membership}</div>}
