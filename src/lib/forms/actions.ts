@@ -2,11 +2,12 @@
 
 import { randomUUID } from 'node:crypto';
 import { cookies, headers } from 'next/headers';
-import { emailCaptureSchema, inquiryFormSchema } from './validation';
+import { emailCaptureSchema, inquiryFormSchema, quoteRequestSchema } from './validation';
 import { contactDeliveryConfigured, deliverContact, type ContactRequest } from './delivery';
 import { analyticsProperties, opaqueId, safeToken } from '../tracking/privacy';
 
 export type FormState = { success: boolean; error?: string; leadId?: string };
+const NOT_SENT = 'We could not send your request. Please try again later. Your request has not been confirmed.';
 
 export async function getContactAvailability(): Promise<boolean> {
   return contactDeliveryConfigured();
@@ -30,7 +31,7 @@ function metadata(formData: FormData) {
 
 async function receive(contact: ContactRequest): Promise<FormState> {
   const delivered = await deliverContact(contact);
-  if (!delivered) return { success: false, error: 'We could not send your request. Please try again later. Your request has not been confirmed.' };
+  if (!delivered) return { success: false, error: NOT_SENT };
   return { success: true, leadId: contact.leadId };
 }
 
@@ -47,4 +48,19 @@ export async function submitInquiryForm(_prevState: FormState, formData: FormDat
   });
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
   return receive({ type: 'inquiry', ...parsed.data, ...metadata(formData) });
+}
+
+export async function submitQuoteRequest(_prevState: FormState, formData: FormData): Promise<FormState> {
+  // "website" is a hidden field that no person fills in. Refuse it; never fake a success.
+  if (formData.get('website')) return { success: false, error: NOT_SENT };
+  // An optional field left blank, or holding only spaces, was not filled in.
+  const optional = (key: string) => { const value = formData.get(key); return typeof value === 'string' && value.trim() ? value : undefined; };
+  const parsed = quoteRequestSchema.safeParse({
+    name: formData.get('name'), email: formData.get('email'), service: formData.get('service'),
+    phone: optional('phone'), location: optional('location'), timeframe: optional('timeframe'), message: optional('message'),
+    clinicId: optional('clinic_id'), clinicName: optional('clinic_name'),
+    shareWithClinics: formData.get('share_with_clinics') === 'yes',
+  });
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
+  return receive({ type: 'quote_request', ...parsed.data, ...metadata(formData) });
 }

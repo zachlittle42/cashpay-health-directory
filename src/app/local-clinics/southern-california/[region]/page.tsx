@@ -5,6 +5,8 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import { SOCAL_REGIONS, getRegionBySlug, LocalClinic } from '@/lib/socal-clinics-data';
+import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
+import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
 
 // Generate static params for all regions
 export function generateStaticParams() {
@@ -100,19 +102,22 @@ function ClinicCard({ clinic }: { clinic: LocalClinic }) {
         ))}
       </div>
 
-      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
         <div>
           <div className="text-lg font-bold text-green-600">{clinic.priceRange}</div>
           <div className="text-xs text-gray-500">Best for: {clinic.bestFor}</div>
         </div>
-        <a
-          href={clinic.website.startsWith('http') ? clinic.website : `https://${clinic.website}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition"
-        >
-          Visit Site →
-        </a>
+        <div className="flex items-center gap-2">
+          <RequestQuoteButton placement="local_clinic_card" clinicName={clinic.name} where={`${clinic.region}, California`} className="px-4 py-2 text-sm" />
+          <a
+            href={clinic.website.startsWith('http') ? clinic.website : `https://${clinic.website}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition ${AFTER_QUOTE_BUTTON}`}
+          >
+            Visit Site →
+          </a>
+        </div>
       </div>
     </div>
   );

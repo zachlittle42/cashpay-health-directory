@@ -4,7 +4,7 @@ import { getContactAvailability, type FormState } from '@/lib/forms/actions';
 import { pushEvent } from '@/lib/tracking/events';
 import { getAttributionData } from '@/lib/tracking/utm';
 
-export function useContactForm(source: string, type: 'email_capture' | 'inquiry', submit: (state: FormState, data: FormData) => Promise<FormState>) {
+export function useContactForm(source: string, type: 'email_capture' | 'inquiry' | 'quote_request', submit: (state: FormState, data: FormData) => Promise<FormState>) {
   const [state, setState] = useState<FormState>({ success: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
@@ -50,7 +50,8 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
         pushEvent('form_complete', props);
         // Compatibility for historical lead sensors. Count only contact_received
         // (distinct lead_id) in the canonical scorecard, never sum aliases.
-        pushEvent(type === 'email_capture' ? 'lead_email_capture' : 'lead_inquiry', {
+        // Quote requests are new, so they have no historical alias.
+        if (type !== 'quote_request') pushEvent(type === 'email_capture' ? 'lead_email_capture' : 'lead_inquiry', {
           ...original, form_source: source, lead_id: result.leadId, legacy_alias: true,
         });
         if (type === 'email_capture') pushEvent('email_capture', { ...original, form_source: source, lead_id: result.leadId });

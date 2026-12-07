@@ -11,6 +11,10 @@ import {
   getDestinationAsOf,
 } from '@/lib/destination-pricing';
 import DestinationPriceCell from './DestinationPriceCell';
+import RequestQuoteButton from './quote/RequestQuoteButton';
+
+// The crawl cluster names the procedure: mexico-dental, turkey-hair, mexico-bariatric.
+const CLUSTER_SERVICE: Record<string, string> = { dental: 'Dental work', hair: 'Hair transplant', bariatric: 'Bariatric surgery' };
 
 interface Column {
   label: string;
@@ -52,6 +56,17 @@ export default function DestinationClinicTable({
                     <span className="block text-xs text-gray-500">
                       {meta?.city}, {meta?.country}
                     </span>
+                    {meta && (
+                      <RequestQuoteButton
+                        variant="link"
+                        className="mt-1 text-xs"
+                        placement="destination_price_table"
+                        clinicId={id}
+                        clinicName={meta.name}
+                        service={CLUSTER_SERVICE[cluster.split('-').pop() || '']}
+                        where={`${meta.city}, ${meta.country}`}
+                      />
+                    )}
                   </td>
                   {columns.map((c) => (
                     <td key={c.serviceKey} className="px-3 py-2">

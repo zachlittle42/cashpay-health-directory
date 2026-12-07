@@ -12,6 +12,9 @@ import { getHormoneClinicsByCity, getCitiesWithClinics } from '@/data/hormone-cl
 import { HORMONE_STATES } from '@/lib/hormone-clinic-types';
 import { getHormoneProgramStats, getHormoneProgramAsOf, getHormoneProgramPrice } from '@/lib/pricing';
 import { gridRobots } from '@/lib/indexability';
+import { QuoteTopic } from '@/components/quote/QuoteProvider';
+import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
+import { AFTER_QUOTE_BUTTON } from '@/components/quote/styles';
 
 interface Props {
   params: Promise<{ state: string; city: string }>;
@@ -100,6 +103,7 @@ export default async function CityHormoneTherapy({ params }: Props) {
   return (
     <main className="min-h-screen bg-white">
       <Navigation />
+      <QuoteTopic service="Hormone therapy" where={`${cityName}, ${stateInfo.name}`} />
       <SidebarShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
@@ -219,11 +223,12 @@ export default async function CityHormoneTherapy({ params }: Props) {
                     Best for: {clinic.bestFor}
                   </div>
                   <div className="flex flex-col gap-2">
+                    <RequestQuoteButton placement="hormone_city_card" clinicId={clinic.id} clinicName={clinic.name} service="Hormone therapy" where={`${clinic.city}, ${clinic.state}`} />
                     <a
                       href={clinic.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block text-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium"
+                      className={`block text-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium ${AFTER_QUOTE_BUTTON}`}
                     >
                       Visit Website
                     </a>

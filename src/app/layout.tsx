@@ -5,6 +5,9 @@ import CookieConsent from '@/components/tracking/CookieConsent';
 import UTMCapture from '@/components/tracking/UTMCapture';
 import OutboundClickTracker from '@/components/tracking/OutboundClickTracker';
 import PostHogProvider from '@/components/tracking/PostHogProvider';
+import QuoteProvider from '@/components/quote/QuoteProvider';
+import QuoteBar from '@/components/quote/QuoteBar';
+import { contactDeliveryConfigured } from '@/lib/forms/delivery';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -48,7 +51,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="font-sans antialiased">
-        {children}
+        <QuoteProvider enabled={contactDeliveryConfigured()}>
+          {children}
+          <QuoteBar />
+        </QuoteProvider>
         <TrackingScripts />
         <CookieConsent />
         <UTMCapture />

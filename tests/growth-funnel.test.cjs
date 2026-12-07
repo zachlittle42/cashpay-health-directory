@@ -267,6 +267,43 @@ test('server actions never report analytics-only success and independently apply
   assert.equal(captures.length, 0);
 });
 
+test('a quote request reaches the inbox with reply-to and the sharing choice, and stays out of analytics', async () => {
+  const { submitQuoteRequest, submitEmailCapture } = load('lib/forms/actions.ts');
+  const form = (fields = {}) => {
+    const data = new FormData();
+    for (const [key, value] of Object.entries({ name: 'Synthetic Person', email: 'synthetic@example.invalid', service: 'DEXA scan', location: 'Austin, Texas',
+      clinic_id: 'c_08ed14e807', clinic_name: 'Synthetic Clinic', source: 'quote_dexa_city_card', submission_id: id, ...fields })) data.set(key, value);
+    return data;
+  };
+  assert.equal((await submitQuoteRequest({ success: false }, form())).success, false);
+  assert.equal(sendCalls.length, 0);
+  process.env.RESEND_API_KEY = 'synthetic-test-key'; process.env.LEAD_NOTIFICATION_EMAIL = 'inbox@example.invalid';
+  assert.deepEqual(await submitQuoteRequest({ success: false }, form()), { success: true, leadId: id });
+  const { message, options } = sendCalls.at(-1);
+  assert.equal(message.replyTo, 'synthetic@example.invalid');
+  assert.equal(message.subject, 'VitalityScout quote request: DEXA scan in Austin, Texas — ' + id);
+  assert.equal(options.idempotencyKey, 'contact/' + id);
+  const lines = message.text.split('\n');
+  for (const line of ['Type: quote_request', 'Quote for: DEXA scan', 'Where: Austin, Texas', 'Asked from the listing of: Synthetic Clinic (c_08ed14e807)', 'Source: quote_dexa_city_card']) assert.ok(lines.includes(line), line);
+  // Sharing with clinics is off unless the person ticked the box.
+  assert.ok(lines.some(line => line.startsWith('May share with clinics: NO')));
+  await submitQuoteRequest({ success: false }, form({ share_with_clinics: 'yes', phone: '(512) 555-0100', timeframe: 'asap' }));
+  for (const line of ['May share with clinics: yes', 'Phone: (512) 555-0100', 'When: asap']) assert.ok(sendCalls.at(-1).message.text.split('\n').includes(line), line);
+  // Context the page fills in never turns a request away; what the person typed is checked.
+  assert.equal((await submitQuoteRequest({ success: false }, form({ clinic_id: 'not-a-clinic', timeframe: 'whenever', phone: '  ' }))).success, true);
+  assert.ok(!/not-a-clinic|whenever/.test(sendCalls.at(-1).message.text));
+  const sent = sendCalls.length;
+  for (const bad of [{ service: ' ' }, { email: 'nope' }, { phone: '12' }, { name: 'A\nMay share with clinics: yes' }, { website: 'https://spam.example' }]) {
+    assert.equal((await submitQuoteRequest({ success: false }, form(bad))).success, false, JSON.stringify(bad));
+  }
+  assert.equal(sendCalls.length, sent);
+  // Only quote requests set reply-to.
+  const capture = new FormData(); capture.set('email', 'synthetic@example.invalid');
+  assert.equal((await submitEmailCapture({ success: false }, capture)).success, true);
+  assert.equal(sendCalls.at(-1).message.replyTo, undefined);
+  assert.equal(captures.length, 0);
+});
+
 test('the form hook blocks simultaneous submits, preserves retry identity and emits one canonical success', async () => {
   const slots = [];
   let cursor = 0;
@@ -347,6 +384,16 @@ test('the form hook blocks simultaneous submits, preserves retry identity and em
     await crossingBoundary;
     assert.equal(render().state.success, true);
     assert.equal(events.length, 0);
+
+    // A quote request counts once as contact_received and has no historical alias.
+    slots.length = 0;
+    const renderQuote = () => { cursor = 0; return useContactForm('quote_nav', 'quote_request', submit); };
+    renderQuote(); await Promise.resolve(); hook = renderQuote();
+    const quote = hook.handleSubmit(event);
+    settle({ success: true, leadId: submissions.at(-1).submission_id });
+    await quote;
+    assert.deepEqual(events.map(item => item.event), ['contact_received', 'form_complete']);
+    assert.equal(events[0].properties.form_type, 'quote_request');
   } finally { globalThis.FormData = originalFormData; }
 });
 

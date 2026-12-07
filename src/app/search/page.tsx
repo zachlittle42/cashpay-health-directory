@@ -6,6 +6,8 @@ import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SidebarShell from '@/components/SidebarShell';
 import SearchBar from '@/components/SearchBar';
+import { QuoteTopic } from '@/components/quote/QuoteProvider';
+import { QuoteCallout } from '@/components/quote/RequestQuoteButton';
 
 export const metadata: Metadata = {
   title: 'Search Results',
@@ -62,6 +64,7 @@ export default function SearchPage({
   return (
     <main className="min-h-screen bg-white">
       <Navigation />
+      <QuoteTopic service={searchParams.q?.trim()} />
 
       <SidebarShell>
       <section className="bg-gradient-to-b from-blue-50 to-white px-4 py-12">
@@ -139,6 +142,13 @@ export default function SearchPage({
             <p className="text-sm text-gray-400">Try searching for a category like &ldquo;dental&rdquo; or a service like &ldquo;GLP-1&rdquo;</p>
           </div>
         )}
+
+        <QuoteCallout
+          className="mt-10"
+          placement="search_results"
+          title="Rather hand it off?"
+          body="Tell us what you need and where. We reply by email with options."
+        />
       </section>
       </SidebarShell>
 
