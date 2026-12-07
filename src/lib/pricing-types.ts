@@ -26,4 +26,5 @@ export interface ClinicPrice {
   citation: { url: string; quote: string };  // verbatim span, REQUIRED for clinic-site
   confidence: number;          // 0-1
   asOf: string;                // ISO date; drives freshness + display month
+  places?: string[];           // "state/city" slugs. A chain keeps one id across its cities; where its price differs by city, the row lists the places it applies to. Absent: wherever the clinic is listed.
 }

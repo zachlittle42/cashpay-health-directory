@@ -10,14 +10,15 @@
 import { PriceVerified } from './Verified';
 import { getStandardDexaPrice, getQualifiedDexaPrices, getDexaMembershipPrice, formatAsOfMonth, formatPrice } from '@/lib/pricing';
 
-export default function PriceBadge({ clinicId }: { clinicId: string }) {
-  const standard = getStandardDexaPrice(clinicId);
+// `place` is the listing's "state/city": a chain's price can differ by city.
+export default function PriceBadge({ clinicId, place }: { clinicId: string; place?: string }) {
+  const standard = getStandardDexaPrice(clinicId, place);
 
   // No verified headline price → render nothing (never a placeholder).
   if (!standard) return null;
 
-  const qualified = getQualifiedDexaPrices(clinicId);
-  const membership = getDexaMembershipPrice(clinicId);
+  const qualified = getQualifiedDexaPrices(clinicId, place);
+  const membership = getDexaMembershipPrice(clinicId, place);
 
   return (
     <div>

@@ -15,7 +15,7 @@ export const SECTION_PAGES: Record<string, FullConfig> = {
     accent: 'blue',
     heroStat: { value: '$40–150', label: 'cash-pay DEXA body-composition scan, no insurance' },
     priceProof: [
-      { label: 'DEXA body-composition scan', value: '$40–150', anchor: 'BodySpec ~$40–45/scan vs $150–300+ at a hospital' },
+      { label: 'DEXA body-composition scan', value: '$60–150', anchor: 'BodySpec $59.95/scan vs $150–300+ at a hospital' },
       { label: 'VO2 max test', value: '$99–175', anchor: 'vs $300–600+ for a clinical CPET' },
       { label: 'At-home blood panels', value: '$50–850', anchor: 'same labs as hospitals — no doctor visit first' },
       { label: 'Consumer CGM', value: '$49–399/mo', anchor: 'OTC sensors from ~$49/mo' },

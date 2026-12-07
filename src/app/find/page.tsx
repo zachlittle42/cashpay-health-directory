@@ -16,7 +16,7 @@ const CHECKS = [
   {
     ok: true,
     term: 'Price verified',
-    means: 'We read the price on the clinic\u2019s own website. The card links to that page and shows the month we read it. The headline is what one visit costs anyone; membership plans and members-only rates are listed under it, with their label.',
+    means: 'We read the price on the clinic\u2019s own website. The card links to that page and shows the month we read it. The headline is what one visit costs anyone; membership plans and members-only rates are listed under it, with their label. Where a clinic publishes only a membership, that fee leads and is marked as a membership.',
   },
   {
     ok: false,

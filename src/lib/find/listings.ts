@@ -3,7 +3,7 @@
 // as JSON from /find/data/<service>.
 
 import type { ClinicPrice, PriceType } from '@/lib/pricing-types';
-import { formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows, getStandardDexaPrice } from '@/lib/pricing';
+import { appliesIn, formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows, getStandardDexaPrice } from '@/lib/pricing';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
 import { HORMONE_PRICING } from '@/data/pricing/hormone-pricing';
 import { WEIGHTLOSS_PRICING } from '@/data/pricing/weightloss-pricing';
@@ -51,7 +51,7 @@ const DIRECTORIES: Record<ServiceKey, Directory<Clinic>> = {
     citiesWithPages: getDexaCitiesWithClinics,
     names: { 'dexa-scan': 'DEXA scan', membership: 'Membership', 'body-comp-package': 'Package', 'rmr-test': 'RMR test', 'vo2max-test': 'VO2 max test' },
     // What one scan costs, bought on its own. A membership is listed on the card under it.
-    headline: (c) => found(getStandardDexaPrice(c.id)),
+    headline: (c) => found(getStandardDexaPrice(c.id, placeOf(c))),
     tags: (c) => [c.mobile && 'Mobile unit'],
   }),
   hormone: directory({
@@ -96,7 +96,9 @@ function toPrice(service: ServiceKey, names: Record<string, string>, { row, what
   const monthly = service === 'hormone' || service === 'weight-loss';
   const note = !monthly || row.medsIncluded === undefined ? undefined
     : row.medsIncluded ? 'medication included' : 'medication billed separately';
-  const group = service === 'dexa' ? 'one DEXA scan'
+  // A membership fee compares with nothing: every plan covers something different.
+  const group = row.serviceKey === 'membership' ? undefined
+    : service === 'dexa' ? 'one DEXA scan'
     : monthly ? note && `a month, ${note}`
     : `${item}${row.unit ? `, per ${row.unit}` : ''}`;
   return {
@@ -148,7 +150,8 @@ export function finderData(service: ServiceKey): FinderData {
     const place = placeOf(clinic);
     if (!cities.has(place)) cities.set(place, { place, name: clinic.city, state: clinic.state, page: pages.has(place), center: cityCenters().get(place) });
 
-    const rows = byClinic.get(clinic.id) ?? [];
+    // A chain's rows for other cities do not belong on this listing.
+    const rows = (byClinic.get(clinic.id) ?? []).filter((p) => appliesIn(p, place));
     const top = headline(clinic);
     const pin = pinOf(clinic);
     return {

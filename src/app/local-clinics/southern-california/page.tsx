@@ -152,7 +152,7 @@ export default function SouthernCaliforniaHub() {
                   <h3 className="font-bold text-gray-900">DEXA Body Composition</h3>
                 </div>
                 <p className="text-sm text-gray-600 mb-3">
-                  Gold standard body fat, muscle, and bone density measurement. BodySpec ($40-50) and DexaFit ($120-180) across all regions.
+                  Gold standard body fat, muscle, and bone density measurement. BodySpec ($59.95 a scan) and DexaFit ($120-180) across all regions.
                 </p>
                 <div className="text-sm text-green-600 font-medium">From $40/scan</div>
               </div>
@@ -299,7 +299,7 @@ export default function SouthernCaliforniaHub() {
                 <tbody className="divide-y divide-gray-200">
                   <tr>
                     <td className="px-4 py-3 font-medium">DEXA Scan</td>
-                    <td className="px-4 py-3 text-green-600">BodySpec: $40-50</td>
+                    <td className="px-4 py-3 text-green-600">BodySpec: $59.95</td>
                     <td className="px-4 py-3 text-blue-600">DexaFit: $119-179</td>
                   </tr>
                   <tr>

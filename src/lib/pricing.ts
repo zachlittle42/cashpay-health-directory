@@ -61,16 +61,24 @@ function isStandardDexa(p: ClinicPrice): boolean {
   return p.serviceKey === 'dexa-scan' && isComparable(p) && !RECURRING_UNITS.has(p.unit ?? '');
 }
 
+// A chain keeps one clinic id across its cities (BodySpec, Fitnescity). Where its
+// price differs by city, a row lists the places ("state/city") it applies to; a row
+// without the list applies wherever the clinic is listed. Every lookup made for a
+// listing passes that listing's place. A lookup without one sees the whole chain.
+export function appliesIn(p: ClinicPrice, place?: string): boolean {
+  return !place || !p.places || p.places.includes(place);
+}
+
 // All pricing rows for one clinic (keyed by stable entity id), across stores.
-export function getClinicPricing(clinicId: string): ClinicPrice[] {
-  return ALL_PRICING.filter((p) => p.clinicId === clinicId);
+export function getClinicPricing(clinicId: string, place?: string): ClinicPrice[] {
+  return ALL_PRICING.filter((p) => p.clinicId === clinicId && appliesIn(p, place));
 }
 
 // The single headline standard DEXA-scan price for a clinic (cheapest, when a
 // clinic publishes more than one). Undefined when the clinic has no verified
 // standard scan price — the caller then falls back to the estimate.
-export function getStandardDexaPrice(clinicId: string): ClinicPrice | undefined {
-  const rows = getClinicPricing(clinicId).filter(
+export function getStandardDexaPrice(clinicId: string, place?: string): ClinicPrice | undefined {
+  const rows = getClinicPricing(clinicId, place).filter(
     (p) => isStandardDexa(p) && typeof p.low === 'number',
   );
   if (rows.length === 0) return undefined;
@@ -79,17 +87,17 @@ export function getStandardDexaPrice(clinicId: string): ClinicPrice | undefined 
 
 // intro/floor dexa-scan rows — rendered ONLY with their qualifier ("first
 // visit", "starting at"), never as the headline price.
-export function getQualifiedDexaPrices(clinicId: string): ClinicPrice[] {
-  return getClinicPricing(clinicId).filter(
+export function getQualifiedDexaPrices(clinicId: string, place?: string): ClinicPrice[] {
+  return getClinicPricing(clinicId, place).filter(
     (p) => p.serviceKey === 'dexa-scan' && (p.priceType === 'intro' || p.priceType === 'floor'),
   );
 }
 
 // The clinic's lowest membership price (a plan billed by the month or quarter).
 // Rendered under the headline with its label, never in its place.
-export function getDexaMembershipPrice(clinicId: string): ClinicPrice | undefined {
+export function getDexaMembershipPrice(clinicId: string, place?: string): ClinicPrice | undefined {
   const rows = DEXA_PRICING.filter(
-    (p) => p.clinicId === clinicId && p.serviceKey === 'membership' && typeof p.low === 'number',
+    (p) => p.clinicId === clinicId && appliesIn(p, place) && p.serviceKey === 'membership' && typeof p.low === 'number',
   );
   if (rows.length === 0) return undefined;
   return rows.reduce((a, b) => ((a.low ?? Infinity) <= (b.low ?? Infinity) ? a : b));
@@ -114,11 +122,12 @@ function cheapestStandardByClinic(rows: ClinicPrice[]): Map<string, number> {
   return perClinic;
 }
 
-// City aggregate over the passed clinic set. Null when no clinic in the set has
-// a standard dexa-scan price; callers gate the visible line on n >= 3.
-export function getCityPricingStats(clinicIds: string[]): CityPricingStats | null {
+// City aggregate over the passed clinic set, at that city's prices. Null when no
+// clinic in the set has a standard dexa-scan price; callers gate the visible line
+// on n >= 3.
+export function getCityPricingStats(clinicIds: string[], place?: string): CityPricingStats | null {
   const ids = new Set(clinicIds);
-  const rows = DEXA_PRICING.filter((p) => ids.has(p.clinicId));
+  const rows = DEXA_PRICING.filter((p) => ids.has(p.clinicId) && appliesIn(p, place));
   return statsFromClinicMap(cheapestStandardByClinic(rows));
 }
 
@@ -129,11 +138,12 @@ export function getNationalDexaStats(): CityPricingStats | null {
 
 // Most-recent asOf among the standard dexa-scan rows (national when clinicIds
 // is omitted). Drives the "verified {Month} {Year}" freshness stamp.
-export function getStandardDexaAsOf(clinicIds?: string[]): string | undefined {
+export function getStandardDexaAsOf(clinicIds?: string[], place?: string): string | undefined {
   const ids = clinicIds ? new Set(clinicIds) : null;
   let latest: string | undefined;
   for (const p of DEXA_PRICING) {
     if (ids && !ids.has(p.clinicId)) continue;
+    if (!appliesIn(p, place)) continue;
     if (!isStandardDexa(p)) continue;
     if (!latest || p.asOf > latest) latest = p.asOf;
   }

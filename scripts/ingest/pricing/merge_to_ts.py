@@ -81,6 +81,9 @@ def render_row(row):
             lines.append(f"    {key}: {'true' if val else 'false'},")
         else:  # all remaining fields are strings
             lines.append(f"    {key}: {js_str(val)},")
+    # A chain's city-specific price: the "state/city" places the row applies to.
+    if row.get("places"):
+        lines.append(f"    places: {json.dumps(row['places'])},")
     # citation is a required nested object, emitted after the scalar fields
     if row.get("citation"):
         lines.append(f"    citation: {render_citation(row['citation'])},")

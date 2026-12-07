@@ -18,7 +18,7 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost without insurance?',
-    answer: 'A cash-pay DEXA body-composition scan typically costs about $40-150. Budget providers like BodySpec charge roughly $40-45 per scan (and lower with a membership), while full-service providers like DexaFit run about $100-150 per scan, sometimes bundled with VO2 max or RMR testing. Prices vary by city and location — confirm current pricing directly with the provider.',
+    answer: 'A cash-pay DEXA body-composition scan typically costs about $60-150. Budget providers like BodySpec charge $59.95 for a single scan in most cities (less per scan on a membership, from $39.95 a month), while full-service providers like DexaFit run about $100-150 per scan, sometimes bundled with VO2 max or RMR testing. Prices vary by city and location — confirm current pricing directly with the provider.',
   },
   {
     question: 'Is a DEXA scan covered by insurance?',

@@ -106,7 +106,7 @@ function buildCityRows(): CityRow[] {
   for (const state of getDexaStatesWithClinics()) {
     for (const city of getDexaCitiesWithClinics(state.stateSlug)) {
       const ids = getDexaClinicsByCity(state.stateSlug, city.citySlug).map((c) => c.id);
-      const stats = getCityPricingStats(ids);
+      const stats = getCityPricingStats(ids, `${state.stateSlug}/${city.citySlug}`);
       if (!stats || stats.n < MIN_N) continue;
       rows.push({
         city: city.city,
