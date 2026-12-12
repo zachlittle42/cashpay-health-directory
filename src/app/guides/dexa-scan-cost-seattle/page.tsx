@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Seattle: 2026 Prices & Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-seattle' },
-  description: 'What a body-composition DEXA scan costs in Seattle in 2026 — from $59.95 scans to $195 bookings. Real clinics, the price spread, and how to save.',
+  description: 'What a body-composition DEXA scan costs in Seattle in 2026 — from $59.95 scans to $210 bookings. Real clinics, the price spread, and how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,12 +22,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Seattle?',
     answer:
-      'A single body-composition DEXA scan in Seattle ranges from $59.95 (BodySpec in South Lake Union and on mobile vans; Nomad Fit Lab charges the same for a one-time scan) to roughly $195 (Fitnescity marketplace booking in Burien). In between, DexaFit in Queen Anne is $150 and Seattle Performance Medicine runs $40-150 depending on what is bundled. Multi-scan packages lower the per-scan price; Nomad Fit Lab is about $50 per scan in a 3-pack and Fitnescity drops to $170 per scan in a 4-pack. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in Seattle ranges from $59.95 (BodySpec at its South Lake Union, Bellevue and Redmond stores and at mobile stops; Nomad Fit Lab charges the same for a one-time scan) to roughly $210 (Fitnescity marketplace booking in Burien). In between, DexaFit in Queen Anne is $150 and Seattle Performance Medicine runs $40-150 depending on what is bundled. Multi-scan packages lower the per-scan price; Nomad Fit Lab is about $57 per scan in a 3-pack and Fitnescity drops to $185 per scan in a 4-pack. These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Seattle?',
     answer:
-      'On a per-scan basis, BodySpec and Nomad Fit Lab share the lowest single-scan price in Seattle at $59.95. BodySpec has a fixed South Lake Union storefront plus mobile vans across the metro, needs no doctor referral, and costs $39.95 a month on a membership. Nomad Fit Lab drops to about $50 per scan in a 3-pack or $39.95 a month on its annual plan. Cheapest is not always best — also weigh location, equipment, and whether you want add-on testing. Verify current pricing with each provider before booking.',
+      'On a per-scan basis, BodySpec and Nomad Fit Lab share the lowest single-scan price in Seattle at $59.95. BodySpec has stores in South Lake Union, Bellevue and Redmond plus mobile stops across the metro, needs no doctor referral, and costs $39.95 a month on a membership. Nomad Fit Lab drops to about $57 per scan in a 3-pack or $39.95 a month on its annual plan. Cheapest is not always best — also weigh location, equipment, and whether you want add-on testing. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Do I need a prescription for a DEXA scan in Washington?',
@@ -65,21 +65,21 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 // Real, pre-verified Seattle DEXA clinics (source: src/data/dexa-clinics-washington.ts,
 // lastVerified 2026-06-11; prices independently re-checked against each clinic
-// site June 2026). Prices are advertised estimates to confirm with the provider.
+// site June 2026; verified prices re-read 2026-12-07). Prices are advertised estimates to confirm with the provider.
 const SEATTLE_CLINICS = [
   {
     name: 'BodySpec',
-    neighborhood: 'South Lake Union — 2300 7th Ave (+ Bellevue + mobile vans)',
+    neighborhood: 'South Lake Union — 2300 7th Ave (+ Bellevue, Redmond and mobile stops)',
     price: '$59.95/scan',
     addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
-    note: 'Among the lowest-cost DEXA in Seattle. Fixed South Lake Union storefront plus a Bellevue location and mobile vans that pop up at gyms across the city. No doctor referral required; HSA/FSA eligible.',
+    note: 'Among the lowest-cost DEXA in Seattle. A South Lake Union store plus stores at 206 Bellevue Way NE in Bellevue and in downtown Redmond, and mobile stops in Seattle and nearby cities such as Kirkland and Edmonds. No doctor referral required; HSA/FSA eligible.',
     website: 'https://www.bodyspec.com/dexa-scan-seattle',
   },
   {
     name: 'Nomad Fit Lab',
     neighborhood: 'Mobile — Seattle / King County',
     price: '$59.95/scan',
-    addOns: '3-pack $149.95 (~$50/scan); annual plan $39.95/mo with rollover scans',
+    addOns: '3-pack $169.95 (~$57/scan); annual plan $39.95/mo with rollover scans',
     note: 'Independent mobile DEXA operator bringing the scanner to partner gyms and pop-ups rather than a fixed studio. Full-body scan in under 15 minutes; reports body fat, lean mass, and bone mineral density with results emailed in minutes.',
     website: 'https://www.nomadfitlab.com/seattle-dexa-scans/',
   },
@@ -102,8 +102,8 @@ const SEATTLE_CLINICS = [
   {
     name: 'Fitnescity',
     neighborhood: 'Burien — 122 SW 156th St (+ Bellevue)',
-    price: '$170-195/scan',
-    addOns: '2-pack $370; 3-pack $540; 4-pack $680 ($170/scan); VO2max, RMR, BodPod, calcium score',
+    price: '$185-210/scan',
+    addOns: '2-pack $400; 3-pack $585; 4-pack $740 ($185/scan); VO2max, RMR, BodPod, calcium score',
     note: 'National testing marketplace booking cash-pay DEXA at vetted partner facilities, with its Seattle-area DEXA site in Burien and additional Bellevue testing. Handles the physician order when one is needed and returns an online results dashboard.',
     website: 'https://www.fitnescity.com/dexa-scan-in-seattle-wa',
   },
@@ -127,7 +127,7 @@ export default function DexaScanCostSeattle() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Seattle pricing', url: 'https://www.bodyspec.com/dexa-scan-seattle' },
       { '@type': 'CreativeWork', name: 'Nomad Fit Lab — Seattle DEXA scans & pricing', url: 'https://www.nomadfitlab.com/seattle-dexa-scans/' },
@@ -168,7 +168,7 @@ export default function DexaScanCostSeattle() {
 
           <p className="text-xl text-gray-600 mb-6">
             What a body-composition DEXA scan actually costs in Seattle in 2026, where to
-            get one, and how to read the price differences between mobile vans, studios, and
+            get one, and how to read the price differences between mobile units, studios, and
             marketplace bookings.
           </p>
 
@@ -177,10 +177,10 @@ export default function DexaScanCostSeattle() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Seattle costs roughly{' '}
-              <strong>$59.95 to $195</strong>, with most options between{' '}
-              <strong>$60 and $150</strong>. The cheapest are BodySpec, in South Lake Union and
-              on mobile vans, and Nomad Fit Lab, both at $59.95; DexaFit in Queen Anne is
-              $150; the Fitnescity marketplace reaches $195 in Burien. Packages and memberships
+              <strong>$59.95 to $210</strong>, with most options between{' '}
+              <strong>$60 and $150</strong>. The cheapest are BodySpec, with three stores and
+              mobile stops, and Nomad Fit Lab, both at $59.95; DexaFit in Queen Anne is
+              $150; the Fitnescity marketplace reaches $210 in Burien. Packages and memberships
               lower the per-scan price. These are advertised estimates to confirm with the
               provider. This is information, not medical advice.
             </p>
@@ -220,7 +220,7 @@ export default function DexaScanCostSeattle() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The verified prices (BodySpec, Nomad Fit Lab and Fitnescity) were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/washington/seattle" className="text-blue-600 hover:underline">
@@ -236,15 +236,15 @@ export default function DexaScanCostSeattle() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              The Seattle range is wide — roughly a 3x spread from the cheapest scan to
+              The Seattle range is wide — roughly a 3.5x spread from the cheapest scan to
               the most expensive marketplace booking — for a few concrete reasons:
             </p>
             <ul>
               <li>
-                <strong>Mobile vs fixed location.</strong> BodySpec and Nomad Fit Lab run mobile
-                vans and gym pop-ups rather than a leased storefront, which keeps the entry price
-                near $60. A fixed Queen Anne studio like DexaFit carries rent and staffing that
-                show up in a $150 scan.
+                <strong>Low-cost operators vs full-service studios.</strong> BodySpec (three stores
+                plus mobile stops) and Nomad Fit Lab (mobile, at partner gyms) keep the entry price
+                near $60. A Queen Anne studio like DexaFit, with a full performance-testing suite,
+                charges $150 a scan.
               </li>
               <li>
                 <strong>Bundled testing.</strong> Seattle Performance Medicine, DexaFit, and
@@ -258,8 +258,8 @@ export default function DexaScanCostSeattle() {
               </li>
               <li>
                 <strong>Packages and memberships.</strong> Per-scan cost drops sharply with volume —
-                Nomad Fit Lab&apos;s 3-pack is $149.95 (about $50 a scan) and its annual plan is
-                $39.95 a month, while Fitnescity&apos;s 4-pack reaches $170 per scan. If you plan to
+                Nomad Fit Lab&apos;s 3-pack is $169.95 (about $57 a scan) and its annual plan is
+                $39.95 a month, while Fitnescity&apos;s 4-pack reaches $185 per scan. If you plan to
                 track over time, package math usually wins.
               </li>
               <li>
@@ -277,7 +277,7 @@ export default function DexaScanCostSeattle() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in Seattle</h2>
         <p className="text-gray-600 mb-6">
           Five real, currently operating Seattle-area DEXA providers, from cheapest to most premium.
-          Each listing was verified against the clinic&apos;s own site in June 2026.
+          Each listing was verified against the clinic&apos;s own site in June 2026; the BodySpec, Nomad Fit Lab and Fitnescity prices were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -311,13 +311,13 @@ export default function DexaScanCostSeattle() {
               Seattle body-composition DEXA pricing tracks the national picture and actually sits at
               the friendly end of it. National averages run roughly <strong>$60-$150</strong> per
               scan: BodySpec sits at the bottom nationwide ($59.95 for a single scan in most cities)
-              and DexaFit studios at $119-$179. In Seattle the same chains show similar numbers —
+              and DexaFit studios at $119-$199. In Seattle the same chains show similar numbers —
               BodySpec at $59.95 and DexaFit at $150 — and an independent mobile option, Nomad Fit
               Lab, matches BodySpec at $59.95.
             </p>
             <p>
               The practical takeaway: a Seattleite can comfortably get a sub-$60 scan without a
-              referral, because two mobile operators (BodySpec and Nomad Fit Lab) compete on price
+              referral, because two low-cost operators (BodySpec and Nomad Fit Lab) compete on price
               across the metro. The premium experience — bundled metabolic testing, a marketplace
               booking that handles the physician order — costs more, but the budget floor here is
               genuinely low.
@@ -367,11 +367,11 @@ export default function DexaScanCostSeattle() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) in South Lake Union or on a mobile van — quick, no-frills, no referral</span>
+                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) at a South Lake Union, Bellevue or Redmond store or a mobile stop — quick, no-frills, no referral</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>Nomad Fit Lab</strong> at $59.95, or about $50 a scan in a 3-pack for repeat tracking</span>
+                  <span><strong>Nomad Fit Lab</strong> at $59.95, or about $57 a scan in a 3-pack for repeat tracking</span>
                 </li>
               </ul>
             </div>

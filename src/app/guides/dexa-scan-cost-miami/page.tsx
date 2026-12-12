@@ -136,7 +136,7 @@ export default function DexaScanCostMiami() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'Fitnescity — DEXA Scan Body Composition in Miami, FL (pricing)', url: 'https://www.fitnescity.com/dexa-scan-body-composition-in-miami-fl' },
       { '@type': 'CreativeWork', name: 'Infinity Sports Institute — Miami sport-science lab', url: 'https://infinitysi.com/' },
@@ -246,8 +246,8 @@ export default function DexaScanCostMiami() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              Miami&apos;s body-composition market looks different from the national pattern. There is
-              no cheap mobile-van floor, the providers cluster in two neighborhoods, and the spread
+              Miami&apos;s body-composition market looks different from the national pattern. Its
+              low-cost floor is a single chain store, the providers cluster in two neighborhoods, and the spread
               between a university lab test and a concierge scan is driven by a few concrete things:
             </p>
             <ul>
@@ -260,7 +260,7 @@ export default function DexaScanCostMiami() {
                 <strong>DEXA vs BOD POD.</strong> The single cheapest body-composition number in Miami
                 — from about $35 — is a BOD POD (air-displacement) test at the University of Miami
                 Fitness Laboratory, not a DEXA scan. If you specifically want DEXA, you are starting
-                around $100, not $35.
+                at $59.95 (BodySpec), or around $100 at an independent clinic, not $35.
               </li>
               <li>
                 <strong>Concierge and sport-science positioning.</strong> Several Miami providers sell
@@ -324,7 +324,7 @@ export default function DexaScanCostMiami() {
             <p>
               National body-composition DEXA pricing runs roughly <strong>$60-$150</strong> per scan,
               with BodySpec at the bottom ($59.95 for a single scan in most cities) and DexaFit studios
-              at $119-$179. Miami now has the same floor: BodySpec&apos;s store charges{' '}
+              at $119-$199. Miami now has the same floor: BodySpec&apos;s store charges{' '}
               <strong>$59.95</strong>, independent clinics start around $100, and the ceiling is
               Fitnescity at <strong>$275</strong>.
             </p>

@@ -120,7 +120,7 @@ export default function DexaScanCostWashingtonDc() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'Composition ID — DEXA Scan Washington DC pricing', url: 'https://www.compositionid.com/locations/washington-dc/services/dexa-scan/' },
       { '@type': 'CreativeWork', name: 'Composition ID — Top DEXA Scan Providers in the Washington DC Area', url: 'https://www.compositionid.com/blog/dexa/blog-dexa-top-dexa-scan-providers-washington-dc/' },
@@ -288,7 +288,8 @@ export default function DexaScanCostWashingtonDc() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in DC</h2>
         <p className="text-gray-600 mb-6">
           Four real DC-area DEXA providers, lowest price first. Each listing was verified against
-          the clinic&apos;s own site in June 2026.
+          the clinic&apos;s own site in June 2026; the BodySpec and Fitnescity prices were re-checked in
+          December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">

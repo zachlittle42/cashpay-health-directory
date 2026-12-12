@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Raleigh: 2026 Prices & Local Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-raleigh' },
-  description: 'What a body-composition scan costs in Raleigh in 2026: InBody from $30, true full-body DEXA $230 in nearby Cary, BodySpec still a waitlist. Real local clinics.',
+  description: 'What a body-composition scan costs in Raleigh in 2026: InBody from $30, true full-body DEXA $255 in nearby Cary, BodySpec still a waitlist. Real local clinics.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,12 +22,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Raleigh?',
     answer:
-      'In Raleigh proper, the cheapest body-composition test is an InBody scan — Triangle Wellness & Anti-Aging in North Raleigh runs $30 a scan, or $145 for a 6-pack (about $24 each). BodySpec, the low-cost mobile DEXA chain ($59.95 a scan in most of its cities), lists Raleigh/Durham on a waitlist and is not scanning here yet. A true full-body DEXA booked through Fitnescity is $230, but that scan is actually performed at a partner facility in Cary, about 15 minutes from downtown Raleigh. These are advertised prices that change; confirm current pricing directly with the provider.',
+      'In Raleigh proper, the cheapest body-composition test is an InBody scan — Triangle Wellness & Anti-Aging in North Raleigh runs $30 a scan, or $145 for a 6-pack (about $24 each). BodySpec, the low-cost DEXA chain ($59.95 a scan in most of its cities), lists Raleigh/Durham on a waitlist and is not scanning here yet. A true full-body DEXA booked through Fitnescity is $255, but that scan is actually performed at a partner facility in Cary, about 15 minutes from downtown Raleigh. These are advertised prices that change; confirm current pricing directly with the provider.',
   },
   {
     question: 'Is there a true DEXA scan inside Raleigh, or do I have to drive to Cary?',
     answer:
-      'This is the local quirk worth knowing. Several Raleigh studios market "body composition," but two of the most visible — Chain Effect on Blue Ridge Road and Gameday Men\'s Health on Glenwood — use 3D body scanning and InBody (bioelectrical impedance), not DEXA. The most accessible gold-standard full-body DEXA in the area is booked through Fitnescity, whose Capital Boulevard listing in Raleigh handles VO2 Max and RMR while the actual DEXA runs at a partner site in Cary. If you specifically want DEXA and not InBody, plan for that short Cary drive or a BodySpec mobile-van date.',
+      'This is the local quirk worth knowing. Several Raleigh studios market "body composition," but two of the most visible — Chain Effect on Blue Ridge Road and Gameday Men\'s Health on Glenwood — use 3D body scanning and InBody (bioelectrical impedance), not DEXA. The most accessible gold-standard full-body DEXA in the area is booked through Fitnescity, whose Capital Boulevard listing in Raleigh handles VO2 Max and RMR while the actual DEXA runs at a partner site in Cary. If you specifically want DEXA and not InBody, plan for that short Cary drive.',
   },
   {
     question: 'What is the difference between the InBody scans in Raleigh and a DEXA scan?',
@@ -42,7 +42,7 @@ const FAQ_ITEMS = [
   {
     question: 'Where is the cheapest body-composition scan in Raleigh?',
     answer:
-      'On a per-scan basis, Triangle Wellness & Anti-Aging in North Raleigh is the lowest fixed price at $30 for an InBody scan, dropping to about $24 each in a 6-pack. For an actual DEXA (X-ray) scan, the one you can book today is the $230 Fitnescity scan in Cary; BodySpec, which charges $59.95 in most of its cities, lists Raleigh/Durham on a waitlist. Cheapest is not always the right tool — an InBody is fine for tracking trends, but if you want a precise DEXA baseline you may prefer the $230 Fitnescity/Cary option. Verify current pricing with each provider before booking.',
+      'On a per-scan basis, Triangle Wellness & Anti-Aging in North Raleigh is the lowest fixed price at $30 for an InBody scan, dropping to about $24 each in a 6-pack. For an actual DEXA (X-ray) scan, the one you can book today is the $255 Fitnescity scan in Cary; BodySpec, which charges $59.95 in most of its cities, lists Raleigh/Durham on a waitlist. Cheapest is not always the right tool — an InBody is fine for tracking trends, but if you want a precise DEXA baseline you may prefer the $255 Fitnescity/Cary option. Verify current pricing with each provider before booking.',
   },
   {
     question: 'How often should I get a body-composition scan?',
@@ -66,8 +66,8 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 // Real, pre-verified Raleigh body-composition clinics (source:
 // src/data/dexa-clinics-north-carolina.ts, citySlug === 'raleigh',
 // lastVerified 2026-06-11; prices independently re-checked against each clinic
-// site in June 2026). Prices are advertised estimates to confirm with the
-// provider. Note: only Fitnescity offers true DEXA (X-ray) in this set, and
+// site in June 2026; Triangle Wellness and Fitnescity re-read 2026-12-07).
+// Prices are advertised estimates to confirm with the provider. Note: only Fitnescity offers true DEXA (X-ray) in this set, and
 // that scan runs at its Cary partner site — a genuine local quirk of this metro.
 const RALEIGH_CLINICS = [
   {
@@ -101,8 +101,8 @@ const RALEIGH_CLINICS = [
     name: 'Fitnescity Raleigh',
     neighborhood: 'Raleigh booking on Capital Blvd; DEXA runs ~15 min away in Cary',
     scan: 'DEXA (in Cary) + RMR + VO2 Max',
-    price: 'DEXA from $230',
-    addOns: 'DEXA+RMR $350; DEXA+VO2 $490; DEXA+RMR+VO2 $620',
+    price: 'DEXA from $255',
+    addOns: 'DEXA+RMR $390; DEXA+VO2 $530; DEXA+RMR+VO2 $675',
     note: 'National cash-pay testing network. Its Raleigh listing on Capital Boulevard handles VO2 Max and RMR; the full-body DEXA scan itself is performed at a partner facility about 15 minutes away in Cary. Online booking, no insurance, included results review.',
     website: 'https://www.fitnescity.com/dexa-scan-in-raleigh-nc',
   },
@@ -114,7 +114,7 @@ export default function DexaScanCostRaleigh() {
     '@type': 'MedicalWebPage',
     name: 'DEXA Scan Cost in Raleigh (2026)',
     description:
-      'A 2026 price guide to body-composition scans in Raleigh, NC — InBody from $30 and true full-body DEXA at $230 in nearby Cary — plus what drives the price and how to choose.',
+      'A 2026 price guide to body-composition scans in Raleigh, NC — InBody from $30 and true full-body DEXA at $255 in nearby Cary — plus what drives the price and how to choose.',
     url: 'https://vitalityscout.com/guides/dexa-scan-cost-raleigh',
     mainEntity: { '@type': 'FAQPage', '@id': 'https://vitalityscout.com/guides/dexa-scan-cost-raleigh#faq' },
     inLanguage: 'en-US',
@@ -126,7 +126,7 @@ export default function DexaScanCostRaleigh() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'Fitnescity — DEXA Scan in Raleigh, NC (pricing & Cary location)', url: 'https://www.fitnescity.com/dexa-scan-in-raleigh-nc' },
       { '@type': 'CreativeWork', name: 'Triangle Wellness & Anti-Aging — InBody pricing', url: 'https://trianglewellnessandantiaging.com/inbody/' },
@@ -174,9 +174,9 @@ export default function DexaScanCostRaleigh() {
             <p className="aeo-answer text-base text-gray-800">
               A body-composition scan in Raleigh costs as little as{' '}
               <strong>$30</strong> for an InBody scan at Triangle Wellness.
-              A true full-body DEXA booked through Fitnescity is <strong>$230</strong>, but that
+              A true full-body DEXA booked through Fitnescity is <strong>$255</strong>, but that
               scan runs at a partner site in nearby Cary. Most Raleigh studios offer InBody or 3D
-              scanning, not DEXA, and BodySpec&apos;s low-cost mobile DEXA is still a waitlist here. These are advertised estimates to confirm with the provider.
+              scanning, not DEXA, and BodySpec&apos;s low-cost DEXA is still a waitlist here. These are advertised estimates to confirm with the provider.
               This is information, not medical advice.
             </p>
           </div>
@@ -217,7 +217,7 @@ export default function DexaScanCostRaleigh() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The verified prices (Triangle Wellness and Fitnescity) and BodySpec&apos;s waitlist status were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, scan type (DEXA vs InBody vs 3D), location, and equipment directly with each
           clinic before booking. See the full, regularly updated list on the{' '}
           <Link href="/dexa-scans/north-carolina/raleigh" className="text-blue-600 hover:underline">
@@ -258,7 +258,7 @@ export default function DexaScanCostRaleigh() {
               The practical upshot: if you just want a repeatable number to track muscle and fat
               over a cut, an InBody at $30 is the cheapest tool in the city. If you specifically
               want DEXA-grade accuracy and a bone-density readout, plan for a short drive to
-              Cary; BodySpec&apos;s mobile vans are not in the Raleigh/Durham area yet.
+              Cary; BodySpec is not in the Raleigh/Durham area yet.
             </p>
           </div>
         </div>
@@ -270,7 +270,7 @@ export default function DexaScanCostRaleigh() {
 
         <div className="prose prose-lg max-w-none">
           <p>
-            Raleigh&apos;s spread runs from $30 to $230 for a single scan — roughly an 8x range —
+            Raleigh&apos;s spread runs from $30 to $255 for a single scan — roughly an 8.5x range —
             and the gap is mostly about <em>which technology</em> you book, not where in the city
             you are:
           </p>
@@ -282,13 +282,13 @@ export default function DexaScanCostRaleigh() {
               and a bone-density readout.
             </li>
             <li>
-              <strong>Mobile vs fixed.</strong> BodySpec runs DEXA from mobile vans rather than
-              leased space, which is how it charges $59.95 a scan in most of its cities. It lists
-              Raleigh/Durham on a waitlist, so for now the fixed $230 booking is the DEXA you can get.
+              <strong>Low-cost chain vs platform.</strong> BodySpec charges $59.95 a scan in most of its
+              cities, at its own stores and mobile stops. It lists Raleigh/Durham on a waitlist, so
+              for now the $255 Fitnescity booking is the DEXA you can get.
             </li>
             <li>
               <strong>Bundled testing.</strong> Fitnescity&apos;s prices climb when you add RMR or
-              VO2 Max ($350 to $620). A standalone DEXA costs less than a metabolic bundle.
+              VO2 Max ($390 to $675). A standalone DEXA costs less than a metabolic bundle.
             </li>
             <li>
               <strong>Packages.</strong> Per-scan cost drops with volume — Triangle Wellness&apos;
@@ -304,7 +304,8 @@ export default function DexaScanCostRaleigh() {
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a Body-Composition Scan in Raleigh</h2>
           <p className="text-gray-600 mb-6">
             Four real, currently operating Raleigh providers, from cheapest to most premium. Each
-            listing was verified against the clinic&apos;s own site in June 2026. Note the scan type —
+            listing was verified against the clinic&apos;s own site in June 2026; the Triangle Wellness and
+            Fitnescity prices were re-checked in December 2026. Note the scan type —
             only Fitnescity offers true DEXA, and that runs in Cary.
           </p>
 
@@ -400,7 +401,7 @@ export default function DexaScanCostRaleigh() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> mobile DEXA if it launches in Raleigh/Durham ($59.95 a scan in most of its cities) — join its waitlist</span>
+                  <span><strong>BodySpec</strong> DEXA if it launches in Raleigh/Durham ($59.95 a scan in most of its cities) — join its waitlist</span>
                 </li>
               </ul>
             </div>
@@ -409,11 +410,11 @@ export default function DexaScanCostRaleigh() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>Fitnescity</strong> full-body DEXA from $230 (scan runs in Cary)</span>
+                  <span><strong>Fitnescity</strong> full-body DEXA from $255 (scan runs in Cary)</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>Fitnescity bundles</strong> for DEXA plus RMR or VO2 Max ($350-$620)</span>
+                  <span><strong>Fitnescity bundles</strong> for DEXA plus RMR or VO2 Max ($390-$675)</span>
                 </li>
               </ul>
             </div>

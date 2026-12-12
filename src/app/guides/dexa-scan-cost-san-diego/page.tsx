@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost San Diego: 2026 Prices & Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-san-diego' },
-  description: 'What a body-composition DEXA scan costs in San Diego in 2026 — from $59.95 BodySpec mobile vans to $210 La Jolla studio scans. Real clinics and how to save.',
+  description: 'What a body-composition DEXA scan costs in San Diego in 2026 — from $59.95 at BodySpec to $225 La Jolla studio scans. Real clinics and how to save.',
 };
 
 // Real conversational / People-Also-Ask questions for "dexa scan cost San Diego".
@@ -23,12 +23,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in San Diego?',
     answer:
-      'A single body-composition DEXA scan in San Diego ranges from $59.95 (BodySpec mobile vans) to roughly $210 (Fitnescity at the UC San Diego site in La Jolla), with dedicated studios such as DexaFit San Diego in the $119-$179 range. Multi-scan packages lower the per-scan price — Fitnescity drops to about $185-$200 per scan in its 2-4 scan bundles, and a BodySpec membership is $39.95 a month for one scan a month. These are advertised estimates that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in San Diego ranges from $59.95 (BodySpec, at its Waterfront Park clinic or a mobile stop) to roughly $225 (Fitnescity at the UC San Diego site in La Jolla), with dedicated studios such as DexaFit San Diego in the $119-$179 range. Multi-scan packages lower the per-scan price — Fitnescity drops to $200-$215 per scan in its 2-4 scan bundles, and a BodySpec membership is $39.95 a month for one scan a month. These are advertised estimates that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in San Diego?',
     answer:
-      'On a per-scan basis, BodySpec has the lowest single-scan price in San Diego at $59.95, with mobile vans that rotate through Pacific Beach, La Jolla, Hillcrest, and Downtown, plus North County stops in Carlsbad and Oceanside. Its membership is $39.95 a month for one scan a month. Cheapest is not always best — also weigh location, equipment, and whether you want add-on testing like RMR or VO2 max. Verify current pricing with each provider before booking.',
+      'On a per-scan basis, BodySpec has the lowest single-scan price in San Diego at $59.95, at its Waterfront Park clinic (2045 Pacific Hwy) and at mobile stops elsewhere in San Diego and in La Mesa. Its San Diego page listed no stop in Carlsbad or Oceanside in December 2026. Its membership is $39.95 a month for one scan a month. Cheapest is not always best — also weigh location, equipment, and whether you want add-on testing like RMR or VO2 max. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Is a DEXA scan covered by insurance in San Diego?',
@@ -43,7 +43,7 @@ const FAQ_ITEMS = [
   {
     question: 'Why is there such a wide price range for DEXA in San Diego?',
     answer:
-      'The San Diego spread is roughly 3.5x from the cheapest van scan to the most expensive studio booking, and the gap is mostly business model, not measurement quality. Mobile vans like BodySpec carry no storefront rent and run high volume, so they price near $60. Fixed studios and university-affiliated sites add staffing, consultation, and bundled tests (RMR, VO2 max), which pushes the scan toward $119-$210. The DEXA hardware is comparable across providers — confirm what is included with each clinic.',
+      'The San Diego spread is roughly 3.8x from the cheapest scan to the most expensive studio booking, and the gap is mostly business model, not measurement quality. BodySpec sells the scan alone at high volume, from one clinic and a set of mobile stops, so it prices near $60. Full-service studios and university-affiliated sites add staffing, consultation, and bundled tests (RMR, VO2 max), which pushes the scan toward $119-$225. The DEXA hardware is comparable across providers — confirm what is included with each clinic.',
   },
   {
     question: 'What does a DEXA scan measure?',
@@ -67,25 +67,25 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 // Real, pre-verified San Diego DEXA providers (source:
 // src/data/dexa-clinics-california.ts, rows where citySlug === 'san-diego',
 // lastVerified 2026-06-10; prices independently re-checked against each clinic
-// site in June 2026). Fitnescity is the same national wellness-testing platform
+// site in June 2026; BodySpec and Fitnescity re-read 2026-12-07). Fitnescity is the same national wellness-testing platform
 // listed in the repo's NYC DEXA data; its San Diego pricing and UC San Diego
 // site were confirmed on fitnescity.com. Prices are advertised estimates to
 // confirm with the provider.
 const SD_CLINICS = [
   {
     name: 'BodySpec',
-    neighborhood: 'Mobile vans (Pacific Beach, La Jolla, Hillcrest, Downtown)',
+    neighborhood: 'Waterfront Park — 2045 Pacific Hwy (+ mobile stops in San Diego and La Mesa)',
     price: '$59.95/scan',
     addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
-    note: 'National mobile DEXA chain and the cheapest entry point in San Diego. Vans rotate through central-city gyms and wellness centers; under-15-minute scan with segmental and visceral-fat analysis, same-day results.',
+    note: 'National DEXA chain and the cheapest entry point in San Diego. Its San Diego clinic is at Waterfront Park, with mobile stops elsewhere in San Diego and in La Mesa; under-15-minute scan with segmental and visceral-fat analysis, same-day results.',
     website: 'https://www.bodyspec.com/dexa-scan-san-diego',
   },
   {
     name: 'BodySpec — North County',
-    neighborhood: 'Mobile vans (Carlsbad, Oceanside)',
+    neighborhood: 'Mobile stops (nearest listed: northern San Diego)',
     price: '$59.95/scan',
     addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
-    note: 'The same BodySpec mobile service covering North County gyms, CrossFit boxes, and training facilities in Carlsbad and Oceanside. Convenient if you are north of the I-8 corridor and want the budget option.',
+    note: 'BodySpec’s San Diego page listed no stop in Carlsbad or Oceanside when checked in December 2026; the nearest listed were in northern San Diego (F45 Training Del Mar, on Valley Centre Dr). The schedule changes, so check the website before you go.',
     website: 'https://www.bodyspec.com/dexa-scan-san-diego',
   },
   {
@@ -99,8 +99,8 @@ const SD_CLINICS = [
   {
     name: 'Fitnescity San Diego',
     neighborhood: 'La Jolla — 9500 Gilman Dr (UC San Diego site)',
-    price: '$210/scan',
-    addOns: '2-/3-/4-scan packs ~$185-$200/scan; DEXA+RMR $385; +VO2 max $650',
+    price: '$225/scan',
+    addOns: '2-/3-/4-scan packs $200-$215/scan; DEXA+RMR $415; +VO2 max $695',
     note: 'Wellness-testing platform that books DEXA at the UC San Diego site in La Jolla and returns an online results dashboard. The most premium San Diego option, geared to athletes and executives wanting a full workup.',
     website: 'https://www.fitnescity.com/dexa-scan-in-san-diego-ca',
   },
@@ -124,7 +124,7 @@ export default function DexaScanCostSanDiego() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan San Diego pricing', url: 'https://www.bodyspec.com/dexa-scan-san-diego' },
       { '@type': 'CreativeWork', name: 'Fitnescity — DEXA Scan in San Diego, CA (pricing & UC San Diego site)', url: 'https://www.fitnescity.com/dexa-scan-in-san-diego-ca' },
@@ -162,8 +162,8 @@ export default function DexaScanCostSanDiego() {
 
           <p className="text-xl text-gray-600 mb-6">
             What a body-composition DEXA scan actually costs in San Diego in 2026, where to
-            get one from Pacific Beach to La Jolla, and how to read the price differences
-            between mobile vans and studios.
+            get one from Waterfront Park to La Jolla, and how to read the price differences
+            between a low-cost chain and studios.
           </p>
 
           {/* Direct-answer lead: a self-contained 40-80 word summary of the head
@@ -171,10 +171,10 @@ export default function DexaScanCostSanDiego() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in San Diego costs roughly{' '}
-              <strong>$59.95 to $210</strong>, with dedicated studios in the{' '}
-              <strong>$119-$179</strong> range. The cheapest entry point is BodySpec&apos;s
-              mobile vans at $59.95; DexaFit San Diego runs $119-$179; and Fitnescity at
-              the UC San Diego site in La Jolla reaches $210. Packages and memberships lower the
+              <strong>$59.95 to $225</strong>, with dedicated studios in the{' '}
+              <strong>$119-$179</strong> range. The cheapest entry point is BodySpec at $59.95
+              (a Waterfront Park clinic plus mobile stops); DexaFit San Diego runs $119-$179; and Fitnescity at
+              the UC San Diego site in La Jolla reaches $225. Packages and memberships lower the
               per-scan price. These are advertised estimates to confirm with the provider.
               This is information, not medical advice.
             </p>
@@ -214,7 +214,7 @@ export default function DexaScanCostSanDiego() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The verified prices (BodySpec and Fitnescity) were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/california/san-diego" className="text-blue-600 hover:underline">
@@ -230,31 +230,32 @@ export default function DexaScanCostSanDiego() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              The San Diego range is wide — roughly a 3.5x spread from the cheapest van scan to
+              The San Diego range is wide — roughly a 3.8x spread from the cheapest scan to
               the most expensive La Jolla studio booking — for a few concrete reasons:
             </p>
             <ul>
               <li>
-                <strong>Mobile vs fixed location.</strong> BodySpec runs mobile vans that rotate
-                through Pacific Beach, La Jolla, Hillcrest, and Downtown rather than a leased
-                storefront, which keeps the entry price at $59.95. Fixed and university-affiliated
-                sites carry rent and staffing that show up in a $119-$210 scan.
+                <strong>Scan-only chain vs full-service site.</strong> BodySpec runs one San Diego
+                clinic at Waterfront Park plus mobile stops and sells the scan alone, which keeps
+                the entry price at $59.95. Full-service and university-affiliated sites carry
+                staffing and consultation that show up in a $119-$225 scan.
               </li>
               <li>
                 <strong>Bundled testing.</strong> DexaFit San Diego and Fitnescity add VO2 max,
                 resting metabolic rate (RMR), or a calcium-score option. A standalone DEXA costs
-                far less than a metabolic bundle — Fitnescity&apos;s DEXA+RMR runs about $385 and
-                its DEXA+RMR+VO2 max reaches $650.
+                far less than a metabolic bundle — Fitnescity&apos;s DEXA+RMR runs $415 and
+                its DEXA+RMR+VO2 max reaches $695.
               </li>
               <li>
-                <strong>Geography within the county.</strong> A central-city or coastal-La Jolla
-                address prices above a North County mobile stop. The same BodySpec service that
-                covers Carlsbad and Oceanside also serves central San Diego at the same low rate,
-                so where you scan matters less for the budget option.
+                <strong>Geography within the county.</strong> BodySpec charges the same $59.95 at its
+                Waterfront Park clinic and at its mobile stops in San Diego and La Mesa, so where
+                you scan matters less for the budget option. Its San Diego page listed no stop in
+                Carlsbad or Oceanside in December 2026, so check the schedule if you live in North
+                County.
               </li>
               <li>
                 <strong>Packages and memberships.</strong> Per-scan cost drops with volume —
-                Fitnescity&apos;s 2-4 scan packs fall to roughly $185-$200 each, and a BodySpec
+                Fitnescity&apos;s 2-4 scan packs fall to $200-$215 each, and a BodySpec
                 membership is $39.95 a month. If you plan to track over time, package math
                 usually wins.
               </li>
@@ -268,8 +269,9 @@ export default function DexaScanCostSanDiego() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in San Diego</h2>
         <p className="text-gray-600 mb-6">
           Four real, currently operating San Diego DEXA providers, from cheapest to most premium.
-          Each listing was checked against the clinic&apos;s own site in June 2026; mobile-van
-          schedules rotate weekly, so confirm the current location before you go.
+          Each listing was checked against the clinic&apos;s own site in June 2026, and the BodySpec and
+          Fitnescity prices were re-checked in December 2026; mobile-stop schedules change, so confirm
+          the current location before you go.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -304,16 +306,16 @@ export default function DexaScanCostSanDiego() {
               floor that matches the rest of California and a premium tier set by the La Jolla /
               UC San Diego cluster. National averages run roughly <strong>$60-$150</strong> per
               scan: BodySpec sits at the bottom nationwide ($59.95 for a single scan in most cities) and DexaFit studios
-              at $119-$179. In San Diego the same chains show those numbers, with the high end
-              reaching $210 at Fitnescity&apos;s La Jolla site — a touch above the typical studio
+              at $119-$199. In San Diego the same chains show similar numbers, with the high end
+              reaching $225 at Fitnescity&apos;s La Jolla site — a touch above the typical studio
               ceiling because it pairs the scan with university-site logistics and bundled testing.
             </p>
             <p>
               Compared with Los Angeles, San Diego looks similar at the budget and studio tiers but
               lacks LA&apos;s glut of independent storefront studios, so the practical choice here
-              is usually mobile-van value (BodySpec) versus a full metabolic workup (DexaFit or
-              Fitnescity). A San Diegan can still get a $59.95 scan easily — the mobile-van option
-              is strong across both the central city and North County.
+              is usually low-cost value (BodySpec) versus a full metabolic workup (DexaFit or
+              Fitnescity). A San Diegan can still get a $59.95 scan easily — at BodySpec&apos;s
+              Waterfront Park clinic or one of its mobile stops in San Diego and La Mesa.
             </p>
           </div>
         </div>
@@ -359,11 +361,11 @@ export default function DexaScanCostSanDiego() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> mobile vans at $59.95 a scan ($39.95 a month on a membership) — quick, no-frills, central San Diego</span>
+                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) — quick, no-frills, Waterfront Park clinic plus mobile stops</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec North County</strong> for the same low rate in Carlsbad and Oceanside</span>
+                  <span><strong>BodySpec mobile stops</strong> for the same low rate elsewhere in San Diego and in La Mesa (none listed in Carlsbad or Oceanside in December 2026)</span>
                 </li>
               </ul>
             </div>
@@ -387,7 +389,7 @@ export default function DexaScanCostSanDiego() {
             <ul>
               <li>Is the price for the scan only, or does it include a results consultation?</li>
               <li>Will you see the same machine each visit? (Switching devices reduces tracking accuracy.)</li>
-              <li>For mobile vans, where and when is the next San Diego stop on the schedule?</li>
+              <li>For mobile stops, where and when is the next San Diego stop on the schedule?</li>
               <li>For repeat tracking, does a package or membership beat the single-scan price?</li>
             </ul>
           </div>
