@@ -5,11 +5,15 @@ import Footer from '@/components/Footer';
 import ClinicFinder from '@/components/find/ClinicFinder';
 import { NotVerified, Verified } from '@/components/Verified';
 import { finderData } from '@/lib/find/listings';
+import { buildFAQSchema } from '@/lib/jsonLd';
 import { SERVICES } from '@/lib/find/types';
 
 const TITLE = 'Clinic Map: Compare Cash Prices Near You';
 const DESCRIPTION =
   "See DEXA scan, hormone therapy, weight loss and med spa clinics on one map, with prices read from each clinic's own site. Compare clinics city by city.";
+
+// "Hormone therapy clinics" reads better mid-sentence in lower case; "DEXA scan clinics" stays as it is.
+const midSentence = (text: string) => (/^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text);
 
 // The definitions behind the marks on every clinic card.
 const CHECKS = [
@@ -49,6 +53,36 @@ export default function FindPage() {
   const pinned = new Set(services.flatMap((service) =>
     service.listings.filter((listing) => listing.pin).map((listing) => `${listing.id} ${listing.address}`))).size;
   const cities = new Set(services.flatMap((service) => service.cities.filter((city) => city.center).map((city) => city.place))).size;
+  const onMap = (service: (typeof services)[number]) => service.listings.filter((listing) => listing.pin).length;
+  const perService = services.map((service) => `${onMap(service).toLocaleString('en-US')} ${midSentence(service.many)}`);
+
+  // Shown on the page and sent to search engines as the same text.
+  const faq = [
+    {
+      question: 'How do I find a cash-pay clinic near me?',
+      answer: 'Open the map, pick a service (DEXA scans, hormone therapy, weight loss or med spa), then choose a city or tap \u201cNear me\u201d to sort clinics by distance. Your location stays in your browser.',
+    },
+    {
+      question: 'How many clinics are on the map?',
+      answer: `The map plots ${pinned.toLocaleString('en-US')} clinics in ${cities} US cities: ${perService.slice(0, -1).join(', ')} and ${perService[perService.length - 1]}. A clinic listed under two services is counted under each, and once in the total.`,
+    },
+    {
+      question: 'Where do the prices on the map come from?',
+      answer: 'A price marked \u201cPrice verified\u201d was read on the clinic\u2019s own website. The card links to that page and shows the month we read it. \u201cPrice not verified\u201d means we have not found a published price, and any figure shown is the directory\u2019s estimate.',
+    },
+    {
+      question: 'What does a pin on the map show?',
+      answer: 'A pin shows the price we read on the clinic\u2019s own site, or \u201cQuote\u201d where we have not verified one. A clinic whose location we could not verify is listed under its city, without a pin.',
+    },
+    {
+      question: 'Which services does the map cover?',
+      answer: 'Four: DEXA scans, hormone therapy, weight loss programs and med spa treatments. Prices are compared only like for like, such as one DEXA scan, Botox per unit, or a month of treatment with the medication included.',
+    },
+    {
+      question: 'Does \u201cverified\u201d mean VitalityScout recommends the clinic?',
+      answer: 'No. Verified means we checked the listing against a source: the clinic\u2019s own website for a price, US Census Bureau address data for a location. It does not mean we visited the clinic or vouch for its care.',
+    },
+  ];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -73,6 +107,7 @@ export default function FindPage() {
   return (
     <main className="bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildFAQSchema(faq)) }} />
 
       {/* The map and its list fill the screen under the header, like an app. h-screen is for browsers without dvh. */}
       <div className="flex h-screen flex-col supports-[height:100dvh]:h-dvh">
@@ -95,7 +130,12 @@ export default function FindPage() {
         </p>
         {services.map((service) => (
           <div key={service.key} className="mt-8">
-            <h3 className="text-lg font-semibold text-gray-900">{service.many}</h3>
+            <h3 className="text-lg font-semibold text-gray-900">
+              {service.many}{' '}
+              <span className="text-sm font-normal text-gray-500">
+                ({service.listings.length.toLocaleString('en-US')} listed, {onMap(service).toLocaleString('en-US')} on the map)
+              </span>
+            </h3>
             <ul className="mt-3 flex flex-wrap gap-2">
               {service.cities.filter((city) => city.page).map((city) => (
                 <li key={city.place}>
@@ -127,6 +167,16 @@ export default function FindPage() {
           care. Run a clinic?{' '}
           <Link href="/for-clinics" className="font-medium text-blue-700 hover:underline">See how the price-verified badge works</Link>.
         </p>
+
+        <h2 id="questions" className="mt-12 scroll-mt-6 text-2xl font-bold text-gray-900">Questions about the map</h2>
+        <dl className="mt-5 max-w-3xl space-y-5">
+          {faq.map((item) => (
+            <div key={item.question}>
+              <dt className="font-semibold text-gray-900">{item.question}</dt>
+              <dd className="mt-1 leading-relaxed text-gray-600">{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
 
         <p className="mt-8 max-w-3xl text-sm text-gray-500">
           Prices come from clinic websites and can change, so confirm with the clinic before you book. This page is

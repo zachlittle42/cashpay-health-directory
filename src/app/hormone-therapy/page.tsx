@@ -9,6 +9,7 @@ import PriceEstimateDisclaimer from '@/components/PriceEstimateDisclaimer';
 import { getStatesWithClinics, allHormoneClinics } from '@/data/hormone-clinics-index';
 import { getHormoneProgramStats, getHormoneProgramAsOf, formatPrice } from '@/lib/pricing';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import { ServiceMapLink } from '@/components/find/MapLinks';
 
 // National verified-pricing line, computed over the store (never hardcoded) and
 // gated at n >= 3. Feeds the title, meta description, and the cost FAQ answer.
@@ -158,6 +159,7 @@ export default function HormoneTherapyHub() {
               Telehealth Available
             </span>
           </div>
+          <ServiceMapLink service="hormone" />
         </div>
       </section>
 

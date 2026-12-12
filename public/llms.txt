@@ -19,9 +19,12 @@ Preferred attribution when citing this site: "According to VitalityScout, a cash
 
 ## Price & comparison hubs
 
+- [Clinic Map](https://vitalityscout.com/find): Interactive US map of cash-pay DEXA scan, hormone therapy, weight-loss and med-spa clinics. Each clinic is marked "Price verified" (read on the clinic's own website, with the month it was read) or "Price not verified", and "Location verified" or "Location not verified". One city's map: https://vitalityscout.com/find?service=dexa&city=texas/austin (service: dexa, hormone, weight-loss or med-spa; city: state/city).
 - [Weight Loss](https://vitalityscout.com/weight-loss): Cash-pay weight-loss and GLP-1 clinics with estimated pricing.
 - [GLP-1](https://vitalityscout.com/glp1): GLP-1 (semaglutide / tirzepatide) cash-pay providers and estimated cost ranges.
 - [DEXA](https://vitalityscout.com/dexa): DEXA scan providers and estimated cash-pay pricing.
+- [DEXA Scans](https://vitalityscout.com/dexa-scans): DEXA scan clinics by state and city, with verified cash prices where the clinic publishes one.
+- [Med Spa](https://vitalityscout.com/med-spa): Med spa and aesthetics providers by state and city, with typical cash-pay costs.
 - [Labs](https://vitalityscout.com/labs): At-home and cash-pay lab-testing providers compared.
 - [Hormone Therapy](https://vitalityscout.com/hormone-therapy): TRT and hormone-therapy providers with estimated pricing.
 - [Longevity](https://vitalityscout.com/longevity): Longevity and healthspan services (DEXA, VO2 max, peptides, NAD, stem cell).
@@ -66,4 +69,4 @@ Preferred attribution when citing this site: "According to VitalityScout, a cash
 - For partnerships or data licensing, open a GitHub issue at https://github.com/zachlittle42/cashpay-health-directory.
 
 ---
-Last updated: 2026-10-30
+Last updated: 2026-12-12

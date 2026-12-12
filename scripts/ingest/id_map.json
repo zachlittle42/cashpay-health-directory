@@ -6466,13 +6466,61 @@
   },
   "c_5daa27dacc": {
     "name": "BodySpec",
-    "website": "https://www.bodyspec.com/dexa-scan-denver",
+    "website": "https://www.bodyspec.com/dexa-scan-los-angeles",
     "occurrences": [
+      {
+        "file": "src/data/dexa-clinics-california.ts",
+        "slug": "bodyspec-culver-city",
+        "city": "Los Angeles",
+        "state": "California"
+      },
+      {
+        "file": "src/data/dexa-clinics-california.ts",
+        "slug": "bodyspec-fremont",
+        "city": "San Jose",
+        "state": "California"
+      },
+      {
+        "file": "src/data/dexa-clinics-california.ts",
+        "slug": "bodyspec-palo-alto",
+        "city": "San Jose",
+        "state": "California"
+      },
+      {
+        "file": "src/data/dexa-clinics-california.ts",
+        "slug": "bodyspec-pasadena",
+        "city": "Los Angeles",
+        "state": "California"
+      },
+      {
+        "file": "src/data/dexa-clinics-california.ts",
+        "slug": "bodyspec-sf-marina",
+        "city": "San Francisco",
+        "state": "California"
+      },
+      {
+        "file": "src/data/dexa-clinics-california.ts",
+        "slug": "bodyspec-sf-rincon-hill",
+        "city": "San Francisco",
+        "state": "California"
+      },
+      {
+        "file": "src/data/dexa-clinics-california.ts",
+        "slug": "bodyspec-west-hollywood",
+        "city": "Los Angeles",
+        "state": "California"
+      },
       {
         "file": "src/data/dexa-clinics-colorado.ts",
         "slug": "bodyspec",
         "city": "Denver",
         "state": "Colorado"
+      },
+      {
+        "file": "src/data/dexa-clinics-florida.ts",
+        "slug": "bodyspec-miami",
+        "city": "Miami",
+        "state": "Florida"
       },
       {
         "file": "src/data/dexa-clinics-massachusetts.ts",
@@ -6499,10 +6547,34 @@
         "state": "Texas"
       },
       {
+        "file": "src/data/dexa-clinics-texas.ts",
+        "slug": "bodyspec-dallas",
+        "city": "Dallas",
+        "state": "Texas"
+      },
+      {
+        "file": "src/data/dexa-clinics-texas.ts",
+        "slug": "bodyspec-zilker",
+        "city": "Austin",
+        "state": "Texas"
+      },
+      {
         "file": "src/data/dexa-clinics-washington-dc.ts",
         "slug": "bodyspec-washington-dc",
         "city": "Washington",
         "state": "Washington DC"
+      },
+      {
+        "file": "src/data/dexa-clinics-washington.ts",
+        "slug": "bodyspec-bellevue",
+        "city": "Seattle",
+        "state": "Washington"
+      },
+      {
+        "file": "src/data/dexa-clinics-washington.ts",
+        "slug": "bodyspec-redmond",
+        "city": "Seattle",
+        "state": "Washington"
       },
       {
         "file": "src/lib/providers-telehealth.ts",
@@ -7358,19 +7430,6 @@
         "slug": "env-aesthetics",
         "city": "Houston",
         "state": "Texas"
-      }
-    ],
-    "firstSeen": "2026-07-11"
-  },
-  "c_69531ca6bf": {
-    "name": "Fitnescity Beverly Hills",
-    "website": "https://www.fitnescity.com",
-    "occurrences": [
-      {
-        "file": "src/data/dexa-clinics-california.ts",
-        "slug": "fitnescity-beverly-hills",
-        "city": "Los Angeles",
-        "state": "California"
       }
     ],
     "firstSeen": "2026-07-11"
@@ -9486,8 +9545,14 @@
   },
   "c_8504d1de13": {
     "name": "Fitnescity",
-    "website": "https://www.fitnescity.com/dexa-scan-body-composition-in-miami-fl",
+    "website": "https://www.fitnescity.com/dexa-scan-in-los-angeles-ca",
     "occurrences": [
+      {
+        "file": "src/data/dexa-clinics-california.ts",
+        "slug": "fitnescity-los-angeles",
+        "city": "Los Angeles",
+        "state": "California"
+      },
       {
         "file": "src/data/dexa-clinics-florida.ts",
         "slug": "fitnescity-miami",

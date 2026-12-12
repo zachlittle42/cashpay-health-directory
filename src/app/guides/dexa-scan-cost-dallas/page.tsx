@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import { PlaceMapLink } from '@/components/find/MapLinks';
 
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Dallas: 2026 Price Guide & DFW Clinics' },
@@ -423,6 +424,9 @@ export default function DexaScanCostDallas() {
           >
             View Dallas DEXA Clinics →
           </Link>
+          <PlaceMapLink service="dexa" place="texas/dallas" className="mt-4 block text-sm font-semibold text-blue-700 hover:underline">
+            See Dallas DEXA clinics on the map
+          </PlaceMapLink>
         </div>
       </section>
 

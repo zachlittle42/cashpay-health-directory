@@ -14,13 +14,13 @@ import RelatedGuides from '@/components/RelatedGuides';
 import { getRelatedGuides } from '@/data/related-guides';
 
 // DEXA-specific AEO content. Answers are grounded in the live provider data in
-// src/lib/providers-telehealth.ts (BodySpec $59.95/scan, DexaFit $100-150/scan).
+// src/lib/providers-telehealth.ts (BodySpec $59.95/scan, DexaFit $119-199/scan).
 // Prices are estimates to confirm with the provider. The visible direct-answer
 // + FAQ blocks below mirror this schema exactly.
 const DEXA_FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost without insurance?',
-    answer: 'A cash-pay DEXA body-composition scan typically costs about $60-150. Budget providers like BodySpec charge $59.95 for a single scan in most cities (less per scan on a membership, from $39.95 a month), while full-service providers like DexaFit run about $100-150 per scan, sometimes bundled with VO2 max or RMR testing. Prices vary by city and location — confirm current pricing directly with the provider.',
+    answer: 'A cash-pay DEXA body-composition scan typically costs about $60-150. Budget providers like BodySpec charge $59.95 for a single scan in most cities (less per scan on a membership, from $39.95 a month), while full-service providers like DexaFit run about $119-199 per scan, sometimes bundled with VO2 max or RMR testing. Prices vary by city and location — confirm current pricing directly with the provider.',
   },
   {
     question: 'Is a DEXA scan covered by insurance?',
@@ -210,7 +210,7 @@ export default function CategoryPage({
                 A cash-pay DEXA scan typically costs <strong>$60-150</strong> without insurance.
                 Budget providers like BodySpec charge <strong>$59.95 for a single scan</strong> in
                 most cities (less per scan on a membership), while
-                full-service providers like DexaFit run about <strong>$100-150 per scan</strong>,
+                full-service providers like DexaFit run about <strong>$119-199 per scan</strong>,
                 sometimes bundled with VO2 max or RMR testing. A DEXA scan measures body fat, lean
                 muscle, visceral fat, and bone density &mdash; more precisely than BMI. Prices are
                 estimates that vary by city; confirm current pricing with the provider.

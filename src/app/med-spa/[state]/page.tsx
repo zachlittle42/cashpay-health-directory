@@ -14,6 +14,7 @@ import {
 } from '@/data/medspa-clinics-index';
 import { MEDSPA_STATES } from '@/lib/medspa-clinic-types';
 import { stateGridRobots } from '@/lib/indexability';
+import { StateMapLinks } from '@/components/find/MapLinks';
 
 interface Props {
   params: Promise<{ state: string }>;
@@ -100,6 +101,7 @@ export default async function StateMedspa({ params }: Props) {
               </Link>
             ))}
           </div>
+          <StateMapLinks service="med-spa" state={stateSlug} />
 
           <div className="flex flex-wrap gap-4 text-sm">
             <span className="bg-rose-100 text-rose-800 px-3 py-1.5 rounded-full font-medium">

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PlaceMapLink } from '@/components/find/MapLinks';
 import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
@@ -65,6 +66,12 @@ export default function SouthernCaliforniaHub() {
               {totalClinics}+ clinics across Los Angeles, Orange County, San Diego, and Inland Empire.
               DEXA scans, IV therapy, longevity clinics, performance testing—no insurance needed.
             </p>
+            <p className="-mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span className="font-semibold text-gray-900">DEXA clinics on the map:</span>
+              <PlaceMapLink service="dexa" place="california/los-angeles" className="font-medium text-blue-700 hover:underline">Los Angeles</PlaceMapLink>
+              <PlaceMapLink service="dexa" place="california/orange-county" className="font-medium text-blue-700 hover:underline">Orange County</PlaceMapLink>
+              <PlaceMapLink service="dexa" place="california/san-diego" className="font-medium text-blue-700 hover:underline">San Diego</PlaceMapLink>
+            </p>
 
             {/* Quick Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
@@ -77,7 +84,7 @@ export default function SouthernCaliforniaHub() {
                 <div className="text-sm text-gray-600">Regions Covered</div>
               </div>
               <div className="bg-white rounded-lg border border-gray-200 p-4 text-center">
-                <div className="text-2xl font-bold text-blue-600">$40</div>
+                <div className="text-2xl font-bold text-blue-600">$59.95</div>
                 <div className="text-sm text-gray-600">Cheapest DEXA</div>
               </div>
               <div className="bg-white rounded-lg border border-gray-200 p-4 text-center">
@@ -231,11 +238,11 @@ export default function SouthernCaliforniaHub() {
                   <div className="flex justify-between items-start">
                     <div>
                       <div className="font-semibold text-gray-900">BodySpec</div>
-                      <div className="text-sm text-gray-500">All SoCal regions</div>
+                      <div className="text-sm text-gray-500">Los Angeles, Orange County, San Diego</div>
                     </div>
                     <div className="text-green-600 font-bold">$59.95</div>
                   </div>
-                  <p className="text-sm text-gray-600 mt-2">Mobile units visit gyms weekly. Memberships from $39.95 a month.</p>
+                  <p className="text-sm text-gray-600 mt-2">Stores in Santa Monica, West Hollywood, Culver City, Pasadena, Santa Ana and San Diego, plus mobile stops. Memberships from $39.95 a month.</p>
                 </div>
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
                   <div className="flex justify-between items-start">

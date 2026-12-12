@@ -12,7 +12,7 @@ import { HOME_PHOTO_CREDITS } from '@/lib/home-photo-credits';
 import { DESTINATION_PHOTO_CREDITS } from '@/lib/destination-photo-credits';
 import {
   Microscope, Scale, Dna, Zap, Sparkles, Stethoscope, Globe, Building2, Circle,
-  Package, MapPin, Plane, ArrowRight, DollarSign, BadgeCheck, Scale as ScaleIcon,
+  Package, MapPin, Plane, ArrowRight, DollarSign, BadgeCheck, Scale as ScaleIcon, Map as MapIcon,
 } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -163,7 +163,13 @@ export default function Home() {
                 </Link>
               ))}
             </div>
-            <RequestQuoteButton placement="home_hero" variant="outline" className="mt-8 px-6 py-3 font-semibold" />
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <RequestQuoteButton placement="home_hero" variant="outline" className="px-6 py-3 font-semibold" />
+              <Link href="/find" className="inline-flex items-center gap-2 font-semibold text-blue-700 hover:underline">
+                <MapIcon className="h-5 w-5" aria-hidden="true" />
+                Find clinics on the map
+              </Link>
+            </div>
           </div>
           <div className="relative hidden aspect-[4/5] w-full overflow-hidden rounded-3xl shadow-lg ring-1 ring-black/5 lg:block">
             <Image

@@ -302,7 +302,7 @@ export default async function CityDexa({ params }: Props) {
         <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
           <h2 className="text-xl font-bold text-blue-900 mb-3">BodySpec vs DexaFit: Which Should You Pick?</h2>
           <p className="text-blue-800 mb-4">
-            Not sure which {cityName} option fits? BodySpec mobile units are the cheapest way to track body
+            Not sure which {cityName} option fits? BodySpec is the cheapest way to track body
             composition over time, while DexaFit studios bundle RMR and VO2 max for a fuller metabolic picture.
             Compare the national chains and read our DEXA scan guide before you book.
           </p>
