@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Austin: 2026 Price Guide & Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-austin' },
-  description: 'What a DEXA scan costs in Austin in 2026 — from $59.95 BodySpec scans to $99 Hologic studios. Six real Austin clinics, prices, and how to save.',
+  description: 'What a DEXA scan costs in Austin in 2026 — from $59.95 at BodySpec to $185 at Blue Tree Health ($99 on special). Six real Austin clinics and how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,12 +22,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Austin?',
     answer:
-      'A single body-composition DEXA scan in Austin ranges from $59.95 (BodySpec, fixed studio or mobile van) to roughly $99 (Blue Tree Health), with most independent studios charging $65-$99 per scan. The UT Austin Fitness Institute of Texas runs $75, and concierge or franchise clinics like Austin Medical Partners and DexaFit Round Rock fall in the $40-$150 range depending on the package. Multi-scan packages lower the per-scan price — Live Lean Rx bundles two scans from $119 and Blue Tree Health sells a 4-pack at $375. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in Austin ranges from $59.95 (BodySpec, at two stores or a mobile stop) to $185 (Blue Tree Health’s regular price; a single scan was on special at $99 in December 2026), with most independent studios charging $65-$99 per scan. The UT Austin Fitness Institute of Texas runs $75, and concierge or franchise clinics like Austin Medical Partners and DexaFit Round Rock fall in the $40-$150 range depending on the package. Multi-scan packages lower the per-scan price — Live Lean Rx bundles two scans from $119 and Blue Tree Health sells a 4-pack at $375 on special (regular price $740). These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Austin?',
     answer:
-      'On a per-scan basis, BodySpec has the lowest single-scan price in Austin at $59.95 ($39.95 a month on a membership), and it offers both a fixed North Lamar studio and a mobile van that serves greater Austin. Live Lean Rx in West Lake Hills is the next cheapest standalone studio at $65. Cheapest is not always the best fit — also weigh location, scanner brand, and whether you want a results consultation. Verify current pricing with each provider before booking.',
+      'On a per-scan basis, BodySpec has the lowest single-scan price in Austin at $59.95 ($39.95 a month on a membership), and it has stores on North Lamar and in Zilker plus mobile stops in Austin, Cedar Park and Pflugerville. Live Lean Rx in West Lake Hills is the next cheapest standalone studio at $65. Cheapest is not always the best fit — also weigh location, scanner brand, and whether you want a results consultation. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Is a DEXA scan covered by insurance in Texas?',
@@ -65,15 +65,15 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 // Real, pre-verified Austin DEXA clinics (source: src/data/dexa-clinics-texas.ts,
 // citySlug 'austin', lastVerified 2026-06-11; prices independently re-checked
-// against each clinic site June 2026). Prices are advertised estimates to confirm
+// against each clinic site June 2026; verified prices re-read 2026-12-07). Prices are advertised estimates to confirm
 // with the provider.
 const AUSTIN_CLINICS = [
   {
     name: 'BodySpec',
-    neighborhood: 'North Austin — 5555 N Lamar Blvd + mobile van',
+    neighborhood: 'North Austin — 5555 N Lamar Blvd (+ Zilker store and mobile stops)',
     price: '$59.95/scan',
     addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
-    note: 'National Hologic DEXA chain with a fixed North Lamar studio plus a roving van that brings the scan to Zilker and nearby neighborhoods. Was the first mobile DXA service in Texas; books online with no referral and returns results in about 10 minutes.',
+    note: 'National Hologic DEXA chain with two Austin stores, on North Lamar and in Zilker (2525 Wallingwood Dr), plus mobile stops in Austin, Cedar Park and Pflugerville. Was the first mobile DXA service in Texas; books online with no referral and returns results in about 10 minutes.',
     website: 'https://www.bodyspec.com/dexa-scan-austin',
   },
   {
@@ -95,8 +95,8 @@ const AUSTIN_CLINICS = [
   {
     name: 'Blue Tree Health',
     neighborhood: 'Northwest Austin — 3508 Far West Blvd, Ste 130',
-    price: '$99/scan',
-    addOns: '4-scan package $375; free annual scan with weight-loss programs',
+    price: '$185/scan ($99 special)',
+    addOns: '4-scan package $375 on special (regular $740); free annual scan with weight-loss programs',
     note: 'Independent Northwest Austin wellness clinic running a Hologic DXA scanner with a provider-led results review built into every appointment. Body-comp scans are cash-pay and can stand alone or fold into the clinic’s weight-loss programs.',
     website: 'https://www.bluetreehealthtx.com/dexa-scans-in-austin',
   },
@@ -136,7 +136,7 @@ export default function DexaScanCostAustin() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Austin pricing', url: 'https://www.bodyspec.com/dexa-scan-austin' },
       { '@type': 'CreativeWork', name: 'Live Lean Rx Austin — DEXA / RMR / VO2 pricing', url: 'https://liveleanrx.com/locations/austin-texas' },
@@ -176,7 +176,7 @@ export default function DexaScanCostAustin() {
 
           <p className="text-xl text-gray-600 mb-6">
             What a body-composition DEXA scan actually costs in Austin in 2026, where to
-            get one, and how to read the price differences between mobile vans, studios, and a
+            get one, and how to read the price differences between a low-cost chain, studios, and a
             university lab.
           </p>
 
@@ -185,10 +185,10 @@ export default function DexaScanCostAustin() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Austin costs roughly{' '}
-              <strong>$59.95 to $150</strong>, with most independent studios in the{' '}
+              <strong>$59.95 to $185</strong>, with most independent studios in the{' '}
               <strong>$65-$99</strong> range. The cheapest entry point is BodySpec at $59.95
-              (studio or mobile van); Live Lean Rx in West Lake Hills runs $65; the UT
-              Austin Fitness Institute is $75; Blue Tree Health is $99. Packages and bundles
+              (two stores plus mobile stops); Live Lean Rx in West Lake Hills runs $65; the UT
+              Austin Fitness Institute is $75; Blue Tree Health&apos;s regular price is $185, on special at $99 in December 2026. Packages and bundles
               lower the per-scan price. These are advertised estimates to confirm with the
               provider. This is information, not medical advice.
             </p>
@@ -228,7 +228,7 @@ export default function DexaScanCostAustin() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The verified prices (BodySpec, Live Lean Rx, the Fitness Institute of Texas and Blue Tree Health) were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/texas/austin" className="text-blue-600 hover:underline">
@@ -245,15 +245,16 @@ export default function DexaScanCostAustin() {
           <div className="prose prose-lg max-w-none">
             <p>
               Austin&apos;s range is narrower than coastal-city pricing — there is no $270 platform
-              scan here — but it still spreads about 2.5x from the cheapest scan to a
-              full-service franchise booking. A few concrete reasons:
+              scan here — but it still spreads about 3x from the cheapest scan to the
+              highest regular price. A few concrete reasons:
             </p>
             <ul>
               <li>
-                <strong>Mobile and high-volume vs boutique.</strong> BodySpec runs a North Lamar
-                studio plus a mobile van and prices on volume, which keeps the entry scan at $59.95.
+                <strong>High-volume chain vs boutique.</strong> BodySpec runs two Austin stores
+                plus mobile stops and prices on volume, which keeps the entry scan at $59.95.
                 Independent studios in West Lake Hills and Northwest Austin carry rent and a
-                provider-led consult that show up in a $65-$99 scan.
+                provider-led consult that show up in their prices: $65 at Live Lean Rx, and $185
+                ($99 on special) at Blue Tree Health.
               </li>
               <li>
                 <strong>Bundled testing.</strong> Live Lean Rx and DexaFit Round Rock add VO2 max,
@@ -268,7 +269,7 @@ export default function DexaScanCostAustin() {
               </li>
               <li>
                 <strong>Packages and memberships.</strong> Per-scan cost drops with volume — Blue
-                Tree Health sells a 4-pack at $375 (about $94 each), the UT Fitness Institute offers
+                Tree Health sells a 4-pack at $375 on special (about $94 each), the UT Fitness Institute offers
                 two scans for $130, and a BodySpec membership is $39.95 a month. If you plan to
                 track over time, package math usually wins.
               </li>
@@ -282,7 +283,7 @@ export default function DexaScanCostAustin() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in Austin</h2>
         <p className="text-gray-600 mb-6">
           Six real, currently operating Austin DEXA providers, from cheapest to most premium. Each
-          listing was verified against the clinic&apos;s own site in June 2026.
+          listing was verified against the clinic&apos;s own site in June 2026; the BodySpec, Live Lean Rx, Fitness Institute of Texas and Blue Tree Health prices were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -314,17 +315,17 @@ export default function DexaScanCostAustin() {
           <div className="prose prose-lg max-w-none">
             <p>
               Austin is a relatively affordable DEXA market. National averages run roughly{' '}
-              <strong>$60-$150</strong> per body-composition scan, and Austin sits squarely inside
+              <strong>$60-$150</strong> per body-composition scan, and Austin sits mostly inside
               that band — without the Manhattan-style premium that pushes New York studios to $270 or
               the wide hospital-priced top end seen in Los Angeles. BodySpec charges $59.95 here, the
-              same as in most of its markets, and the most expensive routine option in
-              town is a $99 studio scan or a franchise package around $150.
+              same as in most of its markets, and the highest regular price in
+              town is Blue Tree Health&apos;s $185, on special at $99 in December 2026.
             </p>
             <p>
               Two things make Austin distinct. First, the UT Austin Fitness Institute of Texas offers
               a genuine university-lab DXA at $75 with an exercise-physiologist consult — a research
               setting most cities do not have at a public price. Second, North Austin&apos;s sprawl
-              into Round Rock means a DexaFit franchise and a BodySpec mobile van both reach the
+              into Round Rock means a DexaFit franchise and BodySpec mobile stops in Cedar Park and Pflugerville both reach the
               suburbs, so you are rarely far from a scan.
             </p>
             <p>
@@ -378,7 +379,7 @@ export default function DexaScanCostAustin() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) — quick Hologic scan, North Lamar studio or mobile van</span>
+                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) — quick Hologic scan at a North Lamar or Zilker store or a mobile stop</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>

@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost San Francisco: 2026 Bay Area Price Guide' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-san-francisco' },
-  description: 'What a DEXA scan costs in San Francisco in 2026 — from $59.95 BodySpec vans to $119-179 Cow Hollow studios. Real SF Bay Area clinics, prices, how to save.',
+  description: 'What a DEXA scan costs in San Francisco in 2026 — from $59.95 at BodySpec stores to $119-179 Cow Hollow studios. Real SF Bay Area clinics, prices, how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,17 +22,17 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in San Francisco?',
     answer:
-      'A single body-composition DEXA scan in San Francisco ranges from $59.95 (BodySpec mobile units; $39.95 a month on a membership) to roughly $179 (DexaFit in Cow Hollow), with research-grade scans at the UCSF Human Performance Center running about $100-200. BodySpec notes SF studio pricing elsewhere often lands in the $150-300 range, which is why the mobile and academic options matter here. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in San Francisco ranges from $59.95 (BodySpec, at its three San Francisco stores; $39.95 a month on a membership) to roughly $179 (DexaFit in Cow Hollow), with research-grade scans at the UCSF Human Performance Center running about $100-200. BodySpec notes SF studio pricing elsewhere often lands in the $150-300 range, which is why the BodySpec and academic options matter here. These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in San Francisco?',
     answer:
-      'On a per-scan basis, BodySpec has the lowest single-scan price listed here for San Francisco: $59.95, or $39.95 a month on a membership. Its units rotate through SF gyms and wellness centers in SOMA, the Mission, the Marina, and Potrero Hill. Cheapest is not always best — also weigh whether you want a fixed studio, a results consultation, or add-on metabolic testing. Verify current pricing with each provider before booking.',
+      'On a per-scan basis, BodySpec has the lowest single-scan price listed here for San Francisco: $59.95, or $39.95 a month on a membership. It has three San Francisco stores: in the Marina (1887 Union St), in Rincon Hill (416 Mission St) and at 295 Broadway. Cheapest is not always best — also weigh location, whether you want a results consultation, or add-on metabolic testing. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Why are San Francisco DEXA scans more expensive than other cities?',
     answer:
-      'Fixed SF studios carry Bay Area commercial rent and staffing, so a storefront scan in neighborhoods like Cow Hollow prices above a mobile van. BodySpec’s own city comparison puts typical San Francisco studio DEXA pricing around $150-300, higher than Los Angeles at roughly $80-200. The practical workaround is that SF still has sub-$100 options — the BodySpec mobile units and university-affiliated labs keep an affordable entry point in the market. Confirm current pricing with each provider.',
+      'SF studios carry Bay Area commercial rent and staffing, and full-service studios in neighborhoods like Cow Hollow build a consultation and metabolic testing into the visit. BodySpec’s own city comparison puts typical San Francisco studio DEXA pricing around $150-300, higher than Los Angeles at roughly $80-200. The practical workaround is that SF still has sub-$100 options — BodySpec’s three stores at $59.95 and university-affiliated labs keep an affordable entry point in the market. Confirm current pricing with each provider.',
   },
   {
     question: 'Is a DEXA scan covered by insurance in San Francisco?',
@@ -66,31 +66,31 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 // Real, pre-verified San Francisco Bay Area DEXA providers (source:
 // src/data/dexa-clinics-california.ts, citySlug === 'san-francisco',
 // lastVerified 2026-06-10; SF-specific prices re-checked against each clinic
-// site in June 2026). Prices are advertised estimates to confirm with the
+// site in June 2026; BodySpec re-read 2026-12-07). Prices are advertised estimates to confirm with the
 // provider. Ordered cheapest to most premium.
 const SF_CLINICS = [
   {
     name: 'BodySpec - San Francisco',
-    neighborhood: 'Mobile units (SOMA, Mission, Marina, Potrero Hill)',
+    neighborhood: 'Three stores — Marina (1887 Union St), Rincon Hill (416 Mission St), 295 Broadway',
     price: '$59.95/scan',
     addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
-    note: 'The most affordable DEXA listed here for SF: $59.95 for a single scan, or $39.95 a month on a membership. Mobile units visit city gyms and wellness centers weekly. Roughly a 7-minute scan with segmental and visceral-fat analysis; results delivered fast.',
+    note: 'The most affordable DEXA listed here for SF: $59.95 for a single scan, or $39.95 a month on a membership. BodySpec has three San Francisco stores, in the Marina, in Rincon Hill and at 295 Broadway. Roughly a 7-minute scan with segmental and visceral-fat analysis; results delivered fast.',
     website: 'https://www.bodyspec.com/dexa-scan-san-francisco',
   },
   {
     name: 'BodySpec - East Bay',
-    neighborhood: 'Mobile units (Oakland, Berkeley, Walnut Creek)',
+    neighborhood: 'Downtown Oakland — 555 12th St, Ste 110 (+ mobile stops in Berkeley, Lafayette and San Leandro)',
     price: '$59.95/scan',
     addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
-    note: 'BodySpec mobile units visit East Bay gyms regularly across Oakland, Berkeley, and Walnut Creek — the budget option across the bay from SF proper.',
+    note: 'BodySpec’s East Bay store is in downtown Oakland, with mobile stops in Berkeley, Lafayette and San Leandro — the budget option across the bay from SF proper.',
     website: 'https://www.bodyspec.com',
   },
   {
     name: 'BodySpec - Peninsula',
-    neighborhood: 'Mobile units (Palo Alto, Menlo Park, Redwood City)',
+    neighborhood: 'Mobile stop in Belmont; store in Palo Alto (3775 El Camino Real)',
     price: '$59.95/scan',
     addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
-    note: 'BodySpec mobile units run a weekly Peninsula schedule with stops in Palo Alto, Menlo Park, and Redwood City for South-of-SF commuters.',
+    note: 'BodySpec covers the Peninsula with a mobile stop in Belmont and a store in Palo Alto (3775 El Camino Real), as of December 2026.',
     website: 'https://www.bodyspec.com',
   },
   {
@@ -145,7 +145,7 @@ export default function DexaScanCostSanFrancisco() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan San Francisco pricing', url: 'https://www.bodyspec.com/dexa-scan-san-francisco' },
       { '@type': 'CreativeWork', name: 'BodySpec — How Much Does a DEXA Scan Cost in Major Cities', url: 'https://www.bodyspec.com/blog/post/how_much_does_a_dexa_scan_cost_in_major_cities' },
@@ -184,7 +184,7 @@ export default function DexaScanCostSanFrancisco() {
           <p className="text-xl text-gray-600 mb-6">
             What a body-composition DEXA scan actually costs in San Francisco and the
             Bay Area in 2026, where to get one, and how to read the price gap between
-            mobile units and Cow Hollow studios.
+            a low-cost chain and full-service studios.
           </p>
 
           {/* Direct-answer lead: a self-contained 40-80 word summary of the head
@@ -192,11 +192,11 @@ export default function DexaScanCostSanFrancisco() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in San Francisco costs roughly{' '}
-              <strong>$59.95 to $200</strong>. The cheapest entry point is BodySpec&apos;s
-              mobile units at $59.95 per scan ($39.95 a month on a membership); UCSF&apos;s
+              <strong>$59.95 to $200</strong>. The cheapest entry point is BodySpec, with three
+              San Francisco stores, at $59.95 per scan ($39.95 a month on a membership); UCSF&apos;s
               Human Performance Center runs about $100-200; DexaFit&apos;s Cow Hollow studio
               is $119-179. BodySpec notes SF studio pricing often reaches $150-300, so the
-              mobile and academic options keep SF affordable. These are advertised estimates
+              BodySpec and academic options keep SF affordable. These are advertised estimates
               to confirm with the provider. This is information, not medical advice.
             </p>
           </div>
@@ -235,7 +235,7 @@ export default function DexaScanCostSanFrancisco() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The BodySpec price was re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/california/san-francisco" className="text-blue-600 hover:underline">
@@ -251,7 +251,7 @@ export default function DexaScanCostSanFrancisco() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              The San Francisco range is wide — roughly a 3x spread from the cheapest van scan to a
+              The San Francisco range is wide — roughly a 3x spread from the cheapest scan to a
               premium studio booking — for a few concrete, very Bay Area reasons:
             </p>
             <ul>
@@ -262,10 +262,10 @@ export default function DexaScanCostSanFrancisco() {
                 higher than Los Angeles at roughly $80-200.
               </li>
               <li>
-                <strong>Mobile vs fixed location.</strong> BodySpec runs mobile units that rotate
-                through SF gyms rather than leasing a storefront, which keeps the per-scan price
-                at $59.95 — or $39.95 a month on a membership. That mobile model is the
-                single biggest reason its scans cost a fraction of a fixed Cow Hollow studio.
+                <strong>Scan-only chain vs full-service studio.</strong> BodySpec sells the scan
+                alone, at three San Francisco stores, for $59.95 — or $39.95 a month on a
+                membership. A full-service Cow Hollow studio adds a detailed consultation and
+                same-roof metabolic testing, and prices the scan at $119-179.
               </li>
               <li>
                 <strong>Bundled testing.</strong> DexaFit&apos;s SF, Palo Alto, and Walnut Creek studios
@@ -275,7 +275,7 @@ export default function DexaScanCostSanFrancisco() {
               <li>
                 <strong>Research-grade equipment.</strong> The UCSF Human Performance Center at Mission
                 Bay uses clinical Hologic machines and academic protocols, pricing in the $100-200
-                band — between the mobile vans and the boutique studios.
+                band — between BodySpec and the boutique studios.
               </li>
             </ul>
           </div>
@@ -288,7 +288,7 @@ export default function DexaScanCostSanFrancisco() {
         <p className="text-gray-600 mb-6">
           Seven real, currently operating Bay Area DEXA providers, from cheapest to most premium —
           SF proper plus nearby Peninsula and East Bay options. Each listing was verified against the
-          clinic&apos;s own site.
+          clinic&apos;s own site; the BodySpec prices and locations were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -326,11 +326,11 @@ export default function DexaScanCostSanFrancisco() {
               The national average for a studio scan runs about $150-300.
             </p>
             <p>
-              The practical takeaway: a San Franciscan can still get a sub-$100 scan — the BodySpec
-              mobile units at $59.95 ($39.95 a month on a membership) and the UCSF Human Performance Center
+              The practical takeaway: a San Franciscan can still get a sub-$100 scan — BodySpec&apos;s
+              three stores at $59.95 ($39.95 a month on a membership) and the UCSF Human Performance Center
               keep an affordable floor in the market — but the convenient, fully-bundled Cow Hollow
               studio experience costs more
-              than it would in a smaller metro. If you only want the number, go mobile; if you want
+              than it would in a smaller metro. If you only want the number, go to BodySpec; if you want
               VO2 max and RMR in one sitting, the studio premium buys the bundle.
             </p>
           </div>
@@ -378,7 +378,7 @@ export default function DexaScanCostSanFrancisco() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> mobile units at $59.95 a scan ($39.95 a month on a membership) — quick, no-frills, citywide SF stops</span>
+                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) — quick, no-frills, three SF stores</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
@@ -406,7 +406,7 @@ export default function DexaScanCostSanFrancisco() {
             <ul>
               <li>Is the price for the scan only, or does it include a results consultation?</li>
               <li>Will you see the same machine each visit? (Switching devices reduces tracking accuracy.)</li>
-              <li>For mobile units, where and when is the next SF stop on the schedule?</li>
+              <li>For a mobile stop outside the city, where and when is the next date on the schedule?</li>
               <li>For repeat tracking, does a package or membership beat the single-scan price?</li>
             </ul>
           </div>

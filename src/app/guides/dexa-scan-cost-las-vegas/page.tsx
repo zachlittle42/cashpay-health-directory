@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Las Vegas: 2026 Prices & Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-las-vegas' },
-  description: 'What a body-composition DEXA scan costs in Las Vegas in 2026 — DexaFit $139, cash-pay studios, accredited imaging. Real LV clinics and how to save.',
+  description: 'What a body-composition DEXA scan costs in Las Vegas in 2026 — DexaFit $140, cash-pay studios, accredited imaging. Real LV clinics and how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,12 +22,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Las Vegas?',
     answer:
-      'A single body-composition DEXA scan in Las Vegas runs roughly $139 to $200. DexaFit Las Vegas on W. Charleston Blvd advertises a single DEXA at $139, cash-pay performance clinics like Project Wellbeing and the Fitnescity partner network fall in a $40-$150 per-scan range, and accredited imaging through SDMI is closer to $90-$200. Unlike larger metros, Las Vegas has no mobile-van scan, so $139 is effectively the cheapest transparent single-scan price. These are advertised estimates that change; confirm current pricing with the clinic.',
+      'A single body-composition DEXA scan in Las Vegas runs roughly $140 to $200. DexaFit Las Vegas on W. Charleston Blvd lists a single DEXA at $140 and Fitnescity lists $195 at its Spring Valley partner facility; cash-pay performance clinics like Project Wellbeing quote a $40-$150 per-scan range, and accredited imaging through SDMI is closer to $90-$200. BodySpec, the low-cost national chain, lists Las Vegas on a waitlist, so $140 is effectively the cheapest transparent single-scan price. These are advertised estimates that change; confirm current pricing with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Las Vegas?',
     answer:
-      'On a flat, published single-scan price, DexaFit Las Vegas at $139 is the cheapest clearly-listed body-composition DEXA in the city. Cash-pay performance studios such as Project Wellbeing advertise a $40-$150 range and can be lower depending on the package, but they quote on request rather than a fixed web price. Las Vegas does not have the sub-$50 mobile-van option that bigger metros do. Cheapest is not always best — also weigh location, scanner, and whether you want a results consult. Verify current pricing with each provider before booking.',
+      'On a flat, published single-scan price, DexaFit Las Vegas at $140 is the cheapest clearly-listed body-composition DEXA in the city. Cash-pay performance studios such as Project Wellbeing advertise a $40-$150 range and can be lower depending on the package, but they quote on request rather than a fixed web price. Las Vegas does not have the $59.95 BodySpec scan that bigger metros do (BodySpec lists the city on a waitlist). Cheapest is not always best — also weigh location, scanner, and whether you want a results consult. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Do I need a doctor’s order for a DEXA scan in Las Vegas?',
@@ -65,14 +65,14 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 // Real, pre-verified Las Vegas DEXA clinics (source: src/data/dexa-clinics-nevada.ts,
 // lastVerified 2026-06-11; prices independently re-checked against each clinic
-// site in June 2026). Prices are advertised estimates to confirm with the provider.
+// site in June 2026; DexaFit and Fitnescity re-read 2026-12-07). Prices are advertised estimates to confirm with the provider.
 const LV_CLINICS = [
   {
     name: 'DexaFit Las Vegas',
     neighborhood: 'W. Charleston Blvd — 6883 W. Charleston Blvd, Ste A',
-    price: '$139/scan',
-    addOns: 'RMR $149, VO2 max $179, Styku 3D $65; bundles Premium $269 / MAX $289 / Elite $419',
-    note: 'Las Vegas franchise of the national DexaFit chain. The only LV clinic publishing a flat single-DEXA price ($139), with metabolic and cardio testing bundled under one roof and a no-referral booking.',
+    price: '$140/scan',
+    addOns: 'RMR $150, VO2 max $180, Styku 3D $75; DEXA + RMR $270, DEXA + VO2 max $290, all three $420',
+    note: 'Las Vegas franchise of the national DexaFit chain. The only LV clinic publishing a flat single-DEXA price ($140), with metabolic and cardio testing bundled under one roof and a no-referral booking.',
     website: 'https://www.dexafitlv.com',
   },
   {
@@ -86,8 +86,8 @@ const LV_CLINICS = [
   {
     name: 'Fitnescity (Las Vegas Network)',
     neighborhood: 'Spring Valley — partner facilities',
-    price: '$40-150/scan',
-    addOns: 'RMR, VO2 max; coordinates any required physician order remotely',
+    price: '$195/scan',
+    addOns: '4-pack at $170/scan; DEXA + RMR $360; coordinates any required physician order remotely',
     note: 'National insurance-free booking platform that schedules DEXA, RMR, and VO2 max through partner facilities in Spring Valley. Handles any required order for you and returns results to an online dashboard within two business days.',
     website: 'https://www.fitnescity.com/dexa-scan-in-las-vegas-nv',
   },
@@ -127,7 +127,7 @@ export default function DexaScanCostLasVegas() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'DexaFit Las Vegas — Pricing', url: 'https://www.dexafitlv.com/pricing' },
       { '@type': 'CreativeWork', name: 'Project Wellbeing — DEXA Scan Las Vegas', url: 'https://www.projectwellbeing.co/dexa-scan-las-vegas' },
@@ -174,17 +174,17 @@ export default function DexaScanCostLasVegas() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Las Vegas costs roughly{' '}
-              <strong>$139 to $200</strong> for a single scan. DexaFit Las Vegas advertises the
-              lowest flat price at <strong>$139</strong>; cash-pay performance clinics like Project
+              <strong>$140 to $200</strong> for a single scan. DexaFit Las Vegas advertises the
+              lowest flat price at <strong>$140</strong> and Fitnescity lists $195; cash-pay performance clinics like Project
               Wellbeing fall in a $40-$150 range; accredited imaging through SDMI runs about $90-$200
-              with a doctor&apos;s order. Las Vegas has no mobile-van scan, so $139 is the cheapest
+              with a doctor&apos;s order. BodySpec lists Las Vegas on a waitlist, so $140 is the cheapest
               transparent single-scan price. These are advertised estimates to confirm with the
               provider. This is information, not medical advice.
             </p>
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -217,7 +217,7 @@ export default function DexaScanCostLasVegas() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The DexaFit Las Vegas and Fitnescity prices were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/nevada/las-vegas" className="text-blue-600 hover:underline">
@@ -234,7 +234,7 @@ export default function DexaScanCostLasVegas() {
           <div className="prose prose-lg max-w-none">
             <p>
               The Las Vegas DEXA market is tighter and higher-floored than bigger coastal metros.
-              There is no low-cost mobile van here (BodySpec lists Las Vegas on a waitlist), so the spread runs from about $139 to $200 — and the
+              There is no low-cost national chain here (BodySpec lists Las Vegas on a waitlist), so the spread runs from about $140 to $200 — and the
               real difference is less about rent and more about <strong>who books you and on what
               machine</strong>:
             </p>
@@ -247,9 +247,9 @@ export default function DexaScanCostLasVegas() {
               </li>
               <li>
                 <strong>Bundled testing.</strong> DexaFit, Project Wellbeing, and Fitnescity add
-                resting metabolic rate (RMR), VO2 max, or a Styku 3D scan. A standalone DEXA ($139
-                at DexaFit) costs far less than a metabolic bundle (DexaFit&apos;s Premium is $269,
-                Elite $419).
+                resting metabolic rate (RMR), VO2 max, or a Styku 3D scan. A standalone DEXA ($140
+                at DexaFit) costs far less than a metabolic bundle (DexaFit&apos;s DEXA + RMR is $270,
+                all three tests $420).
               </li>
               <li>
                 <strong>Scanner and consultation.</strong> Las Vegas Medical Institute runs a
@@ -273,7 +273,7 @@ export default function DexaScanCostLasVegas() {
         <p className="text-gray-600 mb-6">
           Five real, currently operating Las Vegas DEXA providers, from the cheapest published price
           to physician-gated imaging. Each listing was verified against the clinic&apos;s own site
-          in June 2026.
+          in June 2026; the DexaFit Las Vegas and Fitnescity prices were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -306,11 +306,11 @@ export default function DexaScanCostLasVegas() {
             <p>
               Las Vegas body-composition DEXA pricing lands in the middle of the national picture on
               the top end, but its <strong>floor is higher</strong> than big coastal metros. National
-              single-scan prices run roughly <strong>$60-$179</strong>: BodySpec&apos;s mobile vans
-              anchor the cheap end nationwide ($59.95 for a single scan in most cities) and DexaFit studios run $119-$179.
-              Las Vegas does not have the mobile-van or sub-$100 budget-studio options that New York
+              single-scan prices run roughly <strong>$60-$199</strong>: BodySpec anchors
+              the cheap end nationwide ($59.95 for a single scan in most cities) and DexaFit studios run $119-$199.
+              Las Vegas does not have the BodySpec or sub-$100 budget-studio options that New York
               and Los Angeles do, so the cheapest clearly-listed single scan here is DexaFit&apos;s
-              <strong> $139</strong>.
+              <strong> $140</strong>.
             </p>
             <p>
               The practical takeaway: a Las Vegas resident pays a bit more for the cheapest scan than
@@ -362,7 +362,7 @@ export default function DexaScanCostLasVegas() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>DexaFit Las Vegas</strong> at $139 — the cheapest flat single-scan price, book directly</span>
+                  <span><strong>DexaFit Las Vegas</strong> at $140 — the cheapest flat single-scan price, book directly</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>

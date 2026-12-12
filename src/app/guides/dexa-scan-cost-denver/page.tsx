@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Denver: 2026 Price Guide & CO Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-denver' },
-  description: 'What a DEXA scan costs in Denver in 2026 — from $59.95 at BodySpec to $235 Fitnescity. Real Denver clinics, the price spread, and how to save.',
+  description: 'What a DEXA scan costs in Denver in 2026 — from $59.95 at BodySpec to $260 Fitnescity. Real Denver clinics, the price spread, and how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,12 +22,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Denver?',
     answer:
-      'A single body-composition DEXA scan in Denver ranges from about $59.95 (BodySpec mobile/storefront; $39.95 a month on its membership) to roughly $235 (Fitnescity), with most fixed studios charging $75-$150 per scan. Live Lean Rx Denver South advertises $75 and Body Fat USA $85, making Denver one of the more affordable major metros for a fixed-studio scan. Multi-scan packages lower the per-scan price further. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in Denver ranges from about $59.95 (BodySpec, a Cherry Creek store plus mobile stops; $39.95 a month on its membership) to roughly $260 (Fitnescity), with most fixed studios charging $75-$150 per scan. Live Lean Rx Denver South advertises $75 and Body Fat USA $85, making Denver one of the more affordable major metros for a fixed-studio scan. Multi-scan packages lower the per-scan price further. These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Denver?',
     answer:
-      'BodySpec charges the lowest single-scan price listed here, $59.95, through its Cherry Creek storefront plus mobile vans and pop-ups across the metro ($39.95 a month on a membership). Among full-service fixed studios, Live Lean Rx Denver South in Greenwood Village markets a $75 scan and Body Fat USA in the University neighborhood charges $85. Cheapest is not always best — also weigh location, equipment, and whether you want a results consultation. Verify current pricing with each provider before booking.',
+      'BodySpec charges the lowest single-scan price listed here, $59.95, at its Cherry Creek store, with mobile stops in Edgewater and Highlands Ranch ($39.95 a month on a membership). Among full-service fixed studios, Live Lean Rx Denver South in Greenwood Village markets a $75 scan and Body Fat USA in the University neighborhood charges $85. Cheapest is not always best — also weigh location, equipment, and whether you want a results consultation. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Is a DEXA scan covered by insurance in Colorado?',
@@ -65,14 +65,14 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 // Real, pre-verified Denver DEXA clinics (source: src/data/dexa-clinics-colorado.ts,
 // lastVerified 2026-06-11; prices independently re-checked against each clinic
-// site June 2026). Prices are advertised estimates to confirm with the provider.
+// site June 2026; verified prices re-read 2026-12-07). Prices are advertised estimates to confirm with the provider.
 const DENVER_CLINICS = [
   {
     name: 'BodySpec',
-    neighborhood: 'Cherry Creek — 250 Steele St + mobile vans (metro-wide)',
+    neighborhood: 'Cherry Creek — 250 Steele St, Suite 350 (+ mobile stops in Edgewater and Highlands Ranch)',
     price: '$59.95/scan',
     addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
-    note: 'National DEXA chain reaching Denver through a Cherry Creek storefront plus mobile vans and neighborhood pop-ups. In and out under 15 minutes, no doctor referral, AI-driven analysis — the most accessible low-cost option in the metro.',
+    note: 'National DEXA chain reaching Denver through a Cherry Creek store plus mobile stops in Edgewater and Highlands Ranch. In and out under 15 minutes, no doctor referral, AI-driven analysis — the most accessible low-cost option in the metro.',
     website: 'https://www.bodyspec.com/dexa-scan-denver',
   },
   {
@@ -102,8 +102,8 @@ const DENVER_CLINICS = [
   {
     name: 'Fitnescity (Denver)',
     neighborhood: 'Central Park / Northfield — 8560 Northfield Blvd',
-    price: '$235/scan',
-    addOns: 'Multi-scan packs to ~$210/scan; DEXA + bone-density $435; RMR; VO2 Max',
+    price: '$260/scan',
+    addOns: 'Multi-scan packs to $235/scan; DEXA + bone-density $500; DEXA + calcium score $625',
     note: 'A booking marketplace rather than its own studio, routing Denver clients to a partner imaging center with physician review included. Results return within two business days via a secure online dashboard — the clinical-grade, premium end of the local range.',
     website: 'https://www.fitnescity.com/dexa-scan-in-denver-co',
   },
@@ -127,7 +127,7 @@ export default function DexaScanCostDenver() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Denver pricing', url: 'https://www.bodyspec.com/dexa-scan-denver' },
       { '@type': 'CreativeWork', name: 'Live Lean Rx Denver South — pricing', url: 'https://liveleanrx.com/locations/denver-south-colorado' },
@@ -167,7 +167,7 @@ export default function DexaScanCostDenver() {
 
           <p className="text-xl text-gray-600 mb-6">
             What a body-composition DEXA scan actually costs in the Denver metro in 2026, where to
-            get one, and how to read the price gap between mobile vans and clinical studios.
+            get one, and how to read the price gap between a low-cost chain and clinical studios.
           </p>
 
           {/* Direct-answer lead: a self-contained 40-80 word summary of the head
@@ -175,10 +175,10 @@ export default function DexaScanCostDenver() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Denver costs roughly{' '}
-              <strong>$59.95 to $235</strong>, with most fixed studios in the{' '}
+              <strong>$59.95 to $260</strong>, with most fixed studios in the{' '}
               <strong>$75-$150</strong> range. The cheapest single scan is BodySpec at $59.95 ($39.95 a month on a membership);
               Live Lean Rx Denver South markets a $75 fixed-studio scan and Body Fat USA $85;
-              the marketplace Fitnescity reaches $235 with physician review. Packages lower the
+              the marketplace Fitnescity reaches $260 with physician review. Packages lower the
               per-scan price. These are advertised estimates to confirm with the provider.
               This is information, not medical advice.
             </p>
@@ -218,7 +218,7 @@ export default function DexaScanCostDenver() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The verified prices (BodySpec, Live Lean Rx, Body Fat USA and Fitnescity) were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/colorado/denver" className="text-blue-600 hover:underline">
@@ -234,16 +234,16 @@ export default function DexaScanCostDenver() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              Denver runs from BodySpec at $59.95 to Fitnescity at $235 — roughly four times the
+              Denver runs from BodySpec at $59.95 to Fitnescity at $260 — more than four times the
               floor — and the gap tracks four concrete differences between these five providers:
             </p>
             <ul>
               <li>
-                <strong>Mobile / chain vs marketplace.</strong> BodySpec runs a Cherry Creek
-                storefront plus mobile vans and pop-ups, keeping the entry price at $59.95. At the
+                <strong>Chain vs marketplace.</strong> BodySpec runs a Cherry Creek
+                store plus mobile stops, keeping the entry price at $59.95. At the
                 other end, Fitnescity isn&apos;t a studio at all — it&apos;s a booking marketplace
                 that routes you to a partner imaging center with physician review, which is why it
-                lands at $235.
+                lands at $260.
               </li>
               <li>
                 <strong>Bundled testing and coaching.</strong> Live Lean Rx Denver South and DexaFit
@@ -258,7 +258,7 @@ export default function DexaScanCostDenver() {
               </li>
               <li>
                 <strong>Packages and combos.</strong> Per-scan cost drops with volume — Fitnescity
-                multi-scan packs fall to about $210 per scan, and Body Fat USA bundles DEXA + RMR at
+                multi-scan packs fall to $235 per scan, and Body Fat USA bundles DEXA + RMR at
                 $175 versus $185 bought separately. If you plan to track over time, the package math
                 usually wins.
               </li>
@@ -272,7 +272,7 @@ export default function DexaScanCostDenver() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in Denver</h2>
         <p className="text-gray-600 mb-6">
           Five real, currently operating Denver-metro DEXA providers, from cheapest to most premium.
-          Each listing was verified against the clinic&apos;s own site in June 2026.
+          Each listing was verified against the clinic&apos;s own site in June 2026; the BodySpec, Live Lean Rx, Body Fat USA and Fitnescity prices were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -312,13 +312,13 @@ export default function DexaScanCostDenver() {
               </Link>{' '}
               found the cheapest fixed studio there (NYC Dexa Scans, West Village) at <strong>$99</strong> —
               so a Denver scan-seeker has a genuinely lower floor for a full-service studio scan, on
-              top of BodySpec&apos;s $59.95 mobile option.
+              top of BodySpec&apos;s $59.95 scan.
             </p>
             <p>
               The practical takeaway: an active, outdoors-leaning city full of cyclists, climbers,
               and runners has produced real DEXA supply and competitive pricing. You can get a
               standalone scan under $90 across several neighborhoods, and the premium, physician-
-              reviewed marketplace option ($235 Fitnescity) is there when you want a clinical-grade
+              reviewed marketplace option ($260 Fitnescity) is there when you want a clinical-grade
               report rather than a quick body-fat number.
             </p>
           </div>
@@ -369,7 +369,7 @@ export default function DexaScanCostDenver() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) — quick, no-frills, Cherry Creek storefront plus mobile vans</span>
+                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) — quick, no-frills, Cherry Creek store plus mobile stops</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>

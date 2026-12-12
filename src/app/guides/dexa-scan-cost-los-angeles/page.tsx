@@ -10,7 +10,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Los Angeles: Prices by Provider (2026)' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-los-angeles' },
-  description: 'What a DEXA scan costs in Los Angeles in 2026: mobile units $59.95, studios $99-179, hospital $150-400. Real LA providers and how to save.',
+  description: 'What a DEXA scan costs in Los Angeles in 2026: BodySpec $59.95, studios $99-179, Fitnescity $335, hospital $150-400. Real LA providers, how to save.',
 };
 
 // Real conversational / People-Also-Ask questions for "dexa scan cost los angeles".
@@ -21,12 +21,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Los Angeles?',
     answer:
-      'In Los Angeles, a body-composition DEXA scan typically runs from $59.95 at mobile units (BodySpec’s single-scan price; $39.95 a month on its membership) up to roughly $99-$179 at dedicated studios such as DexaFit West Hollywood or Fitnescity, and $150-$400 at hospital imaging departments. University labs like the UCLA Exercise Physiology Lab fall in the middle (~$75-$150). These are estimates that change by location and package — confirm current pricing directly with the provider.',
+      'In Los Angeles, a body-composition DEXA scan typically runs from $59.95 at BodySpec (its single-scan price at four LA-area stores and its mobile stops; $39.95 a month on its membership) up to roughly $99-$179 at dedicated studios such as DexaFit West Hollywood, and $150-$400 at hospital imaging departments. The highest price we verified is $335, for a single scan booked through Fitnescity. University labs like the UCLA Exercise Physiology Lab fall in the middle (~$75-$150). These are estimates that change by location and package — confirm current pricing directly with the provider.',
   },
   {
-    question: 'Why are mobile DEXA scans so much cheaper in LA?',
+    question: 'Why is BodySpec so much cheaper than LA studios?',
     answer:
-      'Mobile providers like BodySpec park a scanning van at gyms and wellness centers, so they carry almost no real-estate or staffing overhead and run high volume. That lets BodySpec charge $59.95 for a single LA scan, or $39.95 a month on a membership. Brick-and-mortar studios charge more because they add consultations and extra tests (RMR, VO2 max). Verify the current price and what is included before booking.',
+      'BodySpec sells the DEXA scan on its own, with no consultation or metabolic testing bundled in, and runs high volume across four LA-area stores (Santa Monica, West Hollywood, Culver City and Pasadena) plus mobile stops. It charges $59.95 for a single LA scan, or $39.95 a month on a membership. Full-service studios charge more because they add consultations and extra tests (RMR, VO2 max). Verify the current price and what is included before booking.',
   },
   {
     question: 'Does insurance cover a DEXA scan in Los Angeles?',
@@ -36,7 +36,7 @@ const FAQ_ITEMS = [
   {
     question: 'Where can I get a DEXA scan in Los Angeles?',
     answer:
-      'Verified LA-area options include BodySpec mobile units across the Westside, South Bay, and San Fernando Valley; DexaFit West Hollywood (8383 Wilshire Blvd, Beverly Hills); Fitnescity in Beverly Hills; and the UCLA Exercise Physiology Lab in Westwood. Always confirm the current schedule, address, and price with the provider before you go.',
+      'LA-area options include BodySpec stores in Santa Monica, West Hollywood, Culver City and Pasadena, plus BodySpec mobile stops in places such as Burbank, Sherman Oaks and Torrance; DexaFit West Hollywood (8383 Wilshire Blvd, Beverly Hills); Fitnescity at 2250 Alcazar St; and the UCLA Exercise Physiology Lab in Westwood. Always confirm the current schedule, address, and price with the provider before you go.',
   },
   {
     question: 'Is a more expensive DEXA scan more accurate?',
@@ -68,7 +68,7 @@ export default function DexaScanCostLosAngeles() {
     '@type': 'MedicalWebPage',
     name: 'DEXA Scan Cost in Los Angeles',
     description:
-      'A 2026 cost guide to body-composition DEXA scans in Los Angeles — prices by provider type (mobile, studio, university, hospital), real LA-area providers, and how to save.',
+      'A 2026 cost guide to body-composition DEXA scans in Los Angeles — prices by provider type (low-cost chain, studio, university, hospital), real LA-area providers, and how to save.',
     url: 'https://vitalityscout.com/guides/dexa-scan-cost-los-angeles',
     mainEntity: { '@type': 'FAQPage', '@id': 'https://vitalityscout.com/guides/dexa-scan-cost-los-angeles#faq' },
     inLanguage: 'en-US',
@@ -80,9 +80,10 @@ export default function DexaScanCostLosAngeles() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-23',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan in Los Angeles (pricing)', url: 'https://www.bodyspec.com/dexa-scan-los-angeles' },
+      { '@type': 'CreativeWork', name: 'Fitnescity — DEXA Scan in Los Angeles, CA (pricing)', url: 'https://www.fitnescity.com/dexa-scan-in-los-angeles-ca' },
       { '@type': 'CreativeWork', name: 'GoodRx — What Is a DEXA Scan? Procedure, Results, and Cost', url: 'https://www.goodrx.com/conditions/osteoporosis/dexa-scan' },
       { '@type': 'CreativeWork', name: 'UCSF Radiology — DXA/DEXA Beats BMI for Body Composition', url: 'https://radiology.ucsf.edu/news/dxadexa-beats-bmi-using-x-ray-exam-measure-body-composition-fat-loss' },
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Accuracy: Understanding the Gold Standard (whole-body precision ~1-2%, Shepherd et al. 2017)', url: 'https://www.bodyspec.com/blog/post/dexa_scan_accuracy_understanding_the_gold_standard' },
@@ -131,7 +132,7 @@ export default function DexaScanCostLosAngeles() {
 
           <p className="text-xl text-gray-600 mb-6">
             What a body-composition DEXA scan actually costs across LA in 2026 — from
-            mobile vans to premium studios — plus real providers and how to pay less.
+            $59.95 chain stores to premium studios — plus real providers and how to pay less.
           </p>
 
           {/* Direct-answer lead: a self-contained 40-80 word summary of the head
@@ -139,9 +140,10 @@ export default function DexaScanCostLosAngeles() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Los Angeles typically costs from{' '}
-              <strong>$59.95 at mobile units</strong> (BodySpec; $39.95 a month on its membership) up to{' '}
-              <strong>$99-$179 at dedicated studios</strong> like DexaFit West Hollywood or Fitnescity, and{' '}
-              <strong>$150-$400 at hospital imaging</strong> departments. Insurance rarely covers fitness
+              <strong>$59.95 at BodySpec</strong> (four LA-area stores plus mobile stops; $39.95 a month on its membership) up to{' '}
+              <strong>$99-$179 at dedicated studios</strong> like DexaFit West Hollywood, and{' '}
+              <strong>$150-$400 at hospital imaging</strong> departments. The highest price we verified is{' '}
+              <strong>$335</strong>, at Fitnescity. Insurance rarely covers fitness
               body-composition scans, but they are usually HSA/FSA-eligible. Prices are estimates — confirm
               current pricing with the provider. This is information, not medical advice.
             </p>
@@ -160,11 +162,11 @@ export default function DexaScanCostLosAngeles() {
           <div className="grid md:grid-cols-4 gap-4 text-sm">
             <div className="bg-white rounded-lg p-4 border border-gray-200 text-center">
               <div className="text-2xl font-bold text-green-600">$59.95</div>
-              <div className="text-gray-600">Mobile van, starting</div>
+              <div className="text-gray-600">BodySpec, single scan</div>
             </div>
             <div className="bg-white rounded-lg p-4 border border-gray-200 text-center">
               <div className="text-2xl font-bold text-green-600">$99-$179</div>
-              <div className="text-gray-600">Studio (DexaFit, Fitnescity)</div>
+              <div className="text-gray-600">Studio (e.g. DexaFit)</div>
             </div>
             <div className="bg-white rounded-lg p-4 border border-gray-200 text-center">
               <div className="text-2xl font-bold text-green-600">$150-$400</div>
@@ -221,7 +223,7 @@ export default function DexaScanCostLosAngeles() {
             </thead>
             <tbody>
               <tr>
-                <td className="border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900">Mobile van (e.g. BodySpec)</td>
+                <td className="border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900">Low-cost chain (BodySpec)</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">$59.95/scan</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">DEXA only, same-day results, ~15-min visit</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">Frequent, budget-friendly tracking</td>
@@ -233,7 +235,7 @@ export default function DexaScanCostLosAngeles() {
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">Maximum-accuracy, methodical users</td>
               </tr>
               <tr>
-                <td className="border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900">Brick-and-mortar studio</td>
+                <td className="border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900">Full-service studio</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">~$99-$179/scan</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">DEXA plus optional RMR, VO2 max, consultation</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">A full metabolic workup in one visit</td>
@@ -249,7 +251,7 @@ export default function DexaScanCostLosAngeles() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Range basis: BodySpec charges $59.95 for a single Los Angeles scan (checked December 2026); DexaFit lists single
+          Range basis: BodySpec charges $59.95 for a single Los Angeles scan and Fitnescity $335 (both checked December 2026); DexaFit lists single
           body-composition scans around $119 (more with bundles); GoodRx reports hospital outpatient DEXA
           averaging ~$207 with a $40-$300 out-of-pocket spread nationally. All figures are estimates to
           confirm with the provider.
@@ -267,11 +269,12 @@ export default function DexaScanCostLosAngeles() {
             </p>
             <ul>
               <li>
-                <strong>Overhead.</strong> Mobile units have no storefront rent; a Beverly Hills studio
-                does. That difference flows straight to the sticker price.
+                <strong>What is being sold.</strong> BodySpec sells the scan alone, at four LA-area stores
+                and its mobile stops; a Beverly Hills studio sells a longer visit with a consultation.
+                That difference flows straight to the sticker price.
               </li>
               <li>
-                <strong>Volume.</strong> A van that scans dozens of gym members in a day can charge far less
+                <strong>Volume.</strong> A provider built around 15-minute, scan-only visits can charge far less
                 per scan than a boutique studio that books fewer, longer appointments.
               </li>
               <li>
@@ -306,18 +309,20 @@ export default function DexaScanCostLosAngeles() {
       <section className="mx-auto max-w-4xl px-4 py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Where to Get a DEXA Scan in Los Angeles</h2>
         <p className="text-gray-700 mb-6">
-          These are verified LA-area providers from our directory. Availability for mobile units rotates by
-          week — always confirm the current schedule, address, and price before you go.
+          These are LA-area providers from our directory; the BodySpec and Fitnescity prices were re-checked
+          in December 2026. Mobile-stop schedules change — always confirm the current schedule, address, and
+          price before you go.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="bg-white rounded-lg border border-gray-200 p-5">
-            <h3 className="font-bold text-gray-900 mb-1">BodySpec (mobile units)</h3>
+            <h3 className="font-bold text-gray-900 mb-1">BodySpec (four stores plus mobile stops)</h3>
             <div className="text-green-600 font-semibold text-sm mb-2">$59.95/scan (membership $39.95/month)</div>
             <p className="text-sm text-gray-600">
-              The most affordable option in LA. Mobile vans rotate through Westside (Santa Monica, Venice),
-              the South Bay (Torrance, Redondo Beach, El Segundo), and the San Fernando Valley (Sherman
-              Oaks, Encino, Van Nuys). DEXA only, same-day results.
+              The most affordable option in LA. Stores in Santa Monica (1428 Second St), West Hollywood
+              (8555 Santa Monica Blvd), Culver City (5847 Uplander Way) and Pasadena (504 South Lake
+              Avenue), plus mobile stops in places including Burbank, North Hollywood, Sherman Oaks,
+              Tarzana and Torrance. DEXA only, same-day results.
             </p>
           </div>
 
@@ -331,11 +336,12 @@ export default function DexaScanCostLosAngeles() {
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-5">
-            <h3 className="font-bold text-gray-900 mb-1">Fitnescity (Beverly Hills)</h3>
-            <div className="text-blue-600 font-semibold text-sm mb-2">~$99-$149/scan</div>
+            <h3 className="font-bold text-gray-900 mb-1">Fitnescity (Los Angeles)</h3>
+            <div className="text-blue-600 font-semibold text-sm mb-2">$335/scan</div>
             <p className="text-sm text-gray-600">
-              Health-optimization testing geared to athletes and executives. Offers DEXA alongside blood
-              work and fitness testing through a partner-lab network, with multiple bundles.
+              Books DEXA at a partner facility at 2250 Alcazar St: $335 for a single scan, the highest
+              price we verified in LA, or $310-$325 a scan in 2- to 4-scan packs. Its Beverly Hills page
+              was a waitlist when checked in December 2026.
             </p>
           </div>
 
@@ -382,9 +388,9 @@ export default function DexaScanCostLosAngeles() {
             </p>
             <h3>Other ways to pay less in LA</h3>
             <ul>
-              <li><strong>Buy a package.</strong> Mobile and studio providers both discount multi-scan bundles, dropping the per-scan price.</li>
+              <li><strong>Buy a package.</strong> BodySpec and the studios both discount multi-scan bundles, dropping the per-scan price.</li>
               <li><strong>Pay cash up front.</strong> Many facilities discount 20-40% off list when you skip insurance billing.</li>
-              <li><strong>Pick the right tier.</strong> If you only need the body-comp number, a mobile unit at $59.95 does the same core job as a $150 studio scan.</li>
+              <li><strong>Pick the right tier.</strong> If you only need the body-comp number, a $59.95 BodySpec scan does the same core job as a $150 studio scan.</li>
               <li><strong>Watch for first-scan promos.</strong> New-customer pricing is common; ask before booking.</li>
             </ul>
           </div>
@@ -474,6 +480,7 @@ export default function DexaScanCostLosAngeles() {
           <h3 className="text-lg font-bold text-gray-900 mb-4">Sources &amp; References</h3>
           <ul className="text-sm text-gray-600 space-y-2">
             <li>• <a href="https://www.bodyspec.com/dexa-scan-los-angeles" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">BodySpec — DEXA Scan in Los Angeles (pricing)</a></li>
+            <li>• <a href="https://www.fitnescity.com/dexa-scan-in-los-angeles-ca" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Fitnescity — DEXA Scan in Los Angeles, CA (pricing)</a></li>
             <li>• <a href="https://www.goodrx.com/conditions/osteoporosis/dexa-scan" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">GoodRx — DEXA Scan: procedure, results &amp; cost (hospital ~$207 average)</a></li>
             <li>• <a href="https://www.dexafit.com/plans-and-pricing-1" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">DexaFit — Plans &amp; Pricing (single scan ~$119, bundles)</a></li>
             <li>• <a href="https://radiology.ucsf.edu/news/dxadexa-beats-bmi-using-x-ray-exam-measure-body-composition-fat-loss" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">UCSF Radiology — DXA/DEXA beats BMI for body composition</a></li>

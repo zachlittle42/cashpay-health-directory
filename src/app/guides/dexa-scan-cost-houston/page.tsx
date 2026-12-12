@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Houston: 2026 Price Guide & Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-houston' },
-  description: 'What a body-composition DEXA scan costs in Houston in 2026 — $59.95 mobile vans to ~$200 studios. Six real Houston clinics, what drives price, how to save.',
+  description: 'What a body-composition DEXA scan costs in Houston in 2026 — $59.95 at BodySpec to ~$200 studios. Six real Houston clinics, what drives price, how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,12 +22,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Houston?',
     answer:
-      'A single body-composition DEXA scan in Houston ranges from about $59.95 (BodySpec mobile vans, or $39.95 a month on its membership) to roughly $200 at a concierge or boutique studio, with most independent studios advertising $150 or less per scan. Live Lean Rx in Clear Lake runs a $99 new-client special that pairs a DEXA with a Fit3D scan, and several DexaFit franchises sit in the $40-$150 band. These are advertised prices that change frequently; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in Houston ranges from about $59.95 (BodySpec, at its Rice Village store or a mobile stop, or $39.95 a month on its membership) to roughly $200 at a concierge or boutique studio, with most independent studios advertising $150 or less per scan. Live Lean Rx in Clear Lake runs a $99 new-client special that pairs a DEXA with a Fit3D scan, and several DexaFit franchises sit in the $40-$150 band. These are advertised prices that change frequently; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Houston?',
     answer:
-      'BodySpec’s mobile vans charge $59.95 for a single scan, one of the lowest published prices in Houston, or $39.95 a month on a membership. Among fixed locations, Live Lean Rx Houston in Clear Lake markets a $99 new-client DEXA that also includes a Fit3D 3D body scan. Cheapest is not always best — also weigh location, whether a results consult is included, and whether you want metabolic add-ons. Verify current pricing with each provider before booking.',
+      'BodySpec charges $59.95 for a single scan at its Rice Village store and its mobile stops in Houston and Katy, one of the lowest published prices in Houston, or $39.95 a month on a membership. Among the other studios, Live Lean Rx Houston in Clear Lake markets a $99 new-client DEXA that also includes a Fit3D 3D body scan. Cheapest is not always best — also weigh location, whether a results consult is included, and whether you want metabolic add-ons. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Is a DEXA scan covered by insurance in Texas?',
@@ -65,15 +65,15 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 // Real, pre-verified Houston DEXA clinics (source: src/data/dexa-clinics-texas.ts,
 // citySlug === 'houston', lastVerified 2026-06-11; prices independently re-checked
-// against each clinic site June 2026). Prices are advertised estimates to confirm
+// against each clinic site June 2026; verified prices re-read 2026-12-07). Prices are advertised estimates to confirm
 // with the provider. Ordered cheapest → most premium.
 const HOUSTON_CLINICS = [
   {
     name: 'BodySpec',
-    neighborhood: 'Mobile vans + pop-ups (citywide)',
+    neighborhood: 'Rice Village — 2524 Rice Blvd (+ mobile stops in Houston and Katy)',
     price: '$59.95/scan',
     addOns: 'DEXA only; membership from $39.95/month; 2-scan pack $114.95',
-    note: 'National mobile DEXA chain serving Houston via roving vans and neighborhood pop-ups rather than a fixed clinic. Under-15-minute scan, no doctor referral, and one of the lowest published prices in the metro.',
+    note: 'National DEXA chain with a Houston Rice Village store at 2524 Rice Blvd plus mobile stops in Houston and Katy. Under-15-minute scan, no doctor referral, and one of the lowest published prices in the metro.',
     website: 'https://www.bodyspec.com/dexa-scan-houston',
   },
   {
@@ -136,7 +136,7 @@ export default function DexaScanCostHouston() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Houston pricing', url: 'https://www.bodyspec.com/dexa-scan-houston' },
       { '@type': 'CreativeWork', name: 'BodySpec — How Much Does a DEXA Scan Cost in Major Cities', url: 'https://www.bodyspec.com/blog/post/how_much_does_a_dexa_scan_cost_in_major_cities' },
@@ -175,7 +175,7 @@ export default function DexaScanCostHouston() {
 
           <p className="text-xl text-gray-600 mb-6">
             What a body-composition DEXA scan actually costs across Houston in 2026,
-            where to get one, and how to read the price gap between mobile vans and studios.
+            where to get one, and how to read the price gap between a low-cost chain and studios.
           </p>
 
           {/* Direct-answer lead: a self-contained 40-80 word summary of the head
@@ -184,7 +184,7 @@ export default function DexaScanCostHouston() {
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Houston costs roughly{' '}
               <strong>$59.95 to about $200</strong>, with most independent studios at{' '}
-              <strong>$150 or less</strong>. BodySpec&apos;s mobile vans charge $59.95 for one
+              <strong>$150 or less</strong>. BodySpec charges $59.95 for one
               scan, or $39.95 a month on a membership; Live Lean Rx in Clear Lake runs a $99 new-client DEXA
               that includes a Fit3D scan; concierge and boutique studios reach about $200.
               Bundles and packages lower the per-scan price. These are advertised estimates
@@ -226,7 +226,7 @@ export default function DexaScanCostHouston() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The verified prices (BodySpec, Live Lean Rx Houston and Houston Concierge Medicine) were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/texas/houston" className="text-blue-600 hover:underline">
@@ -242,15 +242,15 @@ export default function DexaScanCostHouston() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              The Houston range is wide — about a 5x spread from the cheapest van scan to a
+              The Houston range is wide — about a 3x spread from the cheapest scan to a
               concierge studio booking — for a few concrete reasons:
             </p>
             <ul>
               <li>
-                <strong>Mobile vs fixed location.</strong> BodySpec runs vans and pop-ups across
-                Houston rather than leasing a clinic, which keeps a single scan at $59.95. Fixed
-                studios in Clear Lake, Upper Kirby, and along the Katy Freeway carry rent and
-                staffing that show up in a $99-$150 scan.
+                <strong>Low-cost chain vs local studio.</strong> BodySpec runs a Rice Village
+                store plus mobile stops and charges the same $59.95 for a single scan as in most of
+                its cities. Studios in Clear Lake, Upper Kirby, and along the Katy Freeway price a
+                scan at $99-$150.
               </li>
               <li>
                 <strong>Bundled testing.</strong> Studios like the DexaFit franchises, Composition
@@ -279,7 +279,7 @@ export default function DexaScanCostHouston() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in Houston</h2>
         <p className="text-gray-600 mb-6">
           Six real, currently operating Houston DEXA providers, from cheapest to most premium. Each
-          listing was verified against the clinic&apos;s own site in June 2026.
+          listing was verified against the clinic&apos;s own site in June 2026; the BodySpec, Live Lean Rx Houston and Houston Concierge Medicine prices were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -319,7 +319,7 @@ export default function DexaScanCostHouston() {
             </p>
             <p>
               The practical takeaway: a Houstonian can get a sub-$100 body-composition scan without
-              much trouble — the BodySpec vans and the Live Lean Rx new-client special both clear
+              much trouble — BodySpec and the Live Lean Rx new-client special both clear
               that bar — and even the fully-bundled, physician-supervised options top out around
               $200, which would be the entry price in some pricier cities.
             </p>
@@ -367,7 +367,7 @@ export default function DexaScanCostHouston() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> mobile vans at $59.95 a scan ($39.95 a month on a membership) — quick, no-frills, citywide</span>
+                  <span><strong>BodySpec</strong> at $59.95 a scan ($39.95 a month on a membership) — quick, no-frills, Rice Village store plus mobile stops</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>

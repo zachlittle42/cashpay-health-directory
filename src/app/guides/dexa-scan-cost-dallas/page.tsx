@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Dallas: 2026 Price Guide & DFW Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-dallas' },
-  description: 'What a DEXA scan costs in Dallas in 2026 — from $59.95 at BodySpec to $235 Fitnescity scans. Real DFW clinics, the price spread, and how to save.',
+  description: 'What a DEXA scan costs in Dallas in 2026 — from $59.95 at BodySpec to $260 Fitnescity scans. Real DFW clinics, the price spread, and how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,7 +22,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Dallas?',
     answer:
-      'A single body-composition DEXA scan in the Dallas-Fort Worth metro runs roughly $59.95 to $235. BodySpec, which now has a store on Lemmon Ave and mobile stops across the metro, charges $59.95 for a single scan ($39.95 a month on a membership). DexaFit Dallas advertises a $99 new-client special (plus a free 3D body scan); independent studios such as DEXA Scan Near Me on Turtle Creek and Live Lean Rx in Arlington sit at $149-$150 per scan; and the concierge platform Fitnescity is the premium end at $235. Multi-scan packages lower the per-scan price. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in the Dallas-Fort Worth metro runs roughly $59.95 to $260. BodySpec, which now has a store on Lemmon Ave and mobile stops across the metro, charges $59.95 for a single scan ($39.95 a month on a membership). DexaFit Dallas advertises a $99 new-client special (plus a free 3D body scan); independent studios such as DEXA Scan Near Me on Turtle Creek and Live Lean Rx in Arlington sit at $149-$150 per scan; and the concierge platform Fitnescity is the premium end at $260. Multi-scan packages lower the per-scan price. These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Dallas?',
@@ -65,7 +65,8 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 // Real, pre-verified Dallas DEXA clinics (source: src/data/dexa-clinics-texas.ts,
 // citySlug === 'dallas', lastVerified 2026-06-11; prices independently re-checked
-// against each clinic site June 2026). Prices are advertised estimates to confirm
+// against each clinic site June 2026; BodySpec, Live Lean Rx and Fitnescity re-read
+// 2026-12-07). Prices are advertised estimates to confirm
 // with the provider.
 const DALLAS_CLINICS = [
   {
@@ -103,8 +104,8 @@ const DALLAS_CLINICS = [
   {
     name: 'Fitnescity (Dallas)',
     neighborhood: 'North Dallas — 12201 Merit Dr',
-    price: '$235/scan',
-    addOns: '4-pack at $220/scan; combos $390-745; RMR + VO2 max at separate sites',
+    price: '$260/scan',
+    addOns: '4-pack at $245/scan; combos $430-785; RMR + VO2 max at separate sites',
     note: 'Concierge wellness-testing platform that books DEXA at vetted Dallas imaging centers and returns an online results dashboard with a follow-up call. The premium end of the local range; multi-packs and DEXA + RMR/VO2 combos available.',
     website: 'https://www.fitnescity.com/dexa-scan-in-dallas-tx',
   },
@@ -128,7 +129,7 @@ export default function DexaScanCostDallas() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Dallas (pricing)', url: 'https://www.bodyspec.com/dexa-scan-dallas' },
       { '@type': 'CreativeWork', name: 'DexaFit Dallas — DEXA pricing & specials', url: 'https://www.dexafit.com/locations/texas/dallas' },
@@ -177,12 +178,12 @@ export default function DexaScanCostDallas() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Dallas costs roughly{' '}
-              <strong>$59.95 to $235</strong>, with most studios in the{' '}
+              <strong>$59.95 to $260</strong>, with most studios in the{' '}
               <strong>$149-$150</strong> range. The cheapest is BodySpec at $59.95 a scan
               (a Lemmon Ave store plus mobile stops); DexaFit Dallas has a $99 new-client
               special (with a free 3D scan); Turtle Creek and
               Arlington studios sit at $149-$150; the concierge platform Fitnescity is the
-              premium end at $235. Packages lower the per-scan price. These are advertised
+              premium end at $260. Packages lower the per-scan price. These are advertised
               estimates to confirm with the provider. This is information, not medical advice.
             </p>
           </div>
@@ -221,7 +222,7 @@ export default function DexaScanCostDallas() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 (BodySpec re-checked December 2026) and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The verified prices (BodySpec, Live Lean Rx and Fitnescity) were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/texas/dallas" className="text-blue-600 hover:underline">
@@ -237,12 +238,12 @@ export default function DexaScanCostDallas() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              The Dallas range runs roughly $59.95 to $235 per scan — close to a 4x spread — for a
+              The Dallas range runs roughly $59.95 to $260 per scan — more than a 4x spread — for a
               few concrete reasons:
             </p>
             <ul>
               <li>
-                <strong>A mobile chain sets the floor.</strong> BodySpec runs a Lemmon Ave store and
+                <strong>A national chain sets the floor.</strong> BodySpec runs a Lemmon Ave store and
                 mobile stops across DFW at $59.95 a scan. Below the fixed studios&apos; $149-$150, the
                 only other low entry is a new-client special (DexaFit&apos;s $99).
               </li>
@@ -251,7 +252,7 @@ export default function DexaScanCostDallas() {
                 Creek studio, and Live Lean Rx in Arlington own their own scanners and price in the
                 $99-$150 band. Fitnescity is a concierge marketplace that books you into vetted Dallas
                 imaging centers and layers on a results dashboard and follow-up call — that service
-                wrapper prices at $235.
+                wrapper prices at $260.
               </li>
               <li>
                 <strong>Bundled testing and recovery extras.</strong> Studios add VO2 max, resting
@@ -274,7 +275,7 @@ export default function DexaScanCostDallas() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in Dallas</h2>
         <p className="text-gray-600 mb-6">
           Five real, currently operating Dallas-Fort Worth DEXA providers, from cheapest entry price
-          to most premium. Each listing was verified against the clinic&apos;s own site in June 2026.
+          to most premium. Each listing was verified against the clinic&apos;s own site in June 2026; the BodySpec, Live Lean Rx and Fitnescity prices were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -450,7 +451,7 @@ export default function DexaScanCostDallas() {
               <span className="text-2xl">📊</span>
               <div>
                 <div className="font-bold text-gray-900">DEXA Scan Cost in New York City</div>
-                <div className="text-sm text-gray-600">The NYC price spread, van vs studio</div>
+                <div className="text-sm text-gray-600">The NYC price spread, studio by studio</div>
               </div>
             </div>
           </Link>

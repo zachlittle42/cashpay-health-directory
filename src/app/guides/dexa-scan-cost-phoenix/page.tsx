@@ -11,7 +11,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Phoenix: 2026 Price Guide & AZ Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-phoenix' },
-  description: 'What a body-composition DEXA scan costs in Phoenix in 2026 — from ~$75 Scottsdale studios to $180 bookings. Real Valley clinics, prices, how to save.',
+  description: 'What a body-composition DEXA scan costs in Phoenix in 2026 — from ~$75 Scottsdale studios to $195 bookings. Real Valley clinics, prices, how to save.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,12 +22,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Phoenix?',
     answer:
-      'A single body-composition DEXA scan in metro Phoenix runs from about $75 (Dexa Body in Scottsdale) to $180 (Fitnescity), with most independent studios charging $99 for a body-composition scan. Packages lower the per-scan price — Dexa Body sells a 2-scan pack at $125 (about $62.50 each) and Fitnescity bundles drop to roughly $155-170 per scan. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in metro Phoenix runs from about $75 (Dexa Body in Scottsdale) to $195 (Fitnescity), with independent studios listing $99 to $149 for a body-composition scan. Packages lower the per-scan price — Dexa Body sells a 2-scan pack at $125 (about $62.50 each) and Fitnescity multi-scan packs drop to $170-185 per scan. These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Phoenix?',
     answer:
-      'On a per-scan basis, Dexa Body in north Scottsdale advertises the lowest entry price at $75 for a single body-composition scan, dropping to about $62.50 per scan in its 2-scan package. Valley Healthspan in the Biltmore area and Preamble Health in Scottsdale both list $99 body-composition scans. Cheapest is not always best — also weigh location, equipment, and whether you want a clinician to review results. Verify current pricing with each provider before booking.',
+      'On a per-scan basis, Dexa Body in north Scottsdale advertises the lowest entry price at $75 for a single body-composition scan, dropping to about $62.50 per scan in its 2-scan package. Valley Healthspan in the Biltmore area lists a $99 body-composition scan, and Preamble Health in Scottsdale was discounting its $149 scan to $99 in December 2026. Cheapest is not always best — also weigh location, equipment, and whether you want a clinician to review results. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Is a DEXA scan HSA or FSA eligible in Arizona?',
@@ -65,7 +65,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 // Real, pre-verified Phoenix-metro DEXA clinics (source: src/data/dexa-clinics-
 // arizona.ts, lastVerified 2026-06-11; prices independently re-checked against
-// each clinic site in June 2026). Prices are advertised estimates to confirm
+// each clinic site in June 2026; verified prices re-read 2026-12-07). Prices are advertised estimates to confirm
 // with the provider.
 const PHOENIX_CLINICS = [
   {
@@ -87,9 +87,9 @@ const PHOENIX_CLINICS = [
   {
     name: 'Preamble Health Scottsdale',
     neighborhood: 'Scottsdale — 16430 N Scottsdale Rd',
-    price: '$99/scan',
+    price: '$149/scan ($99 promo)',
     addOns: 'Bone density + FRAX $149; body-comp + bone-density combo $249',
-    note: 'Scottsdale longevity practice with transparent cash-pay pricing: body composition $99 (promo from $149), bone density with a FRAX fracture-risk score $149, or a combo of both for $249. Online booking.',
+    note: 'Scottsdale longevity practice with transparent cash-pay pricing: body composition $149 (discounted to $99 when checked in December 2026), bone density with a FRAX fracture-risk score $149, or a combo of both for $249. Online booking.',
     website: 'https://preamblehealth.com/dexa-scan-scottsdale/',
   },
   {
@@ -111,9 +111,9 @@ const PHOENIX_CLINICS = [
   {
     name: 'Fitnescity (Phoenix)',
     neighborhood: 'Arcadia — 4840 E. Indian School Rd',
-    price: '$180/scan',
-    addOns: 'Bundles ~$155-170/scan; body-comp + bone-density $355',
-    note: 'National health-testing booking platform that schedules cash-pay DEXA at a partner facility on E. Indian School Rd. A single DEXA is $180, dropping to about $155-170 per scan in bundles; results return in an online dashboard.',
+    price: '$195/scan',
+    addOns: 'Multi-scan packs $170-185/scan; body-comp + bone-density $410',
+    note: 'National health-testing booking platform that schedules cash-pay DEXA at a partner facility on E. Indian School Rd. A single DEXA is $195, dropping to $170-185 per scan in multi-scan packs; results return in an online dashboard.',
     website: 'https://www.fitnescity.com/dexa-scan-in-phoenix-az',
   },
 ];
@@ -136,7 +136,7 @@ export default function DexaScanCostPhoenix() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'Dexa Body — Plans & Pricing (Scottsdale)', url: 'https://dexabody.com/plans-pricing/' },
       { '@type': 'CreativeWork', name: 'Valley Healthspan — DEXA Scan (pricing)', url: 'https://valleyhealthspan.com/services/dexa-scan/' },
@@ -184,16 +184,16 @@ export default function DexaScanCostPhoenix() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A body-composition DEXA scan in Phoenix costs roughly{' '}
-              <strong>$75 to $180</strong>, with most independent studios charging{' '}
-              <strong>$99</strong>. The cheapest entry point is Dexa Body in north Scottsdale at $75
-              (about $62.50/scan in a 2-pack); Valley Healthspan and Preamble Health list $99 scans;
-              the Fitnescity platform booking reaches $180. Packages lower the per-scan price. These
+              <strong>$75 to $195</strong>, with independent studios listing{' '}
+              <strong>$99-$149</strong>. The cheapest entry point is Dexa Body in north Scottsdale at $75
+              (about $62.50/scan in a 2-pack); Valley Healthspan lists $99 and Preamble Health $149 (discounted to $99 in December 2026);
+              the Fitnescity platform booking reaches $195. Packages lower the per-scan price. These
               are advertised estimates to confirm with the provider. This is information, not medical advice.
             </p>
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -226,7 +226,7 @@ export default function DexaScanCostPhoenix() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The verified prices (Valley Healthspan, Preamble Health and Fitnescity) were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/arizona/phoenix" className="text-blue-600 hover:underline">
@@ -242,7 +242,7 @@ export default function DexaScanCostPhoenix() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              The Phoenix range is narrower than coastal metros — roughly a 2.5x spread from the
+              The Phoenix range is narrower than coastal metros — roughly a 2.6x spread from the
               cheapest Scottsdale studio scan to the most expensive platform booking — for a few
               concrete reasons:
             </p>
@@ -251,7 +251,7 @@ export default function DexaScanCostPhoenix() {
                 <strong>Independent studio vs national platform.</strong> Locally owned studios like
                 Dexa Body and Valley Healthspan set their own flat cash rate ($75-$99). Fitnescity is
                 a national booking platform that routes you to a partner lab and prices the same scan
-                at $180, with the convenience built into the markup.
+                at $195, with the convenience built into the markup.
               </li>
               <li>
                 <strong>Bundled testing.</strong> Most Valley DEXA studios add VO2 max, resting
@@ -267,7 +267,7 @@ export default function DexaScanCostPhoenix() {
               </li>
               <li>
                 <strong>Packages.</strong> Per-scan cost drops with volume — Dexa Body&apos;s 2-scan
-                pack works out to about $62.50 each, and Fitnescity bundles reach $155-170 per scan.
+                pack works out to about $62.50 each, and Fitnescity multi-scan packs reach $170-185 per scan.
                 If you plan to track recomposition over time, package math usually wins.
               </li>
             </ul>
@@ -281,7 +281,7 @@ export default function DexaScanCostPhoenix() {
         <p className="text-gray-600 mb-6">
           Six real, currently operating Phoenix-metro DEXA providers, from cheapest to most premium —
           spanning Scottsdale, the Biltmore, North Phoenix, and the East Valley. Each listing was
-          verified against the clinic&apos;s own site in June 2026.
+          verified against the clinic&apos;s own site in June 2026; the Valley Healthspan, Preamble Health and Fitnescity prices were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -313,8 +313,8 @@ export default function DexaScanCostPhoenix() {
           <div className="prose prose-lg max-w-none">
             <p>
               Phoenix is a relative bargain for body-composition DEXA. National per-scan pricing runs
-              roughly <strong>$60-$180</strong>, and the Valley sits in the friendly middle: a flat
-              $99 is the going rate at independent studios here, versus $99-$179 at fixed studios in
+              roughly <strong>$60-$200</strong>, and the Valley sits in the friendly middle:
+              independent studios here list $99-$149, versus $99-$179 at fixed studios in
               New York and the same general band in Los Angeles. Lower commercial rents across
               Scottsdale and the East Valley keep studio prices below what Manhattan charges, where
               the top of the range reaches $270.
@@ -322,7 +322,7 @@ export default function DexaScanCostPhoenix() {
             <p>
               The practical takeaway: a Phoenix resident can get a sub-$100 physician-reviewed scan
               without much hunting — that is harder in higher-cost metros. The only premium option is
-              the national Fitnescity platform at $180, which you pay for the convenience of online
+              the national Fitnescity platform at $195, which you pay for the convenience of online
               booking and a results dashboard, not for a different scan.
             </p>
           </div>
@@ -373,7 +373,7 @@ export default function DexaScanCostPhoenix() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>Valley Healthspan</strong> or <strong>Preamble Health</strong> at a flat $99 body-composition scan</span>
+                  <span><strong>Valley Healthspan</strong> at a flat $99 body-composition scan, or <strong>Preamble Health</strong> while its $99 promotion lasts (regular price $149)</span>
                 </li>
               </ul>
             </div>

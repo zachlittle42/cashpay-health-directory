@@ -65,7 +65,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 
 // Real, pre-verified Atlanta DEXA clinics (source: src/data/dexa-clinics-georgia.ts,
 // lastVerified 2026-06-11; prices independently re-checked against each clinic
-// site June 2026). Prices are advertised estimates to confirm with the provider.
+// site June 2026; Live Lean Rx re-read 2026-12-07). Prices are advertised estimates to confirm with the provider.
 const ATL_CLINICS = [
   {
     name: 'Live Lean Rx Atlanta',
@@ -111,7 +111,7 @@ export default function DexaScanCostAtlanta() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'Live Lean Rx — Atlanta location pricing', url: 'https://liveleanrx.com/locations/atlanta-georgia' },
       { '@type': 'CreativeWork', name: 'Dexa Body — Plans & Pricing', url: 'https://dexabody.com/plans-pricing/' },
@@ -168,7 +168,7 @@ export default function DexaScanCostAtlanta() {
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -201,7 +201,7 @@ export default function DexaScanCostAtlanta() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The Live Lean Rx prices were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/georgia/atlanta" className="text-blue-600 hover:underline">
@@ -217,8 +217,8 @@ export default function DexaScanCostAtlanta() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              Atlanta&apos;s DEXA market is tighter than coastal cities like New York or LA — there
-              is no low-cost mobile-van chain here, and the fixed studios cluster between
+              Atlanta&apos;s DEXA market is tighter than coastal cities like New York or LA — BodySpec,
+              the low-cost national chain, lists Atlanta on a waitlist, and the studios cluster between
               $75 and $150. A few concrete factors explain the spread:
             </p>
             <ul>
@@ -258,7 +258,7 @@ export default function DexaScanCostAtlanta() {
         <p className="text-gray-600 mb-6">
           Three real, currently operating Atlanta-area DEXA providers, spread across Sandy Springs,
           Buckhead, and Chamblee. Each listing was verified against the clinic&apos;s own site in
-          June 2026.
+          June 2026; the Live Lean Rx prices were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -291,17 +291,17 @@ export default function DexaScanCostAtlanta() {
             <p>
               Atlanta sits comfortably in the middle of the national DEXA picture. A single
               body-composition scan in the U.S. runs roughly <strong>$60 to $300</strong> out of
-              pocket — BodySpec&apos;s mobile-van model anchors the bottom nationally at $59.95
+              pocket — BodySpec anchors the bottom nationally at $59.95
               per scan in most cities (or $39.95 a month on a membership), while hospital bone-density exams average
               $300 or more. Atlanta&apos;s independent studios at <strong>$75</strong> land toward
               the affordable end of that range.
             </p>
             <p>
-              The practical difference from a coastal market: Atlanta has no mobile-van chain
-              blanketing the metro the way BodySpec does in LA (BodySpec lists Atlanta on a waitlist),
-              but its fixed-studio floor ($75) is close to BodySpec&apos;s $59.95 and lower than the
+              The practical difference from a coastal market: Atlanta has none of the BodySpec stores
+              and mobile stops that LA does (BodySpec lists Atlanta on a waitlist),
+              but its studio floor ($75) is close to BodySpec&apos;s $59.95 and lower than the
               typical $99-$179 Manhattan studio scan. A body-comp
-              tracker in Atlanta trades the van option for a consistently affordable
+              tracker in Atlanta trades the BodySpec option for a consistently affordable
               studio scan with coaching or AI reporting built in.
             </p>
           </div>
