@@ -5,6 +5,7 @@ import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import { PlaceMapLink } from '@/components/find/MapLinks';
 
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Los Angeles: Prices by Provider (2026)' },
@@ -439,6 +440,11 @@ export default function DexaScanCostLosAngeles() {
             <div className="font-bold text-gray-900">Los Angeles DEXA Providers</div>
             <div className="text-sm text-gray-600">The full, filterable LA list with current details.</div>
           </Link>
+
+          <PlaceMapLink service="dexa" place="california/los-angeles" className="block bg-white rounded-lg border border-gray-200 p-5 hover:shadow-lg transition-shadow">
+            <div className="font-bold text-gray-900">Los Angeles DEXA Map</div>
+            <div className="text-sm text-gray-600">LA clinics on the map, with the prices we verified.</div>
+          </PlaceMapLink>
 
           <Link href="/guides/dexa-scan-guide" className="block bg-white rounded-lg border border-gray-200 p-5 hover:shadow-lg transition-shadow">
             <div className="font-bold text-gray-900">DEXA Scan: Complete Guide</div>

@@ -27,6 +27,7 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-gray-900 mb-4">Local Services</h3>
             <ul className="space-y-2 text-sm">
+              <li><Link href="/find" className="text-gray-600 hover:text-blue-600">Clinic Map</Link></li>
               <li><Link href="/dexa-scans" className="text-gray-600 hover:text-blue-600">DEXA Scans</Link></li>
               <li><Link href="/vo2max" className="text-gray-600 hover:text-blue-600">VO2 Max Testing</Link></li>
               <li><Link href="/longevity" className="text-gray-600 hover:text-blue-600">Longevity Clinics</Link></li>

@@ -5,6 +5,11 @@
       "lat": 30.28335,
       "lng": -97.73398,
       "note": "Census geocoder result for Bellmont Hall's street address, 2109 San Jacinto Blvd, Austin, TX 78712"
+    },
+    "2250 Alcazar St., Los Angeles, CA 90033": {
+      "lat": 34.06335,
+      "lng": -118.20081,
+      "note": "Census geocoder result for 2250 Alcazar St, Los Angeles, CA. The geocoder files this address under ZIP 90089, so the batch run rejects it against the 90033 that Fitnescity prints."
     }
   }
 }

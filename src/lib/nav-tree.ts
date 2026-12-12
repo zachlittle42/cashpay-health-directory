@@ -18,6 +18,7 @@ export const NAV_GROUPS: NavGroup[] = [
         { label: 'VO2 Max Testing', url: '/vo2max' },
         { label: 'BodySpec', url: '/providers/bodyspec', trafficCritical: true },
         { label: 'Ro Body', url: '/providers/ro-body', trafficCritical: true },
+        { label: 'DEXA Scan Map', url: '/find?service=dexa' },
       ] },
       { label: 'Blood & At-Home Labs', items: [
         { label: 'Lab Testing', url: '/labs', trafficCritical: true },
@@ -39,6 +40,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'GLP-1 & Weight Meds', items: [
         { label: 'GLP-1 Providers', url: '/glp1', trafficCritical: true },
         { label: 'Weight Loss', url: '/weight-loss' },
+        { label: 'Weight Loss Clinic Map', url: '/find?service=weight-loss' },
       ] },
       { label: 'Weight Surgery', items: [
         { label: 'Bariatric Surgery', url: '/bariatric', trafficCritical: true },
@@ -60,6 +62,7 @@ export const NAV_GROUPS: NavGroup[] = [
       ] },
       { label: 'Hormone Therapy', items: [
         { label: 'Hormone Therapy Hub', url: '/hormone-therapy' },
+        { label: 'Hormone Therapy Map', url: '/find?service=hormone' },
         { label: 'Peptides', url: '/peptides' },
       ] },
       { label: 'Fertility & Reproduction', items: [
@@ -92,6 +95,7 @@ export const NAV_GROUPS: NavGroup[] = [
     subsections: [
       { label: 'Med Spa & Injectables', items: [
         { label: 'Med Spa', url: '/med-spa' },
+        { label: 'Med Spa Map', url: '/find?service=med-spa' },
       ] },
       { label: 'Skincare (Rx / Derm)', items: [
         { label: 'Skincare', url: '/skincare' },
@@ -231,6 +235,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Library & Help', items: [
         { label: 'Guides (All)', url: '/guides' },
         { label: 'FAQ', url: '/faq' },
+        { label: 'Clinic Map', url: '/find' },
         { label: 'Search', url: '/search' },
       ] },
     ],

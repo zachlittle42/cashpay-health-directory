@@ -52,7 +52,7 @@ const DIRECTORIES: Record<ServiceKey, Directory<Clinic>> = {
     names: { 'dexa-scan': 'DEXA scan', membership: 'Membership', 'body-comp-package': 'Package', 'rmr-test': 'RMR test', 'vo2max-test': 'VO2 max test' },
     // What one scan costs, bought on its own. A membership is listed on the card under it.
     headline: (c) => found(getStandardDexaPrice(c.id, placeOf(c))),
-    tags: (c) => [c.mobile && 'Mobile unit'],
+    tags: (c) => [c.mobile && (c.address ? 'Also runs a mobile unit' : 'Mobile unit')],
   }),
   hormone: directory({
     clinics: allHormoneClinics,
@@ -134,6 +134,31 @@ function cityCenters() {
   }
   centers = new Map(Array.from(points, ([place, list]) => [place, middle(list)]));
   return centers;
+}
+
+export interface MapCoverage {
+  pinned: number;                                           // listings of this service that carry a pin
+  cities: { place: string; name: string; state: string }[]; // cities with at least one of them, by name
+}
+
+const coverage = new Map<ServiceKey, MapCoverage>();
+
+/** What a service has on the map. Pages use it to link to the map only where there is something to see. */
+export function mapCoverage(service: ServiceKey): MapCoverage {
+  let found = coverage.get(service);
+  if (!found) {
+    const cities = new Map<string, MapCoverage['cities'][number]>();
+    let pinned = 0;
+    for (const clinic of DIRECTORIES[service].clinics) {
+      if (!pinOf(clinic)) continue;
+      pinned += 1;
+      const place = placeOf(clinic);
+      if (!cities.has(place)) cities.set(place, { place, name: clinic.city, state: clinic.state });
+    }
+    found = { pinned, cities: Array.from(cities.values()).sort((a, b) => a.name.localeCompare(b.name)) };
+    coverage.set(service, found);
+  }
+  return found;
 }
 
 export function finderData(service: ServiceKey): FinderData {

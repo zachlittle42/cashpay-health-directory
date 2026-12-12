@@ -1,11 +1,21 @@
 # VitalityScout - Project Status & Development Sprints
 
-**Last Updated:** December 6, 2026
+**Last Updated:** December 12, 2026
 **Live Site:** https://vitalityscout.com
 **Status:** ✅ Live in Production
 
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
+
+### 2026-12-12 The map is linked from every directory page; December DEXA re-read
+
+- **Why.** Zach, 2026-12-12: "I just want all the maps discoverable and updated and seo/aeo linked now."
+- **Links to the map.** The map was linked from the header and the city pages only. It is now also linked from: the footer and the sidebar on every page (the sidebar has one entry per service map, and the site search finds them under "map"); the home page hero; the four service hubs, as a button with the live count ("See 83 DEXA scan clinics on the map, in 20 cities"); every state page ("On the map:", one link per city that has a pin); the 19 DEXA city cost guides; `/local-clinics` and its Bay Area and Southern California pages. The links come from `src/components/find/MapLinks.tsx` and render nothing where the map has no pin to show.
+- **For search and answer engines.** `/find` has a "Questions about the map" block: six questions, with counts computed from the data, sent as FAQPage JSON-LD from the same text. Each service heading on `/find` shows how many clinics are listed and how many are on the map. `public/llms.txt` and `public/ai.txt` have a Clinic Map entry with the address format of a city's map. `/find` was already in the sitemap (priority 0.9), with one canonical for every view.
+- **Map data, read on each clinic's own page on 2026-12-07.** DEXA listings 97 → 109: twelve BodySpec stores added, including Miami (2319 N Miami Ave) and Dallas (6310 Lemmon Ave). DEXA pins 59 → 83. The DEXA price store was regenerated and all 302 rows carry the December date; Fitnescity is $195–$335 depending on the city. The map now plots 908 clinics in 75 cities (913 of 1,131 listings).
+- **Prose corrected with it.** The BodySpec vs DexaFit guide is rewritten on December prices (DexaFit $119–199 at the four studios checked); also the DexaFit cost guide, the Boston and New York cost guides, the DEXA hub, the DEXA category FAQ, the DexaFit provider profiles and the two regional pages. BodySpec is described as stores plus mobile stops, no longer as mobile-only.
+- **Side effects.** Dallas DEXA is now indexable and shows a typical price. A San Jose DEXA city page exists (noindex until it lists five clinics). Chicago's BodySpec listing no longer claims mobile stops (its page listed one store). On the map, a card with a street address and a mobile service reads "Also runs a mobile unit" instead of "Mobile unit".
+- **Not done.** (1) The other 17 DEXA city cost guides and the topical DEXA guides still carry pre-December Fitnescity prices and "mobile" wording in their text, while their clinic cards and the map show December prices. (2) Three addresses have no pin: 8555 Santa Monica Blvd (West Hollywood), 4020 Fremont Hub (Fremont) and 9500 Gilman Dr (La Jolla). (3) Every `?service=…&city=…` view shares the `/find` canonical, so search engines index one map page; a page per service with its own address would be a separate change. (4) BodySpec's Chicago price rows cite the San Francisco page, which carries the same price list.
 
 ### 2026-12-06 Guides and hub pages quote BodySpec at its real price
 

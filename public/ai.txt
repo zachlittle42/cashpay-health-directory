@@ -12,6 +12,7 @@ VitalityScout helps users compare healthcare options across traditional insuranc
 ## Key Content Sections
 
 ### Service Categories
+- Clinic Map: /find (US map of DEXA scan, hormone therapy, weight-loss and med-spa clinics, each marked price verified or not verified; one city: /find?service=dexa&city=texas/austin)
 - Telehealth: /telehealth (labs, GLP-1, TRT)
 - Local Clinics: /local-clinics (DEXA, VO2 max, IV, longevity)
 - Medical Tourism: /medical-tourism (dental, hair, bariatric, plastic, fertility)

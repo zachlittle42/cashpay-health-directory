@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import { PlaceMapLink } from '@/components/find/MapLinks';
 
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Nashville: 2026 Prices & Local Clinics' },
@@ -445,6 +446,9 @@ export default function DexaScanCostNashville() {
           >
             View Nashville DEXA Clinics →
           </Link>
+          <PlaceMapLink service="dexa" place="tennessee/nashville" className="mt-4 block text-sm font-semibold text-blue-700 hover:underline">
+            See Nashville DEXA clinics on the map
+          </PlaceMapLink>
         </div>
       </section>
 

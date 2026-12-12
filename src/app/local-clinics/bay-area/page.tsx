@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PlaceMapLink } from '@/components/find/MapLinks';
 import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
@@ -65,6 +66,11 @@ export default function BayAreaHub() {
               {totalClinics}+ clinics across San Francisco, Peninsula, South Bay, and East Bay.
               DEXA scans, IV therapy, longevity clinics, performance testing—no insurance needed.
             </p>
+            <p className="-mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span className="font-semibold text-gray-900">DEXA clinics on the map:</span>
+              <PlaceMapLink service="dexa" place="california/san-francisco" className="font-medium text-blue-700 hover:underline">San Francisco</PlaceMapLink>
+              <PlaceMapLink service="dexa" place="california/san-jose" className="font-medium text-blue-700 hover:underline">San Jose</PlaceMapLink>
+            </p>
 
             {/* Quick Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
@@ -77,7 +83,7 @@ export default function BayAreaHub() {
                 <div className="text-sm text-gray-600">Regions Covered</div>
               </div>
               <div className="bg-white rounded-lg border border-gray-200 p-4 text-center">
-                <div className="text-2xl font-bold text-purple-600">$45</div>
+                <div className="text-2xl font-bold text-purple-600">$59.95</div>
                 <div className="text-sm text-gray-600">Cheapest DEXA</div>
               </div>
               <div className="bg-white rounded-lg border border-gray-200 p-4 text-center">
@@ -235,7 +241,7 @@ export default function BayAreaHub() {
                     </div>
                     <div className="text-green-600 font-bold">$59.95</div>
                   </div>
-                  <p className="text-sm text-gray-600 mt-2">Mobile units visit gyms weekly. Memberships from $39.95 a month.</p>
+                  <p className="text-sm text-gray-600 mt-2">Stores in San Francisco, Oakland, Santa Clara and Palo Alto, plus mobile stops. Memberships from $39.95 a month.</p>
                 </div>
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
                   <div className="flex justify-between items-start">

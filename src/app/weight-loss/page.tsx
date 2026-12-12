@@ -8,6 +8,7 @@ import Glp1ProgramAggregate from '@/components/Glp1ProgramAggregate';
 import PriceEstimateDisclaimer from '@/components/PriceEstimateDisclaimer';
 import { buildFAQSchema } from '@/lib/jsonLd';
 import { getWeightLossStatesWithClinics, allWeightLossClinics } from '@/data/weightloss-clinics-index';
+import { ServiceMapLink } from '@/components/find/MapLinks';
 import {
   getGlp1ProgramStats,
   getGlp1ProgramAsOf,
@@ -287,6 +288,7 @@ export default function WeightLossHub() {
               Telehealth Available
             </span>
           </div>
+          <ServiceMapLink service="weight-loss" />
         </div>
       </section>
 

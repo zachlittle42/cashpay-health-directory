@@ -51,6 +51,11 @@ export default function LocalClinicsHub() {
             <span className="bg-blue-100 text-blue-700 px-4 py-2 rounded-full">No Referral Needed</span>
             <span className="bg-purple-100 text-purple-700 px-4 py-2 rounded-full">Transparent Pricing</span>
           </div>
+          <div className="mt-6">
+            <Link href="/find" className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-5 py-2.5 text-sm font-semibold text-blue-700 shadow-sm hover:border-blue-400 hover:bg-blue-50">
+              See local clinics and prices on the map →
+            </Link>
+          </div>
         </div>
       </section>
 

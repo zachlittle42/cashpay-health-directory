@@ -7,6 +7,7 @@ import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import { getMedspaStatesWithClinics, allMedspaClinics } from '@/data/medspa-clinics-index';
 import { MEDSPA_SERVICES } from '@/lib/medspa-clinic-types';
 import { MEDSPA_CHAINS } from '@/data/medspa-chains';
+import { ServiceMapLink } from '@/components/find/MapLinks';
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://vitalityscout.com/med-spa' },
@@ -89,6 +90,7 @@ export default function MedSpaHub() {
               Cash-Pay Pricing
             </span>
           </div>
+          <ServiceMapLink service="med-spa" />
         </div>
       </section>
 
