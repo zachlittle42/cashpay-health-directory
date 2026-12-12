@@ -7,6 +7,12 @@
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
 
+### 2026-12-12 Privacy notice and a limit on form requests
+
+- **Privacy notice at `/privacy`.** It sets out what the three forms collect and where a request goes (one email to the team's inbox through Resend, no separate database), that a quote request reaches a clinic only if the person ticks the box, which analytics run on every visit and which need permission, the cookies and browser storage in use, how "Near me" on the map uses a location (inside the browser only), and who processes information (Vercel, Resend, PostHog, Google, OpenFreeMap). Every sentence describes what the code does. Linked from the footer, the quote form and the cookie banner.
+- **Limit on repeated requests.** A form request is refused once one address has sent 10 in 10 minutes, with a message that it was not sent and the fields kept. The count is in the server's memory (`src/lib/forms/rate-limit.ts`): it stops a simple script, not a flood spread across server instances. A Vercel Firewall rule would be the hard limit and is not set up.
+- **Not done.** No lawyer has reviewed the notice. The quote buttons still render only once `RESEND_API_KEY` and `LEAD_NOTIFICATION_EMAIL` are set in Vercel.
+
 ### 2026-12-12 The map is linked from every directory page; December DEXA re-read
 
 - **Why.** Zach, 2026-12-12: "I just want all the maps discoverable and updated and seo/aeo linked now."
