@@ -31,7 +31,7 @@ export default function PrivacyNotice() {
             You can read every price, listing and guide on VitalityScout without telling us who you are. This page sets out what
             information the site handles when you browse or send us a request, where it goes, and the choices you have.
           </p>
-          <p className="mt-3 text-sm text-gray-500">Last updated December 7, 2026</p>
+          <p className="mt-3 text-sm text-gray-500">Last updated December 11, 2026</p>
 
           <div className="mt-10 space-y-9 leading-relaxed text-gray-700">
             <section>
@@ -53,8 +53,8 @@ export default function PrivacyNotice() {
               </p>
               <p className="mt-3">
                 <strong>Clinics.</strong> A quote request is passed to a clinic, with your contact details, only if you tick the box on
-                the form that says it is OK to share it. Leave the box unticked and only our team sees your details. An inquiry is not
-                sent to a provider.
+                the form that says it is OK to share it. Leave the box unticked and we do not pass your details to a clinic. An inquiry
+                is not sent to a provider.
               </p>
               <p className="mt-3">
                 <strong>Sensitive details.</strong> What you ask about can say something about your health. Please leave medical records
@@ -66,7 +66,7 @@ export default function PrivacyNotice() {
               </p>
               <p className="mt-3">
                 <strong>Repeated requests.</strong> To limit automated submissions, the server counts requests by the internet (IP)
-                address they come from. It holds that address in memory for up to ten minutes and does not save it.
+                address they come from. The count is kept in the server&apos;s working memory for a short time and is not stored.
               </p>
             </section>
 
@@ -136,10 +136,10 @@ export default function PrivacyNotice() {
             <section>
               <h2 className={H2}>Links to clinics and other sites</h2>
               <p>
-                Clinic and provider links open websites we do not run, which have their own privacy practices. Some are referral links,
-                and VitalityScout may earn a fee when it refers a customer.{' '}
-                <Link href="/editorial-policy" className={LINK}>How we compare</Link> explains how those links are labelled. With
-                analytics allowed, the site records which provider link was clicked.
+                Clinic and provider links open websites we do not run, which have their own privacy practices. Some provider buttons
+                open an approved referral link, and a comparison that uses commission-bearing links includes a disclosure.{' '}
+                <Link href="/editorial-policy" className={LINK}>How we compare</Link> explains more. With analytics allowed, the
+                site records which provider link was clicked.
               </p>
             </section>
 
