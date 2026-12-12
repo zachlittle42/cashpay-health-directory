@@ -409,8 +409,8 @@ export const dexaProviders: Provider[] = [
     description: 'Full-service body composition testing including DEXA, VO2 max, and RMR at franchise locations nationwide.',
     category: 'dexa',
     services: ['DEXA scan', 'VO2 max testing', 'RMR (metabolic rate)', '3D body scan'],
-    pricingDisplay: '$100-150/scan',
-    pricingNotes: 'Packages available: 4 tests for $410, 8 tests for $660. Memberships from $58-83/mo.',
+    pricingDisplay: '$119-199/scan',
+    pricingNotes: 'Each studio is independently owned and sets its own prices. A single DEXA scan was $119 in Nashua, $140 in Las Vegas, $179 in New York and $199 in Cincinnati (December 2026). Multi-test packs cost less per test.',
     deliveryModel: 'in_person_local',
     geographicCoverage: ['National (franchise locations)'],
     url: 'https://dexafit.com',
@@ -420,7 +420,7 @@ export const dexaProviders: Provider[] = [
     pros: ['Nationwide franchise network', 'VO2 max and RMR available', 'Package discounts', 'More locations'],
     cons: ['More expensive than BodySpec', 'Pricing varies by location', 'Franchise quality varies'],
     featured: false,
-    lastVerified: '2024-12-01',
+    lastVerified: '2026-12-07',
   },
 ];
 
@@ -451,7 +451,7 @@ export const vo2maxProviders: Provider[] = [
     description: 'VO2 max and RMR testing alongside DEXA at DexaFit franchise studios nationwide — a one-stop body-composition and fitness picture.',
     category: 'vo2max',
     services: ['VO2 max testing', 'RMR (metabolic rate)', 'DEXA body composition', 'Fitness assessment'],
-    pricingDisplay: '$100-175/test',
+    pricingDisplay: '$119-249/test',
     pricingNotes: 'Often bundled with DEXA/RMR packages; pricing varies by franchise location.',
     deliveryModel: 'in_person_local',
     geographicCoverage: ['National (franchise locations)'],
@@ -461,7 +461,7 @@ export const vo2maxProviders: Provider[] = [
     bestFor: ['One-stop testing', 'Pairing with DEXA', 'Most metro areas'],
     pros: ['VO2 max + DEXA + RMR in one place', 'Nationwide franchise network', 'Package discounts'],
     cons: ['Franchise quality varies', 'Pricing varies by location', 'Booking required'],
-    lastVerified: '2026-06-13',
+    lastVerified: '2026-12-07',
   },
   {
     id: 'c_8504d1de13',

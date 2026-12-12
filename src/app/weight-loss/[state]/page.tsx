@@ -12,6 +12,7 @@ import { getWeightLossClinicsByState, getWeightLossCitiesWithClinics, weightLoss
 import { WEIGHTLOSS_STATES } from '@/lib/weightloss-clinic-types';
 import { getGlp1ProgramStats, getGlp1ProgramAsOf } from '@/lib/pricing';
 import { stateGridRobots } from '@/lib/indexability';
+import { StateMapLinks } from '@/components/find/MapLinks';
 
 interface Props {
   params: Promise<{ state: string }>;
@@ -115,6 +116,7 @@ export default async function StateWeightLoss({ params }: Props) {
               </Link>
             ))}
           </div>
+          <StateMapLinks service="weight-loss" state={stateSlug} />
 
           <div className="flex flex-wrap gap-4 text-sm">
             <span className="bg-green-100 text-green-800 px-3 py-1.5 rounded-full font-medium">

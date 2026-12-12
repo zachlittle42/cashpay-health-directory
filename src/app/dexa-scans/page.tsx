@@ -9,6 +9,7 @@ import PriceEstimateDisclaimer from '@/components/PriceEstimateDisclaimer';
 import { getDexaStatesWithClinics, allDexaClinics } from '@/data/dexa-clinics-index';
 import { getNationalDexaStats, getStandardDexaAsOf } from '@/lib/pricing';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import { ServiceMapLink } from '@/components/find/MapLinks';
 
 // Ported from the retired /dexa category page (301 → here, 2026-08-20) so the
 // consolidated URL keeps the FAQ content Google was already surfacing there.
@@ -18,7 +19,7 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost without insurance?',
-    answer: 'A cash-pay DEXA body-composition scan typically costs about $60-150. Budget providers like BodySpec charge $59.95 for a single scan in most cities (less per scan on a membership, from $39.95 a month), while full-service providers like DexaFit run about $100-150 per scan, sometimes bundled with VO2 max or RMR testing. Prices vary by city and location — confirm current pricing directly with the provider.',
+    answer: 'A cash-pay DEXA body-composition scan typically costs about $60-150. Budget providers like BodySpec charge $59.95 for a single scan in most cities (less per scan on a membership, from $39.95 a month), while full-service providers like DexaFit run about $119-199 per scan, sometimes bundled with VO2 max or RMR testing. Prices vary by city and location — confirm current pricing directly with the provider.',
   },
   {
     question: 'Is a DEXA scan covered by insurance?',
@@ -37,7 +38,7 @@ const FAQ_ITEMS = [
 export const metadata: Metadata = {
   title: 'DEXA Scan Near Me: Body Fat & Bone Density',
   alternates: { canonical: '/dexa-scans' },
-  description: 'Find a DEXA scan near you by state and city. Compare BodySpec mobile units, DexaFit studios and university labs for body fat, visceral fat and bone density.',
+  description: 'Find a DEXA scan near you by state and city. Compare BodySpec stores and mobile units, DexaFit studios and university labs for body fat and bone density.',
 };
 
 // National DEXA chains (real, multi-city operators). Used for the explainer
@@ -46,22 +47,22 @@ const chains = [
   {
     name: 'BodySpec',
     priceRange: '$59.95/scan',
-    model: 'Mobile units + fixed studios',
-    blurb: 'Among the most affordable DEXA options: $59.95 a scan in most cities ($109.95 in New York), with memberships from $39.95 a month. Mobile trucks visit gyms and wellness centers across CA, TX, CO, WA and other states.',
+    model: 'Stores + mobile units',
+    blurb: 'Among the most affordable DEXA options: $59.95 a scan in most cities ($109.95 in New York), with memberships from $39.95 a month. Stores in 15 metro areas, with mobile trucks that visit gyms and wellness centers in most of them.',
     website: 'https://www.bodyspec.com',
   },
   {
     name: 'DexaFit',
-    priceRange: '$119-179/scan',
+    priceRange: '$119-199/scan',
     model: 'Fixed studios (national franchise)',
     blurb: 'Premium body-composition studios bundling DEXA with RMR and VO2 max. Detailed consultations and a fuller metabolic picture in one visit.',
     website: 'https://www.dexafit.com',
   },
   {
     name: 'Fitnescity',
-    priceRange: '$99-149/scan',
+    priceRange: '$195-335/scan',
     model: 'Partner-lab network',
-    blurb: 'Books DEXA, RMR, and VO2 max through a partner-lab network, often bundled with blood panels for athletes and executives.',
+    blurb: 'Books DEXA, RMR, and VO2 max at fixed partner facilities, with a separate price list for each city. Bundles add RMR, VO2 max, bone density or a calcium score.',
     website: 'https://www.fitnescity.com',
   },
   {
@@ -108,7 +109,7 @@ export default function DexaScansHub() {
             DEXA Scan Near You
           </h1>
           <p className="text-xl text-gray-600 mb-6">
-            Find DEXA scan and body-composition studios in your city. Compare BodySpec mobile units,
+            Find DEXA scan and body-composition studios in your city. Compare BodySpec stores and mobile units,
             DexaFit studios, and research-grade labs for body fat %, visceral fat, and bone density.
           </p>
           <div className="flex flex-wrap justify-center gap-4 text-sm">
@@ -122,6 +123,7 @@ export default function DexaScansHub() {
               Mobile & Studio Options
             </span>
           </div>
+          <ServiceMapLink service="dexa" />
           <div className="mt-8">
             <Link
               href="/guides/cheapest-dexa-scan"

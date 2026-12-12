@@ -8,6 +8,7 @@ import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import { getDexaClinicsByState, getDexaCitiesWithClinics, dexaStateMetadata } from '@/data/dexa-clinics-index';
 import { DEXA_STATES } from '@/lib/dexa-clinic-types';
 import { stateGridRobots } from '@/lib/indexability';
+import { StateMapLinks } from '@/components/find/MapLinks';
 
 interface Props {
   params: Promise<{ state: string }>;
@@ -111,6 +112,7 @@ export default async function StateDexa({ params }: Props) {
               </Link>
             ))}
           </div>
+          <StateMapLinks service="dexa" state={stateSlug} />
 
           <div className="flex flex-wrap gap-4 text-sm">
             <span className="bg-blue-100 text-blue-800 px-3 py-1.5 rounded-full font-medium">
@@ -200,7 +202,7 @@ export default async function StateDexa({ params }: Props) {
         <div className="rounded-lg p-8 text-center" style={{ backgroundColor: meta.heroColor === 'red' ? '#fef2f2' : meta.heroColor === 'orange' ? '#fff7ed' : meta.heroColor === 'green' ? '#f0fdf4' : '#eff6ff' }}>
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Compare DEXA Providers</h2>
           <p className="text-gray-600 mb-6">
-            Read how BodySpec mobile units stack up against DexaFit studios, then browse the national comparison.
+            Read how BodySpec stacks up against DexaFit studios, then browse the national comparison.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link

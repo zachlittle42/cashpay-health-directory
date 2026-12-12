@@ -21,17 +21,17 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DexaFit scan cost?',
     answer:
-      'A single DexaFit DEXA body-composition scan runs roughly $119 to $199 depending on the location — lower-cost franchises like DexaFit Nashua charge $119, DexaFit Las Vegas $139, and DexaFit Cincinnati $199. VO2 max and RMR (metabolism) tests are priced similarly per location, from about $119 to $249 each. DexaFit is a franchise, so each studio sets its own prices; these are advertised rates that change, so confirm current pricing with your local DexaFit before booking.',
+      'A single DexaFit DEXA body-composition scan runs roughly $119 to $199 depending on the location — lower-cost franchises like DexaFit Nashua charge $119, DexaFit Las Vegas $140, and DexaFit Cincinnati $199. VO2 max and RMR (metabolism) tests are priced similarly per location, from about $119 to $249 each. DexaFit is a franchise, so each studio sets its own prices; these are advertised rates that change, so confirm current pricing with your local DexaFit before booking.',
   },
   {
     question: 'How much does a DexaFit VO2 max test cost?',
     answer:
-      'A DexaFit VO2 max cardio-fitness test costs roughly $119 to $249 depending on the location — for example $119 at DexaFit Nashua, $179 at DexaFit Las Vegas, and $249 at DexaFit Cincinnati. Bundling VO2 max with a DEXA scan usually lowers the combined price (Cincinnati prices DEXA + VO2 max at $399 versus $448 separately). These are advertised estimates; confirm the current price with your local DexaFit.',
+      'A DexaFit VO2 max cardio-fitness test costs roughly $119 to $249 depending on the location — for example $119 at DexaFit Nashua, $180 at DexaFit Las Vegas, and $249 at DexaFit Cincinnati. Bundling VO2 max with a DEXA scan usually lowers the combined price (Cincinnati prices DEXA + VO2 max at $399 versus $448 separately). These are advertised estimates; confirm the current price with your local DexaFit.',
   },
   {
     question: 'Is a DexaFit bundle cheaper than buying tests separately?',
     answer:
-      'Usually yes. DexaFit franchises discount multi-test bundles — DexaFit Cincinnati advertises 10% off two-service bundles and 15% off the three-service DEXA + VO2 max + RMR bundle ($575 versus $677 a la carte). DexaFit Nashua sells all three together for $319, and DexaFit Las Vegas bundles DEXA + RMR + VO2 max plus a free Styku 3D scan for $419. The exact discount varies by location; confirm the current bundle price with your local studio.',
+      'Usually yes. DexaFit franchises discount multi-test bundles — DexaFit Cincinnati advertises 10% off two-service bundles and 15% off the three-service DEXA + VO2 max + RMR bundle ($575 versus $677 a la carte). DexaFit Nashua sells all three together for $319, and DexaFit Las Vegas bundles DEXA + RMR + VO2 max plus a free Styku 3D scan for $420. The exact discount varies by location; confirm the current bundle price with your local studio.',
   },
   {
     question: 'Why does DexaFit pricing vary so much between locations?',
@@ -63,7 +63,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 }
 
 // Real DexaFit franchise pricing pulled from three published location pricing
-// pages in June 2026 (Nashua, Las Vegas, Cincinnati) to show the franchise's
+// pages (Nashua, Las Vegas, Cincinnati; re-read December 2026) to show the franchise's
 // pricing spread. Prices are advertised estimates to confirm with each studio.
 const LOCATION_PRICING = [
   {
@@ -77,10 +77,10 @@ const LOCATION_PRICING = [
   },
   {
     location: 'DexaFit Las Vegas (NV)',
-    dexa: '$139',
-    vo2: '$179',
-    rmr: '$149',
-    bundle3: '$419',
+    dexa: '$140',
+    vo2: '$180',
+    rmr: '$150',
+    bundle3: '$420',
     note: 'Mid-tier; three-service ELITE bundle includes a free Styku 3D body scan.',
     website: 'https://www.dexafitlv.com/pricing',
   },
@@ -112,8 +112,8 @@ export default function DexaFitCost() {
     },
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
-    lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    lastReviewed: '2026-12-07',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'DexaFit Nashua — Pricing', url: 'https://www.nashua.dexafit.com/pricing' },
       { '@type': 'CreativeWork', name: 'DexaFit Las Vegas — Pricing', url: 'https://www.dexafitlv.com/pricing' },
@@ -162,14 +162,14 @@ export default function DexaFitCost() {
               <strong>$119 to $199</strong>, and VO2 max or RMR tests run about{' '}
               <strong>$119 to $249</strong> each, depending on the location. Because DexaFit is a
               franchise, prices vary by studio: DexaFit Nashua charges $119 per test, Las Vegas
-              $139-$179, and Cincinnati $199-$249. Three-service bundles range from{' '}
+              $140-$180, and Cincinnati $199-$249. Three-service bundles range from{' '}
               <strong>$319 to $575</strong>. These are advertised estimates to confirm with the
               provider. This is information, not medical advice.
             </p>
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Last updated: December 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -241,7 +241,7 @@ export default function DexaFitCost() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Advertised rates from each location&apos;s published pricing page, checked June 2026.
+          Advertised rates from each location&apos;s published pricing page, checked December 2026.
           DexaFit is a franchise and prices change; confirm current pricing directly with the studio
           nearest you. The three-service bundle is DEXA + VO2 max + RMR.
         </p>
@@ -325,7 +325,7 @@ export default function DexaFitCost() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Source: DexaFit Cincinnati pricing page, June 2026. Bundle composition and discounts vary
+          Source: DexaFit Cincinnati pricing page, December 2026. Bundle composition and discounts vary
           by location — DexaFit Nashua, for instance, sells all three together for $319. Confirm
           current bundle pricing with your studio.
         </p>
@@ -336,7 +336,7 @@ export default function DexaFitCost() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">DexaFit Pricing Examples Across Locations</h2>
         <p className="text-gray-600 mb-6">
           Three real DexaFit locations, lowest to highest published single-test pricing. Each was
-          checked against the studio&apos;s own pricing page in June 2026.
+          checked against the studio&apos;s own pricing page in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -380,7 +380,7 @@ export default function DexaFitCost() {
                 <tr>
                   <td className="border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900">Single DEXA scan</td>
                   <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">~$119-$199</td>
-                  <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">~$40-$60</td>
+                  <td className="border border-gray-200 px-4 py-3 text-sm text-gray-700">$59.95 ($109.95 in New York)</td>
                 </tr>
                 <tr className="bg-gray-50">
                   <td className="border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900">VO2 max / RMR offered</td>
@@ -461,7 +461,7 @@ export default function DexaFitCost() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span>Check the lowest-priced nearby location — single tests range $119 to $199</span>
+                  <span>Check the lowest-priced nearby location — a single DEXA scan ranges from $119 to $199</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>

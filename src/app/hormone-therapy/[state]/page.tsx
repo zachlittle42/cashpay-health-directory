@@ -8,6 +8,7 @@ import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import { getHormoneClinicsByState, getCitiesWithClinics, stateMetadata } from '@/data/hormone-clinics-index';
 import { HORMONE_STATES } from '@/lib/hormone-clinic-types';
 import { stateGridRobots } from '@/lib/indexability';
+import { StateMapLinks } from '@/components/find/MapLinks';
 
 interface Props {
   params: Promise<{ state: string }>;
@@ -109,6 +110,7 @@ export default async function StateHormoneTherapy({ params }: Props) {
               </Link>
             ))}
           </div>
+          <StateMapLinks service="hormone" state={stateSlug} />
 
           <div className="flex flex-wrap gap-4 text-sm">
             <span className="bg-purple-100 text-purple-800 px-3 py-1.5 rounded-full font-medium">

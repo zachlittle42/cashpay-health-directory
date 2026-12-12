@@ -5,9 +5,9 @@ import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: { absolute: 'BodySpec vs DexaFit: DEXA Scan Comparison (2025)' },
+  title: { absolute: 'BodySpec vs DexaFit: DEXA Scan Comparison (2026)' },
   alternates: { canonical: 'https://vitalityscout.com/guides/bodyspec-vs-dexafit' },
-  description: 'BodySpec vs DexaFit DEXA scan comparison. Compare pricing ($59.95 vs $119-179), locations, reports, and which body composition scanning service is best for you.',
+  description: 'BodySpec vs DexaFit DEXA scan comparison. Compare pricing ($59.95 vs $119-199), locations, reports, and which body composition scanning service is best for you.',
   keywords: ['BodySpec', 'DexaFit', 'DEXA scan', 'body composition', 'body fat test', 'DEXA near me', 'bone density scan'],
 };
 
@@ -30,7 +30,7 @@ export default function BodySpecVsDexaFitGuide() {
       }
     },
     datePublished: '2025-01-01',
-    dateModified: '2025-01-01',
+    dateModified: '2026-12-07',
     mainEntityOfPage: 'https://vitalityscout.com/guides/bodyspec-vs-dexafit',
     articleSection: 'Comparison Guides',
     keywords: ['BodySpec', 'DexaFit', 'DEXA', 'body composition', 'body fat']
@@ -74,7 +74,7 @@ export default function BodySpecVsDexaFitGuide() {
               A complete comparison of the two leading body composition scanning services—pricing, locations, reporting, and which delivers the best value.
             </p>
             <p className="mt-4 text-sm text-gray-500">
-              Last updated: January 2025 • 8 min read
+              Last updated: December 2026 • 8 min read
             </p>
           </div>
         </section>
@@ -97,10 +97,10 @@ export default function BodySpecVsDexaFitGuide() {
               <div className="bg-white rounded-lg p-4 border border-gray-200">
                 <div className="font-bold text-teal-600 mb-2">DexaFit</div>
                 <ul className="space-y-1 text-gray-700">
-                  <li>• $119-179 per scan (packages lower)</li>
-                  <li>• Premium studios in malls/offices</li>
-                  <li>• 35+ locations nationwide</li>
-                  <li>• Best for: Premium experience, RMR/VO2 bundles</li>
+                  <li>• $119-199 per scan at the four locations we checked (packages lower)</li>
+                  <li>• Independently owned studios, so prices differ by location</li>
+                  <li>• Locations in 41 states, by its own count</li>
+                  <li>• Best for: RMR and VO2 max bundles, cities BodySpec does not serve</li>
                 </ul>
               </div>
             </div>
@@ -123,7 +123,7 @@ export default function BodySpecVsDexaFitGuide() {
                 <ul className="text-gray-700 space-y-1">
                   <li>• You want additional tests (RMR, VO2max)</li>
                   <li>• You&apos;re outside BodySpec&apos;s coverage area</li>
-                  <li>• You prefer a premium, spa-like experience</li>
+                  <li>• You want your results explained in person (ask your studio)</li>
                 </ul>
               </div>
             </div>
@@ -197,22 +197,26 @@ export default function BodySpecVsDexaFitGuide() {
                   </tr>
                   <tr className="bg-gray-50">
                     <td className="border border-gray-300 px-4 py-3 font-medium">DexaFit</td>
-                    <td className="border border-gray-300 px-4 py-3">$119-179</td>
-                    <td className="border border-gray-300 px-4 py-3">$199-249 ($99-125/scan)</td>
-                    <td className="border border-gray-300 px-4 py-3">$349-449 ($87-112/scan)</td>
+                    <td className="border border-gray-300 px-4 py-3">$119-199</td>
+                    <td className="border border-gray-300 px-4 py-3">$219-358 ($109.50-179/scan)</td>
+                    <td className="border border-gray-300 px-4 py-3">$419-677 ($104.75-169.25/scan)</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
+            <p className="text-sm text-gray-600 mb-4">
+              DexaFit locations are independently owned and set their own prices. These figures come from the four we checked in December 2026. A single scan was $119 in Nashua, New Hampshire, $140 in Las Vegas, $179 in New York and $199 in Cincinnati. Packs: Packs: Nashua sells a two-service pack for $219 and a four-service pack for $419, Cincinnati sells two DEXA scans for $358 and four for $677, and New York sells four tests (DEXA or RMR) for $499.
+            </p>
+
             <p className="text-gray-700 mb-4">
-              <strong>The math:</strong> BodySpec is roughly 50-65% cheaper than DexaFit. For regular tracking (quarterly scans), you&apos;d spend about $200-240/year with BodySpec vs $500-700/year with DexaFit. One exception: BodySpec charges $109.95 a scan in New York.
+              <strong>The math:</strong> BodySpec&apos;s standard $59.95 is roughly 50-70% below the single-scan price at those four DexaFit locations. For regular tracking (quarterly scans), you&apos;d spend about $200-240/year with BodySpec vs roughly $420-800/year with DexaFit, depending on the studio and whether you buy a pack. New York is the one city where we checked both: BodySpec charges $109.95 a scan there and DexaFit NY charges $179.
             </p>
 
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">Why the Price Difference?</h3>
 
             <p className="text-gray-700 mb-4">
-              BodySpec operates a high-volume, lower-margin model with mobile vans that visit multiple locations. DexaFit runs premium studios with more staff, additional equipment (RMR, VO2max, 3D body scanning), and higher rent in retail locations.
+              BodySpec sells one thing, the DEXA scan, on the same price list in every city except New York, from its own stores and mobile vans. DexaFit studios are independently owned, each sets its own prices, and they carry more equipment: RMR and VO2 max testing, and at some locations 3D body scanning.
             </p>
 
             <p className="text-gray-700 mb-4">
@@ -236,24 +240,13 @@ export default function BodySpecVsDexaFitGuide() {
             </ul>
 
             <p className="text-gray-700 mb-4">
-              They use a mix of fixed locations (gyms, wellness centers) and mobile vans that visit on scheduled days. The mobile van model means they can serve more areas, but you may need to plan around their schedule.
+              They use a mix of their own stores and clinics and mobile vans that stop at gyms and studios on scheduled days. Boston, Chicago, Miami, New York and the DC area (a store in Bethesda, Maryland) had a store and no van stops listed when we checked in December 2026. In the other metros the vans reach more neighborhoods, but you may need to plan around their schedule.
             </p>
 
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">DexaFit Coverage</h3>
 
             <p className="text-gray-700 mb-4">
-              DexaFit has 35+ studio locations across the US, including:
-            </p>
-
-            <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-6">
-              <li><strong>West Coast:</strong> California, Washington, Oregon, Arizona</li>
-              <li><strong>Southwest:</strong> Texas, Colorado</li>
-              <li><strong>Midwest:</strong> Illinois, Ohio, Michigan, Minnesota</li>
-              <li><strong>East Coast:</strong> New York, New Jersey, Massachusetts, Florida, Georgia</li>
-            </ul>
-
-            <p className="text-gray-700 mb-4">
-              DexaFit studios are typically in shopping centers or office buildings, open 7 days a week with flexible scheduling.
+              DexaFit&apos;s site counts locations in 41 states and on four continents, and says each one is independently owned and operated. That reach is its main advantage, and it is also why prices and opening hours differ from studio to studio. Check your local studio&apos;s own page before you book.
             </p>
 
             <div className="bg-green-50 border border-green-200 rounded-lg p-6 my-8">
@@ -268,46 +261,44 @@ export default function BodySpecVsDexaFitGuide() {
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">BodySpec Experience</h3>
 
             <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-6">
-              <li>Mobile vans or shared spaces in gyms/wellness centers</li>
-              <li>Efficient, no-frills approach (in and out in 15-20 minutes)</li>
-              <li>Scan takes about 7 minutes</li>
-              <li>Brief results review immediately after</li>
-              <li>Detailed PDF report emailed within 24-48 hours</li>
+              <li>One of BodySpec&apos;s own stores, or a mobile van stop at a gym or studio</li>
+              <li>In and out in under 15 minutes, by BodySpec&apos;s own description</li>
+              <li>Results usually within a few hours, in your BodySpec account, with a link by email</li>
+              <li>An AI voice consultant in the dashboard explains the report and answers questions</li>
             </ul>
 
             <p className="text-gray-700 mb-4">
-              BodySpec is utilitarian but professional. You&apos;re there for data, not ambiance. The technicians are knowledgeable and the process is streamlined.
+              BodySpec is built for speed and repeat tracking. You&apos;re there for data, not ambiance.
             </p>
 
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">DexaFit Experience</h3>
 
             <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-6">
-              <li>Dedicated retail studios with modern design</li>
-              <li>More spa-like atmosphere</li>
-              <li>Longer appointments (30-45 minutes) with detailed consultation</li>
-              <li>In-depth results review with a consultant</li>
-              <li>Digital dashboard to track results over time</li>
+              <li>Independently owned studios, so the visit differs from one location to the next</li>
+              <li>Longer appointments: DexaFit NY books 30 minutes for a single test and 60 for a package</li>
+              <li>Results sent to your phone before you leave, and a professional to explain them, by DexaFit&apos;s own description</li>
+              <li>Cincinnati sells a physician-guided review as an add-on ($100 for 15 minutes on a single test)</li>
+              <li>The DexaFit app keeps your numbers between visits</li>
             </ul>
 
             <p className="text-gray-700 mb-4">
-              DexaFit positions itself as a premium wellness experience. If you value a polished environment and more hand-holding through your results, DexaFit delivers that.
+              If you want more time and a person to walk you through the numbers, a DexaFit studio is the likelier fit. Studios are independently owned, so ask yours what its review includes.
             </p>
 
             <h2 id="reports" className="text-2xl font-bold text-gray-900 mt-12 mb-6">Reports & Data Quality</h2>
 
             <p className="text-gray-700 mb-4">
-              Both services use medical-grade Hologic or GE DEXA machines and provide comprehensive reports. Here&apos;s what you get:
+              Both services describe their technology as medical-grade and provide a full report. Here&apos;s what you get:
             </p>
 
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">Standard Report Includes:</h3>
 
             <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-6">
-              <li>Total body fat percentage and mass</li>
-              <li>Lean tissue mass (total and regional)</li>
-              <li>Bone mineral density and content</li>
-              <li>Visceral adipose tissue (VAT) measurement</li>
-              <li>Regional breakdown (arms, legs, trunk, android/gynoid)</li>
-              <li>Comparison to previous scans (if applicable)</li>
+              <li>Body fat percentage</li>
+              <li>Lean tissue mass</li>
+              <li>Bone density</li>
+              <li>Visceral fat</li>
+              <li>Progress against your earlier scans</li>
             </ul>
 
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">Key Differences</h3>
@@ -323,31 +314,21 @@ export default function BodySpecVsDexaFitGuide() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td className="border border-gray-300 px-4 py-3 font-medium">Report Format</td>
-                    <td className="border border-gray-300 px-4 py-3">PDF via email</td>
-                    <td className="border border-gray-300 px-4 py-3">PDF + online dashboard</td>
+                    <td className="border border-gray-300 px-4 py-3 font-medium">Where results live</td>
+                    <td className="border border-gray-300 px-4 py-3">BodySpec account (online dashboard)</td>
+                    <td className="border border-gray-300 px-4 py-3">Sent to your phone; the DexaFit app</td>
                   </tr>
                   <tr className="bg-gray-50">
-                    <td className="border border-gray-300 px-4 py-3 font-medium">Historical Tracking</td>
-                    <td className="border border-gray-300 px-4 py-3">Manual comparison</td>
-                    <td className="border border-gray-300 px-4 py-3">Built-in trending</td>
-                  </tr>
-                  <tr>
                     <td className="border border-gray-300 px-4 py-3 font-medium">Results Review</td>
-                    <td className="border border-gray-300 px-4 py-3">Brief overview</td>
-                    <td className="border border-gray-300 px-4 py-3">Detailed consultation</td>
-                  </tr>
-                  <tr className="bg-gray-50">
-                    <td className="border border-gray-300 px-4 py-3 font-medium">Data Export</td>
-                    <td className="border border-gray-300 px-4 py-3">PDF download</td>
-                    <td className="border border-gray-300 px-4 py-3">PDF + CSV export</td>
+                    <td className="border border-gray-300 px-4 py-3">AI voice consultant in the dashboard, at any time</td>
+                    <td className="border border-gray-300 px-4 py-3">A professional at the studio</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
             <p className="text-gray-700 mb-4">
-              The core DEXA data is equivalent between both services. DexaFit&apos;s advantage is the digital platform for long-term tracking. BodySpec&apos;s PDF reports contain the same information; you just need to manually compare them or create your own tracking spreadsheet.
+              The core DEXA data is equivalent between both services, and both now keep your results online so you can track them over time. The difference is who explains them: BodySpec&apos;s AI voice consultant, or a person at a DexaFit studio.
             </p>
 
             <h2 id="additional" className="text-2xl font-bold text-gray-900 mt-12 mb-6">Additional Services</h2>
@@ -359,22 +340,22 @@ export default function BodySpecVsDexaFitGuide() {
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">DexaFit Additional Tests</h3>
 
             <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-6">
-              <li><strong>RMR (Resting Metabolic Rate):</strong> $99-129 standalone, often bundled with DEXA</li>
-              <li><strong>VO2max Testing:</strong> $175-250 for true cardiorespiratory fitness measurement</li>
-              <li><strong>3D Body Scanning:</strong> Visual tracking of body shape changes</li>
-              <li><strong>Fit3D or Styku:</strong> Body circumference measurements</li>
+              <li><strong>RMR (Resting Metabolic Rate):</strong> $119-229 standalone at the four locations we checked, often bundled with DEXA</li>
+              <li><strong>VO2max Testing:</strong> $119-249 for true cardiorespiratory fitness measurement</li>
+              <li><strong>3D Body Scanning:</strong> at some studios; the Las Vegas location charges $75 for a Styku scan</li>
+              <li><strong>Bone density scans:</strong> at some studios; $199 in Cincinnati and $319 in Nashua</li>
             </ul>
 
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">BodySpec Additional Services</h3>
 
             <p className="text-gray-700 mb-4">
-              BodySpec focuses primarily on DEXA. Some locations offer RMR testing, but it&apos;s not universally available. They don&apos;t offer VO2max or 3D scanning.
+              BodySpec&apos;s price list and city pages offered DEXA scans only when we read them in December 2026: single scans, a two-scan pack and memberships. None listed RMR, VO2max or 3D scanning.
             </p>
 
             <div className="bg-teal-50 border border-teal-200 rounded-lg p-6 my-8">
               <h4 className="font-bold text-gray-900 mb-2">Bundle Value at DexaFit</h4>
               <p className="text-gray-700">
-                If you want DEXA + RMR together, DexaFit bundles often bring the combined price to $199-249—still more than BodySpec&apos;s DEXA alone, but reasonable for two tests. The RMR data is genuinely useful for understanding your calorie needs.
+                If you want DEXA + RMR together, a DexaFit bundle was $219 in Nashua, $270 in Las Vegas and $385 in Cincinnati in December 2026—more than BodySpec&apos;s DEXA alone, but that buys two tests. The RMR data is genuinely useful for understanding your calorie needs.
               </p>
             </div>
 
@@ -385,7 +366,7 @@ export default function BodySpecVsDexaFitGuide() {
               <ul className="list-disc pl-6 space-y-2 text-gray-700">
                 <li>You&apos;re in one of its metros (California, Texas, Seattle, New York, Chicago, Boston, Denver, Miami, or the DC area)</li>
                 <li>You want the most affordable DEXA scans for regular tracking</li>
-                <li>You&apos;re comfortable with a mobile van or gym location</li>
+                <li>You&apos;re happy with a quick visit at a store or a van stop</li>
                 <li>You only need body composition data (not RMR/VO2)</li>
                 <li>You&apos;re budget-conscious but want gold-standard accuracy</li>
               </ul>
@@ -399,9 +380,7 @@ export default function BodySpecVsDexaFitGuide() {
               <ul className="list-disc pl-6 space-y-2 text-gray-700">
                 <li>You&apos;re outside BodySpec&apos;s coverage area</li>
                 <li>You want additional metabolic testing (RMR, VO2max)</li>
-                <li>You prefer a premium, retail wellness studio experience</li>
-                <li>You value the digital dashboard for long-term tracking</li>
-                <li>You want more detailed in-person consultation on your results</li>
+                <li>You want your results explained in person (ask your studio what its review includes)</li>
               </ul>
               <p className="mt-4 text-gray-700 font-semibold">
                 Best value for: Those needing comprehensive metabolic testing, anyone not near BodySpec locations
@@ -415,10 +394,10 @@ export default function BodySpecVsDexaFitGuide() {
             </p>
 
             <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-6">
-              <li><strong>University research labs:</strong> Some offer DEXA scans to the public for $50-100</li>
+              <li><strong>University labs:</strong> Some scan the public. The Fitness Institute of Texas at UT Austin charges $75 (checked December 2026)</li>
               <li><strong>Hospital radiology departments:</strong> May do body composition DEXA (typically need physician order)</li>
-              <li><strong>Local wellness centers:</strong> Increasingly offering DEXA, often using the same machines</li>
-              <li><strong>InBody scans:</strong> Less accurate but widely available at gyms ($25-50)</li>
+              <li><strong>Local clinics and studios:</strong> Many cities have independent DEXA providers. See our <Link href="/dexa-scans" className="text-blue-600 hover:underline">DEXA scan directory</Link></li>
+              <li><strong>InBody scans:</strong> Less accurate but widely available at gyms</li>
             </ul>
           </div>
 
@@ -440,7 +419,7 @@ export default function BodySpecVsDexaFitGuide() {
           <div className="mt-12 rounded-lg bg-gray-100 p-6">
             <h3 className="font-semibold text-gray-800 mb-2">Disclaimer</h3>
             <p className="text-sm text-gray-600">
-              Pricing and availability information is based on publicly available data as of January 2025 (BodySpec prices and cities re-checked on its own site in December 2026) and may vary by location. We are not affiliated with BodySpec or DexaFit. Always verify current pricing directly with the provider before booking. DEXA involves minimal radiation exposure and may not be appropriate for pregnant women or those who have had recent contrast imaging.
+              Pricing and availability were checked on each company&apos;s own site in December 2026: BodySpec&apos;s prices and locations on its city pages, and DexaFit&apos;s prices at four locations (Nashua, Las Vegas, New York and Cincinnati). DexaFit locations are independently owned, so prices at other studios will differ. We are not affiliated with BodySpec or DexaFit. Always verify current pricing directly with the provider before booking. DEXA involves minimal radiation exposure and may not be appropriate for pregnant women or those who have had recent contrast imaging.
             </p>
           </div>
 
@@ -448,8 +427,8 @@ export default function BodySpecVsDexaFitGuide() {
           <div className="mt-8 border-t border-gray-200 pt-8">
             <h3 className="font-semibold text-gray-800 mb-4">Sources & References</h3>
             <ul className="space-y-2 text-sm text-gray-600">
-              <li>• BodySpec official website: pricing and location information</li>
-              <li>• DexaFit official website: service offerings and pricing</li>
+              <li>• BodySpec: <a href="https://www.bodyspec.com/pricing-packages" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">price list</a> and city pages (checked December 2026)</li>
+              <li>• DexaFit pricing pages, checked December 2026: <a href="https://www.nashua.dexafit.com/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Nashua</a>, <a href="https://www.dexafitlv.com/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Las Vegas</a>, <a href="https://www.dexafitny.com/book-now" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">New York</a>, <a href="https://www.cincinnati.dexafit.com/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Cincinnati</a>; and <a href="https://www.dexafit.com/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">dexafit.com</a> for the network</li>
               <li>• Journal of Clinical Densitometry: DEXA accuracy standards</li>
               <li>• International Society for Clinical Densitometry guidelines</li>
             </ul>

@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import { PlaceMapLink } from '@/components/find/MapLinks';
 
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost New York: 2026 Price Guide & NYC Clinics' },
@@ -21,12 +22,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in New York City?',
     answer:
-      'A single body-composition DEXA scan in NYC ranges from about $99 (NYC Dexa Scans) to roughly $270 (Fitnescity), with most fixed studios charging $99-$179 per scan. BodySpec’s mobile vans charge $109.95 in New York, well above the $59.95 they charge in most cities. Multi-scan packages and memberships lower the per-scan price — for example, NYC Dexa Scans offers a 3-pack at $250 and Dexaslim group challenges drop to about $66 per scan. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'A single body-composition DEXA scan in NYC ranges from about $99 (NYC Dexa Scans) to roughly $270 (Fitnescity), with most fixed studios charging $99-$179 per scan. BodySpec’s Flatiron store charges $109.95 in New York, well above the $59.95 it charges in most cities. Multi-scan packages and memberships lower the per-scan price — for example, NYC Dexa Scans offers a 3-pack at $250 and Dexaslim’s 3-scan package works out to $133 per scan. These are advertised prices that change; confirm current pricing directly with the clinic.',
   },
   {
     question: 'Where is the cheapest DEXA scan in NYC?',
     answer:
-      'On a per-scan basis, NYC Dexa Scans in the West Village markets itself as the cheapest fixed studio at $99 per scan, and BodySpec’s mobile vans charge $109.95 in New York ($89.95 a month on a membership). Package and group pricing can go lower still. Cheapest is not always best — also weigh location, equipment, and whether you want add-on testing. Verify current pricing with each provider before booking.',
+      'On a per-scan basis, NYC Dexa Scans in the West Village markets itself as the cheapest fixed studio at $99 per scan, and BodySpec’s Flatiron store charges $109.95 in New York ($89.95 a month on a membership). Package pricing can go lower still. Cheapest is not always best — also weigh location, equipment, and whether you want add-on testing. Verify current pricing with each provider before booking.',
   },
   {
     question: 'Is a DEXA scan covered by insurance in New York?',
@@ -62,9 +63,11 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
   );
 }
 
-// Real, pre-verified NYC DEXA clinics (source: src/data/dexa-clinics-new-york.ts,
-// lastVerified 2026-06-11; prices independently re-checked against each clinic
-// site). Prices are advertised estimates to confirm with the provider.
+// Real, pre-verified NYC DEXA clinics (source: src/data/dexa-clinics-new-york.ts).
+// BodySpec, DexaFit NY, Dexaslim and Fitnescity prices were re-read on their own
+// sites 2026-12-07; NYC Dexa Scans and NYC Performance Lab keep their June 2026
+// figures (lastVerified 2026-06-11). Prices are advertised estimates to confirm
+// with the provider.
 const NYC_CLINICS = [
   {
     name: 'NYC Dexa Scans',
@@ -76,10 +79,10 @@ const NYC_CLINICS = [
   },
   {
     name: 'BodySpec',
-    neighborhood: 'Mobile vans + pop-ups (citywide)',
+    neighborhood: 'Flatiron — 126 5th Ave, 2nd floor',
     price: '$109.95/scan',
     addOns: 'DEXA only; membership from $89.95/month; 2-scan pack $214.95',
-    note: 'National mobile DEXA chain. Under-15-minute scan with segmental and visceral-fat analysis. New York is priced above its other cities, where a single scan is $59.95.',
+    note: 'National DEXA chain with a Flatiron store at Parsley Health; its New York page lists no mobile stops. Under-15-minute scan with segmental and visceral-fat analysis. New York is priced above its other cities, where a single scan is $59.95.',
     website: 'https://www.bodyspec.com/dexa-scan-nyc',
   },
   {
@@ -102,7 +105,7 @@ const NYC_CLINICS = [
     name: 'Dexaslim',
     neighborhood: 'New York City',
     price: '$179/scan',
-    addOns: '2-/3-session packs; group challenges from ~$66/scan',
+    addOns: '2-scan package $299; 3-scan package $399 ($133/scan)',
     note: 'Body-composition and longevity studio offering DEXA alongside VO2 max, RMR, bone-density scans, and a longevity blood panel.',
     website: 'https://dexaslim.com/',
   },
@@ -134,7 +137,7 @@ export default function DexaScanCostNewYork() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-23',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-07',
     citation: [
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan NYC pricing', url: 'https://www.bodyspec.com/dexa-scan-nyc' },
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Radiation: How Much Is It', url: 'https://www.bodyspec.com/blog/post/dexa_scan_radiation_how_much_is_it_and_is_it_safe' },
@@ -171,7 +174,7 @@ export default function DexaScanCostNewYork() {
 
           <p className="text-xl text-gray-600 mb-6">
             What a body-composition DEXA scan actually costs in NYC in 2026, where to
-            get one, and how to read the price differences between mobile vans and studios.
+            get one, and how to read the price differences between budget studios and premium platforms.
           </p>
 
           {/* Direct-answer lead: a self-contained 40-80 word summary of the head
@@ -181,7 +184,7 @@ export default function DexaScanCostNewYork() {
               A body-composition DEXA scan in New York City costs roughly{' '}
               <strong>$99 to $270</strong>, with most fixed studios in the{' '}
               <strong>$99-$179</strong> range. NYC Dexa Scans markets a $99 West Village studio
-              scan; BodySpec&apos;s mobile vans charge $109.95 here ($89.95 a month on a
+              scan; BodySpec&apos;s Flatiron store charges $109.95 here ($89.95 a month on a
               membership); premium platforms like Fitnescity reach $270. Packages and memberships lower the
               per-scan price. These are advertised estimates to confirm with the provider.
               This is information, not medical advice.
@@ -222,7 +225,8 @@ export default function DexaScanCostNewYork() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 (BodySpec and Fitnescity re-checked December 2026) and change frequently. Confirm current
+          Prices are advertised rates and change frequently. The verified prices (BodySpec, DexaFit NY, Dexaslim and
+          Fitnescity) were re-checked in December 2026; the estimates date from June 2026. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/new-york/new-york-city" className="text-blue-600 hover:underline">
@@ -243,8 +247,8 @@ export default function DexaScanCostNewYork() {
             </p>
             <ul>
               <li>
-                <strong>Mobile vs fixed location.</strong> BodySpec runs mobile vans and pop-ups
-                rather than a leased Manhattan storefront, but it charges $109.95 a scan in New
+                <strong>Fixed locations.</strong> BodySpec scans at a Flatiron store (126 5th Ave)
+                with no mobile stops listed, and it charges $109.95 a scan in New
                 York against $59.95 in most of its cities. Fixed studios in Midtown and the West Village carry rent and staffing that show up
                 in a $99-$179 scan.
               </li>
@@ -260,8 +264,8 @@ export default function DexaScanCostNewYork() {
               </li>
               <li>
                 <strong>Packages and memberships.</strong> Per-scan cost drops sharply with volume —
-                NYC Dexa Scans sells a 3-pack at $250, and Dexaslim group challenges reach about
-                $66 per scan. If you plan to track over time, package math usually wins.
+                NYC Dexa Scans sells a 3-pack at $250, and Dexaslim&apos;s 3-scan package works out to
+                $133 per scan. If you plan to track over time, package math usually wins.
               </li>
             </ul>
           </div>
@@ -273,7 +277,8 @@ export default function DexaScanCostNewYork() {
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in NYC</h2>
         <p className="text-gray-600 mb-6">
           Six real, currently operating NYC DEXA providers, from cheapest to most premium. Each
-          listing was verified against the clinic&apos;s own site in June 2026.
+          listing was verified against the clinic&apos;s own site in June 2026; the BodySpec, DexaFit NY,
+          Dexaslim and Fitnescity prices were re-checked in December 2026.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -307,13 +312,13 @@ export default function DexaScanCostNewYork() {
               NYC body-composition DEXA pricing tracks the national picture, just shifted toward the
               top of the range because Manhattan real estate pushes studio prices up. National
               averages run roughly <strong>$60-$150</strong> per scan: BodySpec sits at the bottom
-              nationwide ($59.95 for a single scan in most cities) and DexaFit studios at $119-$179.
+              nationwide ($59.95 for a single scan in most cities) and DexaFit studios at $119-$199.
               In NYC BodySpec charges $109.95, and independent studios run from $99 (NYC Dexa Scans)
               up to $270 (Fitnescity).
             </p>
             <p>
-              The practical takeaway: a New Yorker can still get a sub-$100 scan — the mobile-van and
-              budget-studio options exist here — but the convenient, fully-bundled Midtown experience
+              The practical takeaway: a New Yorker can still get a sub-$100 scan — the
+              budget-studio option exists here — but the convenient, fully-bundled Midtown experience
               costs more than it would in a smaller market.
             </p>
           </div>
@@ -364,7 +369,7 @@ export default function DexaScanCostNewYork() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>BodySpec</strong> mobile vans at $109.95 a scan ($89.95 a month on a membership) — quick, no-frills, citywide</span>
+                  <span><strong>BodySpec</strong> Flatiron store at $109.95 a scan ($89.95 a month on a membership) — quick, no-frills, at 126 5th Ave</span>
                 </li>
               </ul>
             </div>
@@ -418,6 +423,9 @@ export default function DexaScanCostNewYork() {
           >
             View NYC DEXA Clinics →
           </Link>
+          <PlaceMapLink service="dexa" place="new-york/new-york-city" className="mt-4 block text-sm font-semibold text-blue-700 hover:underline">
+            See NYC DEXA clinics on the map
+          </PlaceMapLink>
         </div>
       </section>
 

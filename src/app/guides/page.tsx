@@ -1694,7 +1694,7 @@ const guides = [
   {
     slug: 'bodyspec-vs-dexafit',
     title: 'BodySpec vs DexaFit: DEXA Scan Comparison',
-    description: 'Compare the two leading body composition scanning services—pricing ($40-60 vs $119-179), locations, reports, and which is best for you.',
+    description: 'Compare the two leading body composition scanning services—pricing ($59.95 vs $119-199), locations, reports, and which is best for you.',
     category: 'Comparison',
     readTime: '8 min',
     icon: '📊',

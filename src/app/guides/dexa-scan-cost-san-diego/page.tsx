@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import { PlaceMapLink } from '@/components/find/MapLinks';
 
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost San Diego: 2026 Prices & Clinics' },
@@ -416,6 +417,9 @@ export default function DexaScanCostSanDiego() {
           >
             View San Diego DEXA Clinics →
           </Link>
+          <PlaceMapLink service="dexa" place="california/san-diego" className="mt-4 block text-sm font-semibold text-blue-700 hover:underline">
+            See San Diego DEXA clinics on the map
+          </PlaceMapLink>
         </div>
       </section>
 
