@@ -101,6 +101,7 @@ export default function Footer() {
               <Link href="/faq" className="hover:text-gray-700">FAQ</Link>
               <Link href="/guides" className="hover:text-gray-700">Guides</Link>
               <Link href="/editorial-policy" className="hover:text-gray-700">How we compare</Link>
+              <Link href="/privacy" className="hover:text-gray-700">Privacy</Link>
               <PrivacyPreferencesButton />
             </div>
           </div>

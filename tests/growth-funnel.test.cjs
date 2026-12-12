@@ -304,6 +304,41 @@ test('a quote request reaches the inbox with reply-to and the sharing choice, an
   assert.equal(captures.length, 0);
 });
 
+test('one address is limited to ten form requests in ten minutes; other addresses and later requests still get through', async () => {
+  const { withinRateLimit, RATE_LIMIT, RATE_WINDOW_MS } = load('lib/forms/rate-limit.ts');
+  const start = 1_800_000_000_000;
+  for (let i = 0; i < RATE_LIMIT; i++) assert.equal(withinRateLimit('203.0.113.7', start + i), true);
+  assert.equal(withinRateLimit('203.0.113.7', start + RATE_LIMIT), false);
+  assert.equal(withinRateLimit('203.0.113.8', start + RATE_LIMIT), true);
+  // A refused request is not counted: the allowance returns as soon as the first request ages out.
+  assert.equal(withinRateLimit('203.0.113.7', start + RATE_WINDOW_MS - 1), false);
+  assert.equal(withinRateLimit('203.0.113.7', start + RATE_WINDOW_MS), true);
+  assert.equal(withinRateLimit('203.0.113.7', start + RATE_WINDOW_MS), false);
+
+  const { submitEmailCapture, submitQuoteRequest } = load('lib/forms/actions.ts');
+  process.env.RESEND_API_KEY = 'synthetic-test-key'; process.env.LEAD_NOTIFICATION_EMAIL = 'inbox@example.invalid';
+  requestHeaders = { 'x-real-ip': '198.51.100.20' };
+  const capture = new FormData(); capture.set('email', 'synthetic@example.invalid');
+  // A request that fails validation is turned away before it is counted.
+  const invalid = new FormData(); invalid.set('email', 'nope');
+  for (let i = 0; i < RATE_LIMIT * 2; i++) assert.equal((await submitEmailCapture({ success: false }, invalid)).success, false);
+  for (let i = 0; i < RATE_LIMIT; i++) assert.equal((await submitEmailCapture({ success: false }, capture)).success, true);
+  assert.equal(sendCalls.length, RATE_LIMIT);
+  // The allowance is shared by every form, and a refusal says so instead of faking a success.
+  const quote = new FormData();
+  for (const [key, value] of Object.entries({ name: 'Synthetic Person', email: 'synthetic@example.invalid', service: 'DEXA scan' })) quote.set(key, value);
+  const refused = await submitQuoteRequest({ success: false }, quote);
+  assert.equal(refused.success, false);
+  assert.match(refused.error, /several requests/);
+  assert.equal(refused.leadId, undefined);
+  assert.equal(sendCalls.length, RATE_LIMIT);
+  // Another address is unaffected. The host's forwarded-for header is read when x-real-ip is absent.
+  requestHeaders = { 'x-forwarded-for': '198.51.100.21, 10.0.0.1' };
+  assert.equal((await submitQuoteRequest({ success: false }, quote)).success, true);
+  assert.equal(sendCalls.length, RATE_LIMIT + 1);
+  assert.equal(captures.length, 0);
+});
+
 test('the form hook blocks simultaneous submits, preserves retry identity and emits one canonical success', async () => {
   const slots = [];
   let cursor = 0;

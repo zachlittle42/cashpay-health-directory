@@ -98,7 +98,11 @@ export default function QuoteForm({ subject, titleId, onClose }: { subject: Quot
               {isSubmitting ? 'Sending...' : 'Send request'}
             </button>
             {state.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
-            <p className="text-xs text-gray-500">Sending a request does not book an appointment.</p>
+            <p className="text-xs text-gray-500">
+              Sending a request does not book an appointment.{' '}
+              {/* A new tab, so what has been typed into the form stays. */}
+              <a href="/privacy" target="_blank" rel="noopener" className="underline hover:text-gray-700">How we handle your details</a>
+            </p>
           </form>
         </>
       )}

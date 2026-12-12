@@ -57,6 +57,7 @@ src/
 - Export metadata with title and description
 - Include breadcrumb navigation back to parent sections
 - Clinic cards carry a `<RequestQuoteButton>` first in their action group (see `docs/growth-measurement.md`, "Quote requests")
+- `/privacy` (`src/app/privacy/page.tsx`) states what the forms, the analytics and the map do with information. Every sentence there describes the code: change the page, and its date, in the same pull request as any change to them
 
 ## Clinic map (`/find`)
 

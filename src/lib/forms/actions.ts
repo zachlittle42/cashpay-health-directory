@@ -5,9 +5,11 @@ import { cookies, headers } from 'next/headers';
 import { emailCaptureSchema, inquiryFormSchema, quoteRequestSchema } from './validation';
 import { contactDeliveryConfigured, deliverContact, type ContactRequest } from './delivery';
 import { analyticsProperties, opaqueId, safeToken } from '../tracking/privacy';
+import { withinRateLimit } from './rate-limit';
 
 export type FormState = { success: boolean; error?: string; leadId?: string };
 const NOT_SENT = 'We could not send your request. Please try again later. Your request has not been confirmed.';
+const TOO_MANY = 'You have sent several requests in the last few minutes. Please wait a few minutes and try again. This request was not sent.';
 
 export async function getContactAvailability(): Promise<boolean> {
   return contactDeliveryConfigured();
@@ -29,7 +31,14 @@ function metadata(formData: FormData) {
   };
 }
 
+/** The address the host reports for this request. Vercel sets these headers itself, so a visitor cannot choose the value. */
+function requestAddress(): string {
+  return headers().get('x-real-ip') || headers().get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+}
+
 async function receive(contact: ContactRequest): Promise<FormState> {
+  // Checked after validation, so correcting a typo does not use up the allowance.
+  if (!withinRateLimit(requestAddress())) return { success: false, error: TOO_MANY };
   const delivered = await deliverContact(contact);
   if (!delivered) return { success: false, error: NOT_SENT };
   return { success: true, leadId: contact.leadId };
