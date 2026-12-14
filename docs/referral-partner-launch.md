@@ -48,7 +48,7 @@ Zach / VitalityScout
 
 ## Operational inquiry delivery
 
-Production configuration checked September 17 has analytics keys but no `RESEND_API_KEY`, `LEAD_NOTIFICATION_EMAIL`, or `DATABASE_URL`. Owner input is pending for the contact destination and existing delivery service. The new forms require a real configured delivery route; PostHog is not used as a contact database. Do not activate collection until the destination, sender domain, delivery and response ownership are confirmed.
+Production configuration checked September 17 has analytics keys but no `RESEND_API_KEY`, `LEAD_NOTIFICATION_EMAIL`, or `DATABASE_URL`. Owner input is pending for the contact destination and existing delivery service. The new forms require a real configured delivery route; PostHog is not used as a contact database. Do not activate collection until the destination, sender domain, delivery and response ownership are confirmed. Since 2026-12-13 requests are sent through Google Workspace and the settings are `GOOGLE_SMTP_USER`, `GOOGLE_APP_PASSWORD` and `LEAD_NOTIFICATION_EMAIL`: see `docs/growth-measurement.md`, "Contact delivery configuration".
 
 Keep contact details and clinical free text out of analytics and the public scorecard. Analytics uses opaque IDs. Clinical assessment belongs with the provider. Clinical reviewer engagement remains a separate owner/provider step; no reviewer has been fabricated.
 

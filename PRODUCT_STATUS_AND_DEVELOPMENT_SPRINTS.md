@@ -1,11 +1,19 @@
 # VitalityScout - Project Status & Development Sprints
 
-**Last Updated:** December 12, 2026
+**Last Updated:** December 13, 2026
 **Live Site:** https://vitalityscout.com
 **Status:** ✅ Live in Production
 
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
+
+### 2026-12-13 Form requests are sent through Google Workspace
+
+- **Why.** Zach, 2026-12-13: "can we just setup now with google?" No email service had been set up, and Google Workspace was already in place.
+- **What changed.** `src/lib/forms/delivery.ts` signs in to Gmail's mail server as one Workspace mailbox, with an app password, and sends the notification from that mailbox (`nodemailer` replaces the `resend` package). The settings are `GOOGLE_SMTP_USER`, `GOOGLE_APP_PASSWORD` and `LEAD_NOTIFICATION_EMAIL`. Forms and quote buttons stay hidden until all three are in a build. Setup steps are in `docs/growth-measurement.md`.
+- **Also.** Every notification now sets reply-to to the person who wrote in (before, only quote requests did). A failed send logs its error code and never the request. Spaces pasted with an app password or around an address are ignored.
+- **Privacy notice and contact address.** `/privacy` names Google Workspace in place of Resend and is dated December 13. The contact address there and on the three "Email for an intro" links (All-on-4, FUE and gastric sleeve guides) is now the team mailbox.
+- **Not done.** Nothing sends yet: the app password has to be created in the sending mailbox and saved in Vercel, followed by a new deployment. No request has been sent through the live site.
 
 ### 2026-12-12 The 17 DEXA city cost guides say what December's re-read found
 
@@ -167,7 +175,7 @@
 - New guides only: `/guides/all-on-4-los-algodones-cost`, `/guides/fue-hair-transplant-istanbul-cost`, `/guides/gastric-sleeve-tijuana-cost`
 - Official clinic / brand list prices as of September 5, 2026 (Sani, Algodones Dental Center, Dental Solutions, Aspen, Cosmedica, CareCredit, ALO Bariatrics, WeightWise; LIMARP/OCC as quote-only JCI filters)
 - Mid + bottom `BrandCtaGrid` Visit CTAs — plain clinic URLs / `/providers/*` only; no Impact/FlexOffers IDs; no commission claims
-- Quote/intro stub: `#quote` + `mailto:zach@centurionmovement.com` (labeled “not an instant quote”)
+- Quote/intro stub: `#quote` + a `mailto:` link to the team inbox (labeled “not an instant quote”)
 - Registered on `/guides` index; light see-also on `/medical-tourism` and `/guides/cash-pay-healthcare-map`; `related-guides.ts` left to Batch A
 
 ### 2026-09-05 money-comparison guides (Hims vs Ro, Sesame vs MDLive/Teladoc, Function vs Superpower)

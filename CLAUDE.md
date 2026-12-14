@@ -59,6 +59,12 @@ src/
 - Clinic cards carry a `<RequestQuoteButton>` first in their action group (see `docs/growth-measurement.md`, "Quote requests")
 - `/privacy` (`src/app/privacy/page.tsx`) states what the forms, the analytics and the map do with information. Every sentence there describes the code: change the page, and its date, in the same pull request as any change to them
 
+## Forms and email
+
+- A form request is one email sent through Google Workspace. `src/lib/forms/delivery.ts` signs in to `smtp.gmail.com` as the mailbox in `GOOGLE_SMTP_USER` with `GOOGLE_APP_PASSWORD` and sends to `LEAD_NOTIFICATION_EMAIL`. Setup steps and failure codes are in `docs/growth-measurement.md`, "Contact delivery configuration".
+- Forms and quote buttons render only when all three values are in the build. Static pages take the setting at build time, so a change in Vercel needs a new deployment.
+- **This repository is public.** Never write an owner's personal email address into a page, a doc or a commit. Readers are shown the team mailbox only: `CONTACT_EMAIL` in `src/app/privacy/page.tsx`, and the "Email for an intro" links in three medical-tourism cost guides. Commit with the GitHub noreply address.
+
 ## Clinic map (`/find`)
 
 - Page `src/app/find/page.tsx`; screen `src/components/find/ClinicFinder.tsx`; map `src/components/find/ClinicMap.tsx` (MapLibre GL, OpenFreeMap tiles, loaded only in the browser).
