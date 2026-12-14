@@ -14,7 +14,7 @@
 - **Also.** Every notification now sets reply-to to the person who wrote in (before, only quote requests did). A failed send logs its error code and never the request. Spaces pasted with an app password or around an address are ignored.
 - **Privacy notice and contact address.** `/privacy` names Google Workspace in place of Resend and is dated December 13. The contact address there and on the three "Email for an intro" links (All-on-4, FUE and gastric sleeve guides) is now the team mailbox.
 - **Live on 2026-12-13.** The app password is saved in Vercel and the site was redeployed, so the forms and quote buttons now render. One test request sent through the live quote form was accepted ("Request received") and arrived in the team inbox with reply-to set.
-- **To keep in mind.** Changing the sending mailbox's password cancels its app password, and the forms then fail until a new one is saved in Vercel and the site is redeployed. Requests arrive in the team mailbox, so someone has to read it.
+- **To keep in mind.** Changing the sending mailbox's password cancels its app password, and the forms then fail until a new one is saved in Vercel and the site is redeployed. Requests arrive in the team mailbox, which forwards them to the owner's inbox through a Gmail filter on each side (`docs/growth-measurement.md`, "What to expect from Google"). A test request sent through the live form on 2026-12-13 reached that inbox.
 
 ### 2026-12-12 The 17 DEXA city cost guides say what December's re-read found
 
