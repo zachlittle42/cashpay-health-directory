@@ -13,7 +13,8 @@
 - **What changed.** `src/lib/forms/delivery.ts` signs in to Gmail's mail server as one Workspace mailbox, with an app password, and sends the notification from that mailbox (`nodemailer` replaces the `resend` package). The settings are `GOOGLE_SMTP_USER`, `GOOGLE_APP_PASSWORD` and `LEAD_NOTIFICATION_EMAIL`. Forms and quote buttons stay hidden until all three are in a build. Setup steps are in `docs/growth-measurement.md`.
 - **Also.** Every notification now sets reply-to to the person who wrote in (before, only quote requests did). A failed send logs its error code and never the request. Spaces pasted with an app password or around an address are ignored.
 - **Privacy notice and contact address.** `/privacy` names Google Workspace in place of Resend and is dated December 13. The contact address there and on the three "Email for an intro" links (All-on-4, FUE and gastric sleeve guides) is now the team mailbox.
-- **Not done.** Nothing sends yet: the app password has to be created in the sending mailbox and saved in Vercel, followed by a new deployment. No request has been sent through the live site.
+- **Live on 2026-12-13.** The app password is saved in Vercel and the site was redeployed, so the forms and quote buttons now render. One test request sent through the live quote form was accepted ("Request received") and arrived in the team inbox with reply-to set.
+- **To keep in mind.** Changing the sending mailbox's password cancels its app password, and the forms then fail until a new one is saved in Vercel and the site is redeployed. Requests arrive in the team mailbox, so someone has to read it.
 
 ### 2026-12-12 The 17 DEXA city cost guides say what December's re-read found
 
