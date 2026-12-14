@@ -53,31 +53,48 @@ The consent gate shipped in `b1e6e6b` and first served production in deployment 
 
 ## Contact delivery configuration
 
+A form request is one email sent through Google Workspace. The server (`src/lib/forms/delivery.ts`, with `nodemailer`) signs in to Gmail's mail server (`smtp.gmail.com`, port 465) as one Workspace mailbox and sends the notification from that mailbox. There is no separate email service.
+
 Required server configuration:
 
-- `RESEND_API_KEY`: a working credential for the approved account.
-- `LEAD_NOTIFICATION_EMAIL`: an explicitly chosen, valid operational inbox. No recipient is assumed.
-- Optional `LEAD_FROM_EMAIL`: an approved sender in that account. Default sender is `VitalityScout <notifications@vitalityscout.com>` and requires that domain to be verified in Resend.
+- `GOOGLE_SMTP_USER`: the Workspace mailbox that sends, as a plain address.
+- `GOOGLE_APP_PASSWORD`: an app password for that mailbox. Spaces in it are ignored. In Vercel, mark it Sensitive and set it for Production only.
+- `LEAD_NOTIFICATION_EMAIL`: one plain address that receives the requests, such as `name@example.com`. A display name or a list of addresses leaves the forms hidden. No recipient is assumed.
+- Optional `LEAD_FROM_EMAIL`: the From line. The default is `VitalityScout <GOOGLE_SMTP_USER>`. Gmail replaces any address the mailbox is not set up to send as.
 
-Until both required values exist, the form components expose no contact inputs. Email offers link to the public `/price-index`; inquiries link to the provider directory. Availability means configuration is present, not that sender verification or delivery has been externally tested.
+Setting it up:
 
-A resolved Resend error, missing receipt ID, exception, or missing configuration is a failed submission. A PostHog event can never produce form success. Contact details go only in the operational notification body; analytics receives an opaque contact ID and consented acquisition fields after success. Repeating an unchanged submission uses the same notification idempotency key and attribution snapshot. If consent is withdrawn and a new journey starts before a retry succeeds, success telemetry is suppressed instead of connecting the old contact to that new journey. Changed form contents produce a new submission ID. No confirmation email or newsletter sequence is sent by this implementation; the UI does not promise one. Operational follow-up ownership, inbox monitoring and a newsletter process still need an owner.
+1. Sign in to the sending mailbox and turn on 2-Step Verification (Google Account, Security). Google offers app passwords only to an account that has it.
+2. Create an app password at `https://myaccount.google.com/apppasswords`. Google shows it once.
+3. Save the three values in the Vercel project, then redeploy. Static pages take the setting at build time.
+4. Send one request through a form on the live site and check that it arrives in the inbox.
+
+What to expect from Google:
+
+- **Changing the mailbox's password revokes its app passwords.** Sending then fails until a new app password is saved in Vercel and the site is redeployed.
+- **A failed send is logged without its contents.** The server logs `Contact delivery failed` with the error code, the mail server's response code and the command, and never the request or an address. A wrong or revoked app password shows as `EAUTH` with response code 535. Look in Vercel's runtime logs.
+- **The sending mailbox keeps a copy.** Gmail files every message sent this way in the mailbox's Sent folder. To delete a request, delete it from the inbox and from Sent.
+- **Daily limit.** Google's help pages gave 2,000 messages a day for one mailbox when read on 2026-12-12.
+
+Until all three required values exist, the form components expose no contact inputs. Email offers link to the public `/price-index`; inquiries link to the provider directory. Availability means configuration is present, not that the app password works or that delivery has been tested.
+
+A message the mail server did not accept, an exception (a wrong app password, a timeout) or missing configuration is a failed submission. A PostHog event can never produce form success. Contact details go only in the operational notification body; analytics receives an opaque contact ID and consented acquisition fields after success. Repeating an unchanged submission sends the notification again with the same Message-ID and attribution snapshot. If consent is withdrawn and a new journey starts before a retry succeeds, success telemetry is suppressed instead of connecting the old contact to that new journey. Changed form contents produce a new submission ID. No confirmation email or newsletter sequence is sent by this implementation; the UI does not promise one. Operational follow-up ownership, inbox monitoring and a newsletter process still need an owner.
 
 ## Quote requests
 
 "Request a quote" is one site-wide dialog (`src/components/quote/`) opened by `RequestQuoteButton`. It submits through `submitQuoteRequest` as contact type `quote_request` and follows every rule above: success only when the email service accepts the notification, contact details only in the notification, and one `contact_received` per `lead_id` (`form_type: quote_request`). Quote requests have no legacy alias.
 
-- **Hidden until configured.** The root layout passes `contactDeliveryConfigured()` to `QuoteProvider`. Without both required values no quote button renders anywhere and every page looks as it did before. Static pages take the value at build time, so adding the values needs a new deployment.
+- **Hidden until configured.** The root layout passes `contactDeliveryConfigured()` to `QuoteProvider`. Without all three required values no quote button renders anywhere and every page looks as it did before. Static pages take the value at build time, so adding the values needs a new deployment.
 - **Click event.** Each button sends `cta_click` with `ctaName: request_quote`, `ctaLocation` (the placement token, such as `nav`, `footer`, `dexa_city_card` or `destination_hub_record`) and, on clinic cards that have one, `provider_id` (the clinic's stable id). The form's `form_source` is `quote_` plus the same token. A click is interest in a clinic. It is not a referral.
 - **Sharing is opt-in.** The notification says `May share with clinics: yes` only when the person ticked the box. Otherwise the request is for the team to answer and must not be forwarded.
-- **Reply-to.** Quote notifications set reply-to to the requester, so replying from the inbox answers them. Other contact types are unchanged.
+- **Reply-to.** Every notification sets reply-to to the person who sent the request, so replying from the inbox answers them and not the sending mailbox.
 - **Adding it to a clinic card.** Put the button first in the action group and add `AFTER_QUOTE_BUTTON` (`src/components/quote/styles.ts`) to the website link after it. That link becomes the secondary action only while a quote button is rendered. Keep prefilled `service` and `where` short: the form allows 120 characters each.
 - **Floating bar.** `QuoteBar` (in the root layout) floats the hand-off offer at the bottom of every page, with `ctaLocation: floating_bar`. It waits until the cookie question is answered, hides while the footer is in view (the footer makes the same offer), and stays closed for the rest of the visit once dismissed. It sets `--quote-bar` on `<html>` to the room it takes; anything else pinned to the bottom of the screen should sit above that. To leave it off a page, add the path to `WITHOUT_BAR` in `QuoteBar.tsx`.
 - **Page topic.** A results page renders `<QuoteTopic service="…" where="…" />`. Buttons that are not about one clinic (header, footer, floating bar) then open the form already filled in with it, so the request says what the person was looking at. The four city templates and `/search` do this.
 - **Clinic map.** `/find` carries the hand-off offer in its own list (`ctaLocation: find_handoff`; on a phone it sits in the closed sheet), so the floating bar is off there. Every clinic card on the map has its own button (`find_card`, with `provider_id`), and both open the form filled in with the service and city on screen.
 - **Limit on repeated requests.** `receive()` refuses a request once one address has sent 10 in 10 minutes (`src/lib/forms/rate-limit.ts`) and tells the person it was not sent. The count sits in one server instance's memory: it stops a simple script, not a flood spread across instances or addresses. A hard limit needs a platform rule or a shared store.
 - **Privacy notice.** The form, the cookie banner and the footer link to `/privacy`. That page states what the forms, the analytics and the map do with information, so change it in the same pull request as any change to them.
-- **Local check without credentials.** Set `RESEND_API_KEY` and `LEAD_NOTIFICATION_EMAIL` to placeholders and point `RESEND_BASE_URL` at a local server that answers `{"id":"local"}`. Nothing leaves the machine.
+- **Local check.** Put the three values in `.env.local` (git-ignored), then build, start the site and send a request: it arrives in the inbox. With a wrong app password the form says the request was not sent and the server logs `EAUTH`.
 
 ## Weekly scorecard and outcome reconciliation
 

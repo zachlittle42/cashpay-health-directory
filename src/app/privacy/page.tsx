@@ -8,7 +8,7 @@ import Footer from '@/components/Footer';
 // (src/lib/forms), the analytics (src/lib/tracking, src/lib/posthog-analytics.ts,
 // src/components/tracking) or the map (src/components/find) change how they
 // handle information, change this page in the same pull request.
-const CONTACT_EMAIL = 'zach@centurionmovement.com';
+const CONTACT_EMAIL = 'dev@centurionmovement.com';
 
 export const metadata: Metadata = {
   title: 'Privacy Notice',
@@ -31,7 +31,7 @@ export default function PrivacyNotice() {
             You can read every price, listing and guide on VitalityScout without telling us who you are. This page sets out what
             information the site handles when you browse or send us a request, where it goes, and the choices you have.
           </p>
-          <p className="mt-3 text-sm text-gray-500">Last updated December 11, 2026</p>
+          <p className="mt-3 text-sm text-gray-500">Last updated December 13, 2026</p>
 
           <div className="mt-10 space-y-9 leading-relaxed text-gray-700">
             <section>
@@ -48,8 +48,9 @@ export default function PrivacyNotice() {
                 reached the site: the pages you landed on, the site that referred you and any campaign tags in the link.
               </p>
               <p className="mt-3">
-                <strong>Where it goes.</strong> A request is sent as one email to the VitalityScout team&apos;s inbox, through our email
-                delivery provider, Resend. The site keeps no separate database of requests. We reply by email.
+                <strong>Where it goes.</strong> A request is sent as one email to the VitalityScout team&apos;s inbox. The inbox is a
+                Google Workspace (Gmail) mailbox, so Google carries and stores that email. The site keeps no separate database of
+                requests. We reply by email.
               </p>
               <p className="mt-3">
                 <strong>Clinics.</strong> A quote request is passed to a clinic, with your contact details, only if you tick the box on
@@ -148,7 +149,7 @@ export default function PrivacyNotice() {
               <p>Besides the VitalityScout team, these companies process information for the site:</p>
               <ul className="mt-3 list-disc space-y-2 pl-6">
                 <li><strong>Vercel</strong> hosts the site. As with any website, its servers receive your IP address and browser details with each request.</li>
-                <li><strong>Resend</strong> delivers form requests to our inbox by email.</li>
+                <li><strong>Google</strong> provides our email (Google Workspace). Form requests are sent to our inbox there and kept in it.</li>
                 <li><strong>PostHog</strong> and <strong>Google</strong> provide the detailed analytics, only if you allow it.</li>
                 <li><strong>OpenFreeMap</strong> serves the map images.</li>
               </ul>

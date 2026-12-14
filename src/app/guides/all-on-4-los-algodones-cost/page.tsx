@@ -356,7 +356,7 @@ export default function AllOn4LosAlgodonesCostPage() {
               email a short note. A person will reply. This is not a live pricing engine.
             </p>
             <a
-              href="mailto:zach@centurionmovement.com?subject=Cash%20quote%20request%3A%20All-on-4%20Los%20Algodones"
+              href="mailto:dev@centurionmovement.com?subject=Cash%20quote%20request%3A%20All-on-4%20Los%20Algodones"
               className="inline-block rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800"
             >
               Email for an intro →

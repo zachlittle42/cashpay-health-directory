@@ -14,6 +14,9 @@ const originalEnvironment = { ...process.env };
 const originalGlobals = Object.fromEntries(['window', 'document', 'navigator', 'localStorage'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
 const id = '11111111-1111-4111-8111-111111111111';
 const nextId = '22222222-2222-4222-8222-222222222222';
+// What the mail server answers when it takes, or refuses, the one recipient.
+const ACCEPTED = { accepted: ['inbox@example.invalid'], rejected: [] };
+const REFUSED = { accepted: [], rejected: ['inbox@example.invalid'] };
 let captures, initCalls, initOptions, storageWrites, sendCalls, deliveryResult, requestConsent, requestHeaders, customMocks;
 
 const posthog = {
@@ -29,11 +32,11 @@ const posthog = {
 Module._load = function (request, parent, isMain) {
   if (customMocks && Object.hasOwn(customMocks, request)) return customMocks[request];
   if (request === 'posthog-js') return posthog;
-  if (request === 'resend') return { Resend: class { emails = { send: async (message, options) => {
-    sendCalls.push({ message, options });
+  if (request === 'nodemailer') return { createTransport: transport => ({ sendMail: async message => {
+    sendCalls.push({ message, transport });
     if (deliveryResult instanceof Error) throw deliveryResult;
     return deliveryResult;
-  } }; } };
+  } }) };
   if (request === 'next/headers') return {
     cookies: () => ({ get: () => requestConsent ? { value: requestConsent } : undefined }),
     headers: () => ({ get: key => requestHeaders[key] || null }),
@@ -68,8 +71,8 @@ beforeEach(() => {
   captures = []; initCalls = 0; initOptions = undefined; storageWrites = 0; sendCalls = [];
   customMocks = {};
   requestConsent = 'granted'; requestHeaders = {};
-  deliveryResult = { data: { id: 'accepted-test-message' }, error: null };
-  for (const key of ['RESEND_API_KEY', 'LEAD_NOTIFICATION_EMAIL', 'NEXT_PUBLIC_GA4_ID', 'NEXT_PUBLIC_GTM_ID', 'NEXT_PUBLIC_ENABLE_GOOGLE_ANALYTICS', 'ED_HIMS_REFERRAL_URL', 'ED_RO_REFERRAL_URL', 'ED_LEMONAID_REFERRAL_URL', 'ED_BLUECHEW_REFERRAL_URL']) delete process.env[key];
+  deliveryResult = ACCEPTED;
+  for (const key of ['GOOGLE_SMTP_USER', 'GOOGLE_APP_PASSWORD', 'LEAD_FROM_EMAIL', 'LEAD_NOTIFICATION_EMAIL', 'NEXT_PUBLIC_GA4_ID', 'NEXT_PUBLIC_GTM_ID', 'NEXT_PUBLIC_ENABLE_GOOGLE_ANALYTICS', 'ED_HIMS_REFERRAL_URL', 'ED_RO_REFERRAL_URL', 'ED_LEMONAID_REFERRAL_URL', 'ED_BLUECHEW_REFERRAL_URL']) delete process.env[key];
   process.env.NEXT_PUBLIC_POSTHOG_KEY = 'synthetic-test-key';
   browser();
 });
@@ -218,26 +221,40 @@ for (const flag of [undefined, 'false']) {
 }
 
 const contact = () => ({ type: 'email_capture', leadId: id, email: 'synthetic@example.invalid', source: 'test', attribution: {} });
-test('delivery requires explicit configuration and actual accepted message ID; retries preserve idempotency', async () => {
+test('delivery requires explicit configuration and a message the mail server accepted; failures log a code and no address', async () => {
   const { contactDeliveryConfigured, deliverContact } = load('lib/forms/delivery.ts');
-  assert.equal(contactDeliveryConfigured('test', undefined), false);
-  assert.equal(contactDeliveryConfigured('test', 'invalid'), false);
+  const sender = { user: 'sender@example.invalid', appPassword: 'synthetic-test-password' };
+  assert.equal(contactDeliveryConfigured(sender), false);
+  assert.equal(contactDeliveryConfigured({ ...sender, recipient: 'invalid' }), false);
+  assert.equal(contactDeliveryConfigured({ ...sender, user: 'not-an-address', recipient: 'inbox@example.invalid' }), false);
+  assert.equal(contactDeliveryConfigured({ user: sender.user, recipient: 'inbox@example.invalid' }), false);
   assert.equal(await deliverContact(contact(), {}), false);
   assert.equal(sendCalls.length, 0);
-  const config = { apiKey: 'synthetic-test-key', recipient: 'inbox@example.invalid' };
-  deliveryResult = { data: null, error: { message: 'test rejection' } };
-  assert.equal(await deliverContact(contact(), config), false);
-  deliveryResult = { data: null, error: null };
-  assert.equal(await deliverContact(contact(), config), false);
-  deliveryResult = new Error('synthetic transport failure');
+  const config = { ...sender, recipient: 'inbox@example.invalid' };
+  assert.equal(contactDeliveryConfigured(config), true);
   const errorLog = console.error;
-  console.error = () => {};
-  try { assert.equal(await deliverContact(contact(), config), false); } finally { console.error = errorLog; }
-  deliveryResult = { data: { id: 'accepted-test-message' }, error: null };
+  const logged = [];
+  console.error = (...args) => logged.push(args);
+  try {
+    deliveryResult = REFUSED;
+    assert.equal(await deliverContact(contact(), config), false);
+    deliveryResult = Object.assign(new Error('535 synthetic refusal for sender@example.invalid'), { code: 'EAUTH', responseCode: 535, command: 'AUTH PLAIN' });
+    assert.equal(await deliverContact(contact(), config), false);
+  } finally { console.error = errorLog; }
+  assert.deepEqual(logged, [
+    ['Contact delivery failed', { code: 'NOT_ACCEPTED' }],
+    ['Contact delivery failed', { code: 'EAUTH', responseCode: 535, command: 'AUTH PLAIN' }],
+  ]);
+  assert.ok(!JSON.stringify(logged).includes('@'));
+  deliveryResult = ACCEPTED;
   assert.equal(await deliverContact(contact(), config), true);
   assert.equal(await deliverContact(contact(), config), true);
-  assert.equal(new Set(sendCalls.map(call => call.options.idempotencyKey)).size, 1);
-  assert.equal(sendCalls[0].options.idempotencyKey, 'contact/' + id);
+  // SMTP has no idempotency key: an unchanged request sent again carries the same Message-ID.
+  assert.equal(new Set(sendCalls.map(call => call.message.messageId)).size, 1);
+  assert.equal(sendCalls[0].message.messageId, '<contact.' + id + '@example.invalid>');
+  const { message, transport } = sendCalls.at(-1);
+  assert.deepEqual([transport.host, transport.port, transport.secure, transport.auth], ['smtp.gmail.com', 465, true, { user: sender.user, pass: sender.appPassword }]);
+  assert.deepEqual([message.from, message.to, message.replyTo], ['VitalityScout <sender@example.invalid>', 'inbox@example.invalid', 'synthetic@example.invalid']);
   assert.equal(captures.length, 0);
 });
 
@@ -249,11 +266,17 @@ test('server actions never report analytics-only success and independently apply
   assert.equal(await getContactAvailability(), false);
   assert.equal((await submitEmailCapture({ success: false }, data)).success, false);
   assert.equal(sendCalls.length, 0);
-  process.env.RESEND_API_KEY = 'synthetic-test-key'; process.env.LEAD_NOTIFICATION_EMAIL = 'inbox@example.invalid';
-  deliveryResult = { data: null, error: { message: 'rejected' } };
-  assert.equal((await submitEmailCapture({ success: false }, data)).success, false);
-  deliveryResult = { data: { id: 'accepted-test-message' }, error: null };
+  // Pasted values often carry the spaces Google shows in an app password, or a stray space around an address.
+  process.env.GOOGLE_SMTP_USER = ' sender@example.invalid'; process.env.GOOGLE_APP_PASSWORD = 'abcd efgh ijkl mnop'; process.env.LEAD_NOTIFICATION_EMAIL = 'inbox@example.invalid ';
+  assert.equal(await getContactAvailability(), true);
+  deliveryResult = REFUSED;
+  const errorLog = console.error;
+  console.error = () => {};
+  try { assert.equal((await submitEmailCapture({ success: false }, data)).success, false); } finally { console.error = errorLog; }
+  deliveryResult = ACCEPTED;
   assert.deepEqual(await submitEmailCapture({ success: false }, data), { success: true, leadId: id });
+  assert.deepEqual(sendCalls.at(-1).transport.auth, { user: 'sender@example.invalid', pass: 'abcdefghijklmnop' });
+  assert.equal(sendCalls.at(-1).message.to, 'inbox@example.invalid');
   const attributionLine = sendCalls.at(-1).message.text.split('\n').find(line => line.startsWith('Consented attribution: '));
   assert.equal(attributionLine, 'Consented attribution: ' + JSON.stringify({ first_channel: 'organic', first_landing_page: '/guides/online-ed-treatment', journey_id: nextId }));
   for (const deniedHeaders of [{ dnt: '1' }, { 'sec-gpc': '1' }]) {
@@ -277,12 +300,12 @@ test('a quote request reaches the inbox with reply-to and the sharing choice, an
   };
   assert.equal((await submitQuoteRequest({ success: false }, form())).success, false);
   assert.equal(sendCalls.length, 0);
-  process.env.RESEND_API_KEY = 'synthetic-test-key'; process.env.LEAD_NOTIFICATION_EMAIL = 'inbox@example.invalid';
+  process.env.GOOGLE_SMTP_USER = 'sender@example.invalid'; process.env.GOOGLE_APP_PASSWORD = 'synthetic-test-password'; process.env.LEAD_NOTIFICATION_EMAIL = 'inbox@example.invalid';
   assert.deepEqual(await submitQuoteRequest({ success: false }, form()), { success: true, leadId: id });
-  const { message, options } = sendCalls.at(-1);
+  const { message } = sendCalls.at(-1);
   assert.equal(message.replyTo, 'synthetic@example.invalid');
   assert.equal(message.subject, 'VitalityScout quote request: DEXA scan in Austin, Texas — ' + id);
-  assert.equal(options.idempotencyKey, 'contact/' + id);
+  assert.equal(message.messageId, '<contact.' + id + '@example.invalid>');
   const lines = message.text.split('\n');
   for (const line of ['Type: quote_request', 'Quote for: DEXA scan', 'Where: Austin, Texas', 'Asked from the listing of: Synthetic Clinic (c_08ed14e807)', 'Source: quote_dexa_city_card']) assert.ok(lines.includes(line), line);
   // Sharing with clinics is off unless the person ticked the box.
@@ -297,10 +320,10 @@ test('a quote request reaches the inbox with reply-to and the sharing choice, an
     assert.equal((await submitQuoteRequest({ success: false }, form(bad))).success, false, JSON.stringify(bad));
   }
   assert.equal(sendCalls.length, sent);
-  // Only quote requests set reply-to.
+  // Every notice replies to the person who wrote in: the sending mailbox is not who they are waiting to hear from.
   const capture = new FormData(); capture.set('email', 'synthetic@example.invalid');
   assert.equal((await submitEmailCapture({ success: false }, capture)).success, true);
-  assert.equal(sendCalls.at(-1).message.replyTo, undefined);
+  assert.equal(sendCalls.at(-1).message.replyTo, 'synthetic@example.invalid');
   assert.equal(captures.length, 0);
 });
 
@@ -316,7 +339,7 @@ test('one address is limited to ten form requests in ten minutes; other addresse
   assert.equal(withinRateLimit('203.0.113.7', start + RATE_WINDOW_MS), false);
 
   const { submitEmailCapture, submitQuoteRequest } = load('lib/forms/actions.ts');
-  process.env.RESEND_API_KEY = 'synthetic-test-key'; process.env.LEAD_NOTIFICATION_EMAIL = 'inbox@example.invalid';
+  process.env.GOOGLE_SMTP_USER = 'sender@example.invalid'; process.env.GOOGLE_APP_PASSWORD = 'synthetic-test-password'; process.env.LEAD_NOTIFICATION_EMAIL = 'inbox@example.invalid';
   requestHeaders = { 'x-real-ip': '198.51.100.20' };
   const capture = new FormData(); capture.set('email', 'synthetic@example.invalid');
   // A request that fails validation is turned away before it is counted.

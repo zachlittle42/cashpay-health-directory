@@ -341,7 +341,7 @@ export default function FueHairTransplantIstanbulCostPage() {
               FUE. A person will reply. This is not a live pricing engine.
             </p>
             <a
-              href="mailto:zach@centurionmovement.com?subject=Cash%20quote%20request%3A%20FUE%20Istanbul"
+              href="mailto:dev@centurionmovement.com?subject=Cash%20quote%20request%3A%20FUE%20Istanbul"
               className="inline-block rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800"
             >
               Email for an intro →
