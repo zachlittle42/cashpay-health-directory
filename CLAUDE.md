@@ -65,6 +65,10 @@ src/
 - Forms and quote buttons render only when all three values are in the build. Static pages take the setting at build time, so a change in Vercel needs a new deployment.
 - **This repository is public.** Never write an owner's personal email address into a page, a doc or a commit. Readers are shown the team mailbox only: `CONTACT_EMAIL` in `src/app/privacy/page.tsx`, and the "Email for an intro" links in three medical-tourism cost guides. Commit with the GitHub noreply address.
 
+## Addresses
+
+- The site has one address: `https://vitalityscout.com`. Everything else answers with a permanent (308) redirect that keeps the path and query string: `www.vitalityscout.com` (a domain redirect in the Vercel project, not in code) and `cashpay-health-directory.vercel.app` (pages in `src/middleware.ts`, every other path in `next.config.mjs`). Check with `curl -sI`; a 307 on `www` means the domain redirect was removed in Vercel.
+
 ## Clinic map (`/find`)
 
 - Page `src/app/find/page.tsx`; screen `src/components/find/ClinicFinder.tsx`; map `src/components/find/ClinicMap.tsx` (MapLibre GL, OpenFreeMap tiles, loaded only in the browser).

@@ -1106,7 +1106,7 @@ const guides = [
   {
     slug: 'dexa-scan-cost-atlanta',
     title: 'DEXA Scan Cost in Atlanta (2026): Prices by Provider',
-    description: 'What a body-composition DEXA scan costs across metro Atlanta in 2026 — $75 studios in Sandy Springs and Buckhead, DexaFit at $40-150 — plus real providers and how to save.',
+    description: 'What a body-composition DEXA scan costs across metro Atlanta in 2026 — $50 in Duluth, $75 studios in Sandy Springs and Buckhead, DexaFit at $40-150 — plus real providers and how to save.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '📊',
