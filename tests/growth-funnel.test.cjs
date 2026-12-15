@@ -143,7 +143,15 @@ test('only explicit external provider links count; citations, mail and internal 
   assert.deepEqual(providerClickProperties('https://provider.example/visit?private=x', origin, data), { ...data, destination_host: 'provider.example' });
 });
 
-for (const [label, consent, preferences] of [['unset', null, {}], ['denied', 'denied', {}], ['DNT', 'granted', { doNotTrack: '1' }], ['GPC', 'granted', { globalPrivacyControl: true }]]) {
+test('with no choice yet, analytics run: PostHog initializes, captures and keeps attribution', () => {
+  browser(null);
+  load('lib/posthog-analytics.ts').initPostHog();
+  load('lib/tracking/utm.ts').captureUTMParams();
+  load('lib/tracking/events.ts').captureFunnelEvent('provider_click', { provider_id: 'ro', destination_host: 'provider.example' });
+  assert.equal(initCalls, 1); assert.deepEqual(captures.map(item => item.event), ['provider_click']); assert.ok(storageWrites > 0);
+});
+
+for (const [label, consent, preferences] of [['denied', 'denied', {}], ['DNT', null, { doNotTrack: '1' }], ['GPC', null, { globalPrivacyControl: true }], ['GPC with OK', 'granted', { globalPrivacyControl: true }]]) {
   test(label + ' prevents analytics initialization, capture and attribution storage', () => {
     browser(consent, preferences);
     load('lib/posthog-analytics.ts').initPostHog();
@@ -170,7 +178,7 @@ test('Vercel action events keep at most two short labels and drop empty values',
   assert.deepEqual(vercelLabels(), {});
 });
 
-for (const [label, consent, preferences] of [['granted', 'granted', {}], ['denied', 'denied', {}], ['GPC', 'granted', { globalPrivacyControl: true }]]) {
+for (const [label, consent, preferences] of [['granted', 'granted', {}], ['unset', null, {}], ['denied', 'denied', {}], ['GPC', 'granted', { globalPrivacyControl: true }]]) {
   test('Vercel action events fire with consent ' + label + ' and add nothing to PostHog or Google', () => {
     browser(consent, preferences);
     process.env.NEXT_PUBLIC_ENABLE_GOOGLE_ANALYTICS = 'true';
@@ -186,7 +194,7 @@ for (const [label, consent, preferences] of [['granted', 'granted', {}], ['denie
       { name: 'Form started', properties: { form: 'quote_request', source: 'quote_nav' } },
     ]);
     const sent = ['cta_click', 'cta_click', 'form_start', 'form_complete', 'provider_click'];
-    if (label === 'granted') {
+    if (label === 'granted' || label === 'unset') {
       assert.deepEqual(captures.map(item => item.event), sent);
       assert.ok(captures.every(item => item.properties.clinic_name === undefined));
       const google = window.dataLayer.filter(item => item[0] === 'event');
@@ -324,6 +332,10 @@ test('server actions never report analytics-only success and independently apply
   requestHeaders = {}; requestConsent = 'denied';
   assert.equal((await submitEmailCapture({ success: false }, data)).success, true);
   assert.ok(sendCalls.at(-1).message.text.includes('Consented attribution: {}'));
+  // No choice yet is not an opt-out: attribution is kept.
+  requestConsent = undefined;
+  assert.equal((await submitEmailCapture({ success: false }, data)).success, true);
+  assert.ok(sendCalls.at(-1).message.text.includes('"journey_id":"' + nextId + '"'));
   assert.equal(captures.length, 0);
 });
 

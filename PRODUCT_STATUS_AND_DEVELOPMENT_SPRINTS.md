@@ -7,6 +7,13 @@
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
 
+### 2026-12-14 Detailed analytics run unless the visitor opts out
+
+- **Why.** Zach, 2026-12-14: "i want to change that to track for everyone without opt-in because this isnt phi".
+- **What changed.** PostHog, Google Analytics and the 30-day attribution record now run by default and stop when a visitor chooses "Opt out" on the banner or in "Privacy settings", or when the browser sends Global Privacy Control or Do Not Track (`analyticsAllowed()` in `src/lib/tracking/consent.ts`; the server applies the same rule to form attribution). The banner is now a notice with "Opt out" and "OK". Google's advertising settings stay denied. Vercel counts are unchanged.
+- **Privacy notice.** `/privacy` describes analytics as running unless you opt out, and how to opt out. Dated December 14.
+- **Reading the numbers.** PostHog and GA4 counts will rise from this date because they no longer wait for a click on the banner. Do not compare them across the switch.
+
 ### 2026-12-14 Visitor actions are counted in Vercel on every visit
 
 - **Why.** Zach, 2026-12-14: "I want to know if people take action on the site even if not completed" and "I usually only review vercel myself". Actions were recorded only in PostHog and Google, and only for visitors who allowed analytics.

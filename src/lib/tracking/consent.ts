@@ -4,11 +4,14 @@
 
 export type ConsentState = 'granted' | 'denied' | null;
 
-/** Browser privacy preferences override stored analytics consent. */
+/**
+ * Detailed analytics run unless the visitor opts out: a 'denied' choice, Do Not
+ * Track or Global Privacy Control. No choice yet means allowed.
+ */
 export function analyticsAllowed(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
   const browser = navigator as Navigator & { globalPrivacyControl?: boolean; msDoNotTrack?: string };
-  return getConsentState() === 'granted'
+  return getConsentState() !== 'denied'
     && browser.doNotTrack !== '1' && browser.msDoNotTrack !== '1'
     && !browser.globalPrivacyControl;
 }
