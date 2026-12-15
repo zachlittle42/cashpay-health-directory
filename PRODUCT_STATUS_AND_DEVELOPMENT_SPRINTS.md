@@ -1,11 +1,17 @@
 # VitalityScout - Project Status & Development Sprints
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 14, 2026
 **Live Site:** https://vitalityscout.com
 **Status:** ✅ Live in Production
 
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
+
+### 2026-12-14 Basemarks added to Atlanta DEXA; every address forwards to the main domain
+
+- **Why.** The studio's owner emailed asking to be listed (2026-11-28, again 2026-12-14). Zach, 2026-12-14: "update the page for basemark" and "redirect all addresses to the main domain in a way that will retain all of the seo/aeo/rankings/links".
+- **Basemarks** (Duluth, GA) is in `src/data/dexa-clinics-georgia.ts`, the DEXA price store (six rows read from its pricing page on 2026-12-14) and the map. The Atlanta cost guide now says $50 to $150; its "cheapest" answer names Basemarks at $50 for one scan, with the $20 membership shown as a membership.
+- **Addresses.** The Vercel address already sent pages to the main domain; `next.config.mjs` now sends its files too (robots.txt, sitemap.xml, llms.txt, images). `www.vitalityscout.com` is attached to the Vercel project as a permanent (308) redirect to the main domain; before, Vercel answered it with a temporary 307.
 
 ### 2026-12-13 Form requests are sent through Google Workspace
 

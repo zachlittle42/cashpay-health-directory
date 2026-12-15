@@ -1,8 +1,8 @@
 // GENERATED — DO NOT HAND-EDIT.
 // Regenerate with scripts/ingest/pricing/merge_to_ts.py from a reviewed batch.
 // Batch: pricing-batch-dexa-national
-// As of: 2026-12-07
-// Rows: 302
+// As of: 2026-12-14
+// Rows: 308
 //
 // Verified per-clinic prices keyed by stable entity id (never slug).
 // Schema: wiki/centurion/gtm/vitalityscout-pricing-pipeline.md §2.
@@ -1672,6 +1672,84 @@ export const DEXA_PRICING: ClinicPrice[] = [
     confidence: 0.75,
     asOf: "2026-12-07",
     citation: { url: "https://www.bodyspec.com", quote: "$49.951 scan / quarter, paid quarterly" },
+  },
+  {
+    clinicId: "c_784646741f",
+    serviceKey: "body-comp-package",
+    display: "$120 (DEXA 3-pack)",
+    low: 120,
+    high: 120,
+    unit: "package",
+    priceType: "package",
+    source: "clinic-site",
+    confidence: 0.9,
+    asOf: "2026-12-14",
+    citation: { url: "https://basemarks.health/pricing", quote: "DEXA 3-pack\n$120 Three DEXA scans." },
+  },
+  {
+    clinicId: "c_784646741f",
+    serviceKey: "body-comp-package",
+    display: "$200 (Complete Assessment)",
+    low: 200,
+    high: 200,
+    unit: "package",
+    priceType: "package",
+    source: "clinic-site",
+    confidence: 0.9,
+    asOf: "2026-12-14",
+    citation: { url: "https://basemarks.health/pricing", quote: "Complete Assessment\n$200 DEXA, RMR and VO₂ max in one 80-minute visit" },
+  },
+  {
+    clinicId: "c_784646741f",
+    serviceKey: "dexa-scan",
+    display: "$50/scan",
+    low: 50,
+    high: 50,
+    unit: "scan",
+    priceType: "standard",
+    source: "clinic-site",
+    confidence: 0.9,
+    asOf: "2026-12-14",
+    citation: { url: "https://basemarks.health/pricing", quote: "DEXA Body Composition Scan\n$50" },
+  },
+  {
+    clinicId: "c_784646741f",
+    serviceKey: "membership",
+    display: "$20/month",
+    low: 20,
+    high: 20,
+    unit: "month",
+    priceType: "standard",
+    source: "clinic-site",
+    confidence: 0.9,
+    asOf: "2026-12-14",
+    citation: { url: "https://basemarks.health/pricing", quote: "DEXA membership\n$20 a month\nOne DEXA scan each month." },
+  },
+  {
+    clinicId: "c_784646741f",
+    serviceKey: "rmr-test",
+    display: "$100/test",
+    low: 100,
+    high: 100,
+    unit: "test",
+    priceType: "standard",
+    source: "clinic-site",
+    confidence: 0.9,
+    asOf: "2026-12-14",
+    citation: { url: "https://basemarks.health/pricing", quote: "RMR test\n$100" },
+  },
+  {
+    clinicId: "c_784646741f",
+    serviceKey: "vo2max-test",
+    display: "$100/test",
+    low: 100,
+    high: 100,
+    unit: "test",
+    priceType: "standard",
+    source: "clinic-site",
+    confidence: 0.9,
+    asOf: "2026-12-14",
+    citation: { url: "https://basemarks.health/pricing", quote: "VO₂ max test\n$100" },
   },
   {
     clinicId: "c_794d95f87b",

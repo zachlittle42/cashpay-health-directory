@@ -8690,6 +8690,19 @@
     ],
     "firstSeen": "2026-07-11"
   },
+  "c_784646741f": {
+    "name": "Basemarks",
+    "website": "https://basemarks.health/",
+    "occurrences": [
+      {
+        "file": "src/data/dexa-clinics-georgia.ts",
+        "slug": "basemarks-duluth",
+        "city": "Atlanta",
+        "state": "Georgia"
+      }
+    ],
+    "firstSeen": "2026-12-14"
+  },
   "c_78652b4c83": {
     "name": "JumpstartMD",
     "website": "https://www.jumpstartmd.com/locations/mountain-view/",
