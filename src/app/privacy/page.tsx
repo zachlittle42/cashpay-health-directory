@@ -44,7 +44,7 @@ export default function PrivacyNotice() {
               </ul>
               <p className="mt-3">
                 Each request also carries a random reference number, the part of the site the form was on and, when you started from a
-                clinic&apos;s listing, that clinic&apos;s name. If you have allowed analytics (see below), it also carries how you
+                clinic&apos;s listing, that clinic&apos;s name. Unless you have opted out of analytics (see below), it also carries how you
                 reached the site: the pages you landed on, the site that referred you and any campaign tags in the link.
               </p>
               <p className="mt-3">
@@ -80,36 +80,33 @@ export default function PrivacyNotice() {
                 location from the request. Vercel also counts a short list of actions: opening a quote request, starting or sending a
                 form, a form that failed to send, and clicks on outbound, phone and email links. Each action carries the page it
                 happened on and at most two labels, such as which button or which clinic&apos;s listing; never what you type, and never
-                the phone number or email address of a link. These counts run on every visit and are not affected by the choice below.
+                the phone number or email address of a link. These counts run on every visit and are not affected by opting out.
               </p>
               <p className="mt-3">
-                <strong>Detailed analytics, only if you allow it.</strong> The first time you visit, a banner asks whether to allow
-                analytics. If you choose &ldquo;Allow analytics&rdquo;, the site also records a short list of events with PostHog and
+                <strong>Detailed analytics, unless you opt out.</strong> The site also records a short list of events with PostHog and
                 Google Analytics: page views, clicks on provider links and buttons, how far down a page you scrolled, and whether a
                 form was started or sent. An event can carry the page path, the provider or button involved, how you reached the site,
                 campaign tags and random identifiers. Events do not carry what you typed into a form, and they do not carry full web
                 addresses.
               </p>
               <p className="mt-3">
-                PostHog is set up without cookies, session recordings or location lookups. Google Analytics sets its own cookies once
-                you allow analytics; its advertising features are switched off.
+                PostHog is set up without cookies, session recordings or location lookups. Google Analytics sets its own cookies unless
+                you opt out; its advertising features are switched off.
               </p>
               <p className="mt-3">
-                If you send a request while analytics is allowed, the request&apos;s reference number is recorded in analytics as well,
+                If you send a request without having opted out, the request&apos;s reference number is recorded in analytics as well,
                 so our team can see which pages led to it.
               </p>
               <p className="mt-3">
-                If your browser sends a Do Not Track or Global Privacy Control signal, the site treats that as &ldquo;Basic only&rdquo;,
-                whatever you chose in the banner.
+                <strong>Opting out.</strong> The first time you visit, a banner says the site uses analytics. Choose &ldquo;Opt
+                out&rdquo; there, or &ldquo;Privacy settings&rdquo; at the bottom of any page to see the banner again. Detailed analytics
+                also stop if your browser sends a Global Privacy Control or Do Not Track signal, whatever you chose in the banner.
+                Opting out stops PostHog and Google Analytics from recording anything new.
               </p>
               <p className="mt-3">
-                <strong>Remembering how you arrived.</strong> With analytics allowed, the site keeps a small record in your browser for up
+                <strong>Remembering how you arrived.</strong> Unless you opt out, the site keeps a small record in your browser for up
                 to 30 days: a random identifier, the first and the most recent page you landed on, the site that referred you and any
-                campaign tags. It is removed when you withdraw permission.
-              </p>
-              <p className="mt-3">
-                <strong>Changing your mind.</strong> Choose &ldquo;Privacy settings&rdquo; at the bottom of any page to see the banner
-                again and change your choice.
+                campaign tags. It is removed when you opt out.
               </p>
             </section>
 
@@ -117,9 +114,9 @@ export default function PrivacyNotice() {
               <h2 className={H2}>Cookies and browser storage</h2>
               <ul className="list-disc space-y-2 pl-6">
                 <li><strong>Your analytics choice.</strong> One cookie, <code>vs_consent</code>, remembers it for a year.</li>
-                <li><strong>How you arrived.</strong> The record described above, kept only while analytics is allowed.</li>
+                <li><strong>How you arrived.</strong> The record described above, not kept once you opt out.</li>
                 <li><strong>Closed banners.</strong> When you close a banner or the quote bar, your browser remembers that so it stays closed.</li>
-                <li><strong>Google Analytics cookies.</strong> Set only while analytics is allowed.</li>
+                <li><strong>Google Analytics cookies.</strong> Set unless you opt out.</li>
               </ul>
               <p className="mt-3">The site loads no advertising or social-media trackers, and it has no accounts or logins.</p>
             </section>
@@ -142,8 +139,8 @@ export default function PrivacyNotice() {
               <p>
                 Clinic and provider links open websites we do not run, which have their own privacy practices. Some provider buttons
                 open an approved referral link, and a comparison that uses commission-bearing links includes a disclosure.{' '}
-                <Link href="/editorial-policy" className={LINK}>How we compare</Link> explains more. With analytics allowed, the
-                site records which provider link was clicked.
+                <Link href="/editorial-policy" className={LINK}>How we compare</Link> explains more. Unless you opt out of analytics,
+                the site records which provider link was clicked.
               </p>
             </section>
 
@@ -153,7 +150,7 @@ export default function PrivacyNotice() {
               <ul className="mt-3 list-disc space-y-2 pl-6">
                 <li><strong>Vercel</strong> hosts the site. As with any website, its servers receive your IP address and browser details with each request.</li>
                 <li><strong>Google</strong> provides our email (Google Workspace). Form requests are sent to our inbox there and kept in it.</li>
-                <li><strong>PostHog</strong> and <strong>Google</strong> provide the detailed analytics, only if you allow it.</li>
+                <li><strong>PostHog</strong> and <strong>Google</strong> provide the detailed analytics, unless you opt out.</li>
                 <li><strong>OpenFreeMap</strong> serves the map images.</li>
               </ul>
               <p className="mt-3">A clinic receives a quote request only as described under &ldquo;Requests you send us&rdquo;.</p>

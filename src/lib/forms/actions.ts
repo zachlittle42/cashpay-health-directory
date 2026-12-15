@@ -17,8 +17,8 @@ export async function getContactAvailability(): Promise<boolean> {
 
 function metadata(formData: FormData) {
   let attribution: Record<string, string | number | boolean> = {};
-  // Consent is independently checked server-side; never trust a submitted flag.
-  const consented = cookies().get('vs_consent')?.value === 'granted'
+  // The opt-out is independently checked server-side; never trust a submitted flag.
+  const consented = cookies().get('vs_consent')?.value !== 'denied'
     && headers().get('dnt') !== '1' && headers().get('sec-gpc') !== '1';
   const raw = formData.get('attribution_data');
   if (consented && typeof raw === 'string' && raw.length <= 4096) {

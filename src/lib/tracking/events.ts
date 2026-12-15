@@ -38,7 +38,7 @@ export function pushEvent<T extends TrackingEventName>(event: T, properties: Tra
 /**
  * Counts a few actions in Vercel Web Analytics on every visit, before the
  * consent check (see vercel-events.ts). "Form sent" is sent from
- * useContactForm, because form_complete only fires with analytics consent.
+ * useContactForm, because form_complete is skipped for opted-out visitors.
  */
 function mirrorToVercel(event: string, properties: Record<string, unknown>): void {
   if (event === 'cta_click' && properties.ctaName === 'request_quote') {
