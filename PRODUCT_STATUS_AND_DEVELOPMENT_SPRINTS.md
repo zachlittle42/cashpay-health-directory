@@ -7,6 +7,12 @@
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
 
+### 2026-12-14 Visitor actions are counted in Vercel on every visit
+
+- **Why.** Zach, 2026-12-14: "I want to know if people take action on the site even if not completed" and "I usually only review vercel myself". Actions were recorded only in PostHog and Google, and only for visitors who allowed analytics.
+- **What changed.** `src/lib/tracking/vercel-events.ts` sends seven custom events to Vercel Web Analytics: `Quote opened`, `Form started`, `Form sent`, `Form failed`, `Outbound click`, `Phone click` and `Email click`, each with at most two short labels (such as placement, clinic or form type) and never a form value, phone number or email address. They run on every visit, like the page views. PostHog and Google are unchanged. The list and how to read it are in `docs/growth-measurement.md`, "Vercel custom events".
+- **Privacy notice.** `/privacy` describes the action counts under "Basic counts, on every visit" and is dated December 14. The cookie banner says "traffic and action counts always run".
+
 ### 2026-12-14 Basemarks added to Atlanta DEXA; every address forwards to the main domain
 
 - **Why.** The studio's owner emailed asking to be listed (2026-11-28, again 2026-12-14). Zach, 2026-12-14: "update the page for basemark" and "redirect all addresses to the main domain in a way that will retain all of the seo/aeo/rankings/links".

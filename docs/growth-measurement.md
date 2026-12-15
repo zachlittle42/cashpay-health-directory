@@ -97,6 +97,34 @@ A message the mail server did not accept, an exception (a wrong app password, a 
 - **Privacy notice.** The form, the cookie banner and the footer link to `/privacy`. That page states what the forms, the analytics and the map do with information, so change it in the same pull request as any change to them.
 - **Local check.** Put the three values in `.env.local` (git-ignored), then build, start the site and send a request: it arrives in the inbox. With a wrong app password the form says the request was not sent and the server logs `EAUTH`.
 
+## Vercel custom events
+
+Vercel Web Analytics counts a short list of visitor actions as custom events, so they show next to the page views in the Vercel dashboard. They are sent by `vercelEvent` in `src/lib/tracking/vercel-events.ts`.
+
+- **Every visit.** Like the page views, they run without the analytics-consent check and are not affected by Do Not Track or Global Privacy Control. PostHog and Google receive nothing new and keep their consent gate.
+- **At most two labels per event** (the plan's limit), each a short string: whitespace collapsed, cut to 80 characters, empty values dropped. Never a form value, a name, an email address, a phone number or a whole URL. The page URL is reduced to its path by `vercelBeforeSend`.
+- **Change `/privacy` in the same pull request** as any change to the list below.
+
+| Event | When | Labels |
+| --- | --- | --- |
+| `Quote opened` | A "Request a quote" button was clicked (mirrors `cta_click` with `request_quote`) | `placement`, `clinic` (the clinic's name on a clinic card) |
+| `Form started` | First focus in a form (mirrors `form_start`) | `form` (form type), `source` |
+| `Form sent` | A form was accepted (sent from `useContactForm`, because `form_complete` only fires with consent) | `form`, `source` |
+| `Form failed` | A submit that did not succeed, or threw | `form`, `source` |
+| `Outbound click` | A click on an http(s) link to another host | `host`, `placement` (when the link or its `[data-provider-id]` card carries `data-placement`) |
+| `Phone click` | A click on a `tel:` link; the number is not sent | `placement` |
+| `Email click` | A click on a `mailto:` link | none |
+
+Not sent to Vercel: scroll depth, page views (already counted) and the duplicate lead events (`contact_received`, `lead_*`, `email_capture`).
+
+**Reading them.** Vercel dashboard, the project, Analytics, Events. Or, with the signed-in Vercel CLI:
+
+```bash
+vercel api "/v1/query/web-analytics/events/aggregate?projectId=prj_cDE9EsHY4g0UfIs2JdsPmJq8jaqk&teamId=team_KN88AGVgyt3mzJHkynL0Ecdt&by=eventName&since=<ISO>&until=<ISO>" --method GET
+```
+
+The claude.ai Vercel connector answers "Web Analytics not found" for this project; the CLI works.
+
 ## Weekly scorecard and outcome reconciliation
 
 Report aggregate impressions/clicks/CTR/position by query and landing page from GSC and Bing, separately. In analytics report consented page visits, provider clicks by provider/placement, distinct contact requests, and attribution coverage. Use the same date window and filters for numerator and denominator. Inspect bot/internal/test filtering rather than assuming every historical analytics event was a person.
