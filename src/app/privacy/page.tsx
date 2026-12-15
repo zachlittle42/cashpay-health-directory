@@ -31,7 +31,7 @@ export default function PrivacyNotice() {
             You can read every price, listing and guide on VitalityScout without telling us who you are. This page sets out what
             information the site handles when you browse or send us a request, where it goes, and the choices you have.
           </p>
-          <p className="mt-3 text-sm text-gray-500">Last updated December 13, 2026</p>
+          <p className="mt-3 text-sm text-gray-500">Last updated December 14, 2026</p>
 
           <div className="mt-10 space-y-9 leading-relaxed text-gray-700">
             <section>
@@ -77,7 +77,10 @@ export default function PrivacyNotice() {
                 <strong>Basic counts, on every visit.</strong> The site uses Vercel Web Analytics and Speed Insights to count page views
                 and measure loading speed. They do not use cookies. They receive the address of the page, without anything after a
                 question mark, and the site that linked you here. Vercel also works out your browser, device type and approximate
-                location from the request. These counts run on every visit and are not affected by the choice below.
+                location from the request. Vercel also counts a short list of actions: opening a quote request, starting or sending a
+                form, a form that failed to send, and clicks on outbound, phone and email links. Each action carries the page it
+                happened on and at most two labels, such as which button or which clinic&apos;s listing; never what you type, and never
+                the phone number or email address of a link. These counts run on every visit and are not affected by the choice below.
               </p>
               <p className="mt-3">
                 <strong>Detailed analytics, only if you allow it.</strong> The first time you visit, a banner asks whether to allow

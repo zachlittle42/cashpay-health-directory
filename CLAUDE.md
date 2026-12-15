@@ -57,6 +57,7 @@ src/
 - Export metadata with title and description
 - Include breadcrumb navigation back to parent sections
 - Clinic cards carry a `<RequestQuoteButton>` first in their action group (see `docs/growth-measurement.md`, "Quote requests")
+- Visitor actions are counted in Vercel Web Analytics on every visit through `vercelEvent` in `src/lib/tracking/vercel-events.ts` (list in `docs/growth-measurement.md`, "Vercel custom events"). At most two short labels per event, never personal data or form values; change `/privacy` with any change to the list
 - `/privacy` (`src/app/privacy/page.tsx`) states what the forms, the analytics and the map do with information. Every sentence there describes the code: change the page, and its date, in the same pull request as any change to them
 
 ## Forms and email

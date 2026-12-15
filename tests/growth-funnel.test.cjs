@@ -17,7 +17,7 @@ const nextId = '22222222-2222-4222-8222-222222222222';
 // What the mail server answers when it takes, or refuses, the one recipient.
 const ACCEPTED = { accepted: ['inbox@example.invalid'], rejected: [] };
 const REFUSED = { accepted: [], rejected: ['inbox@example.invalid'] };
-let captures, initCalls, initOptions, storageWrites, sendCalls, deliveryResult, requestConsent, requestHeaders, customMocks;
+let vercelTracks, captures, initCalls, initOptions, storageWrites, sendCalls, deliveryResult, requestConsent, requestHeaders, customMocks;
 
 const posthog = {
   init(_key, options) { initCalls++; initOptions = options; },
@@ -32,6 +32,7 @@ const posthog = {
 Module._load = function (request, parent, isMain) {
   if (customMocks && Object.hasOwn(customMocks, request)) return customMocks[request];
   if (request === 'posthog-js') return posthog;
+  if (request === '@vercel/analytics') return { track: (name, properties) => vercelTracks.push({ name, properties }) };
   if (request === 'nodemailer') return { createTransport: transport => ({ sendMail: async message => {
     sendCalls.push({ message, transport });
     if (deliveryResult instanceof Error) throw deliveryResult;
@@ -68,7 +69,7 @@ function browser(consent = 'granted', preferences = {}) {
 
 beforeEach(() => {
   for (const filename of Object.keys(require.cache)) if (filename.startsWith(sourceRoot)) delete require.cache[filename];
-  captures = []; initCalls = 0; initOptions = undefined; storageWrites = 0; sendCalls = [];
+  vercelTracks = []; captures = []; initCalls = 0; initOptions = undefined; storageWrites = 0; sendCalls = [];
   customMocks = {};
   requestConsent = 'granted'; requestHeaders = {};
   deliveryResult = ACCEPTED;
@@ -161,6 +162,42 @@ test('Vercel traffic metrics report every visit regardless of consent, DNT or GP
   assert.equal(vercelBeforeSend({ type: 'pageview', url: 'https://vitalityscout.com/weird%20path?x=1' }), null);
   assert.equal(initCalls, 0); assert.equal(captures.length, 0); assert.equal(storageWrites, 0);
 });
+
+test('Vercel action events keep at most two short labels and drop empty values', () => {
+  const { vercelLabels } = load('lib/tracking/vercel-events.ts');
+  assert.deepEqual(vercelLabels({ placement: '  dexa   city\ncard ', clinic: '', extra: undefined, host: 'a'.repeat(200), more: 'x' }), { placement: 'dexa city card', host: 'a'.repeat(80) });
+  assert.deepEqual(vercelLabels({ count: 3, flag: true }), {});
+  assert.deepEqual(vercelLabels(), {});
+});
+
+for (const [label, consent, preferences] of [['granted', 'granted', {}], ['denied', 'denied', {}], ['GPC', 'granted', { globalPrivacyControl: true }]]) {
+  test('Vercel action events fire with consent ' + label + ' and add nothing to PostHog or Google', () => {
+    browser(consent, preferences);
+    process.env.NEXT_PUBLIC_ENABLE_GOOGLE_ANALYTICS = 'true';
+    process.env.NEXT_PUBLIC_GA4_ID = 'G-TEST';
+    const { captureFunnelEvent } = load('lib/tracking/events.ts');
+    captureFunnelEvent('cta_click', { ctaName: 'request_quote', ctaLocation: 'dexa_city_card', provider_id: 'bodyspec', clinic_name: 'BodySpec  Atlanta' });
+    captureFunnelEvent('cta_click', { ctaName: 'other', ctaLocation: 'nav' });
+    captureFunnelEvent('form_start', { form_type: 'quote_request', form_source: 'quote_nav' });
+    captureFunnelEvent('form_complete', { form_type: 'quote_request', form_source: 'quote_nav', lead_id: id });
+    captureFunnelEvent('provider_click', { provider_id: 'ro', destination_host: 'provider.example' });
+    assert.deepEqual(vercelTracks, [
+      { name: 'Quote opened', properties: { placement: 'dexa_city_card', clinic: 'BodySpec Atlanta' } },
+      { name: 'Form started', properties: { form: 'quote_request', source: 'quote_nav' } },
+    ]);
+    const sent = ['cta_click', 'cta_click', 'form_start', 'form_complete', 'provider_click'];
+    if (label === 'granted') {
+      assert.deepEqual(captures.map(item => item.event), sent);
+      assert.ok(captures.every(item => item.properties.clinic_name === undefined));
+      const google = window.dataLayer.filter(item => item[0] === 'event');
+      assert.deepEqual(google.map(item => item[1]), sent);
+      assert.ok(google.every(item => item[2].clinic_name === undefined));
+    } else {
+      assert.equal(captures.length, 0);
+      assert.equal(window.dataLayer.filter(item => item[0] === 'event').length, 0);
+    }
+  });
+}
 
 test('the final event filter retains SDK ingestion authentication without retaining private properties', () => {
   load('lib/tracking/events.ts').captureFunnelEvent('provider_click', { provider_id: 'hims', destination_host: 'www.hims.com', email: 'synthetic@example.invalid' });
@@ -452,6 +489,9 @@ test('the form hook blocks simultaneous submits, preserves retry identity and em
     await quote;
     assert.deepEqual(events.map(item => item.event), ['contact_received', 'form_complete']);
     assert.equal(events[0].properties.form_type, 'quote_request');
+    // Vercel counts every outcome, including the success whose journey changed.
+    assert.deepEqual(vercelTracks.map(item => item.name), ['Form failed', 'Form sent', 'Form sent', 'Form sent']);
+    assert.deepEqual(vercelTracks.at(-1).properties, { form: 'quote_request', source: 'quote_nav' });
   } finally { globalThis.FormData = originalFormData; }
 });
 
