@@ -76,6 +76,12 @@ function decode(buf, contentType) {
   try { return new TextDecoder(cs).decode(buf); } catch { return new TextDecoder('utf-8').decode(buf); }
 }
 
+/** Text of stored bytes (HTML assumed; charset from the page's meta tag, else UTF-8). */
+export function textFromRaw(buf, contentType = '') {
+  const decoded = decode(buf, contentType);
+  return /<html|<body|<div|<p[\s>]/i.test(decoded.slice(0, 200000)) ? htmlToText(decoded) : decoded;
+}
+
 const CHALLENGE_RE = /<title>\s*(just a moment|attention required|access denied|security check|ddos-guard|please wait|verifying you are human|are you a robot|pardon our interruption)|cf-browser-verification|challenge-platform|_incapsula_resource|px-captcha|captcha-delivery/i;
 
 async function readBody(res, maxBytes) {

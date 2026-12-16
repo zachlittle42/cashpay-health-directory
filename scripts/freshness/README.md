@@ -33,9 +33,9 @@ Options for `run`: `--limit N`, `--kinds clinic-price,guide-number`, `--host exa
 `--concurrency 8` (parallel requests overall), `--host-delay 2000` (ms between two requests
 to one host), `--timeout 20000` (ms per request), `--ledgers DIR[:DIR]`.
 
-A full pass over about 2,600 addresses on about 1,300 hosts took the time shown in the
-first report (see "Baseline" below). Schedule `run --due` daily: it picks a few
-hundred addresses on an ordinary day.
+A full pass over 2,578 addresses on 1,310 hosts took 15.4 minutes on 2026-12-16. Schedule
+`run --due` daily: it picks a few hundred addresses on an ordinary day. `--offline`
+rebuilds the text from the stored bytes and re-verifies without a request.
 
 ## Where things live
 
@@ -97,18 +97,36 @@ schema.org) are skipped.
 
 ## Verdicts
 
-| Verdict | Meaning |
-|---|---|
-| `confirmed` | the stored words are on the page (case, spacing, markdown and table pipes ignored; digit-bounded so `$299` never matches `$2990`) |
-| `numbers-only` | the words are gone but every amount they held is on the page as a currency amount. Weaker than confirmed: a re-priced table can keep the same numbers in other rows. Goes to the change queue at low priority |
-| `changed` | the page was read and neither the words nor the amounts are there. Change queue, high priority |
-| `value-found` | (no stored words) the number is on the page |
-| `not-found` | (no stored words) the page was read and the number is not on it. For a guide this often means a converted or computed figure, not an error |
-| `alive` / `dead` | links: reachable (including blocked-by-script and PDFs) / 404, 410 or no DNS |
-| `no-verdict` | with a reason: the failure class, `paraphrased-evidence` (a ledger entry that says it is not verbatim) or `nothing-to-check` |
+Facts with stored words (clinic prices, ledger entries):
 
-A price page whose address now answers 404 or has no DNS is also put in the change
-queue (`reason: page-gone`).
+| Verdict | Meaning | Change queue |
+|---|---|---|
+| `confirmed` | the stored words are on the page. `match: exact` ignores case, spacing, markdown (`**`, `~~`) and table pipes; `match: punctuation` also ignores punctuation not between digits, for quotes a crawler stitched from two adjacent lines. Digit-bounded: `$299` never matches `$2990`. The only verdict that confirms. | no |
+| `number-present` | the words are gone but every amount they held is on the page as a currency amount. Not a confirmation: a re-priced table can keep the same numbers in other rows. | low |
+| `price-changed` | the words and an amount are gone, and a line of the page still names the same item with a price; that line is kept as `nowReads`. The likely real change. | high |
+| `number-gone` | the words and an amount are gone and no line names the item: the section was removed or is drawn by scripts. A browser read decides. | medium |
+| `words-gone` | the words are gone and hold no amount to look for (ledger notes). | low |
+| `page-moved` | the address now redirects to a different page, which lacks the words. Find the new address. | high |
+| `no-verdict` | with a reason: the fetch class; `prices-not-in-html` (the page served at most a quarter of the prices stored for it and fewer distinct amounts than it has facts: prices drawn by scripts, or a redesign; browser queue); `paraphrased-evidence`; `nothing-to-check`. | `prices-not-in-html` and `needs-browser`: browser |
+
+Facts without words: `value-found` (a guide number is on its cited page) or `not-found`
+(the page was read and the number is not on it; often a converted or computed figure,
+not an error). Links: `alive` (reachable, including pages that need a browser and PDFs) or
+`dead` (404, 410, no DNS). A price page whose address answers 404 or has no DNS goes to
+the queue as `page-gone` (high).
+
+### Calibration (first baseline, 2026-12-16)
+
+The first pass reported 393 "changed" facts (359 clinic prices, 34 ledger entries).
+Re-verified from the snapshots: 137 are pages that serve no prices in their HTML
+(BodySpec's pricing and city pages draw prices with scripts: 82 of the 96 DEXA rows), 67
+redirect to other pages, 22 are ledger notes with no number, 3 were matcher faults, 29
+are prices that visibly changed, and 135 are sections gone from the HTML (removed or
+script-drawn). Of 174 first-pass "numbers-only", 10 were matcher faults. The faults are
+fixed, with tests: `~~strikethrough~~`, double-encoded entities, quotes stitched from
+adjacent lines, a multiplier read from "$179 MRI", a digit glued onto a price.
+`run --offline` re-applies any
+matcher change to the stored snapshots without a request.
 
 ## Price fingerprint
 

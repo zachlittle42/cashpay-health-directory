@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   htmlToText, norm, preparePage, wordsOnPage, extractAmounts, parseNumCandidates,
-  priceFingerprint, looksScriptRendered, fragments,
+  priceFingerprint, looksScriptRendered, fragments, wordsMatch,
 } from '../scripts/freshness/lib/text.mjs';
 import { parseRobots, groupFor, isAllowed } from '../scripts/freshness/lib/robots.mjs';
 import { tierOf, isDue, DAY } from '../scripts/freshness/lib/due.mjs';
-import { verdictFor } from '../scripts/freshness/lib/verify.mjs';
+import { verdictFor, settlePage } from '../scripts/freshness/lib/verify.mjs';
 import { materiallyMoved } from '../scripts/freshness/lib/fetcher.mjs';
 import { guideFactsFromSource, guideFamily } from '../scripts/freshness/lib/export.mjs';
 
@@ -112,8 +112,10 @@ test('verdicts', () => {
   const ok = { class: 'ok' };
   const price = (words) => ({ kind: 'clinic-price', words, amounts: extractAmounts(words).map((a) => a.values) });
   assert.equal(verdictFor(price('from $3,899 all-inclusive'), ok, page).verdict, 'confirmed');
-  assert.equal(verdictFor(price('Hairline | $3,899 | $6,300 | -40%'), ok, page).verdict, 'numbers-only');
-  assert.equal(verdictFor(price('from $3,799'), ok, page).verdict, 'changed');
+  assert.equal(verdictFor(price('Hairline | $3,899 | $6,300 | -40%'), ok, page).verdict, 'number-present');
+  assert.equal(verdictFor(price('from $3,799'), ok, page).verdict, 'number-gone');
+  assert.equal(verdictFor(price('from $3,799'), { class: 'moved' }, page).verdict, 'page-moved');
+  assert.equal(verdictFor({ kind: 'guide-ledger', words: 'offices in Bogota' }, ok, page).verdict, 'words-gone');
   assert.deepEqual(verdictFor(price('from $3,799'), { class: 'blocked' }, null), { verdict: 'no-verdict', reason: 'blocked' });
   const num = (v) => ({ kind: 'guide-number', words: null, amounts: [extractAmounts(v)[0].values] });
   assert.equal(verdictFor(num('$6,300'), ok, page).verdict, 'value-found');
@@ -140,4 +142,57 @@ test('guide export pairs each outside link with the amounts in its paragraph, ro
   assert.deepEqual(nums, ['aspen.example $19,979', 'sani.example $8,110', 'sani.example $8,950']);
   assert.equal(guideFamily('all-on-4-los-algodones-cost'), 'guides-medical-tourism');
   assert.equal(guideFamily('dexa-scan-cost-austin'), 'guides-dexa');
+});
+
+// Calibration cases from the first baseline (2026-12-16): each was a "changed" that was not.
+
+test('strikethrough markdown in a stored quote is ignored', () => {
+  const page = preparePage('Cholesterol (Lipid) Panel\n$53.10\n$59.00');
+  assert.equal(wordsMatch('Cholesterol (Lipid) Panel **$53.10** ~~$59.00~~', page), 'exact');
+});
+
+test('double-encoded entities decode', () => {
+  assert.equal(htmlToText('<p>offices in Medell&amp;iacute;n and Rionegro</p>'), 'offices in Medellín and Rionegro');
+});
+
+test('a quote stitched from adjacent lines with added punctuation matches, but only adjacent', () => {
+  const page = preparePage('Tiempo de cirugía: 2 a 3 horas\nAnestesia: General\nAvenida Carrera 19 # 108-45, Consultorio 402\nBogotá, Colombia');
+  assert.equal(wordsMatch('Tiempo de cirugía: 2 a 3 horas. Anestesia: General.', page), 'punctuation');
+  assert.equal(wordsMatch('Consultorio 402, Bogotá, Colombia', page), 'punctuation');
+  assert.equal(wordsMatch('Tiempo de cirugía: 2 a 3 horas. Bogotá', page), null);
+  // punctuation between digits still counts: $14.95 never matches $1495
+  assert.equal(wordsMatch('$14.95', preparePage('now $1495')), null);
+});
+
+test('a multiplier needs a word boundary: "$179 MRI" is not 179 million', () => {
+  assert.equal(extractAmounts('$179 MRI')[0].values[0], 179);
+  assert.equal(extractAmounts('$1.2M budget')[0].values[0], 1200000);
+});
+
+test('a price with a glued digit ("$114.952 scans") can still be read as $114.95', () => {
+  assert.ok(parseNumCandidates('114.952').includes(114.95));
+});
+
+test('settlePage: a page that served none of its stored prices is not a change', () => {
+  const page = preparePage('Pick your city to see prices. As low as $39.');
+  const price = (w) => ({ fact: { kind: 'clinic-price', words: w, amounts: extractAmounts(w).map((a) => a.values) } });
+  const items = ['1 scan $59.95', '2 scans $69.95', '3 scans $79.95'].map((w) => ({ ...price(w), v: verdictFor(price(w).fact, { class: 'ok' }, page) }));
+  assert.ok(items.every((i) => i.v.verdict === 'number-gone'));
+  settlePage(items, page);
+  assert.ok(items.every((i) => i.v.verdict === 'no-verdict' && i.v.reason === 'prices-not-in-html'));
+  // a priced page that still shows many prices keeps its number-gone
+  const table = preparePage('A $10\nB $20\nC $30\nD $40\nE $50');
+  const t = [price('A $11'), price('B $20')].map((i) => ({ ...i, v: verdictFor(i.fact, { class: 'ok' }, table) }));
+  settlePage(t, table);
+  assert.equal(t[0].v.verdict, 'number-gone');
+});
+
+test('price-changed: the item is still listed, at another price; number-gone: it is not', () => {
+  const page = preparePage('Fees\nNew Patient Visit $350\nFollow Up Visit $250\nAnnual Visit $250');
+  const f = (w) => ({ kind: 'clinic-price', words: w, amounts: extractAmounts(w).map((a) => a.values) });
+  const v = verdictFor(f('Follow Up Visit $175'), { class: 'ok' }, page);
+  assert.equal(v.verdict, 'price-changed');
+  assert.equal(v.nowReads, 'Follow Up Visit $250');
+  assert.equal(verdictFor(f('Single Energy Boosting Shot - $20'), { class: 'ok' }, page).verdict, 'number-gone');
+  assert.equal(verdictFor(f('$650'), { class: 'ok' }, page).verdict, 'number-gone');
 });

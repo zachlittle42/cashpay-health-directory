@@ -13,13 +13,21 @@ const ENTITIES = {
   middot: '·', times: '×', thinsp: ' ', ensp: ' ', emsp: ' ', shy: '', zwj: '', zwnj: '',
 };
 
+// Accented letters: &aacute; &Ntilde; &uuml; &ccedil; ... built from combining marks.
+const MARKS = { acute: '\u0301', grave: '\u0300', circ: '\u0302', uml: '\u0308', tilde: '\u0303', cedil: '\u0327', ring: '\u030a' };
+for (const base of 'aeiouyncAEIOUYNC') for (const [name, mark] of Object.entries(MARKS)) {
+  const ch = (base + mark).normalize('NFC');
+  if (ch.length === 1) ENTITIES[base + name] = ch;
+}
+Object.assign(ENTITIES, { szlig: 'ß', aelig: 'æ', oslash: 'ø', iexcl: '¡', iquest: '¿', ordm: 'º', ordf: 'ª', deg: '°', laquo: '«', raquo: '»', sbquo: '‚', bdquo: '„', frac12: '½' });
+
 export function decodeEntities(s) {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
     if (e[0] === '#') {
       const cp = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
       try { return String.fromCodePoint(cp); } catch { return m; }
     }
-    const v = ENTITIES[e.toLowerCase()];
+    const v = ENTITIES[e] ?? ENTITIES[e.toLowerCase()];
     return v === undefined ? m : v;
   });
 }
@@ -44,7 +52,7 @@ export function htmlToText(html) {
     return '';
   });
   s = s.replace(/<[^>]*>/g, ' ');
-  s = decodeEntities(s);
+  s = decodeEntities(decodeEntities(s)); // twice: some sites double-encode (&amp;iacute;)
   return s
     .split('\n')
     .map((line) => line.replace(/[ \t\r\f\v  -​  　]+/g, ' ').replace(/(\s*\|\s*)+/g, ' | ').replace(/^[ |]+|[ |]+$/g, '').trim())
@@ -78,7 +86,7 @@ export function looksScriptRendered(html, text) {
 export function norm(s) {
   if (!s) return '';
   s = String(s).replace(/\\/g, '');
-  s = s.replace(/[*_`>#|]/g, ' ');
+  s = s.replace(/[*_`>#|~]/g, ' '); // markdown emphasis, strike (~~), headings, table pipes
   s = s.replace(/[–—−‐‑‒]/g, '-');
   s = s.replace(/[  -​  　]/g, ' ');
   s = s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
@@ -108,6 +116,16 @@ function containsBounded(hay, needle) {
   return false;
 }
 
+const PUNCT = /[.,;:!?'"()[\]{}\-]/g;
+
+/** Squashed text without punctuation, except between two digits ("1,200", "2-3" stay).
+ *  Lets a quote that a crawler stitched from two adjacent lines with ". " or ", " match the
+ *  page as served, without letting "$14.95" match "$1495". */
+export function bare(s) {
+  const q = squash(s);
+  return q.replace(PUNCT, (m, off) => (/\d/.test(q[off - 1] || '') && /\d/.test(q[off + 1] || '') ? m : ''));
+}
+
 /** Split stored supporting words into fragments a page must each contain. Ledger evidence
  *  joins separate spans with "...", "…", " / " or "; ". */
 export function fragments(words) {
@@ -120,15 +138,53 @@ export function fragments(words) {
 /** Prepared page: normalised and squashed forms plus a numeric index. Build once per page. */
 export function preparePage(text) {
   const n = norm(text);
-  return { text, norm: n, squash: n.replace(/ /g, ''), numbers: numberIndex(text) };
+  const sq = n.replace(/ /g, '');
+  let lines = null;
+  return {
+    text, norm: n, squash: sq, bare: bare(text), numbers: numberIndex(text),
+    get lines() { return (lines ??= String(text).split('\n').map((l) => ({ raw: l, norm: norm(l) }))); },
+  };
 }
 
-/** Do the stored words appear on the page? Formatting-insensitive, with digit boundaries
- *  so "$299" does not match "$2990". */
-export function wordsOnPage(words, page) {
+/** Do the stored words appear on the page? Returns how they matched, or null.
+ *  'exact': case, spacing, markdown and table pipes ignored. 'punctuation': punctuation
+ *  ignored too (not between digits). Every fragment must be found, digit-bounded so "$299"
+ *  never matches "$2990". */
+export function wordsMatch(words, page) {
   const frags = fragments(words);
-  if (!frags.length) return false;
-  return frags.every((f) => containsBounded(page.norm, norm(f)) || containsBounded(page.squash, squash(f)));
+  if (!frags.length) return null;
+  if (frags.every((f) => containsBounded(page.norm, norm(f)) || containsBounded(page.squash, squash(f)))) return 'exact';
+  if (frags.every((f) => { const b = bare(f); return b.length >= 2 && containsBounded(page.bare, b); })) return 'punctuation';
+  return null;
+}
+
+export function wordsOnPage(words, page) {
+  return wordsMatch(words, page) !== null;
+}
+
+const STOP = new Set(['the', 'and', 'for', 'with', 'per', 'our', 'your', 'from', 'only', 'each', 'all', 'are', 'you', 'this', 'that', 'now', 'just', 'starting', 'start', 'starts', 'price', 'prices', 'regular', 'regularly', 'reg', 'usd', 'month', 'week', 'mo', 'off', 'save', 'was', 'new']);
+
+/** Item words of a quote: its words of 3+ letters, minus amounts and filler. */
+export function itemWords(words) {
+  const stripped = String(words || '').replace(/[$€£₩฿₺¥₡]\s?[\d.,]+/g, ' ');
+  return [...new Set(norm(stripped).split(/[^\p{L}]+/u).filter((w) => w.length >= 3 && !STOP.has(w)))];
+}
+
+/** The page line that still names the same item (60% of its item words, at least two)
+ *  and carries a currency amount on it or the next line. Null when there is none. */
+export function sameItemLine(words, page) {
+  const toks = itemWords(words);
+  if (toks.length < 2) return null;
+  const L = page.lines;
+  for (let i = 0; i < L.length; i++) {
+    const ln = L[i].norm;
+    let hit = 0;
+    for (const t of toks) if (ln.includes(t)) hit++;
+    if (hit / toks.length < 0.6) continue;
+    if (extractAmounts(L[i].raw).length) return L[i].raw.slice(0, 300);
+    if (L[i + 1] && extractAmounts(L[i + 1].raw).length) return (L[i].raw + ' | ' + L[i + 1].raw).slice(0, 300);
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -138,7 +194,7 @@ export function wordsOnPage(words, page) {
 const CUR_PREFIX = String.raw`(?:US\$|USD|C\$|CA\$|A\$|AU\$|R\$|MX\$|COP\s?\$|COL\$|\$|€|£|₩|฿|₺|¥|₡|EUR|GBP|COP|MXN|THB|KRW|TRY|CRC|TL)`;
 const CUR_SUFFIX = String.raw`(?:USD|EUR|GBP|COP|MXN|THB|KRW|TRY|CRC|TL|won|baht|pesos|euros|dollars|원|만원|€|₺|₩|฿)`;
 const NUM = String.raw`\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?`;
-const MULT = String.raw`(?:\s?(?:k|K|m|M|million|mil|bn|billion|만))?`;
+const MULT = String.raw`(?:\s?(?:k|K|m|M|million|mil|bn|billion|만)(?![\p{L}]))?`;
 const AMOUNT_RE = new RegExp(
   String.raw`(${CUR_PREFIX})\s?(${NUM})(${MULT})(?![\d])|(?<![\d.,])(${NUM})(${MULT})\s?(${CUR_SUFFIX})(?![\p{L}])`,
   'giu',
@@ -175,7 +231,11 @@ export function parseNumCandidates(raw) {
     const parts = s.split(sep);
     if (parts.slice(1).every((p) => p.length === 3)) out.add(Number(parts.join('')));
     if (parts.length === 2 && parts[1].length <= 2) out.add(Number(parts[0] + '.' + parts[1]));
-    if (parts.length === 2 && parts[1].length === 3) out.add(Number(parts[0] + '.' + parts[1]));
+    if (parts.length === 2 && parts[1].length === 3) {
+      out.add(Number(parts[0] + '.' + parts[1]));
+      // a crawler glued the next word's digit onto a price: "$114.952 scans" is $114.95
+      if (sep === '.') out.add(Number(parts[0] + '.' + parts[1].slice(0, 2)));
+    }
   } else {
     out.add(Number(s));
   }
@@ -221,7 +281,7 @@ export function numberIndex(text) {
   const currency = new Set();
   const plain = new Set();
   for (const a of extractAmounts(text)) for (const v of a.values) currency.add(v);
-  const re = /(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)(\s?(?:k|K|million|만))?(?![\d])/g;
+  const re = /(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)(\s?(?:k|K|million|만)(?![\p{L}]))?(?![\d])/gu;
   let m;
   const s = String(text || '');
   while ((m = re.exec(s))) {

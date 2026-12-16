@@ -10,9 +10,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exportAll } from './lib/export.mjs';
-import { Fetcher, SnapshotCache, READABLE } from './lib/fetcher.mjs';
+import { Fetcher, SnapshotCache, READABLE, textFromRaw } from './lib/fetcher.mjs';
 import { preparePage, priceFingerprint, priceLines } from './lib/text.mjs';
-import { verdictFor } from './lib/verify.mjs';
+import { verdictFor, settlePage } from './lib/verify.mjs';
 import { isDue, tierOf, PRICE_KINDS } from './lib/due.mjs';
 import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, logAttempts } from './lib/state.mjs';
 import { buildReport, digest } from './lib/report.mjs';
@@ -129,7 +129,7 @@ async function cmdRun(o) {
     const prior = getSource(db, url) || {};
     // --offline: re-verify from the stored snapshot; no request, no change to the source row
     const { result, attempts } = o.offline
-      ? { result: { url, class: prior.last_status || 'not-fetched', status: prior.http_status, finalUrl: prior.final_url, hash: prior.content_hash }, attempts: [] }
+      ? { result: { url, class: prior.last_status || 'not-fetched', status: prior.http_status, finalUrl: prior.final_url, hash: prior.content_hash, detail: prior.http_status ? `http ${prior.http_status}` : 'robots or challenge' }, attempts: [] }
       : await fetcher.fetch(url, { etag: prior.etag, lastModified: prior.last_modified, contentHash: prior.content_hash });
     const now = Date.now();
     logAttempts(db, runId, attempts, now);
@@ -138,30 +138,37 @@ async function cmdRun(o) {
     let page = null;
     let text = null;
     if (READABLE.has(result.class) && result.hash) {
-      text = cache.text(result.hash);
+      // offline: rebuild the text from the stored bytes, so text-extraction fixes apply
+      const raw = o.offline ? cache.raw(result.hash) : null;
+      if (raw) { text = textFromRaw(raw); cache.put(result.hash, raw, text); } else text = cache.text(result.hash);
       if (text != null) page = preparePage(text);
     }
     let fp = null;
     if (page && fl.some((f) => PRICE_KINDS.has(f.kind))) {
       fp = priceFingerprint(text);
       priceFp.pages++;
-      if (prior.price_fp_hash && fp.hash !== prior.price_fp_hash) priceFp.changed++;
+      if (prior.price_fp_hash && fp.hash !== prior.price_fp_hash && !o.offline) priceFp.changed++;
     }
     if (!o.offline) saveSource(db, url, host, result, fp, now);
-    else if (prior.price_fp_hash) priceFp.changed -= fp && fp.hash !== prior.price_fp_hash ? 1 : 0;
     sources.push({ url, host, result, factCount: fl.length });
-    for (const fact of fl) {
-      const v = verdictFor(fact, result, page);
+    const items = settlePage(fl.map((fact) => ({ fact, v: verdictFor(fact, result, page) })), page);
+    for (const { fact, v } of items) {
       saveFact(db, fact, v, now);
       checked.push({ fact, v });
       verdictsOut.write(JSON.stringify({ id: fact.id, kind: fact.kind, entity: fact.entity, url, class: result.class, ...v }) + '\n');
       const gone = !LINKISH(fact) && ['not-found', 'dns-failure'].includes(result.class);
-      if (v.verdict === 'changed' || v.verdict === 'numbers-only' || gone) {
+      const q = gone ? ['page-gone', 'high']
+        : v.verdict === 'price-changed' || v.verdict === 'page-moved' ? [v.verdict, 'high']
+        : v.verdict === 'number-gone' ? [v.verdict, 'medium']
+        : v.verdict === 'number-present' || v.verdict === 'words-gone' ? [v.verdict, 'low']
+        : v.reason === 'prices-not-in-html' || (v.reason === 'needs-browser' && !LINKISH(fact)) ? [v.reason, 'browser']
+        : null;
+      if (q) {
         changeQueue.push({
           factId: fact.id, kind: fact.kind, entity: fact.entity, publishedIn: fact.publishedIn,
-          priority: v.verdict === 'numbers-only' ? 'low' : 'high',
-          reason: gone ? 'page-gone' : v.verdict === 'numbers-only' ? 'words-missing-numbers-present' : v.reason, url, finalUrl: result.finalUrl || url, snapshot: result.hash || null,
+          reason: q[0], priority: q[1], url, finalUrl: result.finalUrl || url, snapshot: result.hash || null,
           old: fact.row || { value: fact.value, words: fact.words, claim: fact.claim, readOn: fact.readOn },
+          nowReads: v.nowReads || null,
           priceLinesNow: text ? priceLines(text) : [],
         });
       }

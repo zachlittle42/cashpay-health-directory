@@ -64,6 +64,9 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
     },
     priceFingerprint: priceFp,
     changeQueue: changeQueue.length,
+    changeQueueBy: changeQueue.reduce((o, q) => { inc(o, `${q.priority}:${q.reason}`); return o; }, {}),
+    deadLinks: checked.filter((c) => c.v.verdict === 'dead').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, reason: c.v.reason })),
+    movedPages: sources.filter((s) => s.result.class === 'moved').map((s) => ({ url: s.url, finalUrl: s.result.finalUrl, facts: s.factCount })),
     oldest: oldest.slice(0, 25),
     guidesMostUnsupported: unsupportedGuides.slice(0, 25),
     blockingDomains: blockers,
@@ -83,19 +86,19 @@ export function digest(r) {
   for (const [k, c] of Object.entries(r.facts.byKind)) L.push(`- **${k}** (${Object.values(c).reduce((a, b) => a + b, 0)}): ${fmtCounts(c)}`);
   const nv = Object.entries(r.facts.noVerdictReasons).map(([k, c]) => `${k}: ${fmtCounts(c)}`).join('; ');
   if (nv) L.push(`- No verdict because: ${nv}`);
-  L.push(`- Clinic prices read over 90 days ago: ${r.clinicPriceWindow.rowsReadOver90DaysAgo}, re-confirmed now: ${r.clinicPriceWindow.ofThoseReconfirmedNow}. Change queue: ${r.changeQueue}. Price fingerprints: ${r.priceFingerprint.pages} pages, ${r.priceFingerprint.changed} changed since last run.`);
+  L.push(`- Clinic prices read over 90 days ago: ${r.clinicPriceWindow.rowsReadOver90DaysAgo}, re-confirmed now: ${r.clinicPriceWindow.ofThoseReconfirmedNow}. Change queue ${r.changeQueue}: ${fmtCounts(r.changeQueueBy)}. Price fingerprints: ${r.priceFingerprint.pages} pages, ${r.priceFingerprint.changed} changed since last run.`);
   L.push('');
-  L.push('## By store or guide family (supported / numbers only / changed, not found or dead / no verdict)');
+  L.push('## By store or guide family (supported / number present, words gone / price changed, gone, moved or dead / no verdict)');
   for (const [fam, c] of Object.entries(r.facts.byFamily).sort()) {
     let ok = 0, weak = 0, bad = 0, nvv = 0;
     for (const [k, n] of Object.entries(c)) {
-      if (/^(confirmed|value-found|alive)/.test(k)) ok += n; else if (k === 'numbers-only') weak += n; else if (/^(changed|not-found|dead)/.test(k)) bad += n; else nvv += n;
+      if (/^(confirmed|value-found|alive)/.test(k)) ok += n; else if (k === 'number-present') weak += n; else if (/^(price-changed|number-gone|page-moved|words-gone|not-found|dead)/.test(k)) bad += n; else nvv += n;
     }
     L.push(`- ${fam}: ${ok} / ${weak} / ${bad} / ${nvv}`);
   }
   L.push('');
   const old = r.oldest.slice(0, 3).map((o) => `${o.entity} ${o.value} (${o.lastSupported}, ${o.lastVerdict})`).join('; ');
-  L.push(`**Oldest supported facts:** ${old || 'none'}`);
+  L.push(`**Oldest facts (by last support):** ${old || 'none'}`);
   const g = r.guidesMostUnsupported.slice(0, 5).map((x) => `${x.slug} ${x.notFound}/${x.found + x.notFound + x.noVerdict}`).join(', ');
   L.push(`**Guides with most typed numbers not on their cited page:** ${g || 'none'}`);
   const b = r.blockingDomains.slice(0, 8).map((x) => `${x.host} (${x.facts} facts, ${x.detail})`).join(', ');
