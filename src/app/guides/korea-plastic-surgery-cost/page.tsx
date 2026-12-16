@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import type { Metadata } from 'next';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'South Korea Plastic Surgery Cost (2026): Procedure Price Guide' },
@@ -147,6 +148,7 @@ export default function KoreaPlasticSurgeryCostGuide() {
               </Link>.
             </p>
           </div>
+          <GuideQuoteOffer position="top" />
 
           <h2>Korea vs US: the procedure-by-procedure cost table</h2>
           <p>

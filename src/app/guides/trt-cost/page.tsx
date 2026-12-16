@@ -13,6 +13,7 @@ import {
   formatAsOfMonth,
 } from '@/lib/pricing';
 import { allHormoneClinics } from '@/data/hormone-clinics-index';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 const URL = 'https://vitalityscout.com/guides/trt-cost';
 
@@ -291,6 +292,7 @@ export default function TrtCostPage() {
               licensed clinician before starting or changing therapy.
             </p>
           </div>
+          <GuideQuoteOffer />
         </article>
       </SidebarShell>
       <Footer />

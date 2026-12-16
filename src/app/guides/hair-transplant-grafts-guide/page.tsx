@@ -3,6 +3,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'How Many Hair Grafts Do I Need? Complete Guide & Calculator' },
@@ -450,6 +451,7 @@ export default function HairGraftsGuide() {
               <li>• <a href="https://www.dentalhairclinicturkey.com/how-many-grafts-do-i-need/" target="_blank" rel="noopener" className="text-blue-600 hover:underline">Dental Hair Clinic Turkey: Norwood Scale Grafts Guide</a></li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

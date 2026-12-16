@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'BBL Surgery in Mexico: Complete Safety & Cost Guide' },
   alternates: { canonical: 'https://vitalityscout.com/guides/bbl-surgery-mexico' },
@@ -496,6 +497,7 @@ export default function BBLMexicoGuide() {
               <li>• AMCPER (Mexican Association of Plastic Surgery): Member directory</li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

@@ -8,6 +8,7 @@ import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import RelatedGuides from '@/components/RelatedGuides';
 import { getRelatedGuides } from '@/data/related-guides';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 const PAGE_URL = 'https://vitalityscout.com/guides/quest-vs-labcorp-pricing';
 const AS_OF = 'September 4, 2026';
@@ -203,6 +204,7 @@ export default function QuestVsLabcorpPricing() {
               </div>
             </div>
           </div>
+          <GuideQuoteOffer position="top" />
 
           <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-8">
             <h3 className="text-lg font-bold text-gray-900 mb-3">The Bottom Line</h3>

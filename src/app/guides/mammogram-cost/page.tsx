@@ -11,6 +11,7 @@ import RelatedGuides from '@/components/RelatedGuides';
 import { getRelatedGuides } from '@/data/related-guides';
 import { buildFAQSchema } from '@/lib/jsonLd';
 import { NOINDEX_FOLLOW } from '@/lib/indexability';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 const PAGE_URL = 'https://vitalityscout.com/guides/mammogram-cost';
 const PAGE_TITLE = 'Mammogram Cost Without Insurance (2026): Free & Cash Options';
@@ -370,6 +371,7 @@ export default function MammogramCostGuide() {
               </table>
             </div>
           </div>
+          <GuideQuoteOffer position="top" />
 
           {/* Bottom Line */}
           <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-8">

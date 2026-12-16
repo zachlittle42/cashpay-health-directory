@@ -52,3 +52,19 @@ export function setConsentState(state: 'granted' | 'denied'): void {
   // Dispatch custom event for listeners (e.g., TrackingScripts)
   window.dispatchEvent(new Event('vs_consent_change'));
 }
+
+const NOTICE_SEEN = 'vs_notice_seen';
+
+/**
+ * Whether the first-visit analytics notice has been shown and moved out of the
+ * way. This is not a consent choice: analytics follow analyticsAllowed() alone.
+ */
+export function noticeSeen(): boolean {
+  try { return localStorage.getItem(NOTICE_SEEN) === '1'; } catch { return false; }
+}
+
+/** Remembers that the notice was shown, and tells the quote bar it may appear. */
+export function markNoticeSeen(): void {
+  try { localStorage.setItem(NOTICE_SEEN, '1'); } catch { /* Storage is blocked: the notice shows again next page. */ }
+  window.dispatchEvent(new Event('vs_notice_closed'));
+}

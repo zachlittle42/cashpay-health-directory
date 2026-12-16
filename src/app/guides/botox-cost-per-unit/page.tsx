@@ -13,6 +13,7 @@ import {
   formatAsOfMonth,
 } from '@/lib/pricing';
 import { allMedspaClinics } from '@/data/medspa-clinics-index';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 const URL = 'https://vitalityscout.com/guides/botox-cost-per-unit';
 
@@ -271,6 +272,7 @@ export default function BotoxCostPerUnitPage() {
               provider, and consult a licensed injector before treatment.
             </p>
           </div>
+          <GuideQuoteOffer />
         </article>
       </SidebarShell>
       <Footer />

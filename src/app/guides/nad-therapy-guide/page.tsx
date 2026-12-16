@@ -3,6 +3,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'NAD+ Therapy Guide: IV Infusions, Costs & Evidence (2025)' },
@@ -475,6 +476,7 @@ export default function NADTherapyGuide() {
               <li>• Covarrubias et al. (2021). &quot;NAD+ metabolism and its roles in cellular processes during ageing&quot; - Nature Reviews Molecular Cell Biology</li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

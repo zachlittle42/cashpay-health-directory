@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'Mommy Makeover in Mexico: Complete Cost & Safety Guide' },
   alternates: { canonical: 'https://vitalityscout.com/guides/mommy-makeover-mexico' },
@@ -509,6 +510,7 @@ export default function MommyMakeoverMexicoGuide() {
               <li>• ISAPS Global Survey: International plastic surgery statistics</li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

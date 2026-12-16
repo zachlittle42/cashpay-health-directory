@@ -4,6 +4,7 @@ import SidebarShell from '@/components/SidebarShell';
 import type { Metadata } from 'next';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'Mexico Dental Guide: Tijuana, Los Algodones, Cancun Costs' },
   alternates: { canonical: 'https://vitalityscout.com/guides/mexico-dental-guide' },
@@ -552,6 +553,7 @@ export default function MexicoDentalGuide() {
             <li>• <a href="https://dentalsolutionsalgodones.com/price-list/" target="_blank" rel="noopener" className="text-blue-600 hover:underline">Dental Solutions Los Algodones - Prices</a></li>
           </ul>
         </div>
+        <GuideQuoteOffer />
       </article>
 
       <div className="mx-auto max-w-5xl px-4 pb-8"><JourneyNext currentPath="/guides/mexico-dental-guide" /></div>

@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'Los Algodones Dental Guide: Complete Trip Planner' },
   alternates: { canonical: 'https://vitalityscout.com/guides/los-algodones-dental-guide' },
@@ -527,6 +528,7 @@ export default function LosAlgodonesGuide() {
               <li>• Patient review aggregators: Google, Dental Departures, Yelp</li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

@@ -10,6 +10,7 @@ import { formatAsOfMonth } from '@/lib/pricing';
 import { getDestinationStat, getDestinationAsOf, clinicIdsInCluster, fmtUsd } from '@/lib/destination-pricing';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 const URL = 'https://vitalityscout.com/guides/mexico-bariatric-surgery-prices';
 const CLUSTER = 'mexico-bariatric';
 
@@ -231,6 +232,7 @@ export default function MexicoBariatricSurgeryPricesPage() {
               credentials directly with the clinic, and consult a licensed clinician before proceeding.
             </p>
           </div>
+          <GuideQuoteOffer />
         </article>
       </SidebarShell>
       <div className="mx-auto max-w-5xl px-4 pb-8"><JourneyNext currentPath="/guides/mexico-bariatric-surgery-prices" /></div>

@@ -4,6 +4,7 @@ import SidebarShell from '@/components/SidebarShell';
 import type { Metadata } from 'next';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'Mexico vs Costa Rica for Dental Work: Which Is Better?' },
   alternates: { canonical: 'https://vitalityscout.com/guides/mexico-vs-costa-rica-dental' },
@@ -271,6 +272,7 @@ export default function MexicoVsCostaRicaDental() {
             This comparison is for informational purposes only. Prices and details change frequently. Verify all information directly with clinics before making decisions.
           </p>
         </div>
+        <GuideQuoteOffer />
       </article>
 
       <div className="mx-auto max-w-5xl px-4 pb-8"><JourneyNext currentPath="/guides/mexico-vs-costa-rica-dental" /></div>

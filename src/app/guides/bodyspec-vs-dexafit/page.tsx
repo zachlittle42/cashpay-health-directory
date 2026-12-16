@@ -3,6 +3,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'BodySpec vs DexaFit: DEXA Scan Comparison (2026)' },
@@ -433,6 +434,7 @@ export default function BodySpecVsDexaFitGuide() {
               <li>• International Society for Clinical Densitometry guidelines</li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

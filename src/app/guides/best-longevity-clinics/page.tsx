@@ -5,6 +5,7 @@ import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Best Longevity Clinics & Anti-Aging Companies (2026)' },
@@ -182,6 +183,7 @@ export default function BestLongevityClinics() {
               </div>
             </div>
           </div>
+          <GuideQuoteOffer position="top" />
 
           {/* Bottom Line */}
           <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-8">

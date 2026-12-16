@@ -4,6 +4,7 @@ import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'How Much Does Botox Cost? 2026 Price Guide' },
@@ -118,6 +119,7 @@ export default function BotoxCostGuide() {
               </div>
             </div>
           </div>
+          <GuideQuoteOffer position="top" />
 
           {/* CTA — money page */}
           <div className="mb-10 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 p-8 text-center text-white">
@@ -339,6 +341,7 @@ export default function BotoxCostGuide() {
               </li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
 
         <MedicalDisclaimer />

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Spain vs Czech Republic for IVF: Which Is Better? (2024)' },
@@ -359,6 +360,7 @@ export default function SpainVsCzechIVF() {
             This comparison is for informational purposes only and does not constitute medical advice. Success rates vary by individual circumstances. Consult with fertility specialists before making treatment decisions. Verify all pricing and clinic information directly.
           </p>
         </div>
+        <GuideQuoteOffer />
       </article>
 
       </SidebarShell>

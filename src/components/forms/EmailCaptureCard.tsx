@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { submitEmailCapture } from '@/lib/forms/actions';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 import { useContactForm } from './useContactForm';
 
 interface EmailCaptureCardProps {
@@ -12,7 +13,12 @@ interface EmailCaptureCardProps {
   cta?: string;
 }
 
-export default function EmailCaptureCard({ source }: EmailCaptureCardProps) {
+/** On a quotable guide, the guide's quote offer sits directly above this card. */
+export default function EmailCaptureCard(props: EmailCaptureCardProps) {
+  return <><GuideQuoteOffer /><Card {...props} /></>;
+}
+
+function Card({ source }: EmailCaptureCardProps) {
   const { state, isSubmitting, available, handleFocus, handleSubmit } = useContactForm(source, 'email_capture', submitEmailCapture);
 
   if (available !== true) {

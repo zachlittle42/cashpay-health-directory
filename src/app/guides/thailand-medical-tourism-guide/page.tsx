@@ -4,6 +4,7 @@ import SidebarShell from '@/components/SidebarShell';
 import type { Metadata } from 'next';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'Thailand Medical Tourism: Complete Guide to Bangkok Hospitals' },
   alternates: { canonical: 'https://vitalityscout.com/guides/thailand-medical-tourism-guide' },
@@ -512,6 +513,7 @@ export default function ThailandMedicalTourismGuide() {
             <li>• <a href="https://wmedtour.com/medical-tourism-thailand-treatments-hospitals-costs-2025/" target="_blank" rel="noopener" className="text-blue-600 hover:underline">World Medical Tourism - Thailand Guide 2025</a></li>
           </ul>
         </div>
+        <GuideQuoteOffer />
       </article>
 
       <div className="mx-auto max-w-5xl px-4 pb-8"><JourneyNext currentPath="/guides/thailand-medical-tourism-guide" /></div>

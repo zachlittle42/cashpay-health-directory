@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'VO2 Max Test Cost (2026): Prices, Where & Is It Worth It' },
@@ -207,6 +208,8 @@ export default function Vo2MaxTestCost() {
           at the same location.
         </p>
       </section>
+
+      <div className="mx-auto max-w-6xl px-4"><GuideQuoteOffer position="top" /></div>
 
       {/* What drives the price */}
       <section className="bg-gray-50 px-4 py-12">
