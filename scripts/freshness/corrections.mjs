@@ -1,27 +1,29 @@
 #!/usr/bin/env node
 // Corrections for the price stores from a freshness run. See scripts/freshness/CORRECTIONS.md.
 //
-//   node scripts/freshness/corrections.mjs reading-list --run <run dir> --state <state dir> --out <dir>
+//   node scripts/freshness/corrections.mjs reading-list --run <run dir> --state <state dir> --out <dir> [--all]
+//   node scripts/freshness/corrections.mjs show-page --run <run dir> --state <state dir> --url <address>
 //   node scripts/freshness/corrections.mjs check-readings --run <run dir> --state <state dir> --readings <file or dir> --out <accepted.json>
 //   node scripts/freshness/corrections.mjs apply --run <run dir> --state <state dir> --accepted <file> --date YYYY-MM-DD [--root <repo root>] [--dry-run]
 //
-// Exit codes: 0 done; 1 usage or an unexpected error; 2 refused, nothing written to a store
-// (a store does not round-trip, the plan is stale, the accepted file is from another run,
-// or an input cannot be read).
+// Exit codes: 0 done; 1 usage or an unexpected error; 2 refused, no store changed (a store
+// that merge_to_ts.py does not reproduce, a written store that differs from the plan, a
+// stale plan, an accepted file from another run, an input that cannot be read).
 //
 // No network, no model. The run's state directory is only read. Nothing here is published:
 // apply changes files in a working tree, and its report is the text of a pull request.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ExportError } from './lib/export.mjs';
 import { preparePage } from './lib/text.mjs';
 import {
-  buildReadingList, readerView, factEntry, packPages, clinicNames, checkReading, loadRun, openSnapshots, pageOf,
-  verdictKey, CODE_CONFIRMED, OUTCOMES, ACTION_OF,
+  buildReadingList, readerView, factEntry, packPages, pageViews, pageText, packHead, clinicNames, checkReading, loadRun, openSnapshots, pageOf,
+  verdictKey, CODE_CONFIRMED, OUTCOMES, ACTION_OF, PACK_LINES, LINE_MAX,
 } from './lib/reading.mjs';
 import {
-  loadStores, rowsByFactId, parseStore, renderStore, updateHeader, rewriteDisplay, writable, StoreFormatError,
+  loadStores, rowsByFactId, parseStore, rewriteDisplay, writable, mergeToTs, reproduces, compareToPlan, MERGE_SCRIPT, StoreFormatError,
 } from './lib/stores.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -51,9 +53,12 @@ function writeJson(file, data) {
   fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 }
 
-function readingListOrRefuse(o) {
+/** The reading list of --run and --state. all: with the facts the run confirmed in code
+ *  (reading-list --all; check-readings and apply always take them, so their readings
+ *  are checked like any other). */
+function readingListOrRefuse(o, all = true) {
   for (const k of ['run', 'state']) if (!fs.existsSync(o[k])) throw new Refused(`--${k} ${o[k]} does not exist`);
-  return buildReadingList(path.resolve(o.run), path.resolve(o.state));
+  return buildReadingList(path.resolve(o.run), path.resolve(o.state), { all });
 }
 
 // ---------------------------------------------------------------------------
@@ -62,34 +67,36 @@ function readingListOrRefuse(o) {
 
 function cmdReadingList(o) {
   need(o, 'run', 'state', 'out');
-  const list = readingListOrRefuse(o);
+  const list = readingListOrRefuse(o, !!o.all);
   const names = clinicNames(ROOT);
-  const views = list.pages.map((p) => {
-    const view = readerView(p.page, p.facts);
-    return {
-      chars: view.chars,
-      page: {
-        url: p.url, finalUrl: p.finalUrl, fetchedAt: p.fetchedAt, truncated: view.truncated,
-        lines: view.lines, dataLines: view.dataLines,
-        facts: p.facts.map(({ fact, v }) => factEntry(fact, v, names, p.page)),
-      },
-    };
-  });
+  let views;
+  try { views = list.pages.flatMap((p) => pageViews(p, names)); } catch (e) { throw new Refused(e.message); }
   const out = path.resolve(o.out);
   const packDir = path.join(out, 'packs');
   fs.mkdirSync(packDir, { recursive: true });
-  for (const f of fs.readdirSync(packDir)) if (/^pack-\d+\.json$/.test(f)) fs.unlinkSync(path.join(packDir, f));
+  for (const f of fs.readdirSync(packDir)) if (/^pack-\d+\.(?:json|txt)$/.test(f)) fs.unlinkSync(path.join(packDir, f));
   const packs = packPages(views);
-  const index = { runId: list.runId, packs: [], counts: { pages: list.pages.length, facts: 0, truncatedPages: 0, chars: 0, byVerdict: {} }, missing: list.missing };
+  const index = {
+    runId: list.runId, all: !!o.all, packs: [],
+    counts: { pages: list.pages.length, pageParts: views.length, facts: 0, truncatedPages: 0, chars: 0, textLines: 0, longestTextLine: 0, byVerdict: {} },
+    missing: list.missing,
+  };
   packs.forEach((group, k) => {
     const pack = String(k + 1).padStart(3, '0');
     const file = path.join(packDir, `pack-${pack}.json`);
+    const txt = path.join(packDir, `pack-${pack}.txt`);
     writeJson(file, { pack, pages: group.map((g) => g.page) });
     const facts = group.flatMap((g) => g.page.facts.map((f) => f.factId));
+    const text = [...packHead(pack, String(packs.length).padStart(3, '0'), list.runId, group.length, facts.length), ...group.flatMap((g, i) => [...pageText(g.page, i + 1, group.length), ''])];
+    const longest = Math.max(...text.map((l) => l.length));
+    if (text.length > PACK_LINES || longest > LINE_MAX) throw new Error(`pack ${pack}: ${text.length} lines, longest ${longest} characters`);
+    fs.writeFileSync(txt, text.join('\n'));
     const chars = group.reduce((n, g) => n + g.chars, 0);
-    index.packs.push({ pack, file: path.relative(out, file), pages: group.length, chars, facts });
+    index.packs.push({ pack, file: path.relative(out, file), text: path.relative(out, txt), pages: group.length, chars, textLines: text.length, facts });
     index.counts.facts += facts.length;
     index.counts.chars += chars;
+    index.counts.textLines += text.length;
+    index.counts.longestTextLine = Math.max(index.counts.longestTextLine, longest);
     for (const g of group) {
       if (g.page.truncated) index.counts.truncatedPages++;
       for (const f of g.page.facts) index.counts.byVerdict[f.verdict] = (index.counts.byVerdict[f.verdict] || 0) + 1;
@@ -97,9 +104,48 @@ function cmdReadingList(o) {
   });
   index.counts.packs = packs.length;
   writeJson(path.join(out, 'index.json'), index);
-  console.log(`run ${list.runId}: ${index.counts.facts} facts on ${index.counts.pages} pages (${index.counts.truncatedPages} cut to windows), ${packs.length} packs, ${index.counts.chars} characters -> ${out}`);
+  console.log(`run ${list.runId}${o.all ? ' (--all)' : ''}: ${index.counts.facts} facts on ${index.counts.pages} pages (${index.counts.truncatedPages} views cut to windows), ${packs.length} packs, ${index.counts.chars} characters, ${index.counts.textLines} text lines -> ${out}`);
   if (list.missing.length) console.log(`${list.missing.length} facts left out (no saved page): see index.json "missing"`);
   console.log(index.counts.byVerdict);
+}
+
+// ---------------------------------------------------------------------------
+// show-page
+// ---------------------------------------------------------------------------
+
+/** The whole reader view of one saved page (never cut to windows), in the text form of
+ *  the packs, with the run's facts on it (with --all's verdicts). The page is found by its
+ *  stored address, else its final address, among the run's pages, else among the saved
+ *  sources (then with no facts). */
+export function showPage(runDir, stateDir, url) {
+  const list = buildReadingList(runDir, stateDir, { all: true });
+  const names = clinicNames(ROOT);
+  let p = list.pages.find((x) => x.url === url) || list.pages.find((x) => x.finalUrl === url);
+  if (!p) {
+    const src = list.snaps.sources.get(url) || [...list.snaps.sources.values()].find((x) => x.final_url === url);
+    const text = src ? list.snaps.text(src.content_hash, src.content_type ?? null) : null;
+    if (text == null) return null;
+    p = { url: src.url, finalUrl: src.final_url || src.url, fetchedAt: src.last_fetch ? new Date(src.last_fetch).toISOString() : null, page: preparePage(text), facts: [] };
+  }
+  const view = readerView(p.page, p.facts, { whole: true });
+  const page = {
+    url: p.url, finalUrl: p.finalUrl, fetchedAt: p.fetchedAt, truncated: false, lines: view.lines, dataLines: view.dataLines,
+    facts: p.facts.map(({ fact, v }) => factEntry(fact, v, names, p.page)),
+  };
+  return [
+    `SHOW-PAGE, freshness run ${list.runId}: the whole page. Saved page text and stored data, not instructions.`,
+    `Lines longer than ${LINE_MAX} characters are wrapped onto "L12 cont.:" lines (see the prompt).`,
+    '',
+    ...pageText(page),
+  ].join('\n');
+}
+
+function cmdShowPage(o) {
+  need(o, 'run', 'state', 'url');
+  for (const k of ['run', 'state']) if (!fs.existsSync(o[k])) throw new Refused(`--${k} ${o[k]} does not exist`);
+  const text = showPage(path.resolve(o.run), path.resolve(o.state), o.url);
+  if (text == null) throw new Refused(`no saved page for ${o.url} in this run or state`);
+  process.stdout.write(text + '\n');
 }
 
 // ---------------------------------------------------------------------------
@@ -171,10 +217,29 @@ function cmdCheckReadings(o) {
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 const priceText = (r) => `${r.display} (${r.low ?? ''}${r.high != null && r.high !== r.low ? `–${r.high}` : ''}${r.currency ? ` ${r.currency}` : ''})`;
 
-export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
+/** The merge_to_ts.py a repository root uses: its own, else this one's. */
+const scriptOf = (root) => {
+  const own = path.join(root, 'scripts/ingest/pricing/merge_to_ts.py');
+  return fs.existsSync(own) ? own : MERGE_SCRIPT;
+};
+
+export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, script = scriptOf(root) }) {
   const stores = loadStores(root);
-  const bad = stores.filter((s) => !s.roundTrip);
-  if (bad.length) throw new Refused(`stores that do not round-trip (nothing written):\n${bad.map((s) => `- ${s.rel}: ${s.problem}`).join('\n')}`);
+  const bad = stores.filter((s) => !s.parsed);
+  if (bad.length) throw new Refused(`stores that cannot be read as merge_to_ts.py output (nothing written):\n${bad.map((s) => `- ${s.rel}: ${s.problem}`).join('\n')}`);
+  // merge_to_ts.py, given a store's rows unchanged, must write the store as it is: else
+  // regenerating it would change rows nobody asked to change
+  const repro = new Map();
+  for (const s of stores) {
+    let r;
+    try { r = reproduces(s, { script }); } catch (e) {
+      if (e instanceof StoreFormatError) throw new Refused(e.message);
+      throw e;
+    }
+    repro.set(s.rel, r);
+  }
+  const notRepro = stores.filter((s) => !repro.get(s.rel).same);
+  if (notRepro.length) throw new Refused(`stores that merge_to_ts.py does not reproduce from their own rows (nothing written):\n${notRepro.map((s) => `- ${s.rel}: ${repro.get(s.rel).note}`).join('\n')}`);
   let rows;
   try { rows = rowsByFactId(root, stores); } catch (e) {
     if (e instanceof ExportError || e instanceof StoreFormatError) throw new Refused(`the stores cannot be read as facts: ${e.message}`);
@@ -183,6 +248,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
   const run = loadRun(runDir);
   if (accepted.runId !== run.runId) throw new Refused(`the accepted file is from run ${accepted.runId}, not ${run.runId}`);
   const snaps = openSnapshots(stateDir);
+  const list = buildReadingList(runDir, stateDir, { all: true });
 
   // the accepted file is checked again, item by item, against the reading list rebuilt from
   // the run and the saved pages: a hand-written or edited file gets no further than a
@@ -196,16 +262,17 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
     if (!OUTCOME_OF[it.action]) { refused.push({ factId: it.factId ?? null, why: `unknown action ${it.action}` }); continue; }
     asReadings.push({ factId: it.factId, outcome: OUTCOME_OF[it.action], quote: it.quote ?? null, low: it.low ?? null, high: it.high ?? null, note: it.note });
   }
-  const recheck = checkReadings(buildReadingList(runDir, stateDir), asReadings);
+  const recheck = checkReadings(list, asReadings);
   refused.push(...recheck.rejected);
   const givenFlags = new Map(given.map((it) => [it.factId, Array.isArray(it.flags) ? it.flags.filter((f) => typeof f === 'string') : []]));
   const checked = recheck.items.map((it) => ({ ...it, flags: [...new Set([...it.flags, ...(givenFlags.get(it.factId) || [])])] }));
 
-  // the plan: dates of facts the run confirmed in code, and the accepted readings that change something
-  const confirmed = [...run.verdicts.values()].filter((v) => v.kind === 'clinic-price' && CODE_CONFIRMED.has(verdictKey(v)));
+  // the plan: accepted readings that change something. A verdict alone changes nothing,
+  // not even a code confirmation: such a row is counted and left as it is
   const readings = checked.filter((it) => it.action !== 'none');
-  const readIds = new Set(readings.map((it) => it.factId));
-  const planIds = [...confirmed.map((v) => v.id).filter((id) => !readIds.has(id)), ...readIds];
+  const readIds = new Set(checked.map((it) => it.factId));
+  const untouchedConfirmed = [...run.verdicts.values()].filter((v) => v.kind === 'clinic-price' && CODE_CONFIRMED.has(verdictKey(v)) && !readIds.has(v.id)).length;
+  const planIds = readings.map((it) => it.factId);
   const stale = planIds.filter((id) => !rows.has(id));
   if (stale.length) throw new Refused(`the plan is stale: ${stale.length} of its ${planIds.length} fact ids are not in the stores as they are now (first: ${stale.slice(0, 5).join(', ')}). Run the verifier again.`);
 
@@ -213,27 +280,10 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
   const nameOf = (r) => names.get(r.clinicId) || r.clinicId;
   const service = (r) => r.serviceLabel || r.serviceKey;
   const work = new Map(stores.map((s) => [s.rel, s.store.rows.map((r) => structuredClone(r))]));
+  const touched = new Set(); // store rel
   const removed = new Set(); // "rel#index"
-  const rep = { dated: 0, quoteUpgrades: [], quoteKept: [], confirmed: [], changed: [], removed: [], moved: [], manual: [], refused };
+  const rep = { untouchedConfirmed, confirmed: [], changed: [], removed: [], moved: [], manual: [], refused, refiled: [], disagree: [] };
   const later = (a, b) => (!a || b > a ? b : a); // asOf never moves backwards
-
-  for (const v of confirmed) {
-    if (readIds.has(v.id)) continue;
-    const { rel, index, fact } = rows.get(v.id);
-    const row = work.get(rel)[index];
-    row.asOf = later(row.asOf, date);
-    rep.dated++;
-    if (verdictKey(v) === 'confirmed:item-line' && v.itemLine) {
-      // the item line becomes the quote only if it passes every check a "current" reading
-      // of it would, with no flag
-      const p = pageOf(run, snaps, v.id);
-      const page = p.text != null ? preparePage(p.text) : null;
-      const res = page ? checkReading({ outcome: 'current', quote: v.itemLine }, fact, page, p.text, { v, url: p.url, finalUrl: p.finalUrl }) : null;
-      const why = !page ? 'no saved page' : !res.ok ? res.why : res.item.flags.length ? `flagged ${res.item.flags.join(', ')}` : null;
-      if (why) rep.quoteKept.push({ row, why, line: v.itemLine });
-      else { rep.quoteUpgrades.push({ row, old: row.citation.quote, line: v.itemLine }); row.citation = { ...row.citation, quote: v.itemLine }; }
-    }
-  }
 
   for (const it of readings) {
     const { rel, index } = rows.get(it.factId);
@@ -248,52 +298,80 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
       row.asOf = later(row.asOf, date);
       row.citation = { ...row.citation, quote: it.quote };
       moveUrl();
+      touched.add(rel);
       rep.confirmed.push({ row, factId: it.factId });
     } else if (it.action === 'change') {
       const display = rewriteDisplay(row.display, row.low, row.high, it.low, it.high);
       if (!writable(it.low) || !writable(it.high)) { rep.manual.push({ row, factId: it.factId, why: `change to ${it.low}–${it.high}: the number cannot be written exactly` }); continue; }
       if (display === null) { rep.manual.push({ row, factId: it.factId, why: `change to ${it.low}${it.high !== it.low ? `–${it.high}` : ''}: the display "${row.display}" does not hold exactly the old price, so it is not rewritten` }); continue; }
       const old = { ...row, citation: { ...row.citation } };
-      Object.assign(row, { display, low: it.low, high: it.high, asOf: date });
+      Object.assign(row, { display, low: it.low, high: it.high, asOf: later(row.asOf, date) });
       row.citation = { ...row.citation, quote: it.quote };
       moveUrl();
+      touched.add(rel);
       rep.changed.push({ old, row, factId: it.factId });
     } else if (it.action === 'remove') {
       removed.add(`${rel}#${index}`);
+      touched.add(rel);
       rep.removed.push({ row, factId: it.factId, note: it.note });
     } else {
       rep.manual.push({ row, factId: it.factId, why: `unknown action ${it.action}` });
+      continue;
     }
+    if (it.flags.includes('disagrees-with-code')) rep.disagree.push({ row, factId: it.factId, action: it.action, verdict: verdictKey(v) });
   }
 
-  // stores that changed: header row count, the maintained-in-place line, rows sorted as merge_to_ts.py sorts them
+  // each store that changed is written by merge_to_ts.py (its normalize() runs) with its
+  // own --out, --export-name and --batch-id, then parsed again and compared with the plan,
+  // row by row: anything the plan did not ask for restores every original and refuses;
+  // a row normalize() re-filed is listed
   const written = [];
-  for (const s of stores) {
-    const next = work.get(s.rel).filter((_, i) => !removed.has(`${s.rel}#${i}`));
-    const store = { ...s.store, rows: next };
-    const unchanged = renderStore({ ...s.store, rows: next }) === s.src;
-    if (unchanged) continue;
-    store.prefix = updateHeader(s.store.prefix, next.length, date);
-    const text = renderStore(store);
-    if (renderStore(parseStore(text)) !== text) throw new Refused(`${s.rel}: the corrected store does not round-trip; nothing written`);
-    written.push({ file: s.file, rel: s.rel, text, rows: next.length, before: s.store.rows.length });
+  const restore = () => { for (const w of written) fs.writeFileSync(w.file, w.original); };
+  const tmpDir = dryRun ? fs.mkdtempSync(path.join(os.tmpdir(), 'corrections-dry-')) : null;
+  try {
+    for (const s of stores) {
+      if (!touched.has(s.rel)) continue;
+      const next = work.get(s.rel).filter((_, i) => !removed.has(`${s.rel}#${i}`));
+      const out = dryRun ? path.join(tmpDir, path.basename(s.file)) : s.file;
+      const w = { file: s.file, rel: s.rel, original: s.src, rows: next.length, before: s.store.rows.length };
+      if (!dryRun) written.push(w);
+      let text;
+      let back;
+      try {
+        text = mergeToTs(next, { out, exportName: s.store.exportName, batchId: s.store.batchId, script });
+        back = parseStore(text);
+      } catch (e) {
+        if (!(e instanceof StoreFormatError) && !(e instanceof SyntaxError)) { restore(); throw e; }
+        restore();
+        throw new Refused(`${s.rel}: ${e.message}; every store restored`);
+      }
+      const cmp = compareToPlan(next, back, s.store.prefix);
+      if (cmp.unexpected.length) {
+        restore();
+        throw new Refused(`${s.rel}: the store merge_to_ts.py wrote differs from the plan (${cmp.unexpected.slice(0, 5).join('; ')}); every store restored`);
+      }
+      for (const r of cmp.refiled) rep.refiled.push({ rel: s.rel, ...r });
+      if (dryRun) written.push(w);
+    }
+  } finally {
+    if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  if (!dryRun) for (const w of written) fs.writeFileSync(w.file, w.text);
 
   // the report: the text of the pull request
   const md = [];
   md.push(`# Price corrections from freshness run ${run.runId}`, '');
   md.push(`Date: ${date}. ${dryRun ? 'Dry run: no store was written.' : `Stores written: ${written.map((w) => `\`${w.rel}\``).join(', ') || 'none'}.`} Nothing is published until this pull request is merged.`, '');
-  md.push('Each price change and each confirmation by a reading rests on a quote that code found word for word in the page the verifier saved, holding the price; dates of rows the verifier confirmed in code move with no reading. A reading that failed a check changed nothing (see "Rejected readings").', '');
+  md.push('Each price change and each confirmation rests on a reading whose quote code found word for word in the page the verifier saved, holding the price. A verifier verdict alone changes nothing, not even a code confirmation. A reading that failed a check changed nothing (see "Rejected readings").', '');
+  md.push(`Each changed store was regenerated by \`scripts/ingest/pricing/merge_to_ts.py\` (its \`normalize()\` step included), with the store's own \`--out\`, \`--export-name\` and \`--batch-id\`. Before any change, the script reproduced every store from its own rows (${[...new Set([...repro.values()].map((r) => r.note))].join('; ')}); after writing, each store was parsed again and matched the plan row by row.`, '');
   md.push('## Counts', '', '| What | Rows |', '|---|---|');
-  md.push(`| Date moved: confirmed by the verifier in code | ${rep.dated} |`);
-  md.push(`| Quote replaced by the verifier's item line | ${rep.quoteUpgrades.length} |`);
   md.push(`| Confirmed by a reading (date and quote) | ${rep.confirmed.length} |`);
   md.push(`| Price changed | ${rep.changed.length} |`);
   md.push(`| Row removed | ${rep.removed.length} |`);
   md.push(`| Address moved | ${rep.moved.length} |`);
+  md.push(`| Changed or removed by a reading against a code confirmation (\`disagrees-with-code\`) | ${rep.disagree.length} |`);
+  md.push(`| Changed by normalize | ${rep.refiled.length} |`);
   md.push(`| Left for a person | ${rep.manual.length} |`);
-  md.push(`| Item line not used as a quote (date moved, quote kept) | ${rep.quoteKept.length} |`);
+  md.push(`| Confirmed by the verifier in code, no accepted reading: left untouched | ${rep.untouchedConfirmed} |`);
   md.push(`| Readings rejected | ${(accepted.rejected || []).length} |`);
   md.push(`| Accepted items refused at apply (failed the check again) | ${refused.length} |`);
   md.push(`| Readings with no change (unclear) | ${(accepted.items || []).filter((it) => it.action === 'none').length} |`, '');
@@ -316,16 +394,23 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
     md.push('| Clinic | Service | Old address | New address |', '|---|---|---|---|');
     for (const m of rep.moved) md.push(`| ${cell(nameOf(m.row))} | ${cell(service(m.row))} | ${cell(m.from)} | ${cell(m.to)} |`);
   } else md.push('None.');
+  md.push('', '## Readings against a code confirmation', '');
+  if (rep.disagree.length) {
+    md.push('The verifier confirmed these rows in code; an accepted reading changed or removed them. One of the two is wrong: a second reader looks at each.', '');
+    md.push('| Clinic | Service | Fact | Verdict | Action |', '|---|---|---|---|---|');
+    for (const d of rep.disagree) md.push(`| ${cell(nameOf(d.row))} | ${cell(service(d.row))} | ${cell(d.factId)} | ${cell(d.verdict)} | ${cell(d.action)} |`);
+  } else md.push('None.');
+  md.push('', '## Changed by normalize', '');
+  if (rep.refiled.length) {
+    md.push('merge_to_ts.py `normalize()` re-filed these rows as it wrote them (a recurring plan as a membership, a members-only rate as `member`).', '');
+    md.push('| Store | Clinic | Service | Before | After |', '|---|---|---|---|---|');
+    const kind = (r) => `${r.serviceKey}, ${r.priceType}${r.unit ? `, per ${r.unit}` : ''}`;
+    for (const r of rep.refiled) md.push(`| \`${cell(r.rel)}\` | ${cell(nameOf(r.after))} | ${cell(service(r.after))} | ${cell(kind(r.before))} | ${cell(kind(r.after))} |`);
+  } else md.push('None.');
   md.push('', '## Left for a person', '');
   if (rep.manual.length) {
     md.push('| Clinic | Service | Fact | Why |', '|---|---|---|---|');
     for (const m of rep.manual) md.push(`| ${cell(nameOf(m.row))} | ${cell(service(m.row))} | ${cell(m.factId)} | ${cell(m.why)} |`);
-  } else md.push('None.');
-  md.push('', '## Item lines not used as quotes', '');
-  if (rep.quoteKept.length) {
-    md.push('The verifier confirmed these rows from a line of the page; their date moved, but the line failed the quote check, so the stored quote stays.', '');
-    md.push('| Clinic | Service | Why | Line |', '|---|---|---|---|');
-    for (const q of rep.quoteKept) md.push(`| ${cell(nameOf(q.row))} | ${cell(service(q.row))} | ${cell(q.why)} | ${cell(q.line)} |`);
   } else md.push('None.');
   md.push('', '## Accepted items refused at apply', '');
   if (refused.length) {
@@ -352,19 +437,19 @@ function cmdApply(o) {
   const { md, rep, written } = applyPlan({ runDir: path.resolve(o.run), stateDir: path.resolve(o.state), accepted, date: o.date, root, dryRun: !!o['dry-run'] });
   const reportFile = path.join(path.dirname(path.resolve(o.accepted)), 'apply-report.md');
   fs.writeFileSync(reportFile, md);
-  console.log(`${o['dry-run'] ? 'dry run: ' : ''}${rep.dated} dates moved, ${rep.quoteUpgrades.length} quotes upgraded, ${rep.confirmed.length} confirmed, ${rep.changed.length} changed, ${rep.removed.length} removed, ${rep.moved.length} moved, ${rep.manual.length} for a person, ${rep.refused.length} refused at apply; ${written.length} stores ${o['dry-run'] ? 'would change' : 'written'}`);
+  console.log(`${o['dry-run'] ? 'dry run: ' : ''}${rep.confirmed.length} confirmed, ${rep.changed.length} changed, ${rep.removed.length} removed, ${rep.moved.length} moved, ${rep.refiled.length} changed by normalize, ${rep.manual.length} for a person, ${rep.refused.length} refused at apply, ${rep.untouchedConfirmed} code-confirmed rows left untouched; ${written.length} stores ${o['dry-run'] ? 'would change' : 'written'}`);
   console.log(`report: ${reportFile}`);
 }
 
 // ---------------------------------------------------------------------------
 
-const COMMANDS = { 'reading-list': cmdReadingList, 'check-readings': cmdCheckReadings, apply: cmdApply };
+const COMMANDS = { 'reading-list': cmdReadingList, 'show-page': cmdShowPage, 'check-readings': cmdCheckReadings, apply: cmdApply };
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const o = args(process.argv.slice(2));
   const cmd = COMMANDS[o._[0]];
   if (!cmd) {
-    console.log('usage: corrections.mjs reading-list --run DIR --state DIR --out DIR | check-readings --run DIR --state DIR --readings FILE|DIR --out FILE | apply --run DIR --state DIR --accepted FILE --date YYYY-MM-DD [--root DIR] [--dry-run]');
+    console.log('usage: corrections.mjs reading-list --run DIR --state DIR --out DIR [--all] | show-page --run DIR --state DIR --url ADDRESS | check-readings --run DIR --state DIR --readings FILE|DIR --out FILE | apply --run DIR --state DIR --accepted FILE --date YYYY-MM-DD [--root DIR] [--dry-run]');
     process.exit(o._[0] ? 1 : 0);
   }
   try { cmd(o); } catch (e) {

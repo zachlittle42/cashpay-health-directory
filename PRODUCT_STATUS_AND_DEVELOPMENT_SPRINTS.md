@@ -1,11 +1,17 @@
 # VitalityScout - Project Status & Development Sprints
 
-**Last Updated:** December 15, 2026
+**Last Updated:** December 16, 2026
 **Live Site:** https://vitalityscout.com
 **Status:** ✅ Live in Production
 
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
+
+### 2026-12-16 Price corrections only through checked readings, written by merge_to_ts.py
+
+- **Why.** The freshness verifier's verdicts are triage: an audit of its confirmations found members-only and international-only prices stored as standard. So a price row's price and "Price verified" date now change only through a reading (a model's) that code has checked against the saved page.
+- **What changed.** `scripts/freshness/corrections.mjs` no longer re-dates rows the verifier confirmed, nor takes the verifier's item line as a quote: `apply` changes a row only through an accepted reading and counts the confirmed rows it left untouched. It writes each changed store with `scripts/ingest/pricing/merge_to_ts.py` (so `normalize()` runs), after checking that the script reproduces every store byte for byte from its own rows; a written store that differs from the plan is restored. `reading-list --all` also lists the confirmed facts (the baseline read of every readable price) and writes each pack as plain text beside the JSON; `show-page` prints one whole page; a reading that contradicts a code confirmation is flagged `disagrees-with-code` for a second reader. The reader prompt gained rules for members' sections, regional and offer pages, units, prices drawn by scripts, and a fixed first word for every unclear note.
+- **Not published.** Nothing reaches the site until the owner merges a corrections pull request. See `scripts/freshness/CORRECTIONS.md`.
 
 ### 2026-12-15 Three procedure-by-country cost guides from clinic price pages; guide headings fixed
 

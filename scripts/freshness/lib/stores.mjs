@@ -1,8 +1,12 @@
-// The price stores (src/data/pricing/*-pricing.ts) as rows, written back in the exact
-// format of scripts/ingest/pricing/merge_to_ts.py: field order, number and string
-// formats, sort order, header. Plain code; tested by tests/freshness-corrections.test.mjs.
+// The price stores (src/data/pricing/*-pricing.ts) as rows: a parser for the format
+// scripts/ingest/pricing/merge_to_ts.py writes, and the checks around writing a store with
+// that script (the only writer: its normalize() step files memberships and member rates).
+// Plain code; tested by tests/freshness-corrections.test.mjs.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { clinicPriceFacts, factId } from './export.mjs';
 import { extractAmounts, parseNum } from './text.mjs';
 
@@ -11,23 +15,16 @@ export const FIELD_ORDER = ['clinicId', 'serviceKey', 'serviceLabel', 'display',
   'medsIncluded', 'source', 'confidence', 'asOf'];
 const NUMBER_FIELDS = new Set(['low', 'high', 'confidence']);
 
-export const MAINTAINED_RE = /^\/\/ Maintained in place by scripts\/freshness\/corrections\.mjs since (\d{4}-\d{2}-\d{2})\. Regenerating from a batch would undo corrections\.$/m;
-export const maintainedLine = (date) => `// Maintained in place by scripts/freshness/corrections.mjs since ${date}. Regenerating from a batch would undo corrections.`;
+/** The repository's store writer. */
+export const MERGE_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../ingest/pricing/merge_to_ts.py');
 
 export class StoreFormatError extends Error {
   constructor(msg) { super(msg); this.name = 'StoreFormatError'; }
 }
 
 // ---------------------------------------------------------------------------
-// Python formats
+// Number format (a check: can merge_to_ts.py write a new price exactly?)
 // ---------------------------------------------------------------------------
-
-/** json.dumps(s, ensure_ascii=False) for a string (the same escapes as JSON.stringify). */
-export function pyStr(s) { return JSON.stringify(String(s)); }
-/** json.dumps(s) with Python's default ensure_ascii=True. */
-function pyStrAscii(s) {
-  return JSON.stringify(String(s)).replace(/[\u0080-￿]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
-}
 
 /** merge_to_ts.py fmt_num: 75.0 -> '75', 39.95 -> '39.95'; otherwise Python's "%g"
  *  (six significant digits). */
@@ -45,7 +42,7 @@ export function fmtNum(x) {
 export const writable = (n) => typeof n === 'number' && Number.isFinite(n) && Number(fmtNum(n)) === n;
 
 // ---------------------------------------------------------------------------
-// Parse and render
+// Parse
 // ---------------------------------------------------------------------------
 
 /** Read a JSON string literal starting at s[i] (a double quote). Returns [value, end]. */
@@ -80,7 +77,8 @@ function parseValue(key, text) {
   return v;
 }
 
-/** A store file: { prefix (header through the "export const … = [" line), exportName, rows }. */
+/** A store file: { prefix (header through the "export const … = [" line), exportName,
+ *  batchId (the header's "// Batch:"), rows }. */
 export function parseStore(src) {
   const lines = src.split('\n');
   const at = lines.findIndex((l) => /^export const [A-Za-z_$][\w$]*: ClinicPrice\[\] = \[$/.test(l));
@@ -104,35 +102,8 @@ export function parseStore(src) {
     row[m[1]] = parseValue(m[1], m[2]);
   }
   if (row !== null) throw new StoreFormatError('the last row is not closed');
-  return { prefix, exportName, rows };
-}
-
-/** merge_to_ts.py render_row. */
-export function renderRow(row) {
-  const out = ['  {'];
-  for (const key of FIELD_ORDER) {
-    if (!(key in row) || row[key] == null) continue;
-    const v = row[key];
-    if (NUMBER_FIELDS.has(key)) out.push(`    ${key}: ${fmtNum(v)},`);
-    else if (key === 'medsIncluded') out.push(`    ${key}: ${v ? 'true' : 'false'},`);
-    else out.push(`    ${key}: ${pyStr(v)},`);
-  }
-  if (Array.isArray(row.places) && row.places.length) out.push(`    places: [${row.places.map(pyStrAscii).join(', ')}],`);
-  if (row.citation && Object.keys(row.citation).length) out.push(`    citation: { url: ${pyStr(row.citation.url ?? '')}, quote: ${pyStr(row.citation.quote ?? '')} },`);
-  out.push('  },');
-  return out.join('\n');
-}
-
-/** merge_to_ts.py sort_key: (clinicId, serviceKey, low), a row without a numeric low last. Stable. */
-export function sortRows(rows) {
-  const lowNum = (r) => (typeof r.low === 'number' ? r.low : Infinity);
-  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-  return [...rows].sort((a, b) => cmp(a.clinicId ?? '', b.clinicId ?? '') || cmp(a.serviceKey ?? '', b.serviceKey ?? '') || (lowNum(a) - lowNum(b) || 0));
-}
-
-/** The file's text for a store: its prefix, its rows sorted and rendered. */
-export function renderStore(store) {
-  return store.prefix + sortRows(store.rows).map(renderRow).join('\n') + '\n];\n';
+  const batchId = /^\/\/ Batch: (.+)$/m.exec(prefix)?.[1] ?? null;
+  return { prefix, exportName, batchId, rows };
 }
 
 /** Fields of a row merge_to_ts.py would not write back (they would be lost). */
@@ -140,12 +111,112 @@ export function unknownFields(row) {
   return Object.keys(row).filter((k) => !FIELD_ORDER.includes(k) && k !== 'places' && k !== 'citation');
 }
 
-/** The prefix with "// Rows: N" set and, once, the maintained-in-place line after it. */
-export function updateHeader(prefix, rowCount, date) {
-  if (!/^\/\/ Rows: \d+$/m.test(prefix)) throw new StoreFormatError('the header has no "// Rows: N" line');
-  let p = prefix.replace(/^\/\/ Rows: \d+$/m, `// Rows: ${rowCount}`);
-  if (!MAINTAINED_RE.test(p)) p = p.replace(/^(\/\/ Rows: \d+)$/m, `$1\n${maintainedLine(date)}`);
-  return p;
+// ---------------------------------------------------------------------------
+// Writing a store: merge_to_ts.py, and the checks around it
+// ---------------------------------------------------------------------------
+
+/**
+ * Write rows as a store with merge_to_ts.py: python3 <script> <rows.json> --out <out>
+ * --export-name <exportName> --batch-id <batchId>. Its normalize() step runs on every row.
+ * Returns the text written to out. A failure of the script is a StoreFormatError.
+ */
+export function mergeToTs(rows, { out, exportName, batchId, script = MERGE_SCRIPT }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-to-ts-'));
+  try {
+    const json = path.join(dir, 'rows.json');
+    fs.writeFileSync(json, JSON.stringify(rows));
+    try {
+      execFileSync('python3', [script, json, '--out', out, '--export-name', exportName, '--batch-id', batchId], { stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (e) {
+      throw new StoreFormatError(`merge_to_ts.py failed for ${out}: ${String(e.stderr || e.message).trim().split('\n').pop()}`);
+    }
+    return fs.readFileSync(out, 'utf8');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const AS_OF_LINE = /^\/\/ As of: (.*)$/m;
+
+/**
+ * Does merge_to_ts.py, given a parsed store's rows unchanged, write the file it came from?
+ * { same, note }. The only difference allowed is the header's "// As of:" line when the
+ * script stamped today's date there (it does only when no row has an asOf).
+ */
+export function reproduces(s, { script = MERGE_SCRIPT, today = new Date().toISOString().slice(0, 10) } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-to-ts-out-'));
+  try {
+    const text = mergeToTs(s.store.rows, { out: path.join(dir, path.basename(s.file)), exportName: s.store.exportName, batchId: s.store.batchId, script });
+    if (text === s.src) return { same: true, note: 'byte for byte' };
+    const stamped = AS_OF_LINE.exec(text)?.[1];
+    if (stamped === today && text.replace(AS_OF_LINE, '') === s.src.replace(AS_OF_LINE, '')) return { same: true, note: `the same but for the "As of" line, which merge_to_ts.py stamped with today's date (${today})` };
+    const a = s.src.split('\n');
+    const b = text.split('\n');
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return { same: false, note: `merge_to_ts.py writes another file from its unchanged rows (first difference at line ${i + 1}: ${JSON.stringify((a[i] ?? '').slice(0, 80))} against ${JSON.stringify((b[i] ?? '').slice(0, 80))})` };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** A row as one comparable string: the fields merge_to_ts.py writes, in its order. */
+export function rowKey(row, skip = []) {
+  const o = {};
+  for (const k of FIELD_ORDER) if (row[k] != null && !skip.includes(k)) o[k] = row[k];
+  if (Array.isArray(row.places) && row.places.length) o.places = row.places;
+  if (row.citation && Object.keys(row.citation).length) o.citation = { url: row.citation.url ?? '', quote: row.citation.quote ?? '' };
+  return JSON.stringify(o);
+}
+
+const RECURRING_UNITS = new Set(['month', 'quarter', 'year']);
+const REFILED = ['serviceKey', 'unit', 'priceType'];
+
+/** Is `after` what merge_to_ts.py normalize() makes of `before`: a dexa-scan standard
+ *  row filed as a membership (serviceKey and a recurring unit), or a rate filed as a member
+ *  price (priceType)? Nothing else may differ. */
+export function refiledByNormalize(before, after) {
+  if (rowKey(before, REFILED) !== rowKey(after, REFILED)) return false;
+  const membership = before.serviceKey === 'dexa-scan' && before.priceType === 'standard'
+    && after.serviceKey === 'membership' && RECURRING_UNITS.has(after.unit) && after.priceType === before.priceType;
+  const member = ['standard', 'per-unit'].includes(before.priceType) && after.priceType === 'member'
+    && after.serviceKey === before.serviceKey && after.unit === before.unit;
+  return membership || member;
+}
+
+/**
+ * Compare a store as written with the rows it was asked to hold: { unexpected: [why],
+ * refiled: [{ before, after }] }. A written row equal to a planned row is expected; one that
+ * normalize() re-filed from a planned row is listed in refiled; anything else, and any row
+ * count or header change other than "// Rows:" and "// As of:", is unexpected.
+ */
+export function compareToPlan(planRows, written, originalPrefix) {
+  const unexpected = [];
+  const refiled = [];
+  const strip = (p) => p.replace(/^\/\/ (?:Rows|As of): .*$/gm, '');
+  if (strip(written.prefix) !== strip(originalPrefix)) unexpected.push('the header changed beyond its "Rows" and "As of" lines');
+  const rowsLine = /^\/\/ Rows: (\d+)$/m.exec(written.prefix);
+  if (!rowsLine || Number(rowsLine[1]) !== planRows.length) unexpected.push(`the header's row count is ${rowsLine?.[1] ?? 'missing'}, not ${planRows.length}`);
+  if (written.rows.length !== planRows.length) unexpected.push(`${written.rows.length} rows written, ${planRows.length} planned`);
+  const open = new Map();
+  for (const r of planRows) {
+    const k = rowKey(r);
+    if (!open.has(k)) open.set(k, []);
+    open.get(k).push(r);
+  }
+  const left = [];
+  for (const w of written.rows) {
+    const k = rowKey(w);
+    if (open.get(k)?.length) open.get(k).pop(); else left.push(w);
+  }
+  const pending = [...open.values()].flat();
+  for (const w of left) {
+    const i = pending.findIndex((p) => refiledByNormalize(p, w));
+    if (i >= 0) refiled.push({ before: pending.splice(i, 1)[0], after: w });
+    else unexpected.push(`a row the plan did not ask for: ${w.clinicId} ${w.serviceKey} ${w.display}`);
+  }
+  for (const p of pending) unexpected.push(`a planned row is missing: ${p.clinicId} ${p.serviceKey} ${p.display}`);
+  return { unexpected: [...new Set(unexpected)], refiled };
 }
 
 // ---------------------------------------------------------------------------
@@ -157,8 +228,9 @@ export const storeFiles = (root) => {
   return fs.readdirSync(dir).filter((f) => f.endsWith('-pricing.ts')).sort().map((f) => path.join(dir, f));
 };
 
-/** Every store of a repository, parsed: [{ file, rel, src, store, roundTrip }]. roundTrip:
- *  writing the parsed store back gives the same bytes. */
+/** Every store of a repository, parsed: [{ file, rel, src, store, parsed, problem }].
+ *  parsed: the file reads as rows, every field one merge_to_ts.py writes, with a batch id.
+ *  Whether merge_to_ts.py reproduces it is reproduces()'s question. */
 export function loadStores(root) {
   return storeFiles(root).map((file) => {
     const src = fs.readFileSync(file, 'utf8');
@@ -168,12 +240,12 @@ export function loadStores(root) {
       store = parseStore(src);
       const extra = store.rows.flatMap(unknownFields);
       if (extra.length) problem = `fields merge_to_ts.py does not write: ${[...new Set(extra)].join(', ')}`;
-      else if (renderStore(store) !== src) problem = 'writing the parsed rows back does not give the same bytes';
+      else if (!store.batchId) problem = 'the header has no "// Batch:" line';
     } catch (e) {
       if (!(e instanceof StoreFormatError) && !(e instanceof SyntaxError)) throw e;
       problem = e.message;
     }
-    return { file, rel: path.relative(root, file), src, store, roundTrip: !problem, problem };
+    return { file, rel: path.relative(root, file), src, store, parsed: !problem, problem };
   });
 }
 

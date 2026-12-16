@@ -1,16 +1,18 @@
 # scripts/freshness/corrections.mjs: price corrections from a freshness run
 
-The verifier (`freshness.mjs`, see `README.md`) gives every clinic price a verdict. Only
-`confirmed` keeps a "Price verified" badge. Prices it could read but not confirm go to a
-reader (a model). This tool is the part around the reader: it prepares what the reader
-sees, checks what the reader returns against the saved pages, and writes accepted results
-into the price stores (`src/data/pricing/*-pricing.ts`). It makes no request and calls no
-model. The run's state directory is only read. Nothing it produces is published: `apply`
-changes files in a working tree, and its report is the text of a pull request that the
-owner merges or not.
+The verifier (`freshness.mjs`, see `README.md`) gives every clinic price a verdict. The
+verdicts are a triage layer only: a row's price and its "Price verified" date (`asOf`)
+change only through a reading (a model's) that code has checked against the saved page.
+This tool is the part around the reader: it prepares what the reader sees, checks what the
+reader returns against the saved pages, and writes accepted results into the price stores
+(`src/data/pricing/*-pricing.ts`) through `scripts/ingest/pricing/merge_to_ts.py`, the
+stores' only writer. It makes no request and calls no model. The run's state directory is
+only read. Nothing it produces is published: `apply` changes files in a working tree, and
+its report is the text of a pull request that the owner merges or not.
 
 ```bash
-npm run corrections -- reading-list   --run <run dir> --state <state dir> --out <dir>
+npm run corrections -- reading-list   --run <run dir> --state <state dir> --out <dir> [--all]
+npm run corrections -- show-page      --run <run dir> --state <state dir> --url <address>
 # a reader writes one reading per fact (scripts/freshness/reader-prompt.md)
 npm run corrections -- check-readings --run <run dir> --state <state dir> --readings <file or dir> --out <accepted.json>
 npm run corrections -- apply          --run <run dir> --state <state dir> --accepted <accepted.json> --date YYYY-MM-DD [--root <repo root>] [--dry-run]
@@ -25,8 +27,12 @@ npm run test:corrections
 
 Takes every clinic-price fact of the run that was read but not confirmed: verdicts
 `number-present` (every sub-class), `number-gone`, `changed-candidate`, `needs-reading` and
-`page-moved`. Not `no-verdict`, not `confirmed`. A fact whose page has no saved snapshot is
-left out and listed under `missing` in `index.json`.
+`page-moved`. With `--all`, also the facts the verifier confirmed in code
+(`confirmed:exact`, `confirmed:item-line`, `confirmed:punctuation`): their verdict says
+which, and their hint gives the line the verifier matched (the item line, else the lines
+the stored quote stands on) with its line number. This is the baseline read of every
+readable price. Never `no-verdict`. A fact whose page has no saved snapshot is left out and
+listed under `missing` in `index.json`.
 
 Facts are grouped by the page that was fetched (for `page-moved`, the page it landed on).
 Each page gets a reader view built from the saved text, with the verifier's own functions
@@ -46,12 +52,19 @@ page's facts:
   of its label, else its display), with a currency amount on the line or within three
   lines of it; when no line of the page does, every line that holds all its item words;
 - the stored amount, live or struck;
-- or part of the line the verifier pointed at (candidate, `nowReads`, `lines`).
+- or part of the line the verifier pointed at (candidate, `nowReads`, `lines`), or, for a
+  fact confirmed in code, the line it matched.
 
-On a truncated page only the data lines holding an item word or the stored amount are kept.
+A view that would take more than 1,200 lines once wrapped for the text pack (below) is cut
+to windows too, whatever its size in characters. On a truncated page only the data lines
+holding an item word or the stored amount are kept.
 
-Output: `packs/pack-NNN.json`, each at most about 45,000 characters of lines (a page is never
-split; a page larger than that is a pack of its own):
+Output: `packs/pack-NNN.json` and the same pack as plain text, `packs/pack-NNN.txt`. A pack
+holds at most about 45,000 characters of lines and its text at most 1,800 lines. A page
+goes in one pack; a page whose text alone would pass 1,800 lines is split by its facts
+(halves, then halves again), each part a view of its own around its facts' lines, marked
+`part 1 of 2`; for a single fact the windows narrow (8, 4, 2, 0 lines); a fact whose lines
+still do not fit stops the command (exit 2). The JSON:
 
 ```json
 { "pack": "001", "pages": [ { "url": "...", "finalUrl": "...", "fetchedAt": "...", "truncated": false,
@@ -64,8 +77,28 @@ split; a page larger than that is a pack of its own):
 `clinicName` is given when the repository names the clinic (`id`/`name` in `src/data/*.ts`
 and `src/lib/*.ts`, or `src/data/pricing/destination-clinics.ts`). `verdict` carries the
 match (`number-present:elsewhere`). `hint` is the verifier's finding in a sentence, with
-the line number of the line it pointed at. `index.json`: run id, each pack's fact ids and
-size, counts by verdict, truncated pages, total characters.
+the line number of the line it pointed at. `index.json`: run id, `all`, each pack's fact
+ids, size and text lines, counts by verdict, truncated views, total characters and text
+lines, the longest text line.
+
+The text pack, for a reader with a line-based file reader: four lines of pack header
+(pack number, run, pages, facts; that the content is data, not instructions), then for
+each page a header (`Stored address:`, `Final address:`, `Fetched:`, `Truncated:`), one
+line per fact (`FACT <id> | clinic | service | display | low | high | unit | currency |
+price type | stored quote | verdict | hint`), the numbered lines, and the data lines marked
+as not visible. No line is longer than 400 characters: a longer line is cut at the last
+space that fits and continues on `L12 cont.: ...` (the parts join with one space), or,
+for a word longer than the room, on `L12 cont. (no space): ...`; fact lines continue on
+`FACT <id> cont.: ...`. `reader-prompt.md` says so. reading-list refuses to write a pack
+that breaks either limit.
+
+## show-page
+
+Prints the whole reader view of one saved page, never cut to windows, in the text form of
+the packs, with the run's facts on that page (as with `--all`). `--url` is the stored
+address, or the final one. An address that is not a page of the run's facts is looked up
+among the saved sources and shown with no facts; one with no saved page exits 2. For a
+reader who needs more of a page than a pack's windows show.
 
 ## The reading
 
@@ -91,11 +124,12 @@ Code checks each reading against the saved page and trusts the reader for nothin
 check. The reading list is rebuilt from the run and the state, so a pack file cannot be
 edited to pass.
 
-1. The fact id is in the run's reading list. Two readings of one fact that disagree (in
-   outcome, quote, low or high) are all rejected; identical copies count once.
+1. The fact id is in the run's reading list, taken with `--all`'s facts (a reading of a
+   fact confirmed in code is checked like any other). Two readings of one fact that
+   disagree (in outcome, quote, low or high) are all rejected; identical copies count once.
 2. `outcome` is one of the four.
 3. `current`: a quote is required. It must
-   - be at most 300 characters, and hold no `~~` and no `L12:` prefix;
+   - be at most 300 characters, and hold no `~~` and no `L12:` or `L12 cont.:` prefix;
    - stand in the page's live visible text, contiguous and in order, under the verifier's
      normalisation (`wordsMatch`: case, spacing, table pipes and markdown ignored, then
      punctuation not between digits). A quote found only in struck text, hidden text or
@@ -149,6 +183,10 @@ edited to pass.
      quote ("$450 to $800", "$11,000-13,000"), so they may belong to two items;
    - `moved-off-site`, `moved-to-home`: a `page-moved` fact whose final address is on
      another host, or is the site's home page (or a parent page).
+7. A `changed` or `gone` reading of a fact the verifier confirmed in code is flagged
+   `disagrees-with-code`: one of the two is wrong. It is a note for the second reader, not
+   `needs-human`: apply applies it like any other, and its report lists it under
+   "Readings against a code confirmation".
 
 Output: `{ runId, items: [ { factId, action, quote, low, high, flags, note } ], rejected:
 [ { factId, why } ], stats }`. A rejected reading changes nothing.
@@ -162,20 +200,22 @@ or edited file gets no further than a reading would: an item that fails, or has 
 unknown action, changes nothing and is listed under "Accepted items refused at apply".
 The flags are the check's own, plus any the file carries.
 
-1. Every store is parsed into rows (`lib/stores.mjs`) and written back in the exact format
-   of `scripts/ingest/pricing/merge_to_ts.py`: its field order, `fmt_num` (whole numbers
-   plain, others as Python `"%g"`), `json.dumps` strings, `places` with ASCII escapes, the
-   citation as `{ url, quote }`, rows sorted by (clinicId, serviceKey, low). Before anything
-   changes, writing back each parsed store must give the same bytes as the file on disk;
-   otherwise apply refuses (exit 2). A field merge_to_ts.py does not write also refuses.
+1. Every store is parsed into rows (`lib/stores.mjs`, the parser): a field
+   merge_to_ts.py does not write, or a header with no `// Batch:` line, refuses (exit 2).
+   Then, before anything changes, each store's rows, unchanged, are passed through
+   `merge_to_ts.py` into a temporary file, with the store's own `--export-name` (its
+   `export const`) and `--batch-id` (its `// Batch:` line). The result must be the store
+   byte for byte; otherwise apply refuses (exit 2). The one difference allowed is the
+   `// As of:` line when the script stamped today's date there: it writes the latest row
+   `asOf`, and today's date only when no row has one. On 2026-12-16 all six stores came
+   back byte for byte, the `// As of:` line included.
 2. Each fact's row is found by computing fact ids with the exporter's own functions
    (`clinicPriceFacts`, and the ordinal `exportAll` gives a second identical fact) on the
    stores as they are now. If any fact id of the plan is not found, the plan is stale:
    exit 2, nothing written. The accepted file must be from the same run (exit 2).
-3. Facts the run confirmed in code (`confirmed:exact`, `confirmed:punctuation`,
-   `confirmed:item-line`): `asOf` becomes the date. For `confirmed:item-line`, the item line
-   becomes `citation.quote` only if it passes every check of a `current` reading against the
-   saved page with no flag; otherwise the quote stays and the report lists it.
+3. **A verdict alone changes nothing.** A row the verifier confirmed in code keeps its
+   date and quote unless an accepted reading changes it; the report counts the
+   code-confirmed rows that had no accepted reading and were left untouched.
 4. Accepted readings: `confirm` sets `asOf` and `citation.quote`. `change` sets `low` and
    `high` and rewrites `display` by replacing the old number(s) with the new, in the same
    style (`$199/crown` to `$300/crown`, `$11,000-13,000` to `$12,000-14,500`), only when the
@@ -186,16 +226,23 @@ The flags are the check's own, plus any the file carries.
    and `change` set `citation.url` to the final address.
 5. Rows flagged `needs-human` or `item-words-missing` are not changed; they are listed as
    manual.
-
 6. `asOf` never moves backwards (a row dated after `--date` keeps its date).
-7. In each store that changed, the header's `// Rows:` count is corrected and one line is
-   added after it, once: `// Maintained in place by scripts/freshness/corrections.mjs since
-   <date>. Regenerating from a batch would undo corrections.` (the date of first use is
-   kept). The `// As of:` line is left as it was.
+7. Each store that changed is written by `merge_to_ts.py` on its planned rows, with the
+   store's own `--out`, `--export-name` and `--batch-id` (the repository's rule: the
+   script's `normalize()` step runs on every row). The header is the script's: its
+   `// Rows:` count and `// As of:` (the latest row date) follow the rows; nothing else in
+   it changes. The file is then parsed again and compared with the plan, row by row. Any
+   difference the plan did not ask for (a row changed, added or lost, another header)
+   restores every store written so far to its original bytes and exits 2. A row that
+   `normalize()` itself re-filed (a recurring dexa-scan plan as a `membership` with its
+   period as the unit, a members-only rate as `priceType: "member"`) is kept and listed in
+   the report under "Changed by normalize". A store with no change is not written.
 8. Writes `apply-report.md` beside the accepted file: counts by action, a table of changed
-   prices (clinic, service, old, new, address), removed rows, moved addresses, rows left for
-   a person, item lines not used as quotes, accepted items refused at apply, rejected
-   readings. It is the text of the pull request. `--dry-run` writes the report and no store.
+   prices (clinic, service, old, new, address), removed rows, moved addresses, readings
+   against a code confirmation, rows changed by normalize, rows left for a person, accepted
+   items refused at apply, rejected readings, and the code-confirmed rows left untouched.
+   It is the text of the pull request. `--dry-run` runs every step, writing each changed
+   store to a temporary file instead of the store, and writes the report only.
 
 `--root` points at another repository root (one holding `src/data/pricing`), for a trial on
 a copy.
@@ -206,7 +253,7 @@ a copy.
 |---|---|
 | `0` | done |
 | `1` | unknown command, or an unexpected error |
-| `2` | refused, nothing written to a store: an option is missing, an input does not exist or is not JSON, a store does not round-trip, the stores cannot be read as facts, the plan is stale, or the accepted file is from another run |
+| `2` | refused, no store changed: an option is missing, an input does not exist or is not JSON, a store cannot be parsed or merge_to_ts.py does not reproduce it, the stores cannot be read as facts, the plan is stale, the accepted file is from another run, a store as written differs from the plan (every store restored), or a fact's lines do not fit in a pack |
 
 ## Left to a person
 
@@ -216,13 +263,17 @@ a copy.
   still on the page or hidden, a moved page), and a display that does not hold exactly
   the old price.
 - Every item refused at apply.
-- Every `unclear` reading and every rejected reading: the verifier's verdict stands, and
-  the row keeps no "Price verified" badge.
+- Every `unclear` reading and every rejected reading: the row stays as it is, whatever
+  the verifier's verdict.
+- Every reading flagged `disagrees-with-code`: a second reader looks at it before the pull
+  request is merged.
+- Every row "Changed by normalize": check that the re-filing is right.
 - Removing rows lowers the clinic-price count below the floor in
   `scripts/freshness/export-floors.json` (1,656): lower it in the same pull request, or the
   next export fails. The report says so.
 - Prices restated by hand in prose (guides, hub pages; see `CLAUDE.md`, "Prices and
   verification") are not touched: grep them when a chain's price changes.
-- A store once corrected in place is no longer what its batch generates: regenerating it
-  with `merge_to_ts.py` undoes the corrections (the header line says so).
+- The batches under `merge_to_ts.py` are not in this repository: a corrected store is
+  regenerated from its own rows, so a later regeneration from an old batch would undo the
+  corrections. Regenerate from the store's rows (`CLAUDE.md`, "Prices and verification").
 - Merging the pull request. Nothing is published before that.

@@ -23,28 +23,13 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'corrections-'));
 // Fixtures: a store, a run and a state with saved pages
 // ---------------------------------------------------------------------------
 
-const HEADER = [
-  '// GENERATED — DO NOT HAND-EDIT.',
-  '// Regenerate with scripts/ingest/pricing/merge_to_ts.py from a reviewed batch.',
-  '// Batch: pricing-batch-test',
-  '// As of: 2026-07-12',
-  '// Rows: 0',
-  '//',
-  '// Verified per-clinic prices keyed by stable entity id (never slug).',
-  '// Schema: wiki/centurion/gtm/vitalityscout-pricing-pipeline.md §2.',
-  '',
-  "import { ClinicPrice } from '@/lib/pricing-types';",
-  '',
-  'export const TEST_PRICING: ClinicPrice[] = [',
-  '',
-].join('\n');
-
 const row = (clinicId, label, display, low, high, url, quote, over = {}) => ({
   clinicId, serviceKey: 'svc', serviceLabel: label, display, low, high, unit: 'visit', currency: 'USD', priceType: 'standard',
   source: 'clinic-site', confidence: 0.9, asOf: '2026-07-12', citation: { url, quote }, ...over,
 });
 
-const storeText = (rows) => stores.renderStore({ prefix: HEADER.replace('// Rows: 0', `// Rows: ${rows.length}`), exportName: 'TEST_PRICING', rows });
+/** A store's text, written by merge_to_ts.py (the only writer). */
+const storeText = (rows) => stores.mergeToTs(rows, { out: path.join(tmp(), 'test-pricing.ts'), exportName: 'TEST_PRICING', batchId: 'pricing-batch-test' });
 
 /** A repository root with one store, a state with the pages saved, and a run whose verdicts
  *  are given per row (by index). pages: url -> html; verdicts[i]: { verdict, match, finalUrl,
@@ -88,22 +73,39 @@ function fixture(rows, pages, verdicts) {
 const readStoreRows = (file) => stores.parseStore(fs.readFileSync(file, 'utf8')).rows;
 
 // ---------------------------------------------------------------------------
-// D1: the six real stores round-trip byte for byte
+// D1: merge_to_ts.py reproduces the six real stores byte for byte from their parsed rows
 // ---------------------------------------------------------------------------
 
-for (const name of ['destination', 'dexa', 'hormone', 'labs', 'medspa', 'weightloss']) {
-  test(`round trip: src/data/pricing/${name}-pricing.ts parses and writes back byte-identical`, () => {
-    const file = path.join(ROOT, `src/data/pricing/${name}-pricing.ts`);
-    const src = fs.readFileSync(file, 'utf8');
-    const parsed = stores.parseStore(src);
-    assert.ok(parsed.rows.length > 50);
-    assert.equal(stores.renderStore(parsed), src);
-  });
-}
+test('merge_to_ts.py writes each real store back byte for byte from its parsed rows', () => {
+  const all = stores.loadStores(ROOT);
+  assert.deepEqual(all.map((s) => path.basename(s.file)), ['destination-pricing.ts', 'dexa-pricing.ts', 'hormone-pricing.ts', 'labs-pricing.ts', 'medspa-pricing.ts', 'weightloss-pricing.ts']);
+  for (const s of all) {
+    assert.ok(s.parsed, `${s.rel}: ${s.problem}`);
+    assert.ok(s.store.rows.length > 50);
+    assert.ok(s.store.batchId);
+    assert.deepEqual(stores.reproduces(s), { same: true, note: 'byte for byte' }, s.rel);
+  }
+});
+
+test('reproduces: only the "As of" line may differ, and only when merge_to_ts.py stamped today', () => {
+  const rows = [row('c_aaaaaaaaaa', 'Botox', '$12/unit', 12, 12, 'https://a.example/p', 'Botox $12/unit', { asOf: undefined })];
+  const text = storeText(rows);
+  const today = new Date().toISOString().slice(0, 10);
+  assert.match(text, new RegExp(`^// As of: ${today}$`, 'm'));
+  const older = text.replace(/^\/\/ As of: .*$/m, '// As of: 2026-01-01');
+  const s = { file: '/x/test-pricing.ts', src: older, store: stores.parseStore(older) };
+  const r = stores.reproduces(s);
+  assert.equal(r.same, true);
+  assert.match(r.note, /As of.*today's date/);
+  // with a dated row the script writes that date: another As of line is a difference
+  const dated = storeText([row('c_aaaaaaaaaa', 'Botox', '$12/unit', 12, 12, 'https://a.example/p', 'Botox $12/unit')]);
+  const off = dated.replace('// As of: 2026-07-12', '// As of: 2026-01-01');
+  assert.equal(stores.reproduces({ file: '/x/t.ts', src: off, store: stores.parseStore(off) }).same, false);
+});
 
 test('the exporter and the parser map every real fact id to one row', () => {
   const all = stores.loadStores(ROOT);
-  assert.ok(all.every((s) => s.roundTrip));
+  assert.ok(all.every((s) => s.parsed));
   const map = stores.rowsByFactId(ROOT, all);
   assert.equal(map.size, all.reduce((n, s) => n + s.store.rows.length, 0));
 });
@@ -115,12 +117,33 @@ test('fmt_num: whole numbers plain, others as Python "%g"', () => {
   assert.equal(stores.writable(299.99), true);
 });
 
-test('a store that is not in merge_to_ts.py format does not round-trip', () => {
+test('a store that is not in merge_to_ts.py format is not reproduced', () => {
   const ok = storeText([row('c_aaaaaaaaaa', 'Botox', '$12/unit', 12, 12, 'https://a.example/p', 'Botox $12/unit')]);
   const broken = ok.replace('    unit: "visit",\n', '    unit:  "visit",\n');
   assert.throws(() => stores.parseStore(broken), stores.StoreFormatError);
   const reordered = ok.replace('    low: 12,\n    high: 12,\n', '    high: 12,\n    low: 12,\n');
-  assert.notEqual(stores.renderStore(stores.parseStore(reordered)), reordered);
+  assert.equal(stores.reproduces({ file: '/x/t.ts', src: reordered, store: stores.parseStore(reordered) }).same, false);
+});
+
+test('compareToPlan: a planned row is expected, a row normalize() re-filed is listed, anything else is unexpected', () => {
+  const a = row('c_aaaaaaaaaa', 'DEXA scan', '$99', 99, 99, 'https://a.example/p', 'DEXA scan $99 per month', { serviceKey: 'dexa-scan', unit: 'scan' });
+  const b = row('c_bbbbbbbbbb', 'Botox', '$12/unit', 12, 12, 'https://b.example/p', 'Botox $12/unit');
+  const text = storeText([a, b]);
+  const back = stores.parseStore(text);
+  const prefix = back.prefix;
+  const cmp = stores.compareToPlan([a, b], back, prefix);
+  assert.deepEqual(cmp.unexpected, []);
+  assert.equal(cmp.refiled.length, 1);
+  assert.deepEqual([cmp.refiled[0].before.serviceKey, cmp.refiled[0].after.serviceKey, cmp.refiled[0].after.unit], ['dexa-scan', 'membership', 'month']);
+  // a row the plan did not ask for, a lost row, a changed header
+  const other = { ...back, rows: back.rows.map((r) => (r.clinicId === 'c_bbbbbbbbbb' ? { ...r, display: '$13/unit' } : r)) };
+  assert.match(stores.compareToPlan([a, b], other, prefix).unexpected.join(' '), /did not ask for.*c_bbbbbbbbbb/);
+  assert.match(stores.compareToPlan([a, b], { ...back, rows: back.rows.slice(0, 1) }, prefix).unexpected.join(' '), /1 rows written, 2 planned/);
+  assert.match(stores.compareToPlan([a, b], back, prefix.replace('pricing-batch-test', 'other')).unexpected.join(' '), /header changed/);
+  // a member re-filing is normalize()'s; a price change is not
+  assert.ok(stores.refiledByNormalize(b, { ...b, priceType: 'member' }));
+  assert.ok(!stores.refiledByNormalize(b, { ...b, priceType: 'member', low: 11 }));
+  assert.ok(!stores.refiledByNormalize(b, { ...b, serviceKey: 'membership', unit: 'month' }));
 });
 
 // ---------------------------------------------------------------------------
@@ -306,9 +329,44 @@ test('reader view: a long page is cut to windows around the item, the stored amo
   assert.ok(v.chars < reading.WHOLE_PAGE_MAX);
 });
 
-test('packs: a page is never split, a pack holds about PACK_MAX characters', () => {
+test('packs: a view is never split, a pack holds about PACK_MAX characters and at most its lines', () => {
   const packs = reading.packPages([{ chars: 30000 }, { chars: 20000 }, { chars: 60000 }, { chars: 10000 }, { chars: 10000 }], 45000);
   assert.deepEqual(packs.map((p) => p.map((v) => v.chars)), [[30000], [20000], [60000], [10000, 10000]]);
+  const byLines = reading.packPages([{ chars: 10, lines: 900 }, { chars: 10, lines: 900 }, { chars: 10, lines: 500 }], 45000, 1796);
+  assert.deepEqual(byLines.map((p) => p.map((v) => v.lines)), [[900], [900, 500]]);
+});
+
+test('text: a long line is wrapped at a space onto "cont." lines, a long word is cut and marked', () => {
+  const words = Array.from({ length: 120 }, (_, i) => `word${i}`).join(' ');
+  const out = reading.wrapLabel(`L7: ${words}`);
+  assert.ok(out.length > 1);
+  assert.ok(out.every((l) => l.length <= reading.LINE_MAX));
+  assert.match(out[0], /^L7: word0 /);
+  assert.match(out[1], /^L7 cont\.: word\d+/);
+  assert.equal(out.map((l) => l.replace(/^L7(?: cont\.)?: /, '')).join(' '), words);
+  const blob = 'x'.repeat(900);
+  const cut = reading.wrapLabel(`D2 (embedded data, not visible on the page): ${blob}`);
+  assert.ok(cut.every((l) => l.length <= reading.LINE_MAX));
+  assert.match(cut[1], /^D2 cont\. \(no space\): x+$/);
+  assert.equal(cut.map((l) => l.replace(/^D2(?: \(embedded data, not visible on the page\)| cont\. \(no space\))?: /, '')).join(''), blob);
+  // a quote that carries a continuation prefix is refused like an L12: prefix
+  assert.equal(reading.quotePlace('L7 cont.: word3 word4', prepared, pageText), 'the quote holds a line number prefix');
+});
+
+test('pageViews: a page whose text would pass the line limit is split by its facts, each part marked', () => {
+  const block = (item) => Array.from({ length: 120 }, (_, i) => `<p>${item}, offer number ${i} for every visitor of the clinic this season</p>`).join('');
+  const body = block('Botox per unit $12') + block('Lip Filler $700') + block('Hydrafacial Signature $175');
+  const p = preparePage(htmlToText(`<html><body>${body}</body></html>`));
+  const listPage = { url: 'https://spa.example/p', finalUrl: 'https://spa.example/p', fetchedAt: null, page: p, facts: [
+    { fact: F.botox, v: { verdict: 'number-present' } }, { fact: F.filler, v: { verdict: 'number-present' } }, { fact: F.hydra, v: { verdict: 'number-present' } },
+  ] };
+  const whole = reading.pageViews(listPage, new Map());
+  assert.equal(whole.length, 1);
+  const views = reading.pageViews(listPage, new Map(), 200);
+  assert.ok(views.length > 1);
+  assert.ok(views.every((v) => v.lines <= 200 && v.page.part));
+  assert.deepEqual(views.flatMap((v) => v.page.facts.map((f) => f.factId)).sort(), [F.botox.id, F.filler.id, F.hydra.id].sort());
+  assert.throws(() => reading.pageViews(listPage, new Map(), 20), /do not fit/);
 });
 
 // ---------------------------------------------------------------------------
@@ -367,11 +425,9 @@ test('apply: every action on a throwaway copy of a store', () => {
   const text = fs.readFileSync(fx.store, 'utf8');
   assert.notEqual(text, before);
   const rows = Object.fromEntries(stores.parseStore(text).rows.map((r) => [r.clinicId, r]));
-  // confirmed in code: date only; item line: date and quote
-  assert.equal(rows.c_1111111111.asOf, '2026-12-16');
-  assert.equal(rows.c_1111111111.citation.quote, 'Botox per unit $12');
-  assert.equal(rows.c_2222222222.asOf, '2026-12-16');
-  assert.equal(rows.c_2222222222.citation.quote, 'Microneedling with PRP $300');
+  // confirmed in code, with no reading: untouched (a verdict alone changes nothing)
+  assert.deepEqual(rows.c_1111111111, row('c_1111111111', 'Botox', '$12/unit', 12, 12, SPA, 'Botox per unit $12'));
+  assert.deepEqual(rows.c_2222222222, row('c_2222222222', 'Microneedling', '$300', 300, 300, SPA, '$300'));
   // confirm: date and the reader's quote
   assert.deepEqual([rows.c_3333333333.asOf, rows.c_3333333333.citation.quote], ['2026-12-16', 'Laser Hair Removal small area $50 per month']);
   // change: low, high, display, date, quote
@@ -384,10 +440,12 @@ test('apply: every action on a throwaway copy of a store', () => {
   assert.deepEqual(rows.c_7777777777, row('c_7777777777', 'Dysport', '$40', 40, 40, SPA, 'Dysport $40'));
   assert.deepEqual(rows.c_8888888888, row('c_8888888888', 'Peel deluxe', '$75 ($100 with mask)', 75, 75, SPA, 'Peel $75'));
   assert.deepEqual(rows.c_9999999999, row('c_9999999999', 'Untouched', '$10', 10, 10, SPA, 'Untouched $10'));
-  // header: row count and the maintained-in-place line
+  // the store is what merge_to_ts.py writes for these rows: header row count and date from
+  // the rows, no other header line
   assert.match(text, /^\/\/ Rows: 8$/m);
-  assert.match(text, /^\/\/ Rows: 8\n\/\/ Maintained in place by scripts\/freshness\/corrections\.mjs since 2026-12-16\. Regenerating from a batch would undo corrections\.$/m);
-  assert.equal(stores.renderStore(stores.parseStore(text)), text);
+  assert.match(text, /^\/\/ As of: 2026-12-16$/m);
+  assert.doesNotMatch(text, /Maintained in place/);
+  assert.equal(text, storeText(stores.parseStore(text).rows));
   // the report
   assert.match(md, /\| Price changed \| 1 \|/);
   assert.match(md, /\| Row removed \| 1 \|/);
@@ -398,22 +456,58 @@ test('apply: every action on a throwaway copy of a store', () => {
   assert.match(md, /does not hold exactly the old price/);
   assert.match(md, /\| f_x \| the quote is not on the page \|/);
   assert.match(md, /lower the `clinic-price` floor/);
+  assert.match(md, /\| Confirmed by the verifier in code, no accepted reading: left untouched \| 2 \|/);
+  assert.match(md, /\| Changed by normalize \| 0 \|/);
+  assert.doesNotMatch(md, /Date moved|item line/i);
 });
 
-test('apply: a second use keeps the date of first use in the header', () => {
+test('apply: with no accepted reading nothing changes, whatever the verdicts', () => {
   const fx = applyFixture();
-  applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: { runId: 'TESTRUN', items: [fx.accepted.items[0]], rejected: [] }, date: '2026-12-16', root: fx.root, dryRun: false });
-  const first = fs.readFileSync(fx.store, 'utf8');
-  assert.match(first, /since 2026-12-16\./);
-  // a later plan on the stores as they are now: the code-confirmed facts of the old run
-  // are stale (their ids moved with the quotes), so build a fresh run on the corrected store
-  const rows = stores.parseStore(first).rows;
-  const fx2 = fixture(rows, { [SPA]: SPA_PAGE }, [{ verdict: 'confirmed', match: 'exact' }]);
-  fs.writeFileSync(fx2.store, first);
-  applyPlan({ runDir: fx2.run, stateDir: fx2.state, accepted: { runId: 'TESTRUN', items: [], rejected: [] }, date: '2027-01-20', root: fx2.root, dryRun: false });
-  const second = fs.readFileSync(fx2.store, 'utf8');
-  assert.match(second, /since 2026-12-16\./);
-  assert.equal((second.match(/Maintained in place/g) || []).length, 1);
+  const before = fs.readFileSync(fx.store, 'utf8');
+  const { rep, written, md } = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: { runId: 'TESTRUN', items: [], rejected: [] }, date: '2026-12-16', root: fx.root, dryRun: false });
+  assert.equal(fs.readFileSync(fx.store, 'utf8'), before);
+  assert.equal(written.length, 0);
+  assert.equal(rep.untouchedConfirmed, 2);
+  assert.match(md, /the script reproduced every store from its own rows \(byte for byte\)/);
+});
+
+test('apply: merge_to_ts.py normalize() re-files a row a reading changed, and the report lists it', () => {
+  const D = 'https://dexa.example/prices';
+  const rows = [row('c_1111111111', 'DEXA scan per month', '$99', 99, 99, D, 'DEXA scan $99', { serviceKey: 'dexa-scan', unit: 'scan' })];
+  const fx = fixture(rows, { [D]: html('<p>DEXA scan $99 per month</p>') }, [{ verdict: 'number-present' }]);
+  const list = reading.buildReadingList(fx.run, fx.state);
+  const res = checkReadings(list, [{ factId: fx.facts[0].id, outcome: 'current', quote: 'DEXA scan $99 per month' }]);
+  assert.deepEqual(res.items.map((i) => i.flags), [[]], JSON.stringify(res));
+  const { rep, md } = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: res, date: '2026-12-16', root: fx.root, dryRun: false });
+  assert.equal(rep.confirmed.length, 1);
+  assert.equal(rep.refiled.length, 1);
+  const back = readStoreRows(fx.store);
+  assert.deepEqual([back[0].serviceKey, back[0].unit, back[0].citation.quote, back[0].asOf], ['membership', 'month', 'DEXA scan $99 per month', '2026-12-16']);
+  assert.match(md, /## Changed by normalize[\s\S]*dexa-scan, standard, per scan \| membership, standard, per month/);
+});
+
+test('apply: a store that merge_to_ts.py writes other than planned is restored, exit 2', () => {
+  const fx = applyFixture();
+  const before = fs.readFileSync(fx.store, 'utf8');
+  // a stand-in script: the real one, then (from its second call on) one display altered
+  const fake = path.join(fx.dir, 'fake_merge.py');
+  fs.writeFileSync(fake, [
+    'import os, subprocess, sys',
+    `real = ${JSON.stringify(path.join(ROOT, 'scripts/ingest/pricing/merge_to_ts.py'))}`,
+    'counter = os.path.join(os.path.dirname(os.path.abspath(__file__)), "calls")',
+    'n = int(open(counter).read()) + 1 if os.path.exists(counter) else 1',
+    'open(counter, "w").write(str(n))',
+    'subprocess.run([sys.executable, real] + sys.argv[1:], check=True)',
+    'out = sys.argv[sys.argv.index("--out") + 1]',
+    'if n > 1:',
+    '    t = open(out, encoding="utf-8").read().replace(\'display: "$10"\', \'display: "$11"\')',
+    '    open(out, "w", encoding="utf-8").write(t)',
+  ].join('\n'));
+  assert.throws(
+    () => applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: fx.accepted, date: '2026-12-16', root: fx.root, dryRun: false, script: fake }),
+    /differs from the plan.*c_9999999999.*every store restored/,
+  );
+  assert.equal(fs.readFileSync(fx.store, 'utf8'), before);
 });
 
 test('apply --dry-run writes the report and no store', () => {
@@ -440,7 +534,7 @@ test('apply refuses a stale plan (exit 2, nothing written)', () => {
   assert.equal(fs.readFileSync(fx.store, 'utf8'), edited);
 });
 
-test('apply refuses a store that does not round-trip, and an accepted file of another run (exit 2)', () => {
+test('apply refuses a store merge_to_ts.py does not reproduce, and an accepted file of another run (exit 2)', () => {
   const fx = applyFixture();
   const acc = path.join(fx.dir, 'accepted.json');
   fs.writeFileSync(acc, JSON.stringify(fx.accepted));
@@ -448,7 +542,7 @@ test('apply refuses a store that does not round-trip, and an accepted file of an
   fs.writeFileSync(fx.store, odd);
   const r = spawnSync(process.execPath, [CLI, 'apply', '--run', fx.run, '--state', fx.state, '--accepted', acc, '--date', '2026-12-16', '--root', fx.root], { encoding: 'utf8' });
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /do not round-trip/);
+  assert.match(r.stderr, /does not reproduce/);
   assert.equal(fs.readFileSync(fx.store, 'utf8'), odd);
 
   const fy = applyFixture();
@@ -477,19 +571,87 @@ test('reading-list and check-readings end to end on a made-up run', () => {
   const hydra = spa.facts.find((f) => f.factId === fx.id(3));
   assert.deepEqual([hydra.serviceLabel, hydra.display, hydra.low, hydra.currency, hydra.storedQuote, hydra.verdict], ['Hydrafacial Signature', '$175', 175, 'USD', 'Hydrafacial $175', 'changed-candidate']);
 
+  // the text pack beside the JSON: page header, one line per fact, numbered lines, data lines
+  const txt = fs.readFileSync(path.join(out, 'packs/pack-001.txt'), 'utf8').split('\n');
+  assert.equal(index.packs[0].text, 'packs/pack-001.txt');
+  assert.match(txt[0], /^PACK 001 of 001, freshness run TESTRUN: 2 pages, 6 facts\.$/);
+  assert.ok(txt.includes(`Stored address: ${SPA}`));
+  assert.ok(txt.includes(`Final address: ${MOVED_TO}`));
+  assert.ok(txt.some((l) => /^Fetched: /.test(l)));
+  assert.ok(txt.includes('Truncated: no, the whole page'));
+  assert.ok(txt.includes('L2: Hydrafacial Signature $199'));
+  const hydraLine = txt.find((l) => l.startsWith(`FACT ${fx.id(3)} |`));
+  assert.match(hydraLine, /service: Hydrafacial Signature \| display: \$175 \| low: 175 \| high: 175 \| unit: visit \| currency: USD \| price type: standard \| stored quote: "Hydrafacial \$175" \| verdict: changed-candidate \| hint: /);
+  assert.ok(txt.some((l) => /^Data lines \(embedded data, NOT visible on the page/.test(l)));
+  assert.ok(txt.every((l) => l.length <= reading.LINE_MAX));
+
+  // --all: the code-confirmed facts too, with their verdict and the line the verifier matched
+  const outAll = path.join(fx.dir, 'packs-all');
+  const all = spawnSync(process.execPath, [CLI, 'reading-list', '--all', '--run', fx.run, '--state', fx.state, '--out', outAll], { encoding: 'utf8' });
+  assert.equal(all.status, 0, all.stderr);
+  const indexAll = JSON.parse(fs.readFileSync(path.join(outAll, 'index.json'), 'utf8'));
+  assert.equal(indexAll.counts.facts, 8);
+  assert.deepEqual([indexAll.counts.byVerdict['confirmed:exact'], indexAll.counts.byVerdict['confirmed:item-line']], [1, 1]);
+  const spaAll = JSON.parse(fs.readFileSync(path.join(outAll, 'packs/pack-001.json'), 'utf8')).pages.find((p) => p.url === SPA);
+  const micro = spaAll.facts.find((f) => f.factId === fx.id(1));
+  assert.equal(micro.verdict, 'confirmed:item-line');
+  assert.match(micro.hint, /Matched line \(L3\): "Microneedling with PRP \$300"/);
+  const botox = spaAll.facts.find((f) => f.factId === fx.id(0));
+  assert.match(botox.hint, /word for word.*Matched line \(L1\): "Botox per unit \$12"/);
+  assert.ok(fs.readFileSync(path.join(outAll, 'packs/pack-001.txt'), 'utf8').includes(`FACT ${fx.id(1)} |`));
+
   const readings = path.join(fx.dir, 'readings.jsonl');
   fs.writeFileSync(readings, [
     { factId: fx.id(3), outcome: 'changed', quote: 'Hydrafacial Signature $199', low: 199, high: 199 },
     { factId: fx.id(2), outcome: 'current', quote: 'Laser Hair Removal small area $50 per month' },
     { factId: fx.id(0), outcome: 'current', quote: 'Botox per unit $12' },
+    { factId: fx.id(8), outcome: 'current', quote: 'Untouched $10 a visit' },
   ].map((x) => JSON.stringify(x)).join('\n'));
   const accFile = path.join(fx.dir, 'accepted.json');
   const b = spawnSync(process.execPath, [CLI, 'check-readings', '--run', fx.run, '--state', fx.state, '--readings', readings, '--out', accFile], { encoding: 'utf8' });
   assert.equal(b.status, 0, b.stderr);
   const acc = JSON.parse(fs.readFileSync(accFile, 'utf8'));
   assert.equal(acc.runId, 'TESTRUN');
-  assert.deepEqual(acc.items.map((i) => i.action).sort(), ['change', 'confirm']);
-  assert.deepEqual(acc.rejected, [{ factId: fx.id(0), why: 'the fact is not in the reading list of this run' }]);
+  assert.deepEqual(acc.items.map((i) => i.action).sort(), ['change', 'confirm', 'confirm']);
+  assert.deepEqual(acc.items.find((i) => i.factId === fx.id(0)).flags, []);
+  assert.deepEqual(acc.rejected, [{ factId: fx.id(8), why: 'the fact is not in the reading list of this run' }]);
+});
+
+test('show-page prints the whole page, never cut to windows, in the text form of the packs', () => {
+  const filler = (n) => Array.from({ length: n }, (_, i) => `<p>Paragraph ${i} about our clinic and its friendly team, with nothing to sell on this line at all.</p>`).join('');
+  const LONG = 'https://long.example/prices';
+  const rows = [row('c_1111111111', 'Botox', '$12/unit', 12, 12, LONG, 'Botox per unit $12')];
+  const fx = fixture(rows, { [LONG]: html(`${filler(200)}<p>Botox per unit $14</p>${filler(200)}`) }, [{ verdict: 'changed-candidate', candidate: { line: 'Botox per unit $14' } }]);
+  const out = path.join(fx.dir, 'packs');
+  assert.equal(spawnSync(process.execPath, [CLI, 'reading-list', '--run', fx.run, '--state', fx.state, '--out', out], { encoding: 'utf8' }).status, 0);
+  assert.match(fs.readFileSync(path.join(out, 'packs/pack-001.txt'), 'utf8'), /Truncated: yes[\s\S]*omitted/);
+  const r = spawnSync(process.execPath, [CLI, 'show-page', '--run', fx.run, '--state', fx.state, '--url', LONG], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Truncated: no, the whole page/);
+  assert.doesNotMatch(r.stdout, /omitted/);
+  assert.ok(r.stdout.includes('L1: Paragraph 0 about') && r.stdout.includes('L401: Paragraph 199 about'));
+  assert.ok(r.stdout.includes(`FACT ${fx.facts[0].id} |`));
+  const none = spawnSync(process.execPath, [CLI, 'show-page', '--run', fx.run, '--state', fx.state, '--url', 'https://nowhere.example/'], { encoding: 'utf8' });
+  assert.equal(none.status, 2);
+});
+
+test('check: a changed or gone reading of a code-confirmed fact is flagged disagrees-with-code, not needs-human', () => {
+  const page = html('<p>Botox per unit $14</p><p>Facial deluxe $90</p>');
+  const rows = [
+    row('c_1111111111', 'Botox', '$12/unit', 12, 12, U, 'Botox per unit $12', { unit: 'unit' }),
+    row('c_2222222222', 'Dermaplaning', '$80', 80, 80, U, 'Dermaplaning $80'),
+    row('c_3333333333', 'Facial deluxe', '$75', 75, 75, U, 'Facial deluxe $75'),
+  ];
+  const { res } = checked(rows, { [U]: page }, [{ verdict: 'confirmed', match: 'exact' }, { verdict: 'confirmed', match: 'item-line', itemLine: 'Dermaplaning $80' }, { verdict: 'changed-candidate' }], ([a, b, c]) => [
+    { factId: a, outcome: 'changed', quote: 'Botox per unit $14', low: 14, high: 14 },
+    { factId: b, outcome: 'gone' },
+    { factId: c, outcome: 'changed', quote: 'Facial deluxe $90', low: 90, high: 90 },
+  ]);
+  assert.equal(res.items.length, 3, JSON.stringify(res.rejected));
+  const [a, b, c] = res.items;
+  assert.deepEqual(a.flags, ['disagrees-with-code']);
+  assert.deepEqual(b.flags, ['disagrees-with-code']);
+  assert.deepEqual(c.flags, []);
 });
 
 // ---------------------------------------------------------------------------
@@ -499,7 +661,7 @@ test('reading-list and check-readings end to end on a made-up run', () => {
 /** A made-up run of the given rows and pages, its reading list checked against readings. */
 function checked(rows, pages, verdicts, readings) {
   const fx = fixture(rows, pages, verdicts || rows.map(() => ({ verdict: 'number-present' })));
-  const list = reading.buildReadingList(fx.run, fx.state);
+  const list = reading.buildReadingList(fx.run, fx.state, { all: true });
   const res = checkReadings(list, readings(fx.facts.map((f) => f.id)));
   return { fx, res };
 }
@@ -689,5 +851,20 @@ test('F8: apply checks the accepted file again and refuses items that fail', () 
   const rows = Object.fromEntries(readStoreRows(fx.store).map((r) => [r.clinicId, r]));
   assert.deepEqual([rows.c_4444444444.low, rows.c_4444444444.asOf], [175, '2026-07-12']);
   assert.equal(rows.c_3333333333.asOf, '2026-07-12');
-  assert.notEqual(fs.readFileSync(fx.store, 'utf8'), before); // the code-confirmed dates still move
+  assert.equal(fs.readFileSync(fx.store, 'utf8'), before); // and nothing else moves
+});
+
+test('reader prompt: members sections, regions and offers, units, script prices, unclear note words, confirmed facts, wrapped lines', () => {
+  const prompt = fs.readFileSync(path.join(ROOT, 'scripts/freshness/reader-prompt.md'), 'utf8');
+  assert.match(prompt, /"Members only" heading[^.]*members' section[^.]*member price even when its own\s+line does not say so/);
+  assert.match(prompt, /another country or region[\s\S]{0,120}specials, offers[\s\S]{0,60}not the regular price: unclear/);
+  assert.match(prompt, /two tests for one price is not a price per test/);
+  assert.match(prompt, /no prices at all, or only placeholders[\s\S]{0,300}never gone/);
+  for (const w of ['member-price', 'sale-price', 'regional', 'unit', 'not-shown', 'several-prices', 'script-prices', 'other']) {
+    assert.match(prompt, new RegExp(`^- \`${w}:\``, 'm'), w);
+  }
+  assert.match(prompt, /note of every unclear reading begins with one of these\s+words and a colon/);
+  assert.match(prompt, /begins with `confirmed`[\s\S]{0,300}You still judge from the lines alone/);
+  assert.match(prompt, /`L12 cont\.: \.\.\.` continues line L12 after one space/);
+  assert.match(prompt, /400 characters/);
 });
