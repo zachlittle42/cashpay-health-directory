@@ -262,6 +262,8 @@ export default function ThailandMedicalTourismGuide() {
             </div>
             <p className="text-xs text-blue-600 mt-3 mb-0">
               <a href="https://www.yanhee.net" target="_blank" rel="noopener">yanhee.net</a>
+              {' · '}
+              <Link href="/guides/liposuction-thailand-cost" className="hover:underline">What liposuction costs in Thailand</Link>
             </p>
           </div>
         </div>

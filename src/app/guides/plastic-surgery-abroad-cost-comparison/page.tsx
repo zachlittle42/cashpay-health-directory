@@ -331,7 +331,8 @@ export default function PlasticSurgeryAbroadCostComparison() {
                 Medellín, Bogotá, Cali, and Cartagena are body-contouring hubs with competitive
                 pricing. Important caveat: Colombian law lets licensed physicians who are not plastic
                 surgeons perform some cosmetic procedures &mdash; confirm SCCP (national plastic-surgery
-                society) membership and board certification directly.
+                society) membership and board certification directly. Clinic prices for one procedure:{' '}
+                <Link href="/guides/breast-augmentation-colombia-cost" className="text-blue-600 hover:underline">breast augmentation in Colombia: clinic prices</Link>.
               </p>
               <div className="text-sm text-green-600 font-semibold">Best for: body contouring, value &mdash; with strict surgeon vetting</div>
             </div>
@@ -363,7 +364,8 @@ export default function PlasticSurgeryAbroadCostComparison() {
                 Bangkok and Phuket pair ~50-70% savings with serious hospital infrastructure,
                 including multiple JCI-accredited facilities (e.g., Bumrungrad International). Strong
                 recovery-tourism environment. Long-haul travel and flight-after-surgery timing are the
-                main constraints.
+                main constraints. Hospital price lists for one procedure:{' '}
+                <Link href="/guides/liposuction-thailand-cost" className="text-blue-600 hover:underline">liposuction cost in Thailand</Link>.
               </p>
               <div className="text-sm text-green-600 font-semibold">Best for: hospital-grade infrastructure, breast and body work</div>
             </div>

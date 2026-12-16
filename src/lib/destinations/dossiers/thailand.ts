@@ -823,6 +823,7 @@ export const THAILAND: DestinationDossier = {
       usPrice: '$2,764 average surgeon fee per procedure (Aesthetic Society 2022)',
       localPrice: '55,000 to 74,000 THB per site (about $1,600 to $2,200) with 1 night; VASER 66,000 to 74,000 per site (Yanhee published list)',
       typicalStay: '10 days (ASPS: 5 to 7 days before flying)',
+      guideHref: '/guides/liposuction-thailand-cost',
       sourceIds: ['aesthetic-society', 'yanhee-prices', 'asps-briefing'],
       note: 'Bangkok. Thai prices are per body area and large areas may be billed as two sites.',
     },

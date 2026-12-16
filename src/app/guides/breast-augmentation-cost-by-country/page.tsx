@@ -318,7 +318,8 @@ export default function BreastAugmentationCostByCountry() {
                 everywhere, the country average matters less than the specific clinic and surgeon, so vet
                 the named provider — confirm national board certification or ISAPS membership rather than
                 relying on the destination&apos;s reputation.{' '}
-                <Link href="/destinations/colombia" className="text-blue-600 hover:underline">See vetted Colombia providers</Link>.
+                <Link href="/destinations/colombia" className="text-blue-600 hover:underline">See vetted Colombia providers</Link>, or read the{' '}
+                <Link href="/guides/breast-augmentation-colombia-cost" className="text-blue-600 hover:underline">breast augmentation cost in Colombia, from clinics&apos; own price pages</Link>.
               </p>
             </div>
 

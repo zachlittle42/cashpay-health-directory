@@ -232,6 +232,13 @@ export default function ColombiaPlasticSurgeryCostGuide() {
           </div>
 
           <p>
+            For what individual Colombian surgeons publish on their own sites, with the implant brands they name, see{' '}
+            <Link href="/guides/breast-augmentation-colombia-cost" className="text-blue-600 hover:underline">
+              breast augmentation prices in Colombia, clinic by clinic
+            </Link>.
+          </p>
+
+          <p>
             One important caveat before you compare a $12,000 US BBL to a $6,000 Colombia package: a lower
             price reflects lower local costs, not a different procedure or a guaranteed result. The right way
             to read this table is &quot;what a credentialed surgeon in each market typically charges,&quot; not

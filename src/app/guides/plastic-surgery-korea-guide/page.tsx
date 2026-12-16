@@ -225,6 +225,10 @@ export default function PlasticSurgeryKoreaGuide() {
                 <strong>Note:</strong> This is major surgery involving bone. Recovery is significant. Not recommended as a first procedure or for medical tourists with limited time.
               </p>
             </div>
+            <p className="text-sm text-gray-600 mt-4 mb-0">
+              See{' '}
+              <Link href="/guides/facial-contouring-korea-cost" className="text-blue-600 hover:underline">what V-line, cheekbone and chin surgery cost at Korean clinics</Link>, from the fee lists they post.
+            </p>
           </div>
         </div>
 

@@ -244,6 +244,13 @@ export default function ThailandCosmeticSurgeryCostGuide() {
             </p>
           </div>
 
+          <p>
+            For the prices two Bangkok hospitals publish, area by area and by technique, see{' '}
+            <Link href="/guides/liposuction-thailand-cost" className="text-blue-600 hover:underline">
+              liposuction prices in Thailand by area and technique
+            </Link>.
+          </p>
+
           <h2>What&apos;s included in a Thailand package</h2>
           <p>
             One reason the math works even after airfare is that many Thai hospitals and clinics quote an{' '}

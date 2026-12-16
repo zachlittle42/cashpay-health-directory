@@ -803,7 +803,7 @@ export const COLOMBIA: DestinationDossier = {
       usPrice: '$4,875 avg surgeon fee (ASPS)',
       localPrice: 'COP 10M to 22M (about $2,400 to $5,300) incl. implants, reference list; $2,720 to $5,500 marketplace',
       typicalStay: '7 days',
-      guideHref: '/guides/colombia-plastic-surgery-cost',
+      guideHref: '/guides/breast-augmentation-colombia-cost',
       sourceIds: ['asps-cost-breast', 'cuantomecuesta-2026', 'mtc-plastic-2026', 'mtp-guide-2026'],
       note: 'Bogotá, Medellín, Cali. Confirm implant brand and get the implant card.',
     },

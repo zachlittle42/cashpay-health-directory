@@ -223,6 +223,13 @@ export default function KoreaPlasticSurgeryCostGuide() {
             </p>
           </div>
 
+          <p>
+            For cheekbone, jaw and chin surgery priced from the fee lists Korean clinics post themselves, in won, see{' '}
+            <Link href="/guides/facial-contouring-korea-cost" className="text-blue-600 hover:underline">
+              facial contouring cost in South Korea, from clinic price lists
+            </Link>.
+          </p>
+
           <h2>What&apos;s included — and what isn&apos;t</h2>
           <p>
             The number a clinic quotes and the number you actually spend are rarely the same. A typical Korean surgery price
