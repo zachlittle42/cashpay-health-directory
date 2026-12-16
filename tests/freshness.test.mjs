@@ -126,7 +126,9 @@ test('verdicts', () => {
   const page = preparePage('Hair transplant\nfrom $3,899 all-inclusive\nReceding hairline | $3,899 | $6,300');
   const ok = { class: 'ok' };
   const price = (words) => ({ kind: 'clinic-price', words, amounts: extractAmounts(words).map((a) => a.values) });
-  assert.equal(verdictFor(price('from $3,899 all-inclusive'), ok, page).verdict, 'confirmed');
+  // a quote with no word of an item is only an amount: it never confirms by itself
+  assert.equal(verdictFor(price('from $3,899 all-inclusive'), ok, page).verdict, 'number-present');
+  assert.equal(verdictFor(price('Hair transplant from $3,899'), ok, preparePage('Hair transplant from $3,899')).verdict, 'confirmed');
   assert.equal(verdictFor(price('Hairline | $3,899 | $6,300 | -40%'), ok, page).verdict, 'number-present');
   assert.equal(verdictFor(price('from $3,799'), ok, page).verdict, 'number-gone');
   assert.equal(verdictFor(price('from $3,799'), { class: 'moved' }, page).verdict, 'page-moved');
@@ -243,8 +245,8 @@ test('audit-guide-facts-1: a typed number is one fact, its own sentence\'s links
 
   // one verdict from all candidates
   const ok = { class: 'ok' };
-  const green = preparePage('Mammogram $200 self-pay');
-  const md = preparePage('3D mammogram $256 to $385\nCareCredit: $200 minimum purchase');
+  const green = preparePage('Diagnostic mammogram $200 self-pay');
+  const md = preparePage('MDsave diagnostic 3D mammogram $256 to $385\nCareCredit: $200 minimum purchase');
   const f385 = by('$385')[0];
   const f200 = by('$200')[0];
   const chk = (f, url, fetched, page) => ver.candidateCheck(f, f.sources.find((s) => s.url === url), fetched, page);
@@ -253,9 +255,16 @@ test('audit-guide-facts-1: a typed number is one fact, its own sentence\'s links
     { verdict: 'value-found', match: 'primary', via: 'https://mdsave.example/md' });
   // the primary page is preferred, and an alternative's hit is recorded as such
   assert.equal(ver.combineCandidates(f200, [chk(f200, 'https://mdsave.example/md', ok, md), chk(f200, 'https://green.example/mammo', ok, green)]).via, 'https://green.example/mammo');
-  assert.equal(ver.combineCandidates(f200, [chk(f200, 'https://mdsave.example/md', ok, md), chk(f200, 'https://green.example/mammo', ok, preparePage('no price'))]).match, 'alternative');
+  // a sentence with links of its own is supported by them only: an alternative's hit may be
+  // another figure (GA1-1)
+  assert.deepEqual(ver.combineCandidates(f200, [chk(f200, 'https://mdsave.example/md', ok, md), chk(f200, 'https://green.example/mammo', ok, preparePage('a price $10'))]),
+    { verdict: 'no-verdict', reason: 'only-on-alternative', via: 'https://mdsave.example/md' });
+  // a sentence with no link of its own: an alternative's hit is support, match alternative
+  const f250 = by('$250')[0];
+  const alt = preparePage('U.S. average mammogram cost $250');
+  assert.equal(ver.combineCandidates(f250, f250.sources.map((s) => chk(f250, s.url, ok, alt))).match, 'alternative');
   // not-found only when every candidate was read; one unread candidate means no verdict
-  const none = preparePage('nothing here');
+  const none = preparePage('Gift cards from $25');
   const all = f385.sources.map((s) => chk(f385, s.url, ok, none));
   assert.equal(ver.combineCandidates(f385, all).verdict, 'not-found');
   const oneBlocked = f385.sources.map((s, i) => chk(f385, s.url, i === 2 ? { class: 'blocked' } : ok, i === 2 ? null : none));
@@ -458,7 +467,8 @@ test('audit-clinic-prices-7, audit-guide-facts-7: embedded data and image text a
   const ld = '<script type="application/ld+json">{"@type":"Product","name":"DEXA Scan","offers":{"@type":"Offer","price":"59.95","priceCurrency":"USD"}}</script>';
   const page = html(`${ld}<script>window.__D={"name":"Botox","price":"$13 per Unit"}</script><h1>Book a scan</h1><img alt="Holiday facial only $89" src="a.jpg">`);
   const g = verdictFor(gnum('$59.95'), OK, page);
-  assert.deepEqual([g.verdict, g.match], ['value-found', 'structured-data']);
+  // decision D: a guide number only in a page's data is number-present, never support (NEW-6)
+  assert.deepEqual([g.verdict, g.match], ['number-present', 'structured-data']);
   assert.deepEqual([verdictFor(gnum('$13'), OK, page).match, verdictFor(gnum('$89'), OK, page).match], ['structured-data', 'structured-data']);
   const dexa = { serviceLabel: 'DEXA Scan', display: '$59.95/scan', low: 59.95, high: 59.95, currency: 'USD' };
   const v = verdictFor(cp('$59.95', dexa), OK, page);
@@ -652,7 +662,7 @@ test('fetch-and-run-logic-1, fetch-and-run-logic-9: an unreachable network fails
   // EAI_AGAIN; the run aborts and rolls back
   const c = runCli(['run', '--retry-delay', '1', '--host-delay', '0', '--timeout', '2000'], { ...env, TEST_CANARIES_UP: '1' });
   assert.equal(c.status, 3, c.stderr);
-  assert.match(c.stderr, /aborted: \d+% of the last 50 addresses failed with a network-class error/);
+  assert.match(c.stderr, /aborted: (?:\d+% of the last 50 addresses failed with a network-class error|the last 10 addresses, on \d+ hosts, all failed to connect)/);
   const after = st.openState(state);
   const runs = after.prepare('SELECT id, status FROM runs ORDER BY id').all();
   assert.equal(runs.length, 3);

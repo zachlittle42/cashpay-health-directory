@@ -486,29 +486,53 @@ export async function checkCanaries(urls, timeoutMs = 10000) {
 }
 
 /**
- * Watches the share of network-class failures over the last `window` addresses fetched.
- * record(result) returns a reason to abort once at least `window` addresses are done and
- * the share reaches `maxShare`, else null. robots-unavailable from a timeout counts too.
- * A normal run has about 3% (2026-12-16: 68 of 2,578).
+ * Watches network-class failures (no such domain, connection errors, timeouts;
+ * robots-unavailable from one of them too). A normal run has about 3% (2026-12-16: 68 of
+ * 2,578).
+ *   record(result, host) returns a reason to abort, else null:
+ *   - the share over the last `window` addresses reaches `maxShare`;
+ *   - the last `streak` results (10) were all connection errors or no-such-domain failures
+ *     (timeouts excluded: one slow host can time out ten times) on at least `hosts` (3)
+ *     different hosts: the network went away part way through a run.
+ *   finish() judges a run too small to fill the window (a --limit or --host run, or a --due
+ *   run with few addresses): a reason when the share over all of it reaches `maxShare` and
+ *   the failures came from at least `hosts` hosts (or from every host of a run on fewer),
+ *   else null. So a --host run against a host that cannot be reached is recorded as failed
+ *   and changes nothing; full and due runs judge such a host's links.
  */
 export class NetWatch {
-  constructor({ window = 50, maxShare = 0.6 } = {}) {
-    Object.assign(this, { window, maxShare });
+  constructor({ window = 50, maxShare = 0.6, streak = 10, hosts = 3 } = {}) {
+    Object.assign(this, { window, maxShare, streak, hosts });
     this.recent = [];
+    this.trail = []; // [host] of the current run of non-timeout network failures
+    this.failedHosts = new Set();
+    this.hostsSeen = new Set();
     this.seen = 0;
     this.failed = 0;
   }
   static isNetworkClass(result) {
     return NETWORK_CLASSES.has(result.class) || (result.class === 'robots-unavailable' && NETWORK_CLASSES.has(result.cause));
   }
-  record(result) {
+  record(result, host = null) {
     const bad = NetWatch.isNetworkClass(result);
     this.seen++;
-    if (bad) this.failed++;
+    this.hostsSeen.add(host ?? result.url ?? this.seen);
+    if (bad) { this.failed++; this.failedHosts.add(host ?? result.url ?? this.seen); }
+    const cls = result.class === 'robots-unavailable' ? result.cause : result.class;
+    if (bad && cls !== 'timeout') this.trail.push(host ?? result.url ?? this.seen); else this.trail = [];
+    if (this.trail.length >= this.streak && new Set(this.trail.slice(-this.streak)).size >= this.hosts) {
+      return `the last ${this.streak} addresses, on ${new Set(this.trail.slice(-this.streak)).size} hosts, all failed to connect`;
+    }
     this.recent.push(bad);
     if (this.recent.length > this.window) this.recent.shift();
     if (this.recent.length < this.window) return null;
     const share = this.recent.filter(Boolean).length / this.recent.length;
     return share >= this.maxShare ? `${Math.round(share * 100)}% of the last ${this.window} addresses failed with a network-class error` : null;
+  }
+  finish() {
+    if (!this.seen || this.seen >= this.window) return null;
+    const share = this.failed / this.seen;
+    if (share < this.maxShare || this.failedHosts.size < Math.min(this.hosts, this.hostsSeen.size)) return null;
+    return `${this.failed} of the ${this.seen} addresses of this run, on ${this.failedHosts.size} hosts, failed with a network-class error`;
   }
 }

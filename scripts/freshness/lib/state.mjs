@@ -198,7 +198,7 @@ export function saveSource(db, url, host, r, fp, now, { textHash = null } = {}) 
 export function saveFact(db, fact, v, now) {
   const prev = toRow(db.prepare('SELECT * FROM facts WHERE id = ?').get(fact.id)) || {};
   const ok = ['confirmed', 'value-found', 'alive'].includes(v.verdict);
-  const missing = ['changed-candidate', 'needs-reading', 'number-gone', 'page-moved', 'words-gone', 'not-found', 'dead', 'moved-to-home'].includes(v.verdict);
+  const missing = ['changed-candidate', 'needs-reading', 'number-gone', 'page-moved', 'words-gone', 'not-found', 'dead', 'moved-to-home', 'moved-off-site'].includes(v.verdict);
   const firstMissing = missing ? prev.first_seen_missing ?? now : ok ? null : prev.first_seen_missing ?? null;
   db.prepare(`INSERT INTO facts (id, kind, entity, published_in, url, last_verdict, last_reason, last_checked, last_confirmed, first_seen_missing, fact_json)
     VALUES (?,?,?,?,?,?,?,?,?,?,?)

@@ -58,6 +58,9 @@ function attr(attrs, name) {
 }
 function isHidden(tag, attrs) {
   if (tag === 'textarea') return true;
+  // React and Next.js stream a page's body in <div hidden id="S:0"> and move it into place
+  // as soon as it loads: what a reader sees, not a hidden panel
+  if (tag === 'div' && /^S:\d+$/.test(attr(attrs, 'id') || '')) return false;
   if (/(?:^|\s)hidden(?=[\s=/]|$)/i.test(attrs)) return true;
   const style = attr(attrs, 'style');
   return !!style && /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b/i.test(style);
@@ -251,7 +254,8 @@ export function structuredLines(html) {
   let m;
   while ((m = imgs.exec(html)) && out.length < 400) {
     const alt = attr(m[1], 'alt');
-    if (alt && extractAmounts(decodeEntities(alt)).length) out.push(`[image] ${decodeEntities(alt).replace(/\s+/g, ' ').trim().slice(0, 200)}`.replace(MARKERS, ''));
+    // the whole alt text: a promotion image lists many prices, and the one looked for may be late
+    if (alt && extractAmounts(decodeEntities(alt)).length) out.push(`[image] ${decodeEntities(alt).replace(/\s+/g, ' ').trim().slice(0, 4000)}`.replace(MARKERS, ''));
   }
   return [...new Set(out)];
 }
@@ -424,7 +428,8 @@ export const FILLER = new Set(('the and for with per our your from only each all
   'approximately around typically average low lowest special sale promo offer discount book today value get will can may ' +
   'also more less than out has have its any other select then via what when which who how not but into over under after ' +
   'before most much very here there their they them these those some such own same both few see view call info details ' +
-  'learn flat base pay paid payment cash self pocket upfront range roughly up to as at by in on of or is be').split(' '));
+  'learn flat base pay paid payment cash self pocket upfront range roughly up to as at by in on of or is be ' +
+  'current charged billed renews inclusive desde hasta precio precios rango costo costos').split(' '));
 /** Unit words: a quote that holds only these and amounts names no item. */
 export const UNIT_WORDS = new Set(('unit units month months monthly mo week weeks weekly wk year years yearly yr annually quarter quarters quarterly qtr ' +
   'day days daily hour hours hr min mins minute minutes session sessions dose doses syringe syringes vial vials area areas each ' +
@@ -437,14 +442,19 @@ export const GENERIC = new Set(('scan scans test tests visit visits treatment tr
 const stem = (w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
 
 /** Whole words of a text (lower case, accents and markdown removed, plural "s" dropped):
- *  tokens with 3+ letters, or letters and digits together ("b12", "5mg"). */
+ *  tokens with 3+ letters, or letters and digits together ("b12", "5mg", "allon4"). */
 export function termList(s) {
-  const t = String(s || '').replace(/[*_~`]+/g, '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  const t = joinNames(String(s || '').replace(/[*_~`]+/g, '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase());
   return (t.match(/[\p{L}\p{N}]+/gu) || [])
     .filter((w) => /\p{L}/u.test(w) && ((w.match(/\p{L}/gu) || []).length >= 3 || /\d/.test(w)))
     .map(stem);
 }
 export function termSet(s) { return new Set(termList(s)); }
+/** Names that split into nothing: "All-on-4", "All on 6", "all-on-four" are one word,
+ *  "allon4"; "3 on 6" is "3on6"; "B-12" is "b12". */
+function joinNames(s) {
+  return String(s).replace(/\b([a-z])-(\d{1,2})\b/gi, '$1$2').replace(/\b(\d)[\s-]*on[\s-]*(\d)\b/gi, '$1on$2').replace(/\ball[\s-]*on[\s-]*(\d{1,2}|four|six|x)\b/gi, (m, n) => `allon${{ four: '4', six: '6' }[n.toLowerCase()] || n.toLowerCase()}`);
+}
 
 const FILLER_S = new Set([...FILLER].map(stem));
 const UNIT_S = new Set([...UNIT_WORDS].map(stem));
@@ -462,8 +472,9 @@ function contentTerms(set) {
 export function itemWords(words) { return [...itemTerms(words)]; }
 
 function stripAmounts(s) {
-  const t = String(s || '').replace(/[*_~`]+/g, '');
-  return t.replace(new RegExp(AMOUNT_RE.source, 'giu'), ' ').replace(/\d[\d.,]*/g, ' ');
+  const t = joinNames(String(s || '').replace(/[*_~`]+/g, ''));
+  // numbers go, but not the digits of a word ("b12", "allon4")
+  return t.replace(new RegExp(AMOUNT_RE.source, 'giu'), ' ').replace(/(?<![\p{L}\d])\d[\d.,]*/gu, ' ');
 }
 
 // ---------------------------------------------------------------------------
@@ -565,9 +576,23 @@ export function extractAmounts(text) {
       if (c) { currency = codeOf(c[1]); bare = false; end += c[0].length; }
       re.lastIndex = Math.max(re.lastIndex, end);
     }
-    const value = round2(num * mult);
+    let value = round2(num * mult);
+    let index = m.index;
+    let raw = m[0].trim();
+    if (m[1] === undefined) {
+      // a suffixed currency after a range ("1,500-2,000 USD", "3,000,000-5,000,000원"):
+      // the bare number before the dash is the range's first end
+      const lead = /(?<![\p{L}\d.,$€£₩])(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{1,2})?\s?(?:-|–|—|to)\s?$/u.exec(s.slice(Math.max(0, m.index - 30), m.index));
+      const first = lead ? parseNum(lead[0].replace(/\s?(?:-|–|—|to)\s?$/, '')) : null;
+      if (first !== null && first * mult < value) {
+        rangeEnd = value;
+        value = round2(first * mult);
+        index = m.index - lead[0].length;
+        raw = s.slice(index, m.index + m[0].length).trim();
+      }
+    }
     if (rangeEnd !== null && rangeEnd < value) rangeEnd = null;
-    res.push({ raw: m[0].trim(), currency, bare, value, values: [value], rangeEnd, index: m.index });
+    res.push({ raw, currency, bare, value, values: [value], rangeEnd, index });
   }
   return res;
 }

@@ -12,7 +12,7 @@
     "analytics:google": "node scripts/growth/google-analytics.mjs",
     "test:analytics": "node --test tests/google-analytics-cli.test.mjs",
     "test:destinations": "node --test tests/destination-journeys.test.mjs tests/registries.test.mjs",
-    "test:freshness": "node --test tests/freshness.test.mjs",
+    "test:freshness": "node --test tests/freshness.test.mjs tests/freshness-round2.test.mjs",
     "freshness": "node scripts/freshness/freshness.mjs"
   },
   "dependencies": {

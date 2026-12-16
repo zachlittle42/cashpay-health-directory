@@ -275,13 +275,17 @@ function unitOf(node) {
   const pieces = [];
   const links = [];
   let pending = [];
+  let labelFor = []; // links waiting for their anchor text
   const addText = (raw, src) => {
     const lead = raw.length - raw.trimStart().length;
     const t = raw.replace(/\s+/g, ' ').trim();
     if (!t) return;
     if (text) text += ' ';
-    for (const url of pending) links.push({ url, at: text.length });
+    for (const url of pending) { const l = { url, at: text.length, label: '' }; links.push(l); labelFor.push(l); }
     pending = [];
+    // the anchor text: the first piece of text after a link (for <a href>, its label)
+    for (const l of labelFor) l.label = t.slice(0, 80);
+    labelFor = [];
     pieces.push({ at: text.length, src: src + lead });
     text += t;
   };
@@ -300,7 +304,7 @@ function unitOf(node) {
     ts.forEachChild(n, (c) => visit(c, textOn));
   };
   visit(node, true);
-  for (const url of pending) links.push({ url, at: text.length });
+  for (const url of pending) links.push({ url, at: text.length, label: '' });
   return { text, pieces, links };
 }
 
@@ -324,11 +328,48 @@ export function sentenceSpans(text) {
   return spans;
 }
 
+const GENERIC_LINK_WORDS = new Set(['www', 'http', 'https', 'html', 'index', 'page', 'pages', 'price', 'prices', 'pricing', 'cost', 'costs',
+  'blog', 'news', 'product', 'products', 'procedures', 'services', 'service', 'treatments', 'treatment', 'health', 'care', 'clinic',
+  'clinics', 'medical', 'group', 'center', 'centre', 'official', 'site', 'here', 'source', 'link', 'list', 'listing', 'with', 'from', 'this', 'that',
+  'healthcare', 'cancer', 'hospital', 'insurance', 'doctor', 'doctors', 'dental', 'pharmacy', 'test', 'tests', 'scan']);
+const linkTokens = (t) => (String(t).toLowerCase().match(/\p{L}{4,}/gu) || []).filter((w) => !GENERIC_LINK_WORDS.has(w));
+/** The publisher word of a link: its host's first label ("mdsave" for www.mdsave.com). */
+export function publisherOf(url) {
+  const h = new URL(url).hostname.toLowerCase();
+  const parts = h.split('.');
+  const w = parts.at(/\.(?:co|com|org|net|gov|ac|edu|or|ne|go|gob)\.[a-z]{2}$/.test(h) ? -3 : -2) || '';
+  return w.length >= 4 && !GENERIC_LINK_WORDS.has(w) ? w : null;
+}
+const pathTokens = (url) => linkTokens(decodeURIComponent(new URL(url).pathname).replace(/[-_/.]+/g, ' '));
+/** Words that tie a link to a clause: its path and its anchor text (not its publisher:
+ *  every link of a clinic's card names the clinic). */
+function linkWords(l) {
+  return new Set([...pathTokens(l.url), ...linkTokens(l.label || '')]);
+}
+/** "Its NuvaRing page shows…", "its 2026 cost page": a page of the card's own site that
+ *  the given links are not (their paths hold none of the page's words, or they are home pages). */
+function otherOwnPage(clause, urls) {
+  const m = /\bits\b([^.;]{0,40}?)\bpage\b/i.exec(clause);
+  if (!m) return false;
+  const words = linkTokens(m[1]);
+  return urls.every((u) => new URL(u).pathname.replace(/\/+$/, '') === '' || (words.length && !pathTokens(u).some((w) => words.includes(w))));
+}
+const has = (clause, w) => new RegExp(`(?:^|[^\\p{L}])${w}(?![\\p{L}])`, 'iu').test(clause);
+/** The clause names the publisher, also written in words ("Function Health", "RadNet"). */
+const names = (clause, p) => has(clause, p) || clause.toLowerCase().replace(/[^\p{L}]+/gu, '').includes(p);
+/** How many of a link's words the clause holds. */
+const linkScore = (clause, l) => [...linkWords(l)].filter((w) => has(clause, w)).length;
+
 /** Facts in one guide source file. Exported for tests.
  *  guide-link: one per outside link. guide-number: one per currency amount typed in a
  *  paragraph, list item, table row or object literal that holds an outside link. Its
  *  `sources` list the links of its own sentence (role primary) and then the other links of
- *  that unit (role alternative); `url` is the first of them. */
+ *  that unit (role alternative); `url` is the first of them.
+ *  In a table row or an object literal, the number's clause (sentence, or part between
+ *  semicolons) picks its primary links: those whose publisher, path or anchor words it
+ *  holds most. A clause that credits another publisher the guide links elsewhere ("MDsave
+ *  lists…") takes that publisher's link; one that points at a page the guide does not link
+ *  ("Its NuvaRing page…") is marked unpaired, with the card's links as alternatives. */
 export function guideFactsFromSource(slug, fileRel, src) {
   const sf = ts.createSourceFile(fileRel, src, ts.ScriptTarget.ES2020, true, ts.ScriptKind.TSX);
   const dm = /dateModified:\s*['"](\d{4}-\d{2}-\d{2})/.exec(src);
@@ -353,6 +394,12 @@ export function guideFactsFromSource(slug, fileRel, src) {
   };
   visit(sf);
 
+  // publisher word -> the guide's links on that publisher's site
+  const guidePublishers = new Map();
+  for (const url of links.keys()) {
+    const p = publisherOf(url);
+    if (p) { if (!guidePublishers.has(p)) guidePublishers.set(p, []); guidePublishers.get(p).push({ url, label: '' }); }
+  }
   const numbers = [];
   const typed = new Set(); // source position of each typed number already exported
   // innermost units first, so a number in a nested unit gets that unit's links
@@ -360,7 +407,12 @@ export function guideFactsFromSource(slug, fileRel, src) {
   for (const node of units) {
     const { text, pieces, links: ulinks } = unitOf(node);
     if (!text || !ulinks.length) continue;
-    const spans = PROSE_TAGS.has(tagName(node)) ? sentenceSpans(text) : [[0, text.length]];
+    const prose = PROSE_TAGS.has(tagName(node));
+    const spans = prose ? sentenceSpans(text) : [[0, text.length]];
+    // clauses of a row or an object: its sentences and the parts between semicolons
+    const clauses = sentenceSpans(text);
+    const c0Of = (i) => (clauses.find(([s, e]) => i >= s && i < e) || [0])[0];
+    const c1Of = (i) => (clauses.find(([s, e]) => i >= s && i < e) || [0, text.length])[1];
     const seenInSentence = new Map();
     for (const a of extractAmounts(text)) {
       const piece = pieces.filter((p) => p.at <= a.index).pop();
@@ -369,17 +421,45 @@ export function guideFactsFromSource(slug, fileRel, src) {
       typed.add(key);
       const [s0, s1] = spans.find(([s, e]) => a.index >= s && a.index < e) || [0, text.length];
       const sentence = text.slice(s0, s1);
-      const primary = [...new Set(ulinks.filter((l) => l.at >= s0 && l.at < s1 || (s1 === text.length && l.at === s1)).map((l) => l.url))];
+      let primary = [...new Set(ulinks.filter((l) => l.at >= s0 && l.at < s1 || (s1 === text.length && l.at === s1)).map((l) => l.url))];
+      let unpaired = false;
+      if (!prose) {
+        // a table row or an object literal: the number's own clause picks its links, by the
+        // links' publisher, path and anchor words ("Loganville, Georgia" and .../georgia/...)
+        const clause = text.slice(c0Of(a.index), c1Of(a.index));
+        const scored = [...new Set(ulinks.map((l) => l.url))].map((url) => ({ url, score: Math.max(...ulinks.filter((l) => l.url === url).map((l) => linkScore(clause, l))) }));
+        const best = Math.max(0, ...scored.map((x) => x.score));
+        // a clause that credits another publisher of the guide ("MDsave lists…", "GoodRx
+        // estimates…") belongs to that publisher's link, not to the card's
+        const own = new Set(scored.map((x) => publisherOf(x.url)));
+        // (a publisher whose name starts the card's own, "dexafit" for dexafitlv.com, is the card's)
+        const named = [...guidePublishers.keys()].filter((p) => ![...own].some((o) => o && (o.startsWith(p) || p.startsWith(o))) && has(clause, p));
+        if (named.length && ![...own].some((p) => p && names(clause, p))) {
+          const theirs = named.flatMap((p) => guidePublishers.get(p));
+          const top = Math.max(...theirs.map((l) => linkScore(clause, l)));
+          primary = [...new Set(theirs.filter((l) => linkScore(clause, l) === top).map((l) => l.url))];
+        } else if (best > 0) {
+          primary = scored.filter((x) => x.score === best).map((x) => x.url);
+        } else if (scored.length && otherOwnPage(clause, scored.map((x) => x.url))) {
+          // "Its NuvaRing page shows…": a page of the card's site the guide does not link
+          primary = [];
+          unpaired = true;
+        } else primary = scored.map((x) => x.url);
+      }
       const others = [...new Set(ulinks.map((l) => l.url))].filter((u) => !primary.includes(u));
       const sources = [...primary.map((url) => ({ url, role: 'primary' })), ...others.map((url) => ({ url, role: 'alternative' }))];
+      if (!sources.length) continue;
       const nth = (seenInSentence.get(`${s0}|${a.raw}`) || 0) + 1;
       seenInSentence.set(`${s0}|${a.raw}`, nth);
       numbers.push({
         id: factId('guide-number', slug, fileRel, norm(sentence), a.raw, String(nth)),
         kind: 'guide-number', entity: slug, publishedIn: fileRel, family,
-        url: sources[0].url, sources,
+        url: sources[0].url, sources, ...(unpaired ? { unpaired: true } : {}),
         words: null, value: a.raw, currency: a.currency, amounts: [a.values], readOn,
         context: sentence.length > 240 ? sentence.slice(0, 240) + '…' : sentence,
+        // the words around the number in its sentence: what a page line near the amount
+        // should share with it
+        near: text.slice(Math.max(s0, a.index - 120), Math.min(s1, a.index + a.raw.length + 120)),
       });
     }
   }

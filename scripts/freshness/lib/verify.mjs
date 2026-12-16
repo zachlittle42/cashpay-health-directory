@@ -1,7 +1,7 @@
 // Verdict for one fact against one fetched page. Pure; tested.
 import {
-  wordsMatch, fragments, unstruck, norm, extractAmounts, amountsIn, extractNumbers, findAmount, sameAmount,
-  itemTerms, termSet, FILLER, UNIT_WORDS, GENERIC,
+  wordsMatch, fragments, unstruck, norm, squash, extractAmounts, amountsIn, extractNumbers, findAmount, sameAmount,
+  itemTerms, termSet, termList, FILLER, UNIT_WORDS, GENERIC,
 } from './text.mjs';
 import { READABLE, landedOnHome } from './fetcher.mjs';
 
@@ -28,6 +28,9 @@ export function goneConfirmed(fetched) {
  *                  (pages that need a browser and PDFs count).
  *   moved-to-home  a deep link redirected to a site's home page ("/", "/en"): the page asked
  *                  for is gone, and the home page is no support. finalUrl: where it landed.
+ *   moved-off-site the address redirected to another registrable domain (a domain sold or
+ *                  parked, a clinic bought): no support until someone reads where it lands.
+ *                  Redirects from resolvers (doi.org, link shorteners) are expected.
  *   failing-once   404, 410 or no such domain, but not yet on two runs 20 hours apart.
  *   dead           404, 410 or no such domain on two runs at least 20 hours apart.
  *   no-verdict     reason: the fetch class (timeouts, temporary DNS failures, 5xx, 429,
@@ -42,9 +45,36 @@ export function linkVerdict(fact, fetched) {
   if (REACHABLE.has(cls)) {
     const to = fetched.finalUrl;
     if (to && landedOnHome(fetched.url || fact.url, to)) return { verdict: 'moved-to-home', reason: cls, finalUrl: to };
+    if (to && movedOffSite(fetched.url || fact.url, to)) return { verdict: 'moved-off-site', reason: cls, finalUrl: to };
     return { verdict: 'alive', reason: cls };
   }
   return { verdict: 'no-verdict', reason: cls };
+}
+
+// two-part public suffixes, enough for the sites the directory cites
+const SUFFIX2 = /\.(?:co|com|org|net|gov|ac|edu|or|ne|go|gob)\.[a-z]{2}$/;
+/** The registrable domain of a host: "www.nhs.uk" is "nhs.uk", "a.b.co.kr" is "b.co.kr". */
+export function siteOf(host) {
+  const h = String(host).toLowerCase().replace(/\.$/, '');
+  const parts = h.split('.');
+  return parts.slice(SUFFIX2.test(h) ? -3 : -2).join('.');
+}
+/** Hosts whose whole purpose is to hand a reader on to the publisher's page. */
+const RESOLVERS = new Set(['doi.org', 'dx.doi.org', 'hdl.handle.net', 'purl.org', 'bit.ly', 'ow.ly', 't.co', 'tinyurl.com', 'goo.gl', 'linkedin.com', 'lnkd.in']);
+/** Did the address redirect to another site (a domain sold, a clinic bought, a page now
+ *  served by a parked-domain or link-shortener host)? Resolvers (doi.org and the like) move
+ *  off their own site by design. */
+export function movedOffSite(from, to) {
+  try {
+    const a = new URL(from).hostname, b = new URL(to).hostname;
+    if (RESOLVERS.has(siteOf(a))) return false;
+    return siteOf(a) !== siteOf(b);
+  } catch { return false; }
+}
+
+/** Did the address redirect to a site's home page (see landedOnHome)? */
+export function movedHome(fact, fetched) {
+  return fetched?.class === 'moved' && !!fetched.finalUrl && landedOnHome(fetched.url || fact.url, fetched.finalUrl);
 }
 
 /** Verdicts that mean the fact is supported by its page as read today. */
@@ -93,17 +123,18 @@ function textCarries(text, own) {
 }
 
 /**
- * Words that tell the row's item apart, from the row's own fields: { core, all, named,
- * counts }. core: every word of the service label (its parentheses too: "(facial add-on)"
- * tells an add-on from the treatment; generic nouns too), else of the display text, else of
- * the quote, else of the service key (a category, the weakest); filler and unit words left
- * out. all / named: the distinguishing words of label, display and key / of label and
- * display. counts: item counts written in the core's field ("4 x DEXA", "3 sessions").
+ * Words that tell the row's item apart, from the row's own fields: { core, outside, all,
+ * named, units, counts }. core: every word of the service label (its parentheses too:
+ * "(facial add-on)" tells an add-on from the treatment; generic nouns too), else of the
+ * display text, else of the quote, else of the service key (a category, the weakest);
+ * filler and unit words left out. outside: the core words outside parentheses. all /
+ * named: the distinguishing words of label, display and key / of label and display.
+ * units: what the row is priced per ("per crown", "/arch", its unit field). counts: item
+ * counts written in the core's field ("4 x DEXA", "3 sessions", "1 syringe").
  */
 export function itemTermsOf(fact) {
   const row = fact.row || {};
   const label = row.serviceLabel || '';
-  const words = (t) => lineTerms(t);
   const full = itemTerms(label);
   const display = itemTerms(row.display || '');
   const key = itemTerms(String(row.serviceKey || '').replace(/[-_]+/g, ' '));
@@ -111,13 +142,16 @@ export function itemTermsOf(fact) {
   // the words a line must hold: those of the first field that names the item, generic
   // nouns included ("HCG Therapy" is not "HCG Test")
   const src = full.size ? label : display.size ? row.display : quote.size ? unstruck(fact.words) : String(row.serviceKey || '').replace(/[-_]+/g, ' ');
-  const core = words(src);
+  // a display names what its price counts ("$255/scan"), not the item: those words go
+  const per = !full.size && display.size ? perWords(row.display) : new Set();
+  const terms = (t) => new Set([...lineTerms(t)].filter((w) => !per.has(w)));
+  const core = terms(src);
   // words in parentheses qualify the item: "(facial add-on)", "(Los Algodones)",
   // "(hyaluronidase)". A line that misses them may still confirm the exact price, never
   // propose a new one.
-  let outside = words(String(src || '').replace(/\([^)]*\)/g, ' '));
+  let outside = terms(String(src || '').replace(/\([^)]*\)/g, ' '));
   if (!outside.size) outside = core;
-  return { core, outside, all: new Set([...full, ...display, ...key, ...core]), named: new Set([...full, ...display]), quote, counts: countsOf(src || '') };
+  return { core, outside, all: new Set([...full, ...display, ...key, ...core]), named: new Set([...full, ...display]), quote, units: rowUnits(fact), counts: countsOf(src || '') };
 }
 
 /** Words of a text that a line naming the same item must hold: no filler or unit word. */
@@ -128,14 +162,45 @@ const FILLER_S = new Set([...FILLER].map(stemOf));
 const UNIT_S = new Set([...UNIT_WORDS].map(stemOf));
 function stemOf(w) { return w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w; }
 
-const COUNTED = String.raw`scans?|sessions?|syringes?|vials?|units?|tests?|treatments?|visits?|areas?|injections?|shots?|dexa|rmr|consults?|months?|weeks?|teeth|tooth|crowns?|veneers?|implants?|arch(?:es)?`;
-/** Counts of items a text states: "4 x DEXA Scans", "2 scans", "3 sessions", "2 Ultimate
- *  Blood Tests" give "4", "2", "3", "2". One is no count. */
-export function countsOf(s) {
-  const re = new RegExp(String.raw`(?<![\d.,$€£₩])(\d{1,2})\s?(?:x\s?)?(?:[\p{L}+-]+\s){0,3}(?:${COUNTED})\b`, 'giu');
+/** Words a row is priced per: the word after "per", "/", "each" or "every" in its label,
+ *  display or quote ("$450 USD per Crown", "$12,800/arch", "Per Thread", "/SIDE"), and its
+ *  unit field. In a quote they say what the price counts, not which item it is. */
+const PER_RE = /(?:\b(?:per|each|every)\s+|\d\s*(?:[a-z]{3}\s*)?\/\s*)([\p{L}][\p{L}-]*)/giu;
+function perWords(t) {
   const out = new Set();
-  for (const m of norm(s).matchAll(re)) if (m[1] !== '1') out.add(m[1]);
+  for (const m of String(t || '').matchAll(PER_RE)) for (const w of termList(m[1])) out.add(w);
   return out;
+}
+export function rowUnits(fact) {
+  const row = fact.row || {};
+  return new Set([...termList(row.unit || ''), ...perWords(row.serviceLabel), ...perWords(row.display), ...perWords(unstruck(fact.words))]);
+}
+
+/** Words that never name an item by themselves, however a row's fields use them: the
+ *  order of a purchase ("first", "one time", "to continue"), membership talk, the kind of
+ *  price ("Introductory Price", "Holiday Price", "add-on"): a page uses them for many items. */
+const NOT_ITEM = new Set(['first', 'one', 'two', 'three', 'time', 'times', 'continue', 'continuing', 'member', 'membership',
+  'single', 'initial', 'additional', 'then', 'thereafter', 'after', 'onward', 'ongoing', 'next', 'second', 'following',
+  'intro', 'introductory', 'holiday', 'minimum', 'standalone', 'add'].map(stemOf));
+
+const COUNTED = String.raw`scans?|sessions?|syringes?|vials?|units?|tests?|treatments?|visits?|areas?|injections?|shots?|dexa|rmr|consults?|months?|weeks?|teeth|tooth|crowns?|veneers?|implants?|arch(?:es)?|packs?`;
+/** Counts of items a text states: "4 x DEXA Scans", "2 scans", "3 sessions", "1Syringe",
+ *  "(4 pack)", "3-month bundle" give "4", "2", "3", "1", "4", "3". */
+export function countsOf(s) {
+  const re = new RegExp(String.raw`(?<![\p{L}\d.,$€£₩])(\d{1,2})[\s-]?(?:x\s?)?(?:[\p{L}+-]+\s){0,3}(?:${COUNTED})\b`, 'giu');
+  const out = new Set();
+  for (const m of norm(s).matchAll(re)) out.add(String(Number(m[1])));
+  return out;
+}
+/** Counts of a line against the row's: 'same' (both state the same counts, or neither
+ *  states one), 'unstated' (one side states only a count of 1 and the other none: a
+ *  title line over a one-syringe price, say), 'conflict' (anything else: "4 x DEXA" is not
+ *  one DEXA scan). */
+function countState(row, line) {
+  if (row.size === line.size && [...row].every((x) => line.has(x))) return 'same';
+  const one = (s) => s.size === 1 && s.has('1');
+  if ((one(row) && !line.size) || (!row.size && one(line))) return 'unstated';
+  return 'conflict';
 }
 
 const SALE_RE = /\b(sale|special|promo|promotion|discount|off|save|was|now|limited|deal|intro|introductory|first)\b/i;
@@ -157,62 +222,113 @@ function flagsFor(fact, unit, cands, own, layer, moved) {
   if (SALE_RE.test(unit.live) && !SALE_RE.test(rowText)) flags.push('sale-or-intro-wording');
   const lu = unitsOf(unit.live);
   const ru = unitsOf(rowText);
-  if (lu.size && ![...lu].some((u) => ru.has(u))) flags.push('different-unit');
+  if (lu.size && ru.size && ![...lu].some((u) => ru.has(u))) flags.push('different-unit');
   else if (!lu.size && ru.size) flags.push('line-states-no-unit');
   if (PACKAGE_RE.test(unit.live) && !PACKAGE_RE.test(rowText)) flags.push('package-or-member-price');
-  if (new Set(cands.map((a) => a.value)).size > 1) flags.push('several-prices');
+  // more prices on the line than the row has: which one is the item's?
+  if (new Set(cands.map((a) => a.value)).size > new Set(own.map((o) => o.value)).size) flags.push('several-prices');
   if (layer === 'structured-data') flags.push('structured-data');
   if (moved) flags.push('page-moved');
   return flags;
 }
+/** Flags that mean the line's price cannot be compared with the stored one as it stands:
+ *  such a line is reported for reading (needs-reading), never as a changed price. */
+const NOT_COMPARABLE = ['different-unit', 'several-prices'];
 
-/** A line with letters other than unit and filler words names something; one without is
- *  only a price ("$500", "/mo membership" aside). */
-const namesSomething = (line) => contentWords(line.terms).length > 0;
 const contentWords = (set) => [...set].filter((w) => !FILLER_S.has(w) && !UNIT_S.has(w));
+/** Words of a line that could name something: not filler, not a unit, and not what a price
+ *  on it is counted per ("$13/Unidad", "$450 per Crown"). */
+const nameWords = (L) => { const per = perWords(L.live); return contentWords(L.terms).filter((w) => !per.has(w)); };
 
-/** A line of running prose (a description, a policy sentence), not a price line. */
+/** A line of running prose (a description, a policy sentence), not a price line. A table
+ *  row is prose only when one of its cells is. Only words with letters count, and a
+ *  sentence ends after a lower-case word ("Std. Titanium Implant" is a name). */
 function isProse(t) {
-  const n = (t.match(/[\p{L}\p{N}]+/gu) || []).length;
-  return n >= 14 || (n >= 7 && /[.!?](\s|$)/.test(t));
+  return String(t).split(' | ').some((cell) => {
+    const n = (cell.match(/[\p{L}][\p{L}\p{N}'’-]*/gu) || []).length;
+    return n >= 14 || (n >= 7 && /\p{Ll}{2,}[.!?](?:\s|$)/u.test(cell));
+  });
 }
 
 /**
- * The lines of a layer that name the row's item: every core word outside parentheses,
- * whole words (full: the words in parentheses too); the same item counts; a price line, not prose; few other words (at most half as many as the core,
- * and at least 2), 220 characters at most. A name line with no price of its own is joined
- * with the next line when that line is only a price (card layouts). Each: { unit, extras }.
+ * The lines of a layer that name the row's item, each { unit, extras, full, cls }: a price
+ * line, not prose; 220 characters at most; few other words (at most half as many as the
+ * core, and at least 2); item counts that do not conflict. A name line with no price of
+ * its own is joined with up to three following lines that name nothing else (card layouts:
+ * "Semaglutide / $40.00 / Per Week", "Weight Loss / Starting at / $65+").
+ *   cls 'exact'    every word of the label, parentheses included, whole words; no other
+ *                  word; the same item counts. Only such a line may propose a new price.
+ *   cls 'close'    every word outside the label's parentheses.
+ *   cls 'partial'  at least two of them and at least half (a label with a place or a
+ *                  provider the line leaves out: "Gastric Bypass in Tijuana").
  */
 export function itemLines(fact, lines) {
   const { core, outside, all, counts } = itemTermsOf(fact);
   if (!core.size) return [];
-  const sameCounts = (t) => { const c = countsOf(t); return c.size === counts.size && [...c].every((x) => counts.has(x)); };
   const maxExtras = Math.max(2, Math.ceil(core.size / 2));
+  const own = new Set([...all, ...core]);
+  const namesOther = (L) => nameWords(L).some((w) => !own.has(w));
   const out = [];
   for (let i = 0; i < lines.length; i++) {
     const L = lines[i];
-    if (![...outside].every((w) => L.terms.has(w))) continue;
-    if (isProse(L.live)) continue;
-    let unit = L;
-    if (!L.amounts.length && lines[i + 1] && (lines[i + 1].amounts.length || lines[i + 1].struck.length) && !namesSomething(lines[i + 1])) {
+    const hits = [...outside].filter((w) => L.terms.has(w)).length;
+    if (hits < outside.size && (hits < 2 || hits * 2 < outside.size)) continue;
+    if (isProse(L.live)) {
+      // a sentence that names the item, and right under it a line that is only its price
+      // ("This is our Advanced Baseline Biomarkers panel, which…" / "$384.95"): close at best
       const n = lines[i + 1];
-      unit = { i, raw: `${L.raw} | ${n.raw}`, live: `${L.live} | ${n.live}`, terms: new Set([...L.terms, ...n.terms]), amounts: n.amounts, struck: [...L.struck, ...n.struck] };
+      if (L.amounts.length || L.struck.length || !n || !(n.amounts.length || n.struck.length) || nameWords(n).length || n.live.length > 40) continue;
+      const unit = { i, raw: `${L.raw} | ${n.raw}`, live: `${L.live} | ${n.live}`, terms: new Set([...L.terms, ...n.terms]), amounts: n.amounts, struck: n.struck };
+      if (countState(counts, countsOf(unit.live)) === 'conflict') continue;
+      const full = [...core].every((w) => unit.terms.has(w));
+      out.push({ unit, extras: 0, full, cls: hits < outside.size ? 'partial' : 'close', hits, of: outside.size, prose: true });
+      continue;
+    }
+    let unit = L;
+    if (!L.amounts.length && !L.struck.length) {
+      // a card: the name, then its price line (with "Starting at" or a unit line around it),
+      // perhaps after one sentence describing the item. The join ends at the first price.
+      let skipped = false;
+      for (let j = i + 1; j <= i + 4 && lines[j]; j++) {
+        const n = lines[j];
+        if (!skipped && !n.amounts.length && !n.struck.length && isProse(n.live)) { skipped = true; continue; }
+        if (namesOther(n) || n.live.length > 80) break;
+        unit = { i, raw: `${unit.raw} | ${n.raw}`, live: `${unit.live} | ${n.live}`, terms: new Set([...unit.terms, ...n.terms]), amounts: [...unit.amounts, ...n.amounts], struck: [...unit.struck, ...n.struck] };
+        if (n.amounts.length) {
+          // (a struck regular price before it does not end the join)
+          // a unit line right after the price ("Per Week") belongs to it
+          const u = lines[j + 1];
+          if (u && !u.amounts.length && !u.struck.length && u.live.length <= 30 && /^(?:per|each|every|\/|a |an )\s*\p{L}+/iu.test(u.live.trim())) {
+            unit = { ...unit, raw: `${unit.raw} | ${u.raw}`, live: `${unit.live} | ${u.live}` };
+          }
+          break;
+        }
+      }
     }
     if (unit.live.length > 220) continue;
-    if (!sameCounts(unit.live)) continue; // "4 x DEXA" is not one DEXA scan
-    const extras = contentWords(unit.terms).filter((w) => !all.has(w) && !core.has(w)).length;
+    const cs = countState(counts, countsOf(unit.live));
+    if (cs === 'conflict') continue; // "4 x DEXA" is not one DEXA scan
+    const extras = nameWords(unit).filter((w) => !own.has(w)).length;
     if (extras > maxExtras) continue;
-    out.push({ unit, extras, full: [...core].every((w) => unit.terms.has(w)) });
+    const full = [...core].every((w) => unit.terms.has(w));
+    const cls = hits < outside.size ? 'partial' : full && !extras && cs === 'same' ? 'exact' : 'close';
+    out.push({ unit, extras, full, cls, hits, of: outside.size });
   }
-  return out.sort((a, b) => b.full - a.full || a.extras - b.extras || a.unit.i - b.unit.i);
+  const rank = { exact: 0, close: 1, partial: 2 };
+  return out.sort((a, b) => rank[a.cls] - rank[b.cls] || a.extras - b.extras || a.unit.i - b.unit.i);
 }
 
 /**
  * The best item line of a layer, decided against the row's own amounts:
- *   { kind: 'own', unit }                       the best line carries the stored price
- *   { kind: 'candidate', unit, amounts, flags } it carries a different live price, same currency
- *   { kind: 'ambiguous', units }                equally good lines carry different prices
+ *   { kind: 'own', unit }                       an exact or close line carries the stored price
+ *   { kind: 'candidate', unit, amounts, flags } the exact line carries a different live
+ *                                               price, same currency, comparable as it stands
+ *   { kind: 'ambiguous', units, reason }        exact lines disagree, or the exact line also
+ *                                               carries part of the stored price, or its price
+ *                                               is not comparable (reason: the flag)
  *   { kind: 'struck', unit }                    the stored price is on the line, struck
+ *   { kind: 'differs', units, strength }        no exact line, but a close or partial line
+ *                                               names the item at another price: to read
  *   null                                        no line names the item with a price
  */
 export function bestItemLine(fact, lines, own, layer, moved) {
@@ -222,40 +338,54 @@ export function bestItemLine(fact, lines, own, layer, moved) {
     .map((c) => ({ ...c, cands: c.unit.amounts.filter((a) => sameAmount({ value: a.value, currency: cur.currency }, a)) }))
     .filter((c) => c.cands.length || c.unit.struck.length);
   const hasOwn = (c) => own.every((o) => c.unit.amounts.some((a) => sameAmount(o, a)));
-  const full = all.filter((c) => c.full);
-  // only a line with every word of the label may speak for a change
-  if (!full.length) {
-    const partial = all.find(hasOwn);
-    return partial ? { kind: 'own', unit: partial.unit } : null;
-  }
-  const top = full.filter((c) => c.extras === full[0].extras);
-  const withOwn = top.find(hasOwn);
+  const strong = all.filter((c) => c.cls !== 'partial');
+  const withOwn = strong.find(hasOwn);
   if (withOwn) return { kind: 'own', unit: withOwn.unit };
   // the stored price is still on the item's line, struck (a regular price beside a
   // promotion): not support, and not a change either
-  const struck = top.find((c) => own.some((o) => c.unit.struck.some((a) => sameAmount(o, a))));
+  const struck = strong.find((c) => own.some((o) => c.unit.struck.some((a) => sameAmount(o, a))));
   if (struck) return { kind: 'struck', unit: struck.unit };
-  const priced = top.filter((c) => c.cands.length);
-  if (!priced.length) return null;
-  const sets = new Set(priced.map((c) => [...new Set(c.cands.map((a) => a.value))].sort((x, y) => x - y).join(',')));
-  if (sets.size > 1) return { kind: 'ambiguous', units: priced.map((c) => c.unit) };
-  const best = priced[0];
-  // a line that also carries part of the stored price is not a clean new price
-  if (own.some((o) => best.unit.amounts.some((a) => sameAmount(o, a)))) return { kind: 'ambiguous', units: [best.unit] };
-  return { kind: 'candidate', unit: best.unit, amounts: [...new Set(best.cands.map((a) => a.value))], flags: flagsFor(fact, best.unit, best.cands, own, layer, moved) };
+  const exact = all.filter((c) => c.cls === 'exact' && c.cands.length);
+  if (exact.length) {
+    const sets = new Set(exact.map((c) => [...new Set(c.cands.map((a) => a.value))].sort((x, y) => x - y).join(',')));
+    if (sets.size > 1) return { kind: 'ambiguous', reason: 'item-lines-disagree', units: exact.map((c) => c.unit) };
+    const best = exact[0];
+    // a line that also carries part of the stored price is not a clean new price
+    if (own.some((o) => best.unit.amounts.some((a) => sameAmount(o, a)))) return { kind: 'ambiguous', reason: 'item-lines-disagree', units: [best.unit] };
+    const flags = flagsFor(fact, best.unit, best.cands, own, layer, moved);
+    const nc = NOT_COMPARABLE.find((f) => flags.includes(f));
+    if (nc) return { kind: 'ambiguous', reason: nc, units: [best.unit], flags };
+    return { kind: 'candidate', unit: best.unit, amounts: [...new Set(best.cands.map((a) => a.value))], flags };
+  }
+  // lines that name the item less well, at another price (none of the stored amounts on
+  // them): strong when every word outside the label's parentheses is there and the line
+  // either holds the parenthetical words too or names nothing else; weak when a line with
+  // two thirds of them names nothing else, or a close line names something more
+  const other = all.filter((c) => c.cands.length && !own.some((o) => c.unit.amounts.some((a) => sameAmount(o, a))));
+  const strongD = other.filter((c) => c.cls === 'close' && (c.full || !c.extras));
+  if (strongD.length) return { kind: 'differs', strength: 'close', units: strongD.map((c) => c.unit) };
+  const weakD = other.filter((c) => c.cls === 'close' || (!c.extras && c.hits * 3 >= c.of * 2));
+  if (weakD.length) return { kind: 'differs', strength: 'partial', units: weakD.map((c) => c.unit) };
+  return null;
 }
 
-/** Does the stored quote identify the item? It must name it: share a distinguishing word
- *  with the row's label or display text (a row that names its item in neither: hold any
- *  item word at all). A quote that is only an amount, with or without unit words, does not. */
+/** Does the stored quote identify the item? It must name it: hold a word of the row's
+ *  label (a row with no label: of its display or service key, or any item word when the
+ *  display names nothing), other
+ *  than what the row is priced per ("per Crown", "/arch") and words that name no item
+ *  ("first", "one time", "to continue", "member"). A quote that is only an amount, with or
+ *  without unit words, does not. */
 export function quoteIdentifies(fact, text = unstruck(fact.words)) {
-  const q = itemTerms(text);
-  if (!q.size) return false;
-  const { all, named } = itemTermsOf(fact);
-  // a row with no label and a display of only an amount and units names its item nowhere
-  // but in the quote (its service key is a category)
-  if (!named.size) return true;
-  return [...q].some((w) => all.has(w));
+  const units = rowUnits(fact);
+  const q = [...itemTerms(text)].filter((w) => !units.has(w) && !NOT_ITEM.has(w));
+  if (!q.length) return false;
+  const row = fact.row || {};
+  const words = (t) => [...itemTerms(t)].filter((w) => !units.has(w) && !NOT_ITEM.has(w));
+  if (row.serviceLabel) return q.some((w) => words(row.serviceLabel).includes(w));
+  // a row with no label names its item in its display, else nowhere but in the quote (its
+  // service key, a category, is the item on a page of one service: "Single DEXA $255")
+  const disp = words(row.display);
+  return !disp.length || q.some((w) => disp.includes(w) || words(String(row.serviceKey || '').replace(/[-_]+/g, ' ')).includes(w));
 }
 
 /**
@@ -304,6 +434,9 @@ export function verdictFor(fact, fetched, page) {
   }
   // ledger notes are not matched, and no number is guessed out of them
   if (fact.kind === 'guide-ledger' && !fact.verbatim) return { verdict: 'no-verdict', reason: 'evidence-not-verbatim' };
+  // a deep link that lands on the site's home page (a closed location, a retired page):
+  // the home page is no support for the fact (decision F)
+  if (movedHome(fact, fetched)) return { verdict: 'page-moved', reason: 'moved-to-home', finalUrl: fetched.finalUrl };
   if (!READABLE.has(cls) || !page) return { verdict: 'no-verdict', reason: cls };
   if (!fact.words) return { verdict: 'no-verdict', reason: 'nothing-to-check' };
   if (fact.kind === 'guide-ledger') return ledgerVerdict(fact, cls, page);
@@ -354,9 +487,17 @@ function priceVerdict(fact, cls, page) {
   const H = page.hidden;
   const inHidden = (carriesOwn && !!wordsMatch(fact.words, H, frags)) || bestItemLine(fact, H.lines, own, 'hidden', moved)?.kind === 'own';
   if (inHidden) return { verdict: 'number-present', match: 'hidden', quote };
-  if (best?.kind === 'candidate') return candidateVerdict(best, quote);
-  if (best?.kind === 'ambiguous') return { verdict: 'needs-reading', reason: 'item-lines-disagree', quote, lines: best.units.map((u) => u.raw.slice(0, 300)), nowReads: best.units[0].raw.slice(0, 300) };
-  if (best?.kind === 'struck') return { verdict: 'needs-reading', reason: 'stored-price-struck', quote, nowReads: best.unit.raw.slice(0, 300) };
+  if (best?.kind === 'candidate') return candidateVerdict(best, quote, quoteOnPage);
+  if (best?.kind === 'ambiguous') return needsReading(best.reason, quote, best.units, best.flags);
+  if (best?.kind === 'struck') return needsReading('stored-price-struck', quote, [best.unit]);
+  // a line with every word of the label outside its parentheses, at another price
+  // (unless the stored quote is still on the page word for word: then the page says both)
+  // the words of a quote that names the item, still on the page, beside another price
+  const anchor = quote === 'item' ? anchorLine(fact, page.lines, own, moved) : null;
+  if (anchor?.kind === 'candidate') return candidateVerdict(anchor, quote, false);
+  if (anchor?.kind === 'ambiguous') return needsReading(anchor.reason, quote, anchor.units, anchor.flags);
+  const differs = best?.kind === 'differs' && !quoteOnPage ? best : null;
+  if (differs?.strength === 'close') return needsReading('item-line-differs', quote, differs.units);
   const where = own.length ? own.map((o) => findAmount(page, o)) : [];
   const data = bestItemLine(fact, page.data.lines, own, 'structured-data', moved);
   if (where.length && where.every((w) => w === 'text')) {
@@ -364,30 +505,76 @@ function priceVerdict(fact, cls, page) {
     // word of the item it is most likely another item's price, and the item's own entry
     // in the page's data, at another price, outranks it
     if (nearItem(fact, page.lines, own)) return quoteOnPage ? { verdict: 'number-present', match: 'quote', quote } : { verdict: 'number-present', quote };
-    if (data?.kind === 'candidate') return candidateVerdict(data, quote);
+    if (data?.kind === 'candidate') return candidateVerdict(data, quote, quoteOnPage);
+    if (differs) return needsReading('item-line-differs', quote, differs.units);
     return { verdict: 'number-present', match: 'elsewhere', quote };
   }
   if (data?.kind === 'own') return { verdict: 'number-present', match: 'structured-data', quote, nowReads: data.unit.raw.slice(0, 300) };
-  if (data?.kind === 'candidate') return candidateVerdict(data, quote);
+  if (data?.kind === 'candidate') return candidateVerdict(data, quote, quoteOnPage);
+  if (data?.kind === 'ambiguous') return needsReading(data.reason, quote, data.units, data.flags);
+  if (differs) return needsReading('item-line-differs', quote, differs.units);
   if (where.length && where.every(Boolean)) return { verdict: 'number-present', match: 'structured-data', quote };
   if (moved) return { verdict: 'page-moved', quote };
   if (!own.length) return { verdict: 'words-gone', quote };
   return { verdict: 'number-gone', quote };
 }
 
-/** Is every stored amount on a line that holds, or sits next to a line that holds, a
- *  distinguishing word of the item? */
+/** Is every stored amount on a line that names the item, or right under or over a name
+ *  line of the item that has no price of its own? A price next to another item's priced
+ *  line ("Follow Up Visit $250" beside "Annual Visit $325") is that item's. */
 export function nearItem(fact, lines, own) {
   const { named, core } = itemTermsOf(fact);
   const words = [...(named.size ? named : core)];
   if (!words.length) return false;
   const names = (L) => !!L && words.some((w) => L.terms.has(w));
-  return own.every((o) => lines.some((L, i) => L.amounts.some((a) => sameAmount(o, a)) && (names(L) || names(lines[i - 1]) || names(lines[i + 1]))));
+  const nameOnly = (L) => names(L) && !L.amounts.length;
+  return own.every((o) => lines.some((L, i) => L.amounts.some((a) => sameAmount(o, a))
+    && (names(L) || nameOnly(lines[i - 1]) || nameOnly(lines[i + 1]))));
 }
 
-function candidateVerdict(best, quote) {
+/** The line where the words of a stored quote that names the item still stand, without
+ *  their amount ("Start feeling your best with a comprehensive health blood test." over
+ *  "$189"), with the price line under it when the line has none: a candidate when it
+ *  carries one live price in the row's currency and none of the stored ones, needs reading
+ *  when it carries several. Null when the words are not on a line, or are too short to
+ *  place the item (fewer than 12 letters or two item words; in prose, 30 letters and four
+ *  item words). */
+export function anchorLine(fact, lines, own, moved) {
+  if (!own.length) return null;
+  const words = unstruck(fact.words).replace(/(?:[$€£₩฿₺¥₡]|\b(?:usd|mxn|eur|cad|krw|thb|try|cop|gbp)\b)?\s?\d[\d.,]*\s?(?:\b(?:usd|mxn|eur|cad|krw|thb|try|cop|gbp)\b)?[+*]?/gi, ' ');
+  const key = squash(words).replace(/[|:;,.\-–—/]+$/g, '').replace(/^[|:;,.\-–—/]+/g, '');
+  if (key.length < 12 || itemTerms(words).size < 2) return null;
+  const i = lines.findIndex((L) => squash(L.live).includes(key));
+  if (i < 0) return null;
+  // in a sentence of prose, only a long run of the quote's words places the item
+  if (isProse(lines[i].live) && (key.length < 30 || itemTerms(words).size < 4)) return null;
+  let unit = lines[i];
+  const n = lines[i + 1];
+  if (!unit.amounts.length && n && (n.amounts.length || n.struck.length) && !nameWords(n).length) {
+    unit = { i, raw: `${unit.raw} | ${n.raw}`, live: `${unit.live} | ${n.live}`, terms: new Set([...unit.terms, ...n.terms]), amounts: n.amounts, struck: [...unit.struck, ...n.struck] };
+  }
+  const cur = own[0].currency;
+  const cands = unit.amounts.filter((a) => sameAmount({ value: a.value, currency: cur }, a));
+  if (!cands.length || own.some((o) => unit.amounts.some((a) => sameAmount(o, a)))) return null;
+  const flags = flagsFor(fact, unit, cands, own, 'text', moved);
+  flags.push('quote-words-on-line');
+  const nc = NOT_COMPARABLE.find((f) => flags.includes(f));
+  if (nc) return { kind: 'ambiguous', reason: nc, units: [unit], flags };
+  return { kind: 'candidate', unit, amounts: [...new Set(cands.map((a) => a.value))], flags };
+}
+
+function needsReading(reason, quote, units, flags) {
+  const lines = units.map((u) => u.raw.slice(0, 300));
+  return { verdict: 'needs-reading', reason, quote, lines, nowReads: lines[0], ...(flags?.length ? { flags } : {}) };
+}
+
+/** A clean new price on the item's line; when the stored quote is still on the page word
+ *  for word, the page says both, and a reader decides (needs-reading). */
+function candidateVerdict(best, quote, quoteOnPage) {
   const line = best.unit.raw.slice(0, 300);
-  return { verdict: 'changed-candidate', quote, nowReads: line, candidate: { line, amounts: best.amounts, flags: best.flags } };
+  const candidate = { line, amounts: best.amounts, flags: best.flags };
+  if (quoteOnPage) return { verdict: 'needs-reading', reason: 'stored-quote-still-on-page', quote, lines: [line], nowReads: line, candidate };
+  return { verdict: 'changed-candidate', quote, nowReads: line, candidate };
 }
 
 /** The amount a guide number states: {value, currency} (a plain "$" means USD). The
@@ -399,50 +586,96 @@ export function numberAmount(fact) {
   return a ? { value: a.value, currency: a.currency } : null;
 }
 
+/** Item words of a guide number's own sentence (or table row): what a line near the amount
+ *  on a page must share for the amount to be that number. */
+const CONTEXT_STOP = new Set(('the and for with our your from only all are you this that just its any other than into over under ' +
+  'after before most more less very here there their they them these those some such own same both what when which who how not ' +
+  'but has have also can may will get via per each now new see view call info details learn up to as at by in on of or is be ' +
+  'price prices pricing cost costs total about around approx approximately typically average starting start starts from').split(' '));
+const UNIT_ALIAS = { mo: 'month', mos: 'month', monthly: 'month', yr: 'year', yrs: 'year', yearly: 'year', annually: 'year', annual: 'year', wk: 'week', weekly: 'week' };
+const ctxWord = (w) => { const u = UNIT_ALIAS[w] || w; return u.length > 3 && u.endsWith('s') && !u.endsWith('ss') ? u.slice(0, -1) : u; };
+/** Words of a guide number's own clause (fact.near, else its sentence): what a line near
+ *  the amount on a page must share, units and service nouns included ("$10.99/mo" and
+ *  "$10.99 per month", "$129 cash visit" and "$129/visit"). */
+const plainWords = (t) => (String(t).toLowerCase().match(/\p{L}[\p{L}\d]*/gu) || []).map(ctxWord).filter((w) => w.length > 1 && !CONTEXT_STOP.has(w));
+function contextTerms(fact) {
+  return [...new Set(plainWords(fact.near || fact.context || ''))];
+}
+/** Same word, or one the start of the other with at least four letters ("dexa" and
+ *  "dexafit", "member" and "membership"). */
+const akin = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)));
+const lineCtx = (L) => plainWords(L.live);
+
 /** One candidate page's answer for a multi-source fact (a guide number).
- *  source: { url, role }. Returns { url, role, read, found, layer?, reason? }. found: the
- *  page carries the exact amount in the same currency; layer 'text' (its visible text) or
- *  'structured-data' (only its embedded data). */
+ *  source: { url, role }. Returns { url, role, read, found, layer?, reason?, weak?, hidden? }.
+ *  found: the page carries the exact amount in the same currency, in its visible text on or
+ *  next to a line that shares a word with the number's sentence (layer 'text'), or only in
+ *  its embedded data (layer 'structured-data'). weak: the amount is in the visible text, but
+ *  nowhere near a word of the sentence (a film-copy fee of $50 is not a $50 add-on).
+ *  Not read: the fetch class, moved-to-home (the deep link landed on the home page), or
+ *  prices-not-in-html (the page carries no currency amount at all, in its text or its data:
+ *  its prices are drawn by scripts, so it was not read for prices). */
 export function candidateCheck(fact, source, fetched, page) {
   const cls = fetched?.class || 'not-fetched';
-  if (!READABLE.has(cls) || !page) return { url: source.url, role: source.role, read: false, found: false, reason: cls };
+  const base = { url: source.url, role: source.role };
+  if (movedHome({ url: source.url }, fetched)) return { ...base, read: false, found: false, reason: 'moved-to-home' };
+  if (!READABLE.has(cls) || !page) return { ...base, read: false, found: false, reason: cls };
   const amt = numberAmount(fact);
-  const layer = amt ? findAmount(page, amt) : null;
-  if (layer) return { url: source.url, role: source.role, read: true, found: true, layer };
-  const hidden = !!amt && page.hidden.amounts.some((a) => sameAmount(amt, a));
-  return { url: source.url, role: source.role, read: true, found: false, ...(hidden ? { hidden: true } : {}) };
+  if (amt) {
+    const hits = page.lines.map((L, i) => (L.amounts.some((a) => sameAmount(amt, a)) ? i : -1)).filter((i) => i >= 0);
+    if (hits.length) {
+      const ctx = contextTerms(fact);
+      // a card: name, description, a line or two of details, then the price
+      const near = !ctx.length || hits.some((i) => page.lines.slice(Math.max(0, i - 4), i + 3).some((L) => lineCtx(L).some((x) => ctx.some((w) => akin(w, x)))));
+      return near ? { ...base, read: true, found: true, layer: 'text' } : { ...base, read: true, found: false, weak: true };
+    }
+    if (page.data.amounts.some((a) => sameAmount(amt, a))) return { ...base, read: true, found: true, layer: 'structured-data' };
+    if (page.hidden.amounts.some((a) => sameAmount(amt, a))) return { ...base, read: true, found: false, hidden: true };
+  }
+  if (!page.amounts.length && !page.data.amounts.length) return { ...base, read: false, found: false, reason: 'prices-not-in-html' };
+  return { ...base, read: true, found: false };
 }
 
 /**
  * Verdict of a guide number from the checks of its candidate pages (fact.sources: its own
  * sentence's links, role primary, then the rest of its paragraph, role alternative).
- *   value-found  a page that was read carries the amount. match: primary | alternative
- *                (visible text; a primary page is preferred), or structured-data (only in a
- *                page's embedded data); via: that page's address, role: its role.
- *   not-found    every candidate page was read and none carries it. Often a derived or
- *                converted figure: a number to check, not an error.
- *   no-verdict   no page that was read carries it and some could not be read (reason: their
- *                fetch class when they share one, else candidate-unread; not fetched in this
- *                run counts as unread), or a page carries it only in a hidden element
- *                (reason: only-in-hidden-text).
+ *   value-found     a page that was read carries the amount in its visible text, beside a
+ *                   word of the number's sentence. match: primary, or alternative (only for
+ *                   a number whose sentence has no link of its own); via: that page.
+ *   number-present  match structured-data: a page carries the amount only in its embedded
+ *                   data (decision D: never support). role and via: that page.
+ *   not-found       every candidate page was read and none carries it. Often a derived or
+ *                   converted figure: a number to check, not an error.
+ *   no-verdict      reason only-on-alternative: the number's own links lack it (or could
+ *                   not be read) and another link of its paragraph carries it (via), which
+ *                   may be another figure; amount-out-of-context: a page carries the amount
+ *                   only far from any word of the sentence (via); only-in-hidden-text;
+ *                   source-not-linked: the sentence credits a source the guide does not link
+ *                   there; else some candidate could not be read (reason: their class when
+ *                   they share one, else candidate-unread; not fetched in this run counts).
  */
 export function combineCandidates(fact, checks) {
-  const text = checks.filter((c) => c.found && c.layer !== 'structured-data');
-  const hit = text.find((c) => c.role === 'primary') || text[0];
+  const hasPrimary = checks.some((c) => c.role === 'primary');
+  const text = checks.filter((c) => c.found && c.layer === 'text');
+  const hit = text.find((c) => c.role === 'primary') || (!hasPrimary ? text[0] : null);
   if (hit) return { verdict: 'value-found', match: hit.role, via: hit.url };
+  if (text.length) return { verdict: 'no-verdict', reason: 'only-on-alternative', via: text[0].url };
   const data = checks.filter((c) => c.found);
   const dhit = data.find((c) => c.role === 'primary') || data[0];
-  if (dhit) return { verdict: 'value-found', match: 'structured-data', role: dhit.role, via: dhit.url };
+  if (dhit) return { verdict: 'number-present', match: 'structured-data', role: dhit.role, via: dhit.url };
   if (!fact.amounts?.length) return { verdict: 'no-verdict', reason: 'nothing-to-check' };
   // only in a hidden element: not support, and not "on none of its pages" either
   const hid = checks.find((c) => c.hidden);
   if (hid) return { verdict: 'no-verdict', reason: 'only-in-hidden-text', via: hid.url };
+  const weak = checks.find((c) => c.weak);
+  if (weak) return { verdict: 'no-verdict', reason: 'amount-out-of-context', via: weak.url };
   const unread = checks.filter((c) => !c.read);
   if (!checks.length) return { verdict: 'no-verdict', reason: 'not-fetched' };
   if (unread.length) {
     const classes = [...new Set(unread.map((c) => c.reason))];
     return { verdict: 'no-verdict', reason: classes.length === 1 ? classes[0] : 'candidate-unread', unread: unread.map((c) => c.url) };
   }
+  if (fact.unpaired) return { verdict: 'no-verdict', reason: 'source-not-linked' };
   return { verdict: 'not-found' };
 }
 
@@ -451,12 +684,25 @@ export function combineCandidates(fact, checks) {
  * all, in its visible text or its embedded data, most likely draws its prices with scripts
  * (BodySpec, booking widgets): that is not evidence of a change. Those number-gone verdicts
  * become no-verdict/prices-not-in-html; a browser read decides. A page that shows any price
- * keeps its number-gone: a visible new price is a change to read, not a missing price.
+ * keeps its number-gone: a visible new price is a change to read, not a missing price. So
+ * does a page that says in plain words it lists no price ("has no list price", "call for
+ * pricing"): number-gone, reason page-states-no-price, nowReads that line.
  * items: [{ fact, v }] for one address; page: prepared page or null. Mutates and returns items.
  */
 export function settlePage(items, page) {
   if (!page) return items;
   if (page.amounts.length || page.data.amounts.length) return items;
-  for (const it of items) if (!LINK_KINDS.has(it.fact.kind) && it.v.verdict === 'number-gone') it.v = { ...it.v, verdict: 'no-verdict', reason: 'prices-not-in-html' };
+  // a page that says in plain words that it lists no price has stopped listing it
+  const says = statesNoPrice(page);
+  for (const it of items) {
+    if (LINK_KINDS.has(it.fact.kind) || it.v.verdict !== 'number-gone') continue;
+    it.v = says ? { ...it.v, reason: 'page-states-no-price', nowReads: says } : { ...it.v, verdict: 'no-verdict', reason: 'prices-not-in-html' };
+  }
   return items;
+}
+
+const NO_PRICE_RE = /\b(?:no (?:fixed |set |published )?list price|no (?:fixed|set|published|listed) price|(?:priced|quoted) at (?:the |your )?consultation|price[sd]? (?:is |are )?(?:available )?(?:up)?on request|pricing (?:is )?(?:available )?(?:up)?on request|call (?:us )?for (?:a |our )?(?:price|pricing|quote)|contact us for (?:a |our )?(?:price|pricing|quote)|we do not (?:publish|list|post) (?:our )?prices?)\b/i;
+/** The line of a page's visible text that says it lists no price, or null. */
+export function statesNoPrice(page) {
+  return page.lines.find((L) => NO_PRICE_RE.test(L.live))?.live.slice(0, 300) || null;
 }

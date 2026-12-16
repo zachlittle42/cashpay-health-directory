@@ -42,7 +42,7 @@ Exit codes:
 | `0` | the command completed; for `run`, the run completed and its report can be trusted |
 | `1` | unknown command, or an unexpected error (a run that crashes changes nothing: see "Runs") |
 | `2` | the export failed (see "Export checks"), before any request or state change |
-| `3` | the network was unreachable: the canaries did not answer before the run, or network-class failures took over during it. The run is recorded as failed and no verdict or source changed |
+| `3` | the network was unreachable: the canaries did not answer before the run or again at its end, or network-class failures took over during it (see "Runs"). The run is recorded as failed and no verdict or source changed |
 | `4` | another run holds the lock |
 
 A full pass over 2,578 addresses on 1,310 hosts took 15.4 minutes on 2026-12-16. Schedule
@@ -86,7 +86,16 @@ oldest list and the due selection, and come back if the export yields them again
 A guide number's candidate pages (`sources`, each with a `role`): the links of its own
 sentence (`primary`; a semicolon ends a clause too, and "U.S.", "e.g." and the like end
 no sentence), then the other links of its paragraph (`alternative`). In a table row or
-an object literal every link is primary. `url` is the first candidate.
+an object literal the number's clause (its sentence, or the part between semicolons)
+picks its primary links: those whose address path or anchor text it shares most words
+with (`$172-$262 in Loganville, Georgia` takes `.../georgia/...`, `$187-$358 across
+Florida` takes `.../florida`); when no link shares a word, every link of the row is
+primary. A clause that credits another publisher the guide links elsewhere ("MDsave lists
+one Solis center at $254 to $296", on Solis's card) takes that publisher's links as
+primary. A clause that points at a page of the card's site the guide does not link ("Its
+NuvaRing page shows a separate $26") is `unpaired: true`: the card's links are only
+alternatives. `url` is the first candidate. Each number also carries `context` (its
+sentence) and `near` (the words around it in that sentence).
 
 A ledger row is matched only through verbatim spans: `quotes` (an array of spans copied
 word for word from the page) or `evidence` with `evidenceVerbatim: true`. Free `evidence`
@@ -169,10 +178,12 @@ The export fails (exit code 2, nothing fetched, nothing written to state) when:
   - **structured data**: JSON-LD offers (`name | USD 59.95`), page data in other scripts
     whose price carries a currency (a symbol, a currency key beside it, or the page's one
     JSON-LD currency; a bare integer may be cents and is skipped), and image alt text
-    that holds an amount (`[image] ...`);
+    that holds an amount (`[image] ...`, the whole alt text);
   - **hidden text**: elements with an inline `display:none` or `visibility:hidden`, the
     `hidden` attribute, and `textarea` (a stylesheet that hides an element is not read). Never support; a stored price found
-    only there is not a change either.
+    only there is not a change either. One exception: `<div hidden id="S:0">` (`S:` and a
+    number) is how React and Next.js stream a page's body, moved into place as soon as it
+    loads; it is read as visible text.
 
 ### Failure classes (one per attempt, in `attempts`)
 
@@ -200,13 +211,13 @@ Facts with stored words (clinic prices, ledger entries):
 
 | Verdict | Meaning | Change queue |
 |---|---|---|
-| `confirmed` | the only verdict that confirms, and only from the visible, live text. `match: exact`: the stored quote is on the page (case, spacing, markdown `**` / `~~` and table pipes ignored), it names the item and it carries the row's own price. `match: punctuation`: the same, also ignoring punctuation not between digits (quotes a crawler stitched from two adjacent lines). `match: item-line`: the quote is only an amount, and one line (or table row) of the page carries the row's exact price in the same currency together with the item's distinguishing words from the row's own fields; the line is kept as `itemLine`. Edges are clean: `$299` never matches `$2990`, `$30.` never matches `$30.99`. | `item-line`: `quote-upgrade`, low (replace the amount-only quote with that line) |
+| `confirmed` | the only verdict that confirms, and only from the visible, live text. `match: exact`: the stored quote is on the page (case, spacing, markdown `**` / `~~` and table pipes ignored), it names the item and it carries the row's own price. A quote names the item when it shares a word with the row's label (or, with no label, its display or service key) that is not a unit (`per Crown`, `/SIDE`, `per arch`), a purchase-order or membership word (`first`, `one time`, `to continue`, `member`) or a kind-of-price word (`Introductory Price`, `Holiday Price`, `add-on`); names such as `All-on-4`, `All on 6` and `B-12` are one word. `match: punctuation`: the same, also ignoring punctuation not between digits (quotes a crawler stitched from two adjacent lines). `match: item-line`: the quote is only an amount, and one line (or table row) of the page carries the row's exact price in the same currency together with the item's distinguishing words from the row's own fields; the line is kept as `itemLine`. A card counts as one line: the item's name on a line of its own, joined to the lines under it up to its first live price (a `Starting at` line, a struck regular price and a unit line such as `Per Week` right after the price belong to it; one sentence describing the item may sit between), or a sentence that names the item followed by a line that is only its price. A line whose item count differs (`1 syringe` against `2 Syringes`, a count of one included) is another item. Edges are clean: `$299` never matches `$2990`, `$30.` never matches `$30.99`. | `item-line`: `quote-upgrade`, low (replace the amount-only quote with that line) |
 | `number-present` | the stored price is on the page but is not tied to the item. No match: on or next to a line with a word of the item. `match: elsewhere`: only far from any word of the item, most likely another item's price. `quote`: the stored quote, which names no item, is still there word for word. `item-line`: the quote is gone, but the item's line still carries the price (`nowReads`). `hidden`: the quote or the item's line is only in hidden text. `structured-data`: only in the page's embedded data. Not a confirmation. | `elsewhere`: medium; others low |
-| `changed-candidate` | a line names the same item (every word of the row's label, whole words, the same item count, a price line rather than prose, few other words) and carries a live price in the same currency that differs from the stored one. `candidate: { line, amounts, flags }`; flags: `struck-price-beside`, `sale-or-intro-wording`, `different-unit`, `line-states-no-unit`, `package-or-member-price`, `several-prices`, `structured-data` (the line is from embedded data), `page-moved`. A line to read, never a price to apply. | high |
-| `needs-reading` | reason `item-lines-disagree`: equally good item lines carry different prices (`lines`), or the item's line carries part of the stored price beside a new one; reason `stored-price-struck`: the item's line still shows the stored price, struck through. `nowReads` is the line. | medium |
-| `number-gone` | the stored price is not on the page and no line names the item: the section was removed or is drawn by scripts, or the page re-priced without naming the item. | medium |
+| `changed-candidate` | the item's exact line (every word of the row's label, whole words, the same item count, a price line rather than prose, no other naming words) carries one live price in the same currency that differs from the stored one, and the stored quote is not still on the page; or the words of a stored quote that names the item are still on a line, now beside one other price (flag `quote-words-on-line`). `candidate: { line, amounts, flags }`; flags: `struck-price-beside`, `sale-or-intro-wording`, `line-states-no-unit`, `package-or-member-price`, `structured-data` (the line is from embedded data), `page-moved`, `quote-words-on-line`. A line to read, never a price to apply. | high |
+| `needs-reading` | anything weaker than a clean same-item new price. reason `item-line-differs`: a line close to the item's (a longer name such as `Lip Filler Dissolve`, a label word missing) carries another price; `different-unit`: the item's line states another unit (`$40 Per Week` against a monthly row); `several-prices`: the item's line carries more prices than the row; `stored-quote-still-on-page`: the item's line has another price but the stored quote is still on the page word for word (the page says both); `item-lines-disagree`: equally good item lines carry different prices (`lines`), or the item's line carries part of the stored price beside a new one; `stored-price-struck`: the item's line still shows the stored price, struck through. `nowReads` is the line; `candidate` is kept where there was one. | medium |
+| `number-gone` | the stored price is not on the page and no line names the item: the section was removed or is drawn by scripts, or the page re-priced without naming the item. reason `page-states-no-price`: the page carries no amount and says in words that it lists none ("has no list price", "priced at consultation", "call for pricing"); `nowReads` is that line. | medium |
 | `words-gone` | the words are gone and hold no amount to look for (ledger notes). | low |
-| `page-moved` | the address now redirects to a different page that shows neither the price nor the item. Find the new address. | high |
+| `page-moved` | the address now redirects to a different page that shows neither the price nor the item. Find the new address. reason `moved-to-home`: the address redirected to the site's home page (a closed location often does); nothing on the home page supports the row, even its price. | high |
 | `no-verdict` | with a reason: the fetch class; `prices-not-in-html` (the page carries no currency amount at all, in its text or its embedded data: prices drawn by scripts; a browser read decides); `evidence-not-verbatim` (a ledger row whose evidence is not marked as a verbatim quote); `nothing-to-check`. | `prices-not-in-html` and `needs-browser`: browser |
 
 What a clinic price is compared with: the row's own amounts (`low`, `high`) in the row's
@@ -214,7 +225,8 @@ currency (`currency`, else the currency its display or quote is written in; a pl
 is USD). Other amounts in the quote (a curator's `~$4,050` conversion, a US comparison
 price) are context, not the price. An amount has one reading: `$3,999` is 3,999 and never
 4; `1.500.000` is one and a half million; `50만원` is 500,000; a multiplier after a range
-applies to both ends (`₩1.89–2.23 million`); `$1,500 MXN` is pesos. A page's bare `$` can
+applies to both ends (`₩1.89–2.23 million`), and so does a currency after a range
+(`1,500-2,000 USD`); `$1,500 MXN` is pesos. A page's bare `$` can
 be any dollar currency; the same digits in another currency are not the price.
 
 Each clinic verdict carries `quote`: `item` (the quote names the item and carries its
@@ -230,9 +242,10 @@ Guide numbers get one verdict from all their candidate pages:
 
 | Verdict | Meaning |
 |---|---|
-| `value-found` | a candidate page that was read carries the exact amount in the same currency. `match: primary` or `alternative` says which kind of candidate carries it in its visible text (a primary one is preferred); `match: structured-data`: only in a page's embedded data (`role` says which kind of candidate). `via` in `verdicts.jsonl` is its address, `checks` the answer of every candidate. Struck-through and hidden text do not count. |
+| `value-found` | a candidate page that was read carries the exact amount in the same currency in its visible text, on a line within four lines above or two below one that shares a word with the number's clause (units count: `$10.99/mo` and `per month`). `match: primary`; or `alternative`, only for a number whose sentence has no link of its own. `via` in `verdicts.jsonl` is its address, `checks` the answer of every candidate. Struck-through and hidden text do not count. Supported. |
+| `number-present` | `match: structured-data`: a page carries the amount only in its embedded data (JSON-LD, page data, image alt text). Not support (decision D): BodySpec's New York page carries the national $59.95 in its data and shows $109.95. `role` and `via` say which page. |
 | `not-found` | every candidate page was read and none carries the amount. A **number to check**: often a converted, summed or rounded figure, which code cannot tell from a missing one. |
-| `no-verdict` | no page that was read carries it, and some candidate could not be read (reason: their fetch class when they share one, else `candidate-unread`; a candidate not fetched in this run, as with `--due`, `--host` or `--limit`, counts as unread); or a page carries it only in hidden text (reason `only-in-hidden-text`). |
+| `no-verdict` | reason `only-on-alternative`: the number's own links lack it (or could not be read) and another link of its paragraph or row carries it (`via`), which may be another figure; `amount-out-of-context`: a page carries the exact amount only far from any word of the clause (a $50 film-copy fee is not a $50 add-on; `via`); `only-in-hidden-text`; `source-not-linked`: an `unpaired` number its card's pages do not carry; `prices-not-in-html`: a candidate page carries no currency amount at all in its text or data (prices drawn by scripts), so it was not read for prices; `moved-to-home`: the link landed on the site's home page; else some candidate could not be read (reason: their fetch class when they share one, else `candidate-unread`). `not-fetched`: the number's candidate page was not fetched in this run (`--due`, `--host` or `--limit` left it out, or, offline, it has never been fetched): no answer, not a number to check. |
 
 `run --due` fetches every candidate page of a guide number that is due on any of them.
 Guide numbers do not go to the change queue; their dead links are reported as
@@ -244,6 +257,7 @@ Links (dossier sources, guide links):
 |---|---|
 | `alive` | reachable (pages that need a browser and PDFs included), and a redirect did not land on a home page. Counted as supported. A redirect to another page is still `alive`: `movedPages` in the report lists where each landed |
 | `moved-to-home` | a deep link redirected to a site's home page (`/`, `/en`, `/index.html`) or to the index of a section above it (`/news` for `/news/prp-therapy`): the page asked for is gone. Not support. `finalUrl` is where it landed |
+| `moved-off-site` | the link redirected to another registrable domain (`memorialistanbul.com` to a gambling-spam blog, a domain sold or parked, a clinic bought or rebranded). Not support until someone reads where it lands and updates the link. Redirects from resolvers (`doi.org`, `hdl.handle.net`, link shorteners) are expected and stay `alive`. `finalUrl` is where it landed |
 | `failing-once` | 404, 410 or no such domain, but not yet on two runs 20 hours apart. Not support, not dead |
 | `dead` | 404, 410 or no such domain on two runs at least 20 hours apart (`failingSince`: the first). A read in between starts the count again; other failures in between neither count nor reset it |
 | `no-verdict` | the fetch class: timeouts, temporary DNS failures, 5xx, 429, blocks, `robots-unavailable`, `deferred`, `refused-address`. These never count toward dead |
@@ -270,6 +284,15 @@ The review of that baseline (2026-12-16) found that a quote that was only an amo
 After the fixes (offline, same snapshots), of 1,656 clinic prices: 553 confirmed exact, 101
 confirmed by an item line, 5 by punctuation; 29 changed candidates; 136 number-present
 only far from the item. The tests named after the review findings hold the cases.
+
+The second review found quotes such as "$450 USD per Crown" and "$95 to continue" still
+confirming as if they named the item, candidates taken from another quantity's or another
+service's line (a two-syringe headline for a one-syringe row, `Lip Filler Dissolve` for
+`Lip Filler`), card layouts the item-line finder missed, guide numbers supported by any
+page-wide occurrence of the amount or by embedded data, a hijacked link counted alive, and
+small runs that no network watch judged. After those fixes (offline, same snapshots, with
+`--ledgers`), of 1,656 clinic prices: CONFIRMED_LINE; CANDIDATES_LINE. Of 1,045 guide
+numbers: GUIDE_LINE. `tests/freshness-round2.test.mjs` holds one test per finding.
 
 ## Price fingerprint
 
@@ -304,10 +327,17 @@ the text extraction changes, so a new extraction is not counted as every page ch
   crashed run and is taken over; that run's row is marked `crashed`.
 - Before a live run the canaries are requested; if fewer than half answer, the run is not
   started (exit 3, run recorded as `failed`, `failed.json` in its folder).
-- During the run the share of network-class failures (no such domain, network errors,
-  temporary DNS failures, timeouts, robots.txt timeouts) over the last 50 addresses is
-  watched. At 60% the run stops making requests and aborts (exit 3). A normal run has about
-  3% (68 of 2,578 on 2026-12-16).
+- During the run network-class failures (no such domain, network errors, temporary DNS
+  failures, timeouts, robots.txt timeouts) are watched. The run stops making requests and
+  aborts (exit 3) when they reach 60% of the last 50 addresses, or when the last 10
+  addresses, on at least 3 hosts, all failed to connect (timeouts left out: one slow host
+  can time out ten times). A normal run has about 3% (68 of 2,578 on 2026-12-16).
+- At the end, a run too small for that window (a `--limit` or `--host` run, a quiet `--due`
+  day) is judged as a whole: 60% or more failures from at least 3 hosts (or from every
+  host of a run on fewer) abort it. A `--host` run against a host that cannot be reached is
+  therefore recorded as failed and changes nothing; full and due runs judge that host's
+  links. Then, if anything failed, the canaries are asked again: the network can go away
+  after they first answered. If fewer than half answer, the run aborts.
 - All of a run's changes to state (sources, verdicts, attempts, retired facts) are one
   transaction, committed when the run completes. An aborted run rolls it back; a run that
   crashes never commits. Either way no verdict changes.
@@ -325,11 +355,12 @@ and how many of those this run re-confirmed, one line per store or guide family
 verdict), whether guide
 ledgers were checked (and how many facts state retired), the oldest supported facts, the
 **numbers to check** (guide numbers on none of their candidate pages) with the guides that
-have most, and the hosts that block us.
+have most, and the hosts that block us. Per guide, `numbersToCheckByGuide` counts numbers
+found, only in embedded data (`onlyInData`), not found, and with no verdict.
 
 `report.json` also lists every number to check (`numbersToCheck`: guide, value, sentence,
 candidate pages) and per guide (`numbersToCheckByGuide`); `deadLinks`, `failingLinks`
-(failing once) and `movedToHome` (with the landing address); `network` (canary answers,
+(failing once), `movedToHome` and `movedOffSite` (with the landing address); `network` (canary answers,
 addresses fetched, network-class failures, also on the digest's second line).
 
 `report.json` has the same with full lists (`clinicPriceConfirmed`, `clinicPriceQuotes`).
@@ -355,8 +386,17 @@ the next run like any other fact. Rows go back through `merge_to_ts.py` and the
   Node's built-in `fetch` does not expose without a dependency.
 - Politeness is keyed by host name with `www.` removed, not by registrable domain or IP:
   `a.example.com` and `b.example.com` get separate queues.
-- `moved-to-home` is a pattern on the landing address. A redirect to an unrelated deep page
-  (a blog post, another city) is still `alive`; check `movedPages`.
+- `moved-to-home` is a pattern on the landing address, and `moved-off-site` compares
+  registrable domains with a short list of two-part suffixes (`co.uk`, `com.mx`…). A
+  redirect to an unrelated page on the same site (a blog post, another city) is still
+  `alive`; check `movedPages`. A rebrand to a new domain is `moved-off-site` until the link
+  is updated.
+- Item lines, clause pairing and the guide-number context check are word heuristics. A
+  page that names the item only in a heading far above its price, or a guide sentence and
+  a page that describe the same thing in different words (`breasts` and `mammogram`),
+  give `number-present` or `amount-out-of-context` rather than support: a reading, not a
+  wrong confirmation. A row whose clause shares no word with any of its links keeps every
+  link primary.
 - A link is dead after two failing runs 20 hours apart, so a removed page is reported a day
   later than before; a page that is down for a day and back is never reported.
 - A network outage shorter than the watch window can still leave a few dozen addresses with

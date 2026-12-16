@@ -1,4 +1,4 @@
-// Run report (JSON) and digest (markdown, at most 30 lines).
+// Run report (JSON) and digest (markdown, at most 30 lines; about 20 today).
 import { PRICE_KINDS } from './due.mjs';
 
 const inc = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
@@ -18,9 +18,10 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
     byFamily[fact.family] ??= {}; inc(byFamily[fact.family], vkey(v));
     if (v.verdict === 'no-verdict') { reasons[fact.kind] ??= {}; inc(reasons[fact.kind], v.reason); }
     if (fact.kind === 'guide-number') {
-      guideNumbers[fact.entity] ??= { found: 0, notFound: 0, noVerdict: 0 };
+      guideNumbers[fact.entity] ??= { found: 0, onlyInData: 0, notFound: 0, noVerdict: 0 };
       const g = guideNumbers[fact.entity];
-      if (v.verdict === 'value-found') g.found++; else if (v.verdict === 'not-found') g.notFound++; else g.noVerdict++;
+      // a number only in a page's embedded data is neither found nor not found (decision D)
+      if (v.verdict === 'value-found') g.found++; else if (v.verdict === 'number-present') g.onlyInData++; else if (v.verdict === 'not-found') g.notFound++; else g.noVerdict++;
       if (v.verdict === 'not-found') numbersToCheck.push({ id: fact.id, guide: fact.entity, value: fact.value, sentence: fact.context, sources: fact.sources });
     }
   }
@@ -86,6 +87,7 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
     deadLinks: checked.filter((c) => c.v.verdict === 'dead').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, reason: c.v.reason, failingSince: c.v.failingSince })),
     failingLinks: checked.filter((c) => c.v.verdict === 'failing-once').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, reason: c.v.reason })),
     movedToHome: checked.filter((c) => c.v.verdict === 'moved-to-home').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, finalUrl: c.v.finalUrl })),
+    movedOffSite: checked.filter((c) => c.v.verdict === 'moved-off-site').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, finalUrl: c.v.finalUrl })),
     network,
     movedPages: sources.filter((s) => s.result.class === 'moved').map((s) => ({ url: s.url, finalUrl: s.result.finalUrl, facts: s.factCount })),
     oldest: oldest.slice(0, 25),
@@ -118,17 +120,19 @@ export function digest(r) {
   L.push(`- Clinic prices confirmed: ${fmtCounts(r.clinicPriceConfirmed) || 'none'}. Amount-only quotes: ${q.amountOnly} on pages read, ${q.amountOnlyNotTied} not tied to their item (${q.amountOnlyTiedToItem} tied by an item line). Read over 90 days ago: ${r.clinicPriceWindow.rowsReadOver90DaysAgo}, re-confirmed now: ${r.clinicPriceWindow.ofThoseReconfirmedNow}. Change queue ${r.changeQueue}: ${fmtCounts(r.changeQueueBy)}. Price fingerprints: ${r.priceFingerprint.pages} pages, ${r.priceFingerprint.changed} changed since last run.`);
   L.push('');
   L.push('## By store or guide family (supported / number present / changed candidate, needs reading, gone, moved or dead / no verdict)');
-  for (const [fam, c] of Object.entries(r.facts.byFamily).sort()) {
+  // three families to a line, so the digest stays well under 30 lines as families are added
+  const fams = Object.entries(r.facts.byFamily).sort().map(([fam, c]) => {
     let ok = 0, weak = 0, bad = 0, nvv = 0;
     for (const [k, n] of Object.entries(c)) {
-      if (/^(confirmed|value-found|alive)/.test(k)) ok += n; else if (/^number-present/.test(k)) weak += n; else if (/^(changed-candidate|needs-reading|number-gone|page-moved|words-gone|not-found|dead|moved-to-home)/.test(k)) bad += n; else nvv += n;
+      if (/^(confirmed|value-found|alive)/.test(k)) ok += n; else if (/^number-present/.test(k)) weak += n; else if (/^(changed-candidate|needs-reading|number-gone|page-moved|words-gone|not-found|dead|moved-to-home|moved-off-site)/.test(k)) bad += n; else nvv += n;
     }
-    L.push(`- ${fam}: ${ok} / ${weak} / ${bad} / ${nvv}`);
-  }
+    return `${fam}: ${ok} / ${weak} / ${bad} / ${nvv}`;
+  });
+  for (let i = 0; i < fams.length; i += 3) L.push(`- ${fams.slice(i, i + 3).join('; ')}`);
   L.push('');
   const old = r.oldest.slice(0, 3).map((o) => `${o.entity} ${o.value} (${o.lastSupported}, ${o.lastVerdict})`).join('; ');
   L.push(`**Oldest facts (by last support):** ${old || 'none'}`);
-  const g = r.numbersToCheckByGuide.filter((x) => x.notFound).slice(0, 5).map((x) => `${x.slug} ${x.notFound}/${x.found + x.notFound + x.noVerdict}`).join(', ');
+  const g = r.numbersToCheckByGuide.filter((x) => x.notFound).slice(0, 5).map((x) => `${x.slug} ${x.notFound}/${x.found + x.onlyInData + x.notFound + x.noVerdict}`).join(', ');
   L.push(`**Numbers to check (typed in a guide, on none of its cited pages; may be derived):** ${r.numbersToCheck.length}. Most: ${g || 'none'}`);
   const b = r.blockingDomains.slice(0, 8).map((x) => `${x.host} (${x.facts} facts, ${x.detail})`).join(', ');
   L.push(`**Domains that block us (${r.blockingDomains.length}):** ${b || 'none'}`);

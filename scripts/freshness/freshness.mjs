@@ -114,7 +114,7 @@ const CANARIES = ['https://www.iana.org/', 'https://www.wikipedia.org/', 'https:
 const canaryList = () => (process.env.VS_FRESHNESS_CANARIES ? process.env.VS_FRESHNESS_CANARIES.split(',').map((s) => s.trim()).filter(Boolean) : CANARIES);
 /** Version of the extracted text. Bump it when htmlToText's output changes, so that a new
  *  extraction is not counted as every page changing. */
-const TEXT_VERSION = 't2';
+const TEXT_VERSION = 't3';
 /** Snapshots no source points to any more, and no change queue of the last 30 days names,
  *  are deleted once they are this old. */
 const PRUNE_AFTER_MS = 7 * 86400000;
@@ -226,7 +226,7 @@ async function runLocked(o, started, all, facts) {
     for (const a of attempts) attemptsOut.write(JSON.stringify({ ...a, ts: new Date(now).toISOString() }) + '\n');
     if (abort) return;
     if (!o.offline) {
-      const why = watch.record(result);
+      const why = watch.record(result, host);
       if (why) { abort = why; fetcher.stop(); return; }
       result.checkedAt = now;
       result.failingSince = nextFailingSince(prior, result.class, now);
@@ -289,6 +289,13 @@ async function runLocked(o, started, all, facts) {
     if (++done % 100 === 0 || done === urls.length) console.log(`  ${done}/${urls.length} (${Math.round((Date.now() - started) / 1000)}s)`);
   }));
   attemptsOut.end();
+  // a run too small for the window is judged as a whole; and the network is checked again
+  // at the end, because it can go away after the canaries answered
+  if (!abort && !o.offline) abort = watch.finish();
+  if (!abort && !o.offline && watch.failed) {
+    const again = await checkCanaries(canaryList(), timeoutMs);
+    if (!again.ok) abort = `the canary addresses stopped answering during the run (${again.results.map((r) => `${r.url} ${r.ok ? r.status : r.error}`).join('; ')})`;
+  }
   if (abort) {
     db.exec('ROLLBACK');
     verdictsOut.end();
