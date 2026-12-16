@@ -54,6 +54,13 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
   // the row was read and whether this run re-confirmed it
   const prices = checked.filter((c) => c.fact.kind === 'clinic-price');
   const past90 = prices.filter((c) => c.fact.readOn && now - Date.parse(c.fact.readOn) > 90 * 86400000);
+  // confirmed by sub-class, and stored quotes that cannot tie the price to the item by
+  // themselves (only an amount): how many a line of the page tied to their item
+  const confirmed = {};
+  for (const c of prices) if (c.v.verdict === 'confirmed') inc(confirmed, c.v.match || 'exact');
+  const read = prices.filter((c) => c.v.quote);
+  const amountOnly = read.filter((c) => c.v.quote === 'amount-only');
+  const tied = (list) => list.filter((c) => c.v.verdict === 'confirmed' && c.v.match === 'item-line').length;
   return {
     runId, mode,
     started: new Date(started).toISOString(), finished: new Date(finished).toISOString(),
@@ -63,6 +70,14 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
     clinicPriceWindow: {
       rowsReadOver90DaysAgo: past90.length,
       ofThoseReconfirmedNow: past90.filter((c) => c.v.verdict === 'confirmed').length,
+    },
+    clinicPriceConfirmed: confirmed,
+    clinicPriceQuotes: {
+      read: read.length,
+      amountOnly: amountOnly.length,
+      amountOnlyTiedToItem: tied(amountOnly),
+      amountOnlyNotTied: amountOnly.length - tied(amountOnly),
+      priceNotInQuote: read.filter((c) => c.v.quote === 'price-not-in-quote').length,
     },
     priceFingerprint: priceFp,
     changeQueue: changeQueue.length,
@@ -94,13 +109,14 @@ export function digest(r) {
   for (const [k, c] of Object.entries(r.facts.byKind)) L.push(`- **${k}** (${Object.values(c).reduce((a, b) => a + b, 0)}): ${fmtCounts(c)}`);
   const nv = Object.entries(r.facts.noVerdictReasons).map(([k, c]) => `${k}: ${fmtCounts(c)}`).join('; ');
   if (nv) L.push(`- No verdict because: ${nv}`);
-  L.push(`- Clinic prices read over 90 days ago: ${r.clinicPriceWindow.rowsReadOver90DaysAgo}, re-confirmed now: ${r.clinicPriceWindow.ofThoseReconfirmedNow}. Change queue ${r.changeQueue}: ${fmtCounts(r.changeQueueBy)}. Price fingerprints: ${r.priceFingerprint.pages} pages, ${r.priceFingerprint.changed} changed since last run.`);
+  const q = r.clinicPriceQuotes;
+  L.push(`- Clinic prices confirmed: ${fmtCounts(r.clinicPriceConfirmed) || 'none'}. Amount-only quotes: ${q.amountOnly} on pages read, ${q.amountOnlyNotTied} not tied to their item (${q.amountOnlyTiedToItem} tied by an item line). Read over 90 days ago: ${r.clinicPriceWindow.rowsReadOver90DaysAgo}, re-confirmed now: ${r.clinicPriceWindow.ofThoseReconfirmedNow}. Change queue ${r.changeQueue}: ${fmtCounts(r.changeQueueBy)}. Price fingerprints: ${r.priceFingerprint.pages} pages, ${r.priceFingerprint.changed} changed since last run.`);
   L.push('');
-  L.push('## By store or guide family (supported / number present, words gone / price changed, gone, moved or dead / no verdict)');
+  L.push('## By store or guide family (supported / number present / changed candidate, needs reading, gone, moved or dead / no verdict)');
   for (const [fam, c] of Object.entries(r.facts.byFamily).sort()) {
     let ok = 0, weak = 0, bad = 0, nvv = 0;
     for (const [k, n] of Object.entries(c)) {
-      if (/^(confirmed|value-found|alive)/.test(k)) ok += n; else if (k === 'number-present') weak += n; else if (/^(price-changed|number-gone|page-moved|words-gone|not-found|dead)/.test(k)) bad += n; else nvv += n;
+      if (/^(confirmed|value-found|alive)/.test(k)) ok += n; else if (/^number-present/.test(k)) weak += n; else if (/^(changed-candidate|needs-reading|number-gone|page-moved|words-gone|not-found|dead)/.test(k)) bad += n; else nvv += n;
     }
     L.push(`- ${fam}: ${ok} / ${weak} / ${bad} / ${nvv}`);
   }

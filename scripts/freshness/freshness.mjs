@@ -159,8 +159,9 @@ async function cmdRun(o) {
     let page = null;
     let text = null;
     if (READABLE.has(result.class) && result.hash) {
-      // offline: rebuild the text from the stored bytes, so text-extraction fixes apply
-      const raw = o.offline ? cache.raw(result.hash) : null;
+      // offline, or a page that did not change (304): rebuild the text from the stored bytes,
+      // so text-extraction fixes apply to text cached by an older version
+      const raw = o.offline || result.class === 'not-modified' ? cache.raw(result.hash) : null;
       if (raw) { text = textFromRaw(raw); cache.put(result.hash, raw, text); } else text = cache.text(result.hash);
       if (text != null) page = preparePage(text);
     }
@@ -183,10 +184,14 @@ async function cmdRun(o) {
       checked.push({ fact, v });
       verdictsOut.write(JSON.stringify({ id: fact.id, kind: fact.kind, entity: fact.entity, url, class: result.class, ...v }) + '\n');
       const gone = !LINKISH(fact) && ['not-found', 'dns-failure'].includes(result.class);
+      // changed-candidate is a line to read, never a price to apply; confirmed:item-line
+      // asks for a real quote to replace an amount-only one (itemLine is that line)
       const q = gone ? ['page-gone', 'high']
-        : v.verdict === 'price-changed' || v.verdict === 'page-moved' ? [v.verdict, 'high']
-        : v.verdict === 'number-gone' ? [v.verdict, 'medium']
+        : v.verdict === 'changed-candidate' || v.verdict === 'page-moved' ? [v.verdict, 'high']
+        : v.verdict === 'number-gone' || v.verdict === 'needs-reading' ? [v.verdict, 'medium']
+        : v.verdict === 'number-present' && v.match === 'elsewhere' ? ['number-present:elsewhere', 'medium']
         : v.verdict === 'number-present' || v.verdict === 'words-gone' ? [v.verdict, 'low']
+        : v.verdict === 'confirmed' && v.match === 'item-line' ? ['quote-upgrade', 'low']
         : v.reason === 'prices-not-in-html' || (v.reason === 'needs-browser' && !LINKISH(fact)) ? [v.reason, 'browser']
         : null;
       if (q) {
@@ -194,7 +199,8 @@ async function cmdRun(o) {
           factId: fact.id, kind: fact.kind, entity: fact.entity, publishedIn: fact.publishedIn,
           reason: q[0], priority: q[1], url, finalUrl: result.finalUrl || url, snapshot: result.hash || null,
           old: fact.row || { value: fact.value, words: fact.words, claim: fact.claim, readOn: fact.readOn },
-          nowReads: v.nowReads || null,
+          nowReads: v.nowReads || v.itemLine || null,
+          candidate: v.candidate || null,
           priceLinesNow: text ? priceLines(text) : [],
         });
       }

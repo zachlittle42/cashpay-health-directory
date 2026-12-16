@@ -117,9 +117,26 @@ The export fails (exit code 2, nothing fetched, nothing written to state) when:
 - One request at a time per host, 2 s between requests to a host, 8 in flight overall,
   20 s timeout, two retries (3 s then 6 s) on timeouts, network errors and 5xx.
 - Redirects are followed by hand (up to 6, robots checked on each hop).
-- On a later run the stored ETag and Last-Modified are sent; a 304 reuses the snapshot.
+- On a later run the stored ETag and Last-Modified are sent; a 304 reuses the snapshot
+  (its text is rebuilt from the stored bytes, so text written by an older version is not
+  reused).
 - HTML becomes text: scripts, styles, SVG and comments dropped, block tags become lines,
-  table cells become ` | `. Bodies are capped at 6 MB.
+  table cells become ` | ` and a table row stays one line. Inline tags join without a
+  space (`<b>$</b>99` reads `$99`) except between two digits (`$1<sup>99</sup>` reads
+  `$1 99`, never `$199`) and between two letters or numbers where one element ends and the
+  next begins (`<span>$175</span><span>60 min</span>` reads `$175 60 min`). Bodies are
+  capped at 6 MB.
+- The text has three layers, which only the matcher reads apart:
+  - **visible text**, where struck-through content (`del`, `s`, `strike`, inline
+    `text-decoration: line-through`) is kept but marked (shown as `~~$600~~`) and never
+    supports a fact;
+  - **structured data**: JSON-LD offers (`name | USD 59.95`), page data in other scripts
+    whose price carries a currency (a symbol, a currency key beside it, or the page's one
+    JSON-LD currency; a bare integer may be cents and is skipped), and image alt text
+    that holds an amount (`[image] ...`);
+  - **hidden text**: elements with an inline `display:none` or `visibility:hidden`, the
+    `hidden` attribute, and `textarea` (a stylesheet that hides an element is not read). Never support; a stored price found
+    only there is not a change either.
 
 ### Failure classes (one per attempt, in `attempts`)
 
@@ -144,21 +161,39 @@ Facts with stored words (clinic prices, ledger entries):
 
 | Verdict | Meaning | Change queue |
 |---|---|---|
-| `confirmed` | the stored words are on the page. `match: exact` ignores case, spacing, markdown (`**`, `~~`) and table pipes; `match: punctuation` also ignores punctuation not between digits, for quotes a crawler stitched from two adjacent lines. Digit-bounded: `$299` never matches `$2990`. The only verdict that confirms. | no |
-| `number-present` | the words are gone but every amount they held is on the page as a currency amount. Not a confirmation: a re-priced table can keep the same numbers in other rows. | low |
-| `price-changed` | the words and an amount are gone, and a line of the page still names the same item with a price; that line is kept as `nowReads`. The likely real change. | high |
-| `number-gone` | the words and an amount are gone and no line names the item: the section was removed or is drawn by scripts. A browser read decides. | medium |
+| `confirmed` | the only verdict that confirms, and only from the visible, live text. `match: exact`: the stored quote is on the page (case, spacing, markdown `**` / `~~` and table pipes ignored), it names the item and it carries the row's own price. `match: punctuation`: the same, also ignoring punctuation not between digits (quotes a crawler stitched from two adjacent lines). `match: item-line`: the quote is only an amount, and one line (or table row) of the page carries the row's exact price in the same currency together with the item's distinguishing words from the row's own fields; the line is kept as `itemLine`. Edges are clean: `$299` never matches `$2990`, `$30.` never matches `$30.99`. | `item-line`: `quote-upgrade`, low (replace the amount-only quote with that line) |
+| `number-present` | the stored price is on the page but is not tied to the item. No match: on or next to a line with a word of the item. `match: elsewhere`: only far from any word of the item, most likely another item's price. `quote`: the stored quote, which names no item, is still there word for word. `item-line`: the quote is gone, but the item's line still carries the price (`nowReads`). `hidden`: the quote or the item's line is only in hidden text. `structured-data`: only in the page's embedded data. Not a confirmation. | `elsewhere`: medium; others low |
+| `changed-candidate` | a line names the same item (every word of the row's label, whole words, the same item count, a price line rather than prose, few other words) and carries a live price in the same currency that differs from the stored one. `candidate: { line, amounts, flags }`; flags: `struck-price-beside`, `sale-or-intro-wording`, `different-unit`, `line-states-no-unit`, `package-or-member-price`, `several-prices`, `structured-data` (the line is from embedded data), `page-moved`. A line to read, never a price to apply. | high |
+| `needs-reading` | reason `item-lines-disagree`: equally good item lines carry different prices (`lines`), or the item's line carries part of the stored price beside a new one; reason `stored-price-struck`: the item's line still shows the stored price, struck through. `nowReads` is the line. | medium |
+| `number-gone` | the stored price is not on the page and no line names the item: the section was removed or is drawn by scripts, or the page re-priced without naming the item. | medium |
 | `words-gone` | the words are gone and hold no amount to look for (ledger notes). | low |
-| `page-moved` | the address now redirects to a different page, which lacks the words. Find the new address. | high |
-| `no-verdict` | with a reason: the fetch class; `prices-not-in-html` (the page served at most a quarter of the prices stored for it and fewer distinct amounts than it has facts: prices drawn by scripts, or a redesign; browser queue); `evidence-not-verbatim` (a ledger row whose evidence is not marked as a verbatim quote); `nothing-to-check`. | `prices-not-in-html` and `needs-browser`: browser |
+| `page-moved` | the address now redirects to a different page that shows neither the price nor the item. Find the new address. | high |
+| `no-verdict` | with a reason: the fetch class; `prices-not-in-html` (the page carries no currency amount at all, in its text or its embedded data: prices drawn by scripts; a browser read decides); `evidence-not-verbatim` (a ledger row whose evidence is not marked as a verbatim quote); `nothing-to-check`. | `prices-not-in-html` and `needs-browser`: browser |
+
+What a clinic price is compared with: the row's own amounts (`low`, `high`) in the row's
+currency (`currency`, else the currency its display or quote is written in; a plain `$`
+is USD). Other amounts in the quote (a curator's `~$4,050` conversion, a US comparison
+price) are context, not the price. An amount has one reading: `$3,999` is 3,999 and never
+4; `1.500.000` is one and a half million; `50만원` is 500,000; a multiplier after a range
+applies to both ends (`₩1.89–2.23 million`); `$1,500 MXN` is pesos. A page's bare `$` can
+be any dollar currency; the same digits in another currency are not the price.
+
+Each clinic verdict carries `quote`: `item` (the quote names the item and carries its
+price), `amount-only` (it names no item: only an amount, with or without unit words; it
+never confirms by itself), or `price-not-in-quote`.
+
+Ledger rows: `confirmed` when a marked verbatim span that names something (not only an
+amount) is on the page; `number-present` (or `number-present:structured-data`) when every
+currency amount of the spans is; never plain numbers (a licence number, a status code or
+a phone number is not a price).
 
 Guide numbers get one verdict from all their candidate pages:
 
 | Verdict | Meaning |
 |---|---|
-| `value-found` | a candidate page that was read carries the amount. `match: primary` or `alternative` says which kind of candidate (a primary one is preferred); `via` in `verdicts.jsonl` is its address, `checks` the answer of every candidate. |
+| `value-found` | a candidate page that was read carries the exact amount in the same currency. `match: primary` or `alternative` says which kind of candidate carries it in its visible text (a primary one is preferred); `match: structured-data`: only in a page's embedded data (`role` says which kind of candidate). `via` in `verdicts.jsonl` is its address, `checks` the answer of every candidate. Struck-through and hidden text do not count. |
 | `not-found` | every candidate page was read and none carries the amount. A **number to check**: often a converted, summed or rounded figure, which code cannot tell from a missing one. |
-| `no-verdict` | no page that was read carries it, and some candidate could not be read (reason: their fetch class when they share one, else `candidate-unread`; a candidate not fetched in this run, as with `--due`, `--host` or `--limit`, counts as unread). |
+| `no-verdict` | no page that was read carries it, and some candidate could not be read (reason: their fetch class when they share one, else `candidate-unread`; a candidate not fetched in this run, as with `--due`, `--host` or `--limit`, counts as unread); or a page carries it only in hidden text (reason `only-in-hidden-text`). |
 
 `run --due` fetches every candidate page of a guide number that is due on any of them.
 Guide numbers do not go to the change queue; their dead links are reported as
@@ -177,9 +212,15 @@ redirect to other pages, 22 are ledger notes with no number, 3 were matcher faul
 are prices that visibly changed, and 135 are sections gone from the HTML (removed or
 script-drawn). Of 174 first-pass "numbers-only", 10 were matcher faults. The faults are
 fixed, with tests: `~~strikethrough~~`, double-encoded entities, quotes stitched from
-adjacent lines, a multiplier read from "$179 MRI", a digit glued onto a price.
-`run --offline` re-applies any
+adjacent lines, a multiplier read from "$179 MRI". `run --offline` re-applies any
 matcher change to the stored snapshots without a request.
+
+The review of that baseline (2026-12-16) found that a quote that was only an amount
+("$699", "## $5,899") confirmed wherever the amount appeared, that "$3,999" also read as
+4, and that the item line behind a "price-changed" was the first line sharing part words.
+After the fixes (offline, same snapshots), of 1,656 clinic prices: 553 confirmed exact, 101
+confirmed by an item line, 5 by punctuation; 29 changed candidates; 136 number-present
+only far from the item. The tests named after the review findings hold the cases.
 
 ## Price fingerprint
 
@@ -203,9 +244,12 @@ drifts a few minutes still runs.
 ## Reading the report
 
 `digest.md` (at most 30 lines): totals by fact kind and verdict, reasons for no verdict,
-clinic prices past the 90-day window of the eval gate (`seo-pricing-batch` Gate P5) and
-how many of those this run re-confirmed, one line per store or guide family
-(supported / numbers only / changed, not found or dead / no verdict), whether guide
+clinic prices confirmed by sub-class (exact, item-line, punctuation), how many
+amount-only quotes were on pages read and how many of those no item line tied to their
+item, clinic prices past the 90-day window of the eval gate (`seo-pricing-batch` Gate P5)
+and how many of those this run re-confirmed, one line per store or guide family
+(supported / number present / changed candidate, needs reading, gone, moved or dead / no
+verdict), whether guide
 ledgers were checked (and how many facts state retired), the oldest supported facts, the
 **numbers to check** (guide numbers on none of their candidate pages) with the guides that
 have most, and the hosts that block us.
@@ -213,14 +257,17 @@ have most, and the hosts that block us.
 `report.json` also lists every number to check (`numbersToCheck`: guide, value, sentence,
 candidate pages) and per guide (`numbersToCheckByGuide`).
 
-`report.json` has the same with full lists. `change-queue.jsonl` has one row per fact to
-re-extract: the old row, the reason, the address it landed on, the snapshot hash, and
-the lines of the page that now carry a currency amount.
+`report.json` has the same with full lists (`clinicPriceConfirmed`, `clinicPriceQuotes`).
+`change-queue.jsonl` has one row per fact to re-extract: the old row, the reason, the
+address it landed on, the snapshot hash, `nowReads` (the item's line, or for
+`quote-upgrade` the line to quote), `candidate` (for `changed-candidate`) and the lines of
+the page that now carry a currency amount (embedded data marked `[data]`).
 
 ## What the extraction step needs from this
 
 Read `change-queue.jsonl` from the latest run. For each row, the snapshot (by hash, in
-the cache) and `priceLinesNow` are the page as read; the model's job is only to say what
+the cache) and `priceLinesNow` are the page as read. A `candidate` is a pointer, never a
+price: nothing may apply it without that read. The model's job is only to say what
 the price is now and quote it word for word, which this verifier will then confirm on
 the next run like any other fact. Rows go back through `merge_to_ts.py` and the
 `seo-pricing-batch` eval gate.

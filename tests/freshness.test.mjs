@@ -12,6 +12,7 @@ import { verdictFor, settlePage } from '../scripts/freshness/lib/verify.mjs';
 import { materiallyMoved } from '../scripts/freshness/lib/fetcher.mjs';
 import { guideFactsFromSource, guideFamily } from '../scripts/freshness/lib/export.mjs';
 // namespaces, so a test of something not yet exported fails alone
+import * as txt from '../scripts/freshness/lib/text.mjs';
 import * as exp from '../scripts/freshness/lib/export.mjs';
 import * as ver from '../scripts/freshness/lib/verify.mjs';
 import * as rep from '../scripts/freshness/lib/report.mjs';
@@ -51,16 +52,17 @@ test('wordsOnPage: formatting-insensitive, digit-bounded', () => {
   assert.ok(wordsOnPage('4 x DEXA Scans $680 $170/scan', table));
 });
 
-test('fragments split ledger evidence on its joiners', () => {
+test('fragments split ledger evidence only at an omission', () => {
   assert.deepEqual(fragments('a b ... c d'), ['a b', 'c d']);
-  assert.deepEqual(fragments('x 1; y 2 / z 3'), ['x 1', 'y 2', 'z 3']);
+  assert.deepEqual(fragments('x 1; y 2 / z 3'), ['x 1; y 2 / z 3']);
 });
 
 test('parseNumCandidates reads both separator conventions', () => {
   assert.deepEqual(parseNumCandidates('11.000.000'), [11000000]);
   assert.deepEqual(parseNumCandidates('1,200.50'), [1200.5]);
   assert.deepEqual(parseNumCandidates('12.50'), [12.5]);
-  assert.deepEqual(parseNumCandidates('1.200').sort(), [1.2, 1200].sort());
+  // one reading only: three digits after one separator are a thousands group
+  assert.deepEqual(parseNumCandidates('1.200'), [1200]);
 });
 
 test('extractAmounts finds prefixed, suffixed and scaled amounts', () => {
@@ -182,30 +184,13 @@ test('a multiplier needs a word boundary: "$179 MRI" is not 179 million', () => 
   assert.equal(extractAmounts('$1.2M budget')[0].values[0], 1200000);
 });
 
-test('a price with a glued digit ("$114.952 scans") can still be read as $114.95', () => {
-  assert.ok(parseNumCandidates('114.952').includes(114.95));
-});
-
-test('settlePage: a page that served none of its stored prices is not a change', () => {
-  const page = preparePage('Pick your city to see prices. As low as $39.');
-  const price = (w) => ({ fact: { kind: 'clinic-price', words: w, amounts: extractAmounts(w).map((a) => a.values) } });
-  const items = ['1 scan $59.95', '2 scans $69.95', '3 scans $79.95'].map((w) => ({ ...price(w), v: verdictFor(price(w).fact, { class: 'ok' }, page) }));
-  assert.ok(items.every((i) => i.v.verdict === 'number-gone'));
-  settlePage(items, page);
-  assert.ok(items.every((i) => i.v.verdict === 'no-verdict' && i.v.reason === 'prices-not-in-html'));
-  // a priced page that still shows many prices keeps its number-gone
-  const table = preparePage('A $10\nB $20\nC $30\nD $40\nE $50');
-  const t = [price('A $11'), price('B $20')].map((i) => ({ ...i, v: verdictFor(i.fact, { class: 'ok' }, table) }));
-  settlePage(t, table);
-  assert.equal(t[0].v.verdict, 'number-gone');
-});
-
-test('price-changed: the item is still listed, at another price; number-gone: it is not', () => {
+test('changed-candidate: the item is still listed, at another price; number-gone: it is not', () => {
   const page = preparePage('Fees\nNew Patient Visit $350\nFollow Up Visit $250\nAnnual Visit $250');
   const f = (w) => ({ kind: 'clinic-price', words: w, amounts: extractAmounts(w).map((a) => a.values) });
   const v = verdictFor(f('Follow Up Visit $175'), { class: 'ok' }, page);
-  assert.equal(v.verdict, 'price-changed');
+  assert.equal(v.verdict, 'changed-candidate');
   assert.equal(v.nowReads, 'Follow Up Visit $250');
+  assert.deepEqual(v.candidate.amounts, [250]);
   assert.equal(verdictFor(f('Single Energy Boosting Shot - $20'), { class: 'ok' }, page).verdict, 'number-gone');
   assert.equal(verdictFor(f('$650'), { class: 'ok' }, page).verdict, 'number-gone');
 });
@@ -364,4 +349,215 @@ test('retired facts leave the oldest list and the due selection', () => {
   assert.deepEqual(st.allFacts(db).map((r) => r.id), ['new']);
   st.saveFact(db, f('old'), { verdict: 'confirmed' }, 3); // exported again
   assert.equal(st.allFacts(db).length, 2);
+});
+
+// ---------------------------------------------------------------------------
+// Matching (review findings, group matching)
+// ---------------------------------------------------------------------------
+
+const OK = { class: 'ok' };
+/** A clinic-price fact as the export writes it: the stored quote and the row it belongs to. */
+const cp = (words, r = null) => ({ kind: 'clinic-price', words, amounts: extractAmounts(norm(words)).map((a) => a.values), ...(r ? { row: { priceType: 'standard', ...r } } : {}) });
+const html = (body) => preparePage(htmlToText(`<html><body>${body}</body></html>`));
+/** A guide number with one page to check, as the export writes it. */
+const gnum = (value, currency = 'USD') => ({ kind: 'guide-number', value, currency, url: 'https://guide.example/src', amounts: extractAmounts(value).map((a) => a.values), sources: [{ url: 'https://guide.example/src', role: 'primary' }] });
+
+test('audit-clinic-prices-1, matcher-attack-4: a quote that is only an amount never confirms by itself', () => {
+  const filler = { serviceLabel: 'Dermal Filler', serviceKey: 'filler', display: '$699/syringe', low: 699, high: 699, currency: 'USD' };
+  // the amount is on the page, on another item's line
+  const elsewhere = preparePage('Lip Flip | $199\nSculptra 1 vial | $699\nBook now');
+  for (const q of ['$699', '## $699', '$699 per syringe', 'Reg. $699']) {
+    const v = verdictFor(cp(q, filler), OK, elsewhere);
+    assert.notEqual(v.verdict, 'confirmed', q);
+    assert.equal(v.quote, 'amount-only', q);
+  }
+  // one line carries the exact amount with the item's own words: confirmed, sub-class
+  // item-line, and the line kept for a quote upgrade
+  const own = verdictFor(cp('$699', filler), OK, preparePage('Lip Flip | $199\nDermal Filler | $699\nBook now'));
+  assert.deepEqual([own.verdict, own.match, own.itemLine], ['confirmed', 'item-line', 'Dermal Filler | $699']);
+  // the same digits in another currency are not the price
+  const mxn = { serviceLabel: 'Zirconia Crown', display: '$1,500 MXN', low: 1500, high: 1500, currency: 'MXN' };
+  assert.notEqual(verdictFor(cp('$1,500 MXN', mxn), OK, preparePage('Zirconia Crown | 1,500 EUR')).verdict, 'confirmed');
+  // a quote that names the item still confirms word for word
+  assert.deepEqual(verdictFor(cp('Dermal Filler $699', filler), OK, preparePage('Dermal Filler $699')).match, 'exact');
+});
+
+test('audit-clinic-prices-3, matcher-attack-6: the change candidate is the best whole-word item line, never prose or a part word', () => {
+  const crown = { serviceLabel: 'Zirconia Crown', display: '$450/crown', low: 450, high: 450, currency: 'USD' };
+  const page = preparePage('Eclipse Zirconia Implant Crown + Abutment | $700\nZirconia Crown | $500\nPorcelain Veneer | $400');
+  const v = verdictFor(cp('Zirconia Crown  $450', crown), OK, page);
+  assert.equal(v.verdict, 'changed-candidate');
+  assert.deepEqual([v.candidate.line, v.candidate.amounts], ['Zirconia Crown | $500', [500]]);
+  // a word inside another word is no match: "lip" is not in "Eclipse"
+  const lip = { serviceLabel: 'Lip Filler', display: '$299/syringe', low: 299, high: 299, currency: 'USD' };
+  assert.equal(verdictFor(cp('Lip Filler $299', lip), OK, preparePage('Eclipse Filler session | $350')).verdict, 'number-gone');
+  // a sentence of prose that mentions the item and a price is not its price line
+  const prose = preparePage('Our zirconia crown is strong and natural looking, and many patients pay as little as $500 for one.');
+  assert.equal(verdictFor(cp('Zirconia Crown  $450', crown), OK, prose).verdict, 'number-gone');
+});
+
+test('audit-guide-facts-2, matcher-attack-1, matcher-attack-5: an amount is one value in one currency', () => {
+  const found = (value, text, cur) => verdictFor(gnum(value, cur), OK, preparePage(text)).verdict;
+  assert.equal(found('$3,999', 'US average $4,000'), 'not-found');
+  assert.equal(found('$5,999', 'from $6,000'), 'not-found');
+  assert.equal(found('$1,000', 'add-on $1'), 'not-found');
+  assert.equal(found('$1,500', 'only $1.50 a day'), 'not-found');
+  assert.equal(found('$6,000', 'all-inclusive €6,000'), 'not-found');
+  assert.equal(found('$6,000', 'all-inclusive $1,800-$6,000'), 'value-found');
+  assert.deepEqual(parseNumCandidates('3,999'), [3999]);
+  assert.deepEqual(extractAmounts('$3,999').map((a) => a.values), [[3999]]);
+  // a page's bare "$" can be any dollar; a guide's "$" is USD
+  assert.equal(found('$1,500', 'Crown 1,500 EUR'), 'not-found');
+});
+
+test('matcher-attack-3: a clinic quote is not split at "/" and matched in pieces anywhere', () => {
+  assert.deepEqual(fragments('$499 / Month'), ['$499 / Month']);
+  const member = { serviceLabel: 'Membership', display: '$499/mo', low: 499, high: 499, currency: 'USD' };
+  const page = preparePage('Membership | $549 / Month\nSetup fee | $499\nCancel any month');
+  assert.notEqual(verdictFor(cp('$499 / Month', member), OK, page).verdict, 'confirmed');
+});
+
+test('audit-clinic-prices-4: a curator\'s conversion in the quote is not the price', () => {
+  const r = { serviceLabel: 'DHI Lite Package', display: '€3,490 package', low: 3490, high: 3490, currency: 'EUR' };
+  const f = cp('DHI Lite Package – €3,490 (~$4,050)', r);
+  const v = verdictFor(f, OK, preparePage('DHI Lite Package | Standard Price €3,490 | about $4,200'));
+  assert.notEqual(v.verdict, 'number-gone');
+  assert.ok(['confirmed', 'number-present'].includes(v.verdict), v.verdict);
+  assert.deepEqual(ver.ownAmounts(f), [{ value: 3490, currency: 'EUR' }]);
+});
+
+test('audit-clinic-prices-5, matcher-attack-7: the item\'s own line at a new price outranks the old amount elsewhere', () => {
+  const r = { serviceLabel: 'Membership', display: '$35/mo', low: 35, high: 35, currency: 'USD' };
+  const page = preparePage('Membership | $105 / month\nRefunds\nA returned payment costs $35.');
+  const v = verdictFor(cp('Included in $35/mo Membership', r), OK, page);
+  assert.equal(v.verdict, 'changed-candidate');
+  assert.deepEqual(v.candidate.amounts, [105]);
+  const hair = { serviceLabel: 'Hairline & front', display: '$3,899', low: 3899, high: 3899, currency: 'USD' };
+  const v2 = verdictFor(cp('Hairline & front | $3,899', hair), OK, preparePage('Hairline & front | $4,200\nCrown | $3,899'));
+  assert.equal(v2.verdict, 'changed-candidate');
+  // the amount on a line far from any word of the item: number-present, but marked elsewhere
+  const glp = { serviceLabel: 'GLP-1 Medication', display: 'Starting at $99/mo', low: 99, high: 99, currency: 'USD' };
+  const far = preparePage('GLP-1 medication supports appetite management.\nAbout us\nContact\nLipotropic injection\nStarting from $99.00');
+  assert.deepEqual([verdictFor(cp('Starting at $99/mo', glp), OK, far).verdict, verdictFor(cp('Starting at $99/mo', glp), OK, far).match], ['number-present', 'elsewhere']);
+});
+
+test('audit-clinic-prices-6: settlePage keeps number-gone on a page that shows other prices', () => {
+  const r = (low) => ({ serviceLabel: 'Weight loss program', display: `$${low}/mo`, low, high: low, currency: 'USD' });
+  const run = (page) => {
+    const items = [300, 350, 400].map((low) => ({ fact: cp(`$${low}`, r(low)) })).map((i) => ({ ...i, v: verdictFor(i.fact, OK, page) }));
+    return settlePage(items, page).map((i) => i.v.verdict + (i.v.reason ? `:${i.v.reason}` : ''));
+  };
+  // re-priced on plain HTML: a visible new price is a change to read, not a missing price
+  assert.deepEqual(run(preparePage('$59 for Your First Month\nSemaglutide')), ['number-gone', 'number-gone', 'number-gone']);
+  // no amount at all, in text or data: prices drawn by scripts
+  assert.deepEqual(run(preparePage('Pick your city to see prices.')), Array(3).fill('no-verdict:prices-not-in-html'));
+});
+
+test('audit-clinic-prices-7, audit-guide-facts-7: embedded data and image text are a separate layer that never confirms', () => {
+  const ld = '<script type="application/ld+json">{"@type":"Product","name":"DEXA Scan","offers":{"@type":"Offer","price":"59.95","priceCurrency":"USD"}}</script>';
+  const page = html(`${ld}<script>window.__D={"name":"Botox","price":"$13 per Unit"}</script><h1>Book a scan</h1><img alt="Holiday facial only $89" src="a.jpg">`);
+  const g = verdictFor(gnum('$59.95'), OK, page);
+  assert.deepEqual([g.verdict, g.match], ['value-found', 'structured-data']);
+  assert.deepEqual([verdictFor(gnum('$13'), OK, page).match, verdictFor(gnum('$89'), OK, page).match], ['structured-data', 'structured-data']);
+  const dexa = { serviceLabel: 'DEXA Scan', display: '$59.95/scan', low: 59.95, high: 59.95, currency: 'USD' };
+  const v = verdictFor(cp('$59.95', dexa), OK, page);
+  assert.deepEqual([v.verdict, v.match], ['number-present', 'structured-data']);
+  // a price in the data stops prices-not-in-html
+  const rmr = { serviceLabel: 'RMR Test', display: '$49.95', low: 49.95, high: 49.95, currency: 'USD' };
+  const items = [{ fact: cp('$49.95', rmr) }].map((i) => ({ ...i, v: verdictFor(i.fact, OK, page) }));
+  settlePage(items, page);
+  assert.equal(items[0].v.verdict, 'number-gone');
+  // the data can carry a candidate, never a confirmation
+  const c = verdictFor(cp('$49.95', { ...dexa, display: '$49.95/scan', low: 49.95, high: 49.95 }), OK, page);
+  assert.equal(c.verdict, 'changed-candidate');
+  assert.ok(c.candidate.flags.includes('structured-data'));
+});
+
+test('audit-clinic-prices-8, matcher-attack-8: inline tags neither glue two numbers nor two words', () => {
+  const t = htmlToText('<p><span>$175</span><span>60 min</span></p><p><b>Flex Pack</b><span>Four tests</span></p><p>$1<sup>99</sup></p><p><b>$</b>99</p>');
+  assert.ok(t.includes('$175 60 min'), t);
+  assert.ok(t.includes('Flex Pack Four tests'), t);
+  assert.ok(!extractAmounts(t).some((a) => a.value === 199 || a.value === 17560), t);
+  assert.ok(t.includes('$99'), t);
+  // a number split into spans per character stays one number
+  assert.ok(htmlToText('<p><span>$</span><span>1</span><span>,</span><span>599</span></p>').includes('$1,599'));
+});
+
+test('audit-guide-facts-5: ledger evidence yields currency amounts only, never ids, codes or phone numbers', () => {
+  const f = { kind: 'guide-ledger', verbatim: true, words: 'licence M-2013-01-08-2841; earlier 403s; call +66 76 361 888' };
+  assert.deepEqual(ver.fallbackAmounts(f), []);
+  assert.equal(verdictFor(f, OK, preparePage('Register search')).verdict, 'words-gone');
+  // a span that is only an amount confirms nothing; its amount can be number-present
+  const g = { kind: 'guide-ledger', verbatim: true, words: '฿45,000' };
+  assert.equal(verdictFor(g, OK, preparePage('Liposuction ฿45,000')).verdict, 'number-present');
+});
+
+test('matcher-attack-2: a struck-through price never supports a fact', () => {
+  const r = { serviceLabel: 'Crown', display: '$600/crown', low: 600, high: 600, currency: 'USD' };
+  for (const body of ['<p>Crown <del>$600</del> $450</p>', '<p>Crown <s>$600</s> $450</p>', '<p>Crown <strike>$600</strike> $450</p>', '<p>Crown <span style="text-decoration: line-through">$600</span> $450</p>']) {
+    const v = verdictFor(cp('Crown $600', r), OK, html(body));
+    assert.notEqual(v.verdict, 'confirmed', body);
+    assert.deepEqual([v.verdict, v.reason], ['needs-reading', 'stored-price-struck'], body);
+    assert.equal(verdictFor(gnum('$600'), OK, html(body)).verdict, 'not-found', body);
+  }
+});
+
+test('matcher-attack-9: hidden elements never support a fact', () => {
+  const r = { serviceLabel: 'Botox', display: '$10/unit', low: 10, high: 10, currency: 'USD' };
+  for (const hidden of ['<div style="display:none">Botox $10/unit</div>', '<div hidden>Botox $10/unit</div>', '<textarea>Botox $10/unit</textarea>', '<div style="visibility: hidden">Botox $10/unit</div>']) {
+    const page = html(`${hidden}<p>Facials $90</p>`);
+    const v = verdictFor(cp('Botox $10/unit', r), OK, page);
+    assert.notEqual(v.verdict, 'confirmed', hidden);
+    assert.deepEqual([v.verdict, v.match], ['number-present', 'hidden'], hidden);
+    assert.deepEqual(verdictFor(gnum('$10'), OK, page), { verdict: 'no-verdict', reason: 'only-in-hidden-text', via: 'https://guide.example/src' });
+  }
+});
+
+test('matcher-attack-11: a quote ending "$30." does not match "$30.99"', () => {
+  assert.equal(wordsMatch('**Starting at Only $30.**', preparePage('starting at only $30.99')), null);
+  assert.equal(wordsMatch('1Syringe $699.', preparePage('1Syringe $699.99')), null);
+  assert.equal(wordsMatch('**Starting at Only $30.**', preparePage('Starting at only $30. Book now')), 'exact');
+});
+
+test('matcher-attack-12: 만원 multiplies by ten thousand', () => {
+  assert.deepEqual(['50만원', '350만원', '1,200만원', '50만 원', '₩50만'].map((s) => extractAmounts(s)[0]?.value), [500000, 3500000, 12000000, 500000, 500000]);
+  assert.ok(extractAmounts('50만원').every((a) => a.currency === 'KRW'));
+});
+
+test('audit-clinic-prices-9: a moved page that still lists the item shows what it now reads', () => {
+  const r = { serviceLabel: 'Compounded GLP-1 medication program', display: '$249-$499/month', low: 249, high: 499, currency: 'USD' };
+  const page = preparePage('Weight loss Seattle\n$224 - $499/month for compounded GLP-1 medication program');
+  const v = verdictFor(cp('$249 - $499/month for compounded GLP-1 medication program', r), { class: 'moved' }, page);
+  assert.notEqual(v.verdict, 'page-moved');
+  assert.match(v.nowReads, /\$224 - \$499\/month/);
+  // a moved page whose item line carries one new price proposes it, flagged
+  const one = { serviceLabel: 'Zirconia Crown', display: '$450', low: 450, high: 450, currency: 'USD' };
+  const c = verdictFor(cp('$450', one), { class: 'moved' }, preparePage('Zirconia Crown | $500'));
+  assert.equal(c.verdict, 'changed-candidate');
+  assert.ok(c.candidate.flags.includes('page-moved'));
+});
+
+test('audit-clinic-prices-10: markdown inside a word is removed, and a quote with no item words falls back to the row\'s label', () => {
+  const r = { serviceLabel: 'Established Patient Visit', display: '$125/visit', low: 125, high: 125, currency: 'USD' };
+  const v = verdictFor(cp('$125', r), OK, preparePage('New Patient Visit | $200\nEstablished Patient Visit | $150'));
+  assert.equal(v.verdict, 'changed-candidate');
+  assert.equal(v.candidate.line, 'Established Patient Visit | $150');
+  assert.equal(norm(txt.unstruck('f****irst month')), 'first month');
+});
+
+test('audit-guide-facts-8: a multiplier after a range applies to both ends', () => {
+  const [a] = extractAmounts('lifting packages ₩1.89–2.23 million');
+  assert.deepEqual([a.currency, a.value, a.rangeEnd], ['KRW', 1890000, 2230000]);
+  assert.equal(extractAmounts('$5-10k')[0].value, 5000);
+  // a range of minutes is not a price range
+  assert.equal(extractAmounts('$40-60 min')[0].rangeEnd, null);
+});
+
+test('J: the report splits confirmed by sub-class and counts amount-only quotes not tied to their item', () => {
+  const c = (verdict, match, quote) => ({ fact: { kind: 'clinic-price', family: 'x', entity: 'e' }, v: { verdict, match, quote } });
+  const checked = [c('confirmed', 'exact', 'item'), c('confirmed', 'item-line', 'amount-only'), c('number-present', 'quote', 'amount-only'), c('confirmed', 'punctuation', 'item')];
+  const r = rep.buildReport({ runId: 'r', mode: 'full', started: 0, finished: 1, checked, sources: [], stateFacts: [], changeQueue: [], priceFp: { pages: 0, changed: 0 } });
+  assert.deepEqual(r.clinicPriceConfirmed, { exact: 1, 'item-line': 1, punctuation: 1 });
+  assert.deepEqual([r.clinicPriceQuotes.amountOnly, r.clinicPriceQuotes.amountOnlyNotTied, r.clinicPriceQuotes.amountOnlyTiedToItem], [2, 1, 1]);
+  assert.match(rep.digest(r), /Clinic prices confirmed: .*item-line 1.*Amount-only quotes: 2 on pages read, 1 not tied to their item/);
 });
