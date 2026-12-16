@@ -1,0 +1,104 @@
+// Run report (JSON) and digest (markdown, at most 30 lines).
+import { PRICE_KINDS } from './due.mjs';
+
+const inc = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
+const vkey = (v) => v.verdict + (v.match ? `:${v.match}` : '');
+
+/**
+ * checked: [{ fact, v, fetched }] for this run. sources: [{url, host, result}].
+ * stateFacts: rows of the facts table after the run (for the oldest facts).
+ */
+export function buildReport({ runId, mode, started, finished, checked, sources, stateFacts, changeQueue, priceFp }) {
+  const byKind = {}, byFamily = {}, reasons = {};
+  const guideUnsupported = {};
+  const blockedHosts = {};
+  for (const { fact, v } of checked) {
+    byKind[fact.kind] ??= {}; inc(byKind[fact.kind], vkey(v));
+    byFamily[fact.family] ??= {}; inc(byFamily[fact.family], vkey(v));
+    if (v.verdict === 'no-verdict') { reasons[fact.kind] ??= {}; inc(reasons[fact.kind], v.reason); }
+    if (fact.kind === 'guide-number') {
+      guideUnsupported[fact.entity] ??= { found: 0, notFound: 0, noVerdict: 0 };
+      const g = guideUnsupported[fact.entity];
+      if (v.verdict === 'value-found') g.found++; else if (v.verdict === 'not-found') g.notFound++; else g.noVerdict++;
+    }
+  }
+  const byClass = {};
+  for (const s of sources) {
+    inc(byClass, s.result.class);
+    if (s.result.class === 'blocked') {
+      blockedHosts[s.host] ??= { addresses: 0, facts: 0, detail: new Set() };
+      blockedHosts[s.host].addresses++;
+      blockedHosts[s.host].facts += s.factCount || 0;
+      blockedHosts[s.host].detail.add(s.result.detail || 'refused');
+    }
+  }
+  const now = finished;
+  const oldest = stateFacts
+    .filter((f) => PRICE_KINDS.has(f.kind) && f.kind !== 'guide-number')
+    .map((f) => {
+      const fact = JSON.parse(f.fact_json);
+      const readMs = fact.readOn ? Date.parse(fact.readOn) : null;
+      const last = Math.max(f.last_confirmed || 0, readMs || 0) || null;
+      return { id: f.id, kind: f.kind, entity: f.entity, publishedIn: f.published_in, url: f.url, value: fact.value, readOn: fact.readOn, lastVerdict: f.last_verdict, lastSupported: last ? new Date(last).toISOString().slice(0, 10) : null, ageDays: last ? Math.floor((now - last) / 86400000) : null };
+    })
+    .sort((a, b) => (b.ageDays ?? 1e9) - (a.ageDays ?? 1e9));
+  const unsupportedGuides = Object.entries(guideUnsupported)
+    .map(([slug, g]) => ({ slug, ...g }))
+    .sort((a, b) => b.notFound - a.notFound || b.noVerdict - a.noVerdict);
+  const blockers = Object.entries(blockedHosts)
+    .map(([host, b]) => ({ host, addresses: b.addresses, facts: b.facts, detail: [...b.detail].join(', ') }))
+    .sort((a, b) => b.facts - a.facts || b.addresses - a.addresses);
+  // clinic-site rows past the 90-day window (seo-pricing-batch Gate P5), counted by the date
+  // the row was read and whether this run re-confirmed it
+  const prices = checked.filter((c) => c.fact.kind === 'clinic-price');
+  const past90 = prices.filter((c) => c.fact.readOn && now - Date.parse(c.fact.readOn) > 90 * 86400000);
+  return {
+    runId, mode,
+    started: new Date(started).toISOString(), finished: new Date(finished).toISOString(),
+    durationMin: Math.round((finished - started) / 6000) / 10,
+    sources: { total: sources.length, hosts: new Set(sources.map((s) => s.host)).size, byClass },
+    facts: { total: checked.length, byKind, byFamily, noVerdictReasons: reasons },
+    clinicPriceWindow: {
+      rowsReadOver90DaysAgo: past90.length,
+      ofThoseReconfirmedNow: past90.filter((c) => c.v.verdict === 'confirmed').length,
+    },
+    priceFingerprint: priceFp,
+    changeQueue: changeQueue.length,
+    oldest: oldest.slice(0, 25),
+    guidesMostUnsupported: unsupportedGuides.slice(0, 25),
+    blockingDomains: blockers,
+  };
+}
+
+function fmtCounts(o) {
+  return Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
+}
+
+export function digest(r) {
+  const L = [];
+  L.push(`# Freshness run ${r.runId} (${r.mode})`);
+  L.push(`${r.finished.slice(0, 16).replace('T', ' ')} UTC, ${r.durationMin} min. ${r.sources.total} addresses on ${r.sources.hosts} hosts: ${fmtCounts(r.sources.byClass)}.`);
+  L.push('');
+  L.push('## Facts by kind');
+  for (const [k, c] of Object.entries(r.facts.byKind)) L.push(`- **${k}** (${Object.values(c).reduce((a, b) => a + b, 0)}): ${fmtCounts(c)}`);
+  const nv = Object.entries(r.facts.noVerdictReasons).map(([k, c]) => `${k}: ${fmtCounts(c)}`).join('; ');
+  if (nv) L.push(`- No verdict because: ${nv}`);
+  L.push(`- Clinic prices read over 90 days ago: ${r.clinicPriceWindow.rowsReadOver90DaysAgo}, re-confirmed now: ${r.clinicPriceWindow.ofThoseReconfirmedNow}. Change queue: ${r.changeQueue}. Price fingerprints: ${r.priceFingerprint.pages} pages, ${r.priceFingerprint.changed} changed since last run.`);
+  L.push('');
+  L.push('## By store or guide family (supported / numbers only / changed, not found or dead / no verdict)');
+  for (const [fam, c] of Object.entries(r.facts.byFamily).sort()) {
+    let ok = 0, weak = 0, bad = 0, nvv = 0;
+    for (const [k, n] of Object.entries(c)) {
+      if (/^(confirmed|value-found|alive)/.test(k)) ok += n; else if (k === 'numbers-only') weak += n; else if (/^(changed|not-found|dead)/.test(k)) bad += n; else nvv += n;
+    }
+    L.push(`- ${fam}: ${ok} / ${weak} / ${bad} / ${nvv}`);
+  }
+  L.push('');
+  const old = r.oldest.slice(0, 3).map((o) => `${o.entity} ${o.value} (${o.lastSupported}, ${o.lastVerdict})`).join('; ');
+  L.push(`**Oldest supported facts:** ${old || 'none'}`);
+  const g = r.guidesMostUnsupported.slice(0, 5).map((x) => `${x.slug} ${x.notFound}/${x.found + x.notFound + x.noVerdict}`).join(', ');
+  L.push(`**Guides with most typed numbers not on their cited page:** ${g || 'none'}`);
+  const b = r.blockingDomains.slice(0, 8).map((x) => `${x.host} (${x.facts} facts, ${x.detail})`).join(', ');
+  L.push(`**Domains that block us (${r.blockingDomains.length}):** ${b || 'none'}`);
+  return L.slice(0, 30).join('\n') + '\n';
+}
