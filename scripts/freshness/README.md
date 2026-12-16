@@ -427,6 +427,15 @@ the next run like any other fact. Rows go back through `merge_to_ts.py` and the
 
 ## Known limits
 
+**A `confirmed` verdict does not refresh a "Price verified" date by itself.** After three
+fix rounds an independent audit read 55 fresh confirmations against their pages and found
+2 wrong. Both were the right item at the stated amount, but not the kind of price the row
+says (a members-only price and an international-only price stored as standard). Code
+cannot judge that, and the routes below can still confirm a sibling's price. So the
+verdicts are a triage layer: they say what has not moved and where to look. A row's date
+and price change only through a reading that code has checked against the saved page
+(the corrections tool, `corrections.mjs`).
+
 Matching and verdicts (rates measured in the audits of 2026-12-16 and the offline run
 above):
 
@@ -468,6 +477,19 @@ above):
 11. A quote read across two blocks is checked only for other naming words on the blocks it
     reaches. A menu item followed directly by a block that holds nothing but another item's
     price still confirms.
+12. A close line can confirm a sibling's price when the item's own line has no price
+    ("call for pricing"), is gone, or is lost by the card join. In the last run 83 of the
+    112 close-line confirmations lack every bracketed word of the label (provider, tier,
+    area), 18 carry an extra naming word, and 14 have a stored sibling that differs only
+    inside the brackets.
+13. On cards that put the price above the name (`$14 / Botox / $12 / Dysport`), the name
+    is joined to the next card's price, which can confirm the wrong price.
+14. Code does not check the kind of price. A members-only, regional or sale price stored
+    as a standard price still confirms while its text is on the page: 2 of 55 sampled
+    confirmations in the final audit (both on one store page).
+15. A non-void self-closing tag (`<div/>`) inside a hidden element ends the hidden region
+    early, so the text after it reads as visible. Found on none of the 344 clinic
+    snapshots checked.
 
 The lasting fix for weak quotes is a stored quote that holds the item and the price
 together (`Radiance TOX: $6 PER UNIT`, not `TOX: $6 PER UNIT` or `$6`): such a quote
