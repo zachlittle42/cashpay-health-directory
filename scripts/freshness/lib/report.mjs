@@ -8,7 +8,7 @@ const vkey = (v) => v.verdict + (v.match ? `:${v.match}` : '');
  * checked: [{ fact, v, fetched }] for this run. sources: [{url, host, result}].
  * stateFacts: rows of the facts table after the run (for the oldest facts).
  */
-export function buildReport({ runId, mode, started, finished, checked, sources, stateFacts, changeQueue, priceFp, ledgers = { checked: false, dirs: [], facts: 0 }, retired = 0 }) {
+export function buildReport({ runId, mode, started, finished, checked, sources, stateFacts, changeQueue, priceFp, ledgers = { checked: false, dirs: [], facts: 0 }, retired = 0, network = null }) {
   const byKind = {}, byFamily = {}, reasons = {};
   const guideNumbers = {};
   const numbersToCheck = [];
@@ -82,7 +82,11 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
     priceFingerprint: priceFp,
     changeQueue: changeQueue.length,
     changeQueueBy: changeQueue.reduce((o, q) => { inc(o, `${q.priority}:${q.reason}`); return o; }, {}),
-    deadLinks: checked.filter((c) => c.v.verdict === 'dead').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, reason: c.v.reason })),
+    // dead: 404/410/no such domain on two runs 20 hours apart; failing once: the first such run
+    deadLinks: checked.filter((c) => c.v.verdict === 'dead').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, reason: c.v.reason, failingSince: c.v.failingSince })),
+    failingLinks: checked.filter((c) => c.v.verdict === 'failing-once').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, reason: c.v.reason })),
+    movedToHome: checked.filter((c) => c.v.verdict === 'moved-to-home').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, finalUrl: c.v.finalUrl })),
+    network,
     movedPages: sources.filter((s) => s.result.class === 'moved').map((s) => ({ url: s.url, finalUrl: s.result.finalUrl, facts: s.factCount })),
     oldest: oldest.slice(0, 25),
     // guide numbers no cited page carries: derived, converted or missing; code cannot tell
@@ -101,7 +105,8 @@ function fmtCounts(o) {
 export function digest(r) {
   const L = [];
   L.push(`# Freshness run ${r.runId} (${r.mode})`);
-  L.push(`${r.finished.slice(0, 16).replace('T', ' ')} UTC, ${r.durationMin} min. ${r.sources.total} addresses on ${r.sources.hosts} hosts: ${fmtCounts(r.sources.byClass)}.`);
+  const net = r.network?.addressesFetched ? ` Network-class failures ${r.network.networkClassFailures} of ${r.network.addressesFetched}.` : '';
+  L.push(`${r.finished.slice(0, 16).replace('T', ' ')} UTC, ${r.durationMin} min. ${r.sources.total} addresses on ${r.sources.hosts} hosts: ${fmtCounts(r.sources.byClass)}.${net}`);
   const ledgers = r.ledgers.checked ? `${r.ledgers.facts} facts from ${r.ledgers.dirs.join(', ')}` : 'not checked (no --ledgers given)';
   L.push(`Guide ledgers: ${ledgers}.${r.retiredFacts ? ` Retired ${r.retiredFacts} facts in state that the export no longer yields.` : ''}`);
   L.push('');
@@ -116,7 +121,7 @@ export function digest(r) {
   for (const [fam, c] of Object.entries(r.facts.byFamily).sort()) {
     let ok = 0, weak = 0, bad = 0, nvv = 0;
     for (const [k, n] of Object.entries(c)) {
-      if (/^(confirmed|value-found|alive)/.test(k)) ok += n; else if (/^number-present/.test(k)) weak += n; else if (/^(changed-candidate|needs-reading|number-gone|page-moved|words-gone|not-found|dead)/.test(k)) bad += n; else nvv += n;
+      if (/^(confirmed|value-found|alive)/.test(k)) ok += n; else if (/^number-present/.test(k)) weak += n; else if (/^(changed-candidate|needs-reading|number-gone|page-moved|words-gone|not-found|dead|moved-to-home)/.test(k)) bad += n; else nvv += n;
     }
     L.push(`- ${fam}: ${ok} / ${weak} / ${bad} / ${nvv}`);
   }

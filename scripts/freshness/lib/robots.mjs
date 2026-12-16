@@ -51,7 +51,21 @@ export function groupFor(groups, agent) {
   };
 }
 
+/** One spelling for a path or a pattern before they are compared (RFC 9309 2.2.2): every
+ *  character outside US-ASCII is percent-encoded as UTF-8, %xx escapes are upper-cased, and
+ *  an escape of an unreserved ASCII character (letters, digits, - . _ ~) is decoded.
+ *  "/café", "/caf%c3%a9" and "/caf%C3%A9" all read "/caf%C3%A9"; "/%7Efoo" reads "/~foo". */
+export function normalizePath(s) {
+  return String(s || '')
+    .replace(/[^\x00-\x7F]+/gu, (m) => encodeURIComponent(m))
+    .replace(/%([0-9a-fA-F]{2})/g, (_, h) => {
+      const c = String.fromCharCode(parseInt(h, 16));
+      return /[A-Za-z0-9\-._~]/.test(c) ? c : `%${h.toUpperCase()}`;
+    });
+}
+
 function patternToRegex(p) {
+  p = normalizePath(p);
   let anchored = false;
   if (p.endsWith('$')) { anchored = true; p = p.slice(0, -1); }
   const re = p.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*');
@@ -62,10 +76,11 @@ function patternToRegex(p) {
 export function isAllowed(group, pathAndQuery) {
   let verdict = true;
   let len = -1;
+  const target = normalizePath(pathAndQuery);
   for (const r of group.rules) {
     if (!r.pattern) continue;
-    if (patternToRegex(r.pattern).test(pathAndQuery)) {
-      const l = r.pattern.length;
+    if (patternToRegex(r.pattern).test(target)) {
+      const l = normalizePath(r.pattern).length;
       if (l > len || (l === len && r.allow)) { len = l; verdict = r.allow; }
     }
   }

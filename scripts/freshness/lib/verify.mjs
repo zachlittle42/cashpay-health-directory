@@ -3,13 +3,49 @@ import {
   wordsMatch, fragments, unstruck, norm, extractAmounts, amountsIn, extractNumbers, findAmount, sameAmount,
   itemTerms, termSet, FILLER, UNIT_WORDS, GENERIC,
 } from './text.mjs';
-import { READABLE } from './fetcher.mjs';
+import { READABLE, landedOnHome } from './fetcher.mjs';
 
 export const LINK_KINDS = new Set(['dossier-source', 'guide-link']);
 /** Kinds checked against several candidate pages (fact.sources), with one verdict for all. */
 export const MULTI_SOURCE_KINDS = new Set(['guide-number']);
 const DEAD = new Set(['not-found', 'dns-failure']);
+/** A link is dead only after gone-class failures (404, 410, no such domain) on two runs at
+ *  least this far apart; the first failure is failing-once. */
+export const DEAD_AFTER_MS = 20 * 3600000;
 const REACHABLE = new Set(['ok', 'not-modified', 'moved', 'needs-browser', 'unsupported-type']);
+
+/** Has the address failed with a gone-class error on two runs at least DEAD_AFTER_MS apart?
+ *  fetched: { class, failingSince (ms of the first failure of the current streak),
+ *  checkedAt (ms of this result) }. */
+export function goneConfirmed(fetched) {
+  const { class: cls, failingSince, checkedAt } = fetched || {};
+  return DEAD.has(cls) && failingSince != null && checkedAt != null && checkedAt - failingSince >= DEAD_AFTER_MS;
+}
+
+/**
+ * Links (dossier sources, guide links):
+ *   alive          the address was reachable and did not land on a site's home page
+ *                  (pages that need a browser and PDFs count).
+ *   moved-to-home  a deep link redirected to a site's home page ("/", "/en"): the page asked
+ *                  for is gone, and the home page is no support. finalUrl: where it landed.
+ *   failing-once   404, 410 or no such domain, but not yet on two runs 20 hours apart.
+ *   dead           404, 410 or no such domain on two runs at least 20 hours apart.
+ *   no-verdict     reason: the fetch class (timeouts, temporary DNS failures, 5xx, 429,
+ *                  blocks, robots-unavailable, deferred never count toward dead).
+ */
+export function linkVerdict(fact, fetched) {
+  const cls = fetched?.class || 'not-fetched';
+  if (DEAD.has(cls)) {
+    if (goneConfirmed(fetched)) return { verdict: 'dead', reason: cls, failingSince: new Date(fetched.failingSince).toISOString() };
+    return { verdict: 'failing-once', reason: cls };
+  }
+  if (REACHABLE.has(cls)) {
+    const to = fetched.finalUrl;
+    if (to && landedOnHome(fetched.url || fact.url, to)) return { verdict: 'moved-to-home', reason: cls, finalUrl: to };
+    return { verdict: 'alive', reason: cls };
+  }
+  return { verdict: 'no-verdict', reason: cls };
+}
 
 /** Verdicts that mean the fact is supported by its page as read today. */
 export const SUPPORTED = new Set(['confirmed', 'value-found', 'alive']);
@@ -226,7 +262,7 @@ export function quoteIdentifies(fact, text = unstruck(fact.words)) {
  * fact: exported fact row. fetched: { class } from the fetcher. page: prepared page
  * (text.mjs preparePage) or null. Returns { verdict, match?, reason?, ... }.
  *
- * Links: alive | dead | no-verdict.
+ * Links: see linkVerdict.
  * Clinic prices (their own price: row.low/high in the row's currency):
  *   confirmed        match exact | punctuation: the live text holds the stored quote, the
  *                    quote names the item, and it carries the row's price. match item-line:
@@ -262,11 +298,7 @@ export function quoteIdentifies(fact, text = unstruck(fact.words)) {
  */
 export function verdictFor(fact, fetched, page) {
   const cls = fetched?.class || 'not-fetched';
-  if (LINK_KINDS.has(fact.kind)) {
-    if (REACHABLE.has(cls)) return { verdict: 'alive', reason: cls };
-    if (DEAD.has(cls)) return { verdict: 'dead', reason: cls };
-    return { verdict: 'no-verdict', reason: cls };
-  }
+  if (LINK_KINDS.has(fact.kind)) return linkVerdict(fact, fetched);
   if (MULTI_SOURCE_KINDS.has(fact.kind)) {
     return combineCandidates(fact, [candidateCheck(fact, { url: fact.url, role: 'primary' }, fetched, page)]);
   }

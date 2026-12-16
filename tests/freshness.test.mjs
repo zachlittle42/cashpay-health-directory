@@ -135,7 +135,8 @@ test('verdicts', () => {
   const num = (v) => ({ kind: 'guide-number', words: null, amounts: [extractAmounts(v)[0].values] });
   assert.equal(verdictFor(num('$6,300'), ok, page).verdict, 'value-found');
   assert.equal(verdictFor(num('$7,900'), ok, page).verdict, 'not-found');
-  assert.equal(verdictFor({ kind: 'guide-link' }, { class: 'not-found' }, null).verdict, 'dead');
+  // one 404 is not yet a dead link (audit-guide-facts-6)
+  assert.equal(verdictFor({ kind: 'guide-link' }, { class: 'not-found' }, null).verdict, 'failing-once');
   assert.equal(verdictFor({ kind: 'dossier-source' }, { class: 'needs-browser' }, null).verdict, 'alive');
   assert.equal(verdictFor({ kind: 'guide-link' }, { class: 'timeout' }, null).verdict, 'no-verdict');
 });
@@ -560,4 +561,345 @@ test('J: the report splits confirmed by sub-class and counts amount-only quotes 
   assert.deepEqual(r.clinicPriceConfirmed, { exact: 1, 'item-line': 1, punctuation: 1 });
   assert.deepEqual([r.clinicPriceQuotes.amountOnly, r.clinicPriceQuotes.amountOnlyNotTied, r.clinicPriceQuotes.amountOnlyTiedToItem], [2, 1, 1]);
   assert.match(rep.digest(r), /Clinic prices confirmed: .*item-line 1.*Amount-only quotes: 2 on pages read, 1 not tied to their item/);
+});
+
+// ---------------------------------------------------------------------------
+// Fetching, robots, state, runs and link verdicts (review findings, group fetch).
+// Every request goes to a server on 127.0.0.1 started here; nothing leaves the machine.
+// ---------------------------------------------------------------------------
+
+import http from 'node:http';
+import * as fet from '../scripts/freshness/lib/fetcher.mjs';
+import * as rob from '../scripts/freshness/lib/robots.mjs';
+import * as due from '../scripts/freshness/lib/due.mjs';
+
+// any fetch from this test process to a host other than 127.0.0.1 fails at once
+const realFetch = globalThis.fetch;
+globalThis.fetch = (url, init) => (new URL(url).hostname === '127.0.0.1' ? realFetch(url, init)
+  : Promise.reject(Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error(`test guard: no request to ${url}`), { code: 'ECONNREFUSED' }) })));
+
+/** A local server. routes: path -> (req, res) => void. Returns { base, hits, close }. */
+async function localServer(routes = {}) {
+  const hits = [];
+  const srv = http.createServer((req, res) => {
+    hits.push(req.url);
+    const r = routes[req.url] || (req.url === '/robots.txt' ? (q, s) => { s.writeHead(404); s.end(); } : null);
+    if (!r) { res.writeHead(404); res.end(); return; }
+    r(req, res);
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  return { base, hits, close: () => new Promise((ok) => { srv.closeAllConnections?.(); srv.close(ok); }) };
+}
+const htmlPage = (body, extra = {}) => (q, s) => { s.writeHead(200, { 'content-type': 'text/html; charset=utf-8', ...extra }); s.end(`<html><body><p>${body}</p><p>${'Plenty of readable words here. '.repeat(30)}</p></body></html>`); };
+const fetcher = (over = {}) => new fet.Fetcher({ cache: new fet.SnapshotCache(tmp()), hostDelayMs: 0, retryDelayMs: 1, timeoutMs: 1500, allowLoopback: true, ...over });
+const dnsError = (code) => async (host) => { throw Object.assign(new Error(`getaddrinfo ${code} ${host}`), { code }); };
+const pageHits = (hits) => hits.filter((h) => h !== '/robots.txt');
+
+test('fetch-and-run-logic-1: a temporary DNS failure is a retried network error, and a run watches the share of network failures', async () => {
+  // EAI_AGAIN (no network, a busy resolver) is not "no such domain": retried, never dns-failure
+  const f = fetcher({ lookup: dnsError('EAI_AGAIN'), allowLoopback: false });
+  const { result, attempts } = await f.fetch('https://clinic.example/prices');
+  assert.equal(result.class, 'network-error');
+  assert.equal(attempts.filter((a) => a.error?.includes('EAI_AGAIN')).length, 3);
+  assert.equal(verdictFor({ kind: 'guide-link', url: 'https://clinic.example/prices' }, result, null).verdict, 'no-verdict');
+  const nx = await fetcher({ lookup: dnsError('ENOTFOUND'), allowLoopback: false }).fetch('https://gone.example/');
+  assert.equal(nx.result.class, 'dns-failure');
+  // the watch: a normal share of failures passes, a network outage aborts
+  const w = new fet.NetWatch({ window: 10, maxShare: 0.6 });
+  for (let i = 0; i < 20; i++) assert.equal(w.record({ class: i % 5 ? 'ok' : 'timeout' }), null);
+  const w2 = new fet.NetWatch({ window: 10, maxShare: 0.6 });
+  let why = null;
+  for (let i = 0; i < 10 && !why; i++) why = w2.record(i < 3 ? { class: 'ok' } : { class: 'robots-unavailable', cause: 'timeout' });
+  assert.match(why, /network-class/);
+  // canaries that do not answer: the machine is offline
+  assert.equal((await fet.checkCanaries(['http://127.0.0.1:1/', 'http://127.0.0.1:2/'], 1000)).ok, false);
+});
+
+/** A preload for every CLI run in these tests: no request can leave the machine. Every
+ *  host name fails with EAI_AGAIN (a temporary DNS failure) and every fetch fails the same
+ *  way, except the stub canaries https://canary.test/ when TEST_CANARIES_UP is set. */
+const NET_GUARD = path.join(tmp(), 'net-guard.mjs');
+fs.writeFileSync(NET_GUARD, `import dns from 'node:dns';
+const eai = (what) => Object.assign(new Error('getaddrinfo EAI_AGAIN ' + what), { code: 'EAI_AGAIN' });
+globalThis.fetch = async (url) => {
+  if (process.env.TEST_CANARIES_UP && String(url).startsWith('https://canary.test/')) return new Response('ok');
+  throw Object.assign(new TypeError('fetch failed'), { cause: eai(String(url)) });
+};
+dns.promises.lookup = async (h) => { throw eai(h); };
+`);
+
+/** Run the CLI with its own state folder, behind the network guard. */
+function runCli(args, env) {
+  return spawnSync(process.execPath, ['--import', NET_GUARD, path.join(ROOT, 'scripts/freshness/freshness.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, ...env }, timeout: 120000 });
+}
+
+test('fetch-and-run-logic-1, fetch-and-run-logic-9: an unreachable network fails the run with exit 3 and changes nothing', () => {
+  const dir = tmp();
+  const state = path.join(dir, 'freshness.sqlite');
+  const db = st.openState(state);
+  st.saveFact(db, { id: 'kept', kind: 'guide-link', url: 'https://a.example/x' }, { verdict: 'alive', reason: 'ok' }, 1);
+  db.close();
+  const env = { VS_FRESHNESS_STATE: state, VS_FRESHNESS_CACHE: path.join(dir, 'snapshots'), VS_FRESHNESS_CANARIES: 'https://canary.test/a,https://canary.test/b' };
+  // canaries down: not started
+  const a = runCli(['run'], env);
+  assert.equal(a.status, 3, a.stderr);
+  assert.match(a.stderr, /canary/);
+  // the same second again: a distinct run id, not a primary-key crash
+  const b = runCli(['run'], env);
+  assert.equal(b.status, 3, b.stderr);
+  // network failing during the run: the canaries answer, every host name fails with
+  // EAI_AGAIN; the run aborts and rolls back
+  const c = runCli(['run', '--retry-delay', '1', '--host-delay', '0', '--timeout', '2000'], { ...env, TEST_CANARIES_UP: '1' });
+  assert.equal(c.status, 3, c.stderr);
+  assert.match(c.stderr, /aborted: \d+% of the last 50 addresses failed with a network-class error/);
+  const after = st.openState(state);
+  const runs = after.prepare('SELECT id, status FROM runs ORDER BY id').all();
+  assert.equal(runs.length, 3);
+  assert.equal(new Set(runs.map((r) => r.id)).size, 3);
+  assert.ok(runs.every((r) => r.status === 'failed'));
+  // nothing changed: no source, no verdict, the fact not retired
+  assert.equal(after.prepare('SELECT count(*) n FROM sources').get().n, 0);
+  assert.deepEqual(st.allFacts(after).map((r) => [r.id, r.last_verdict]), [['kept', 'alive']]);
+  assert.ok(!fs.existsSync(path.join(dir, 'latest-run.txt')));
+  assert.ok(fs.existsSync(path.join(dir, 'runs', runs[2].id, 'failed.json')));
+  assert.ok(!fs.existsSync(`${state}.lock`), 'the lock is released');
+});
+
+test('fetch-and-run-logic-9: one run at a time, with a lock a crashed run cannot hold forever', () => {
+  const dir = tmp();
+  const lock = path.join(dir, 'freshness.sqlite.lock');
+  const release = st.acquireLock(lock);
+  assert.throws(() => st.acquireLock(lock), st.LockHeld);
+  const r = runCli(['run', '--offline'], { VS_FRESHNESS_STATE: path.join(dir, 'freshness.sqlite'), VS_FRESHNESS_CACHE: path.join(dir, 'snapshots') });
+  assert.equal(r.status, 4, r.stderr);
+  release();
+  assert.ok(!fs.existsSync(lock));
+  // a lock left by a process that is gone is taken over
+  fs.writeFileSync(lock, JSON.stringify({ pid: 2 ** 22 + 17, host: os.hostname(), started: Date.now() }));
+  st.acquireLock(lock)();
+  // and so is one older than the limit, whatever its process id
+  fs.writeFileSync(lock, JSON.stringify({ pid: process.pid, host: os.hostname(), started: Date.now() - st.LOCK_MAX_AGE_MS - 1 }));
+  st.acquireLock(lock)();
+  // a writer waits for another instead of failing with "database is locked"
+  assert.equal(Object.values(st.openState(':memory:').prepare('PRAGMA busy_timeout').get())[0], 10000);
+});
+
+test('fetch-and-run-logic-2: no request to loopback, link-local, private or CGNAT addresses, also after a redirect', async () => {
+  for (const ip of ['127.0.0.1', '10.0.0.5', '172.16.3.4', '192.168.1.1', '169.254.169.254', '100.64.0.1', '100.127.255.254', '0.0.0.0', '::1', 'fe80::1', 'fd12::1', '::ffff:127.0.0.1', '::ffff:7f00:1']) assert.ok(fet.isNonPublicAddress(ip), ip);
+  for (const ip of ['8.8.8.8', '100.128.0.1', '172.32.0.1', '2606:4700::1111']) assert.ok(!fet.isNonPublicAddress(ip), ip);
+  const other = await localServer({ '/secret': htmlPage('INTERNAL ADMIN token-123') });
+  const srv = await localServer({
+    '/to-meta': (q, s) => { s.writeHead(302, { location: 'http://169.254.169.254/latest/meta-data/' }); s.end(); },
+    '/to-private': (q, s) => { s.writeHead(301, { location: 'http://10.0.0.5/admin' }); s.end(); },
+    '/to-file': (q, s) => { s.writeHead(302, { location: 'file:///etc/passwd' }); s.end(); },
+  });
+  try {
+    // without the test-only loopback allowance, a loopback address is refused before any request
+    const strict = await fetcher({ allowLoopback: false }).fetch(`${other.base}/secret`);
+    assert.equal(strict.result.class, 'refused-address');
+    assert.deepEqual(other.hits, []);
+    for (const p of ['/to-meta', '/to-private', '/to-file']) {
+      const { result } = await fetcher().fetch(`${srv.base}${p}`);
+      assert.equal(result.class, 'refused-address', p);
+      assert.equal(result.hash, undefined, p);
+    }
+    // a host name that resolves to a private address
+    const named = await fetcher({ allowLoopback: false, lookup: async () => [{ address: '10.1.2.3', family: 4 }] }).fetch('https://clinic.example/prices');
+    assert.equal(named.result.class, 'refused-address');
+    assert.equal(verdictFor({ kind: 'guide-link', url: 'https://clinic.example/prices' }, named.result, null).verdict, 'no-verdict');
+  } finally { await other.close(); await srv.close(); }
+});
+
+test('fetch-and-run-logic-4: robots.txt that answers 5xx or times out means no fetch of that host; percent-encoding is normalised', async () => {
+  const disallowAll = 'User-agent: *\nDisallow: /';
+  let robots = (q, s) => { s.writeHead(503, { 'content-type': 'text/plain' }); s.end(disallowAll); };
+  const srv = await localServer({ '/robots.txt': (q, s) => robots(q, s), '/a': htmlPage('Price $100'), '/caf%C3%A9': htmlPage('x'), '/b': htmlPage('Price $100') });
+  try {
+    for (const status of [500, 503]) {
+      robots = (q, s) => { s.writeHead(status, { 'content-type': 'text/plain' }); s.end(disallowAll); };
+      srv.hits.length = 0;
+      const { result, attempts } = await fetcher().fetch(`${srv.base}/a`);
+      assert.equal(result.class, 'robots-unavailable', String(status));
+      assert.deepEqual(pageHits(srv.hits), [], String(status));
+      assert.ok(attempts.some((a) => a.robots && a.url.endsWith('/robots.txt')), 'robots requests are logged');
+      assert.equal(verdictFor({ kind: 'guide-link', url: `${srv.base}/a` }, result, null).reason, 'robots-unavailable');
+    }
+    robots = () => { /* never answers */ };
+    srv.hits.length = 0;
+    const hang = await fetcher({ timeoutMs: 300, retries: 0 }).fetch(`${srv.base}/a`);
+    assert.equal(hang.result.class, 'robots-unavailable');
+    assert.deepEqual(pageHits(srv.hits), []);
+    // a 4xx means no rules
+    robots = (q, s) => { s.writeHead(403); s.end(); };
+    assert.equal((await fetcher().fetch(`${srv.base}/b`)).result.class, 'ok');
+    // a non-ASCII rule blocks the percent-encoded path, however either is spelled
+    robots = (q, s) => { s.writeHead(200, { 'content-type': 'text/plain' }); s.end('User-agent: *\nDisallow: /café\n'); };
+    srv.hits.length = 0;
+    const cafe = await fetcher().fetch(`${srv.base}/café`);
+    assert.deepEqual([cafe.result.class, cafe.result.detail], ['blocked', 'robots']);
+    assert.deepEqual(pageHits(srv.hits), []);
+  } finally { await srv.close(); }
+  const g = (rule) => groupFor(parseRobots(`User-agent: *\n${rule}`), 'vitalityscoutbot');
+  assert.ok(!isAllowed(g('Disallow: /prix-%c3%a9'), '/prix-%C3%A9'));
+  assert.ok(!isAllowed(g('Disallow: /prix-é'), '/prix-%C3%A9'));
+  assert.ok(!isAllowed(g('Disallow: /~joe'), '/%7Ejoe'));
+  assert.ok(isAllowed(g('Disallow: /prix-é'), '/prix-e'));
+  assert.equal(rob.normalizePath('/caf%c3%a9?q=%41'), '/caf%C3%A9?q=A');
+});
+
+test('fetch-and-run-logic-5: Retry-After is honoured, and after a 429 or 503 the host is left alone for the run', async () => {
+  const srv = await localServer({
+    '/busy': (q, s) => { s.writeHead(503, { 'retry-after': '120' }); s.end('busy'); },
+    '/limited': (q, s) => { s.writeHead(429, { 'retry-after': '3600' }); s.end(); },
+    '/p2': htmlPage('ok'), '/p3': htmlPage('ok'),
+  });
+  try {
+    const t0 = Date.now();
+    const f = fetcher();
+    const busy = await f.fetch(`${srv.base}/busy`);
+    assert.equal(busy.result.class, 'server-error');
+    assert.equal(pageHits(srv.hits).filter((h) => h === '/busy').length, 1, 'a 503 is not retried');
+    assert.ok(Math.abs(busy.result.notBefore - (t0 + 120000)) < 5000);
+    const sib = await f.fetch(`${srv.base}/p2`);
+    assert.equal(sib.result.class, 'deferred');
+    assert.ok(!srv.hits.includes('/p2'));
+    // 429: blocked, and the host's other pages are not requested in this run
+    srv.hits.length = 0;
+    const g = fetcher();
+    const results = await Promise.all(['/limited', '/p2', '/p3'].map((p) => g.fetch(`${srv.base}${p}`)));
+    assert.deepEqual(results.map((r) => r.result.class), ['blocked', 'deferred', 'deferred']);
+    assert.deepEqual(pageHits(srv.hits), ['/limited']);
+    assert.equal(verdictFor({ kind: 'guide-link', url: `${srv.base}/p2` }, results[1].result, null).verdict, 'no-verdict');
+  } finally { await srv.close(); }
+  // Retry-After as an HTTP date; the source is not due before it; www. and the bare name are one host
+  assert.equal(fet.retryAfterMs(new Date(Date.parse('2026-12-16T12:00:00Z')).toUTCString(), Date.parse('2026-12-16T11:00:00Z')), 3600000);
+  const now = Date.parse('2026-12-16T12:00:00Z');
+  assert.ok(!due.isDue({ lastStatus: 'blocked', lastFetch: now - 40 * DAY, notBefore: now + 3600000 }, { priceFacts: 1 }, now));
+  assert.ok(!due.isDue({ notBefore: now + 1 }, { priceFacts: 1 }, now));
+  assert.equal(fet.hostKey('www.Clinic.com'), fet.hostKey('clinic.com'));
+});
+
+test('fetch-and-run-logic-7: stored bytes are decoded with the charset they were served with, and a late meta charset is found', async () => {
+  const body = Buffer.concat([Buffer.from('<html><body><p>'), Buffer.from([0xb0, 0xa1, 0xb0, 0xdd]), Buffer.from(' 50,000 won</p></body></html>')]);
+  const srv = await localServer({ '/kr': (q, s) => { s.writeHead(200, { 'content-type': 'text/html; charset=euc-kr' }); s.end(body); } });
+  try {
+    const f = fetcher();
+    const { result } = await f.fetch(`${srv.base}/kr`);
+    assert.equal(result.contentType, 'text/html; charset=euc-kr');
+    assert.match(f.cache.text(result.hash), /가격 50,000 won/);
+    // offline, with the Content-Type recorded: the same text
+    assert.match(fet.textFromRaw(f.cache.raw(result.hash), result.contentType), /가격 50,000 won/);
+    // offline without it (a row stored before it was recorded): no guess, keep the stored text
+    assert.equal(fet.textFromRaw(f.cache.raw(result.hash), null), null);
+    // the state keeps it, and a 304 keeps the one recorded before
+    const db = st.openState(':memory:');
+    st.saveSource(db, `${srv.base}/kr`, '127.0.0.1', result, null, 1);
+    st.saveSource(db, `${srv.base}/kr`, '127.0.0.1', { class: 'not-modified', hash: result.hash }, null, 2);
+    assert.equal(st.getSource(db, `${srv.base}/kr`).content_type, 'text/html; charset=euc-kr');
+  } finally { await srv.close(); }
+  // a meta charset after 4 KB of inline style
+  const thai = Buffer.concat([Buffer.from(`<html><head><style>${'a{color:red}'.repeat(500)}</style><meta charset="windows-874"></head><body><p>`), Buffer.from([0xc3, 0xd2, 0xa4, 0xd2]), Buffer.from(' 1,500 THB</p></body></html>')]);
+  assert.match(fet.textFromRaw(thai, ''), /ราคา 1,500 THB/);
+  assert.equal(fet.declaredCharset('', Buffer.from('<html><head><!-- <meta charset="x-bogus"> --><meta charset="utf-8">')), 'utf-8');
+});
+
+test('fetch-and-run-logic-8: a page changes when its text changes, not its bytes; unreferenced snapshots are pruned', () => {
+  const db = st.openState(':memory:');
+  const u = 'https://clinic.example/prices';
+  const save = (hash, textHash, now) => st.saveSource(db, u, 'clinic.example', { class: 'ok', hash, contentType: 'text/html' }, null, now, { textHash });
+  save('a'.repeat(64), 't2:x', 1);
+  save('b'.repeat(64), 't2:x', 2); // a rotated nonce: new bytes, same text
+  assert.equal(st.getSource(db, u).last_changed, null);
+  save('c'.repeat(64), 't3:y', 3); // a new text version: not a page change
+  assert.equal(st.getSource(db, u).last_changed, null);
+  save('d'.repeat(64), 't3:z', 4); // the words changed
+  assert.equal(st.getSource(db, u).last_changed, 4);
+  // pruning: keep referenced and recent snapshots, delete the rest
+  const cache = new fet.SnapshotCache(tmp());
+  const [keep, recent, old] = ['1', '2', '3'].map((c) => c.repeat(64));
+  for (const h of [keep, recent, old]) cache.put(h, Buffer.from('<p>x</p>'), 'x');
+  const past = (Date.now() - 30 * DAY) / 1000;
+  for (const h of [keep, old]) for (const ext of ['raw', 'txt']) fs.utimesSync(cache._p(h, ext), past, past);
+  assert.equal(cache.prune(new Set([keep]), 7 * DAY), 1);
+  assert.deepEqual([cache.has(keep), cache.has(recent), cache.has(old)], [true, true, false]);
+});
+
+test('fetch-and-run-logic-10: a 304 on a page that needed a browser keeps that class', async () => {
+  const spa = `<html><head><script src="/app.js"></script></head><body><div id="root"></div><script>${'y'.repeat(5000)}</script></body></html>`;
+  const srv = await localServer({ '/spa': (q, s) => { if (q.headers['if-none-match'] === '"e1"') { s.writeHead(304); s.end(); return; } s.writeHead(200, { 'content-type': 'text/html', etag: '"e1"' }); s.end(spa); } });
+  try {
+    const f = fetcher();
+    const a = await f.fetch(`${srv.base}/spa`);
+    assert.equal(a.result.class, 'needs-browser');
+    const b = await fetcher({ cache: f.cache }).fetch(`${srv.base}/spa`, { etag: a.result.etag, contentHash: a.result.hash, lastStatus: 'needs-browser' });
+    assert.equal(b.attempts.at(-1).status, 304);
+    assert.equal(b.result.class, 'needs-browser');
+    assert.equal(verdictFor({ kind: 'clinic-price', words: 'DEXA $99' }, b.result, null).reason, 'needs-browser');
+  } finally { await srv.close(); }
+});
+
+test('fetch-and-run-logic-11: the body of a PDF or an image is not downloaded', async () => {
+  const pdf = Buffer.alloc(9e6, 0x41);
+  const srv = await localServer({ '/x.pdf': (q, s) => { s.writeHead(200, { 'content-type': 'application/pdf', 'content-length': pdf.length }); s.end(pdf); } });
+  try {
+    const { result, attempts } = await fetcher().fetch(`${srv.base}/x.pdf`);
+    assert.equal(result.class, 'unsupported-type');
+    assert.equal(attempts.at(-1).bytes, 0);
+    assert.equal(result.hash, null);
+    assert.equal(verdictFor({ kind: 'dossier-source', url: `${srv.base}/x.pdf` }, result, null).verdict, 'alive');
+  } finally { await srv.close(); }
+});
+
+test('audit-guide-facts-3: a deep link that lands on a site\'s home page is moved-to-home, not alive', () => {
+  const link = (url) => ({ kind: 'guide-link', url });
+  const cases = [
+    ['https://news.bd.com/2025-03-06-Studies-Confirm-x', 'https://news.bd.com/'],
+    ['https://www.airfarewatchdog.com/blog/?p=50036087', 'https://www.airfarewatchdog.com/'],
+    ['https://www.idealimage.com/treatments/pricing', 'https://idealimage.com/'],
+    ['https://tallyhealth.com/products/test-kit', 'https://tallyhealth.com/en-us'],
+    // the index of the section the page was in
+    ['https://www.aad.org/news/prp-therapy-for-hair-loss', 'https://www.aad.org/news'],
+  ];
+  for (const [from, to] of cases) {
+    const v = verdictFor(link(from), { url: from, class: 'moved', finalUrl: to }, null);
+    assert.deepEqual([v.verdict, v.finalUrl], ['moved-to-home', to], from);
+    assert.ok(!ver.SUPPORTED.has(v.verdict));
+  }
+  // a move to another real page, or a home page linked as such, stays alive
+  assert.equal(verdictFor(link('https://noom.com/med/pricing'), { url: 'https://noom.com/med/pricing', class: 'moved', finalUrl: 'https://noom.com/blog/glp1-cost' }, null).verdict, 'alive');
+  assert.equal(verdictFor(link('https://clinic.example/'), { url: 'https://clinic.example/', class: 'moved', finalUrl: 'https://www.clinic.example/en' }, null).verdict, 'alive');
+  assert.equal(verdictFor(link('https://a.example/x'), { url: 'https://a.example/x', class: 'ok', finalUrl: 'https://a.example/x' }, null).verdict, 'alive');
+  assert.equal(verdictFor(link('https://h.example/gb/language/english/main/index.do'), { url: 'https://h.example/gb/language/english/main/index.do', class: 'moved', finalUrl: 'https://h.example/en/' }, null).verdict, 'alive');
+  assert.equal(verdictFor(link('https://n.example/2017/07/13/story/amp/'), { url: 'https://n.example/2017/07/13/story/amp/', class: 'moved', finalUrl: 'https://n.example/2017/07/13/story/' }, null).verdict, 'alive');
+  assert.equal(verdictFor(link('https://k.example/dental-implants/guide-2025'), { url: 'https://k.example/dental-implants/guide-2025', class: 'moved', finalUrl: 'https://k.example/guide-2025' }, null).verdict, 'alive');
+});
+
+test('audit-guide-facts-6: a link is dead only after failing on two runs at least 20 hours apart', () => {
+  const link = { id: 'd1', kind: 'dossier-source', url: 'https://gov.example/a' };
+  const H = 3600000;
+  const t0 = Date.parse('2026-12-16T06:00:00Z');
+  // the failure streak in state: kept through other failures, cleared by a read
+  let row = {};
+  const step = (cls, now) => { row = { failing_since: st.nextFailingSince(row, cls, now) }; return { class: cls, failingSince: row.failing_since, checkedAt: now }; };
+  assert.equal(verdictFor(link, step('not-found', t0), null).verdict, 'failing-once');
+  assert.equal(verdictFor(link, step('not-found', t0 + 6 * H), null).verdict, 'failing-once'); // same day
+  assert.equal(verdictFor(link, step('timeout', t0 + 12 * H), null).verdict, 'no-verdict'); // never counts
+  const v = verdictFor(link, step('dns-failure', t0 + 21 * H), null);
+  assert.equal(v.verdict, 'dead');
+  assert.equal(v.failingSince, new Date(t0).toISOString());
+  assert.equal(verdictFor(link, step('ok', t0 + 30 * H), null).verdict, 'alive');
+  assert.equal(verdictFor(link, step('not-found', t0 + 50 * H), null).verdict, 'failing-once'); // a new streak
+  // network-class failures, 5xx, 429 and blocks never start a streak
+  for (const cls of ['network-error', 'timeout', 'server-error', 'blocked', 'robots-unavailable', 'deferred']) assert.equal(st.nextFailingSince({}, cls, t0), null, cls);
+  // a price page is gone (queued page-gone) only on the same rule
+  assert.ok(!ver.goneConfirmed({ class: 'not-found', failingSince: t0, checkedAt: t0 }));
+  assert.ok(ver.goneConfirmed({ class: 'not-found', failingSince: t0, checkedAt: t0 + 20 * H }));
+  // state: the streak is saved with the source
+  const db = st.openState(':memory:');
+  st.saveSource(db, link.url, 'gov.example', { class: 'not-found', status: 404 }, null, t0);
+  st.saveSource(db, link.url, 'gov.example', { class: 'timeout' }, null, t0 + 3 * H);
+  assert.equal(st.getSource(db, link.url).failing_since, t0);
+  st.saveFact(db, link, { verdict: 'failing-once', reason: 'not-found' }, t0);
+  assert.equal(st.allFacts(db)[0].first_seen_missing, null);
 });

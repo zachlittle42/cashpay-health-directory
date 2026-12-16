@@ -25,7 +25,11 @@ CREATE TABLE IF NOT EXISTS sources (
   price_fp TEXT,
   last_ok INTEGER,
   last_changed INTEGER,
-  consecutive_failures INTEGER NOT NULL DEFAULT 0
+  consecutive_failures INTEGER NOT NULL DEFAULT 0,
+  failing_since INTEGER,
+  not_before INTEGER,
+  content_type TEXT,
+  text_hash TEXT
 );
 CREATE TABLE IF NOT EXISTS facts (
   id TEXT PRIMARY KEY,
@@ -47,7 +51,8 @@ CREATE TABLE IF NOT EXISTS runs (
   started INTEGER NOT NULL,
   finished INTEGER,
   mode TEXT,
-  counts_json TEXT
+  counts_json TEXT,
+  status TEXT
 );
 CREATE TABLE IF NOT EXISTS attempts (
   run_id TEXT NOT NULL,
@@ -63,14 +68,57 @@ CREATE TABLE IF NOT EXISTS attempts (
 CREATE INDEX IF NOT EXISTS attempts_run ON attempts(run_id);
 `;
 
+/** Columns added after the first state was written: added to an existing database. */
+const ADDED = [['facts', 'retired', 'INTEGER'], ['sources', 'failing_since', 'INTEGER'], ['sources', 'not_before', 'INTEGER'],
+  ['sources', 'content_type', 'TEXT'], ['sources', 'text_hash', 'TEXT'], ['runs', 'status', 'TEXT']];
+
 export function openState(file = statePath()) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
+  // wait for a writer instead of failing at once with "database is locked"
+  db.exec('PRAGMA busy_timeout = 10000;');
   db.exec('PRAGMA journal_mode=WAL;');
   db.exec(SCHEMA);
-  // state written before the column existed
-  if (!db.prepare('PRAGMA table_info(facts)').all().some((c) => c.name === 'retired')) db.exec('ALTER TABLE facts ADD COLUMN retired INTEGER');
+  for (const [table, col, type] of ADDED) {
+    if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
+  }
   return db;
+}
+
+/** A lock older than this is stale even if its process id is alive (the id was reused). */
+export const LOCK_MAX_AGE_MS = 6 * 3600000;
+
+export class LockHeld extends Error {}
+
+/**
+ * Take the run lock: a file beside the state holding { pid, host, started }. One run at a
+ * time. A lock whose process is gone (on this machine), or older than LOCK_MAX_AGE_MS, was
+ * left by a crashed run and is taken over. Throws LockHeld when another run holds it.
+ * Returns release(), which removes the lock if it is still ours.
+ */
+export function acquireLock(file = `${statePath()}.lock`, { now = Date.now(), pid = process.pid, host = os.hostname() } = {}) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const mine = JSON.stringify({ pid, host, started: now });
+  for (let i = 0; i < 2; i++) {
+    try {
+      fs.writeFileSync(file, mine, { flag: 'wx' });
+      const release = () => { try { if (fs.readFileSync(file, 'utf8') === mine) fs.unlinkSync(file); } catch { /* gone */ } };
+      return release;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let held = null;
+      try { held = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* unreadable: stale */ }
+      const alive = held && held.host === host ? pidAlive(held.pid) : !!held;
+      const fresh = held && now - Number(held.started) < LOCK_MAX_AGE_MS;
+      if (alive && fresh) throw new LockHeld(`another run holds ${file} (pid ${held.pid} on ${held.host}, since ${new Date(Number(held.started)).toISOString()})`);
+      try { fs.unlinkSync(file); } catch { /* raced */ }
+    }
+  }
+  throw new LockHeld(`could not take ${file}`);
+}
+
+function pidAlive(pid) {
+  try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === 'EPERM'; }
 }
 
 const toRow = (r) => r && Object.fromEntries(Object.entries(r));
@@ -98,19 +146,38 @@ export function retireFacts(db, exportedIds, now) {
   return n;
 }
 
-const FAIL = new Set(['timeout', 'server-error', 'network-error', 'dns-failure', 'not-found', 'http-error', 'blocked']);
+const FAIL = new Set(['timeout', 'server-error', 'network-error', 'dns-failure', 'not-found', 'http-error', 'blocked', 'robots-unavailable', 'deferred', 'refused-address']);
+const READ_CLASSES = new Set(['ok', 'moved', 'not-modified', 'needs-browser', 'unsupported-type']);
+/** Classes that can make a link dead: the server said the page is gone, or the name does
+ *  not exist. Timeouts, temporary DNS failures, 5xx, 429 and blocks never count. */
+export const GONE_CLASSES = new Set(['not-found', 'dns-failure']);
 
-export function saveSource(db, url, host, r, fp, now) {
+/** Start of the current run of gone-class failures: kept while the address keeps failing
+ *  (other failures leave it alone), cleared once the page is read. */
+export function nextFailingSince(prev, cls, now) {
+  if (GONE_CLASSES.has(cls)) return prev?.failing_since ?? now;
+  if (READ_CLASSES.has(cls)) return null;
+  return prev?.failing_since ?? null;
+}
+
+/**
+ * r: fetch result. fp: price fingerprint or null. extra.textHash: hash of the page's text
+ * (versioned), so a page counts as changed when its words change, not when a nonce or a
+ * token in its bytes rotates.
+ */
+export function saveSource(db, url, host, r, fp, now, { textHash = null } = {}) {
   const prev = getSource(db, url) || {};
-  const readable = ['ok', 'moved', 'not-modified', 'needs-browser', 'unsupported-type'].includes(r.class);
+  const readable = READ_CLASSES.has(r.class);
   const contentHash = r.hash || prev.content_hash || null;
-  const changed = r.hash && prev.content_hash && r.hash !== prev.content_hash ? now : prev.last_changed ?? null;
-  db.prepare(`INSERT INTO sources (url, host, last_fetch, last_status, http_status, final_url, etag, last_modified, content_hash, price_fp_hash, price_fp, last_ok, last_changed, consecutive_failures)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+  const sameVersion = (a, b) => a && b && a.split(':')[0] === b.split(':')[0];
+  const changed = textHash && sameVersion(textHash, prev.text_hash) && textHash !== prev.text_hash ? now : prev.last_changed ?? null;
+  db.prepare(`INSERT INTO sources (url, host, last_fetch, last_status, http_status, final_url, etag, last_modified, content_hash, price_fp_hash, price_fp, last_ok, last_changed, consecutive_failures, failing_since, not_before, content_type, text_hash)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(url) DO UPDATE SET host=excluded.host, last_fetch=excluded.last_fetch, last_status=excluded.last_status, http_status=excluded.http_status,
       final_url=excluded.final_url, etag=excluded.etag, last_modified=excluded.last_modified, content_hash=excluded.content_hash,
       price_fp_hash=excluded.price_fp_hash, price_fp=excluded.price_fp, last_ok=excluded.last_ok, last_changed=excluded.last_changed,
-      consecutive_failures=excluded.consecutive_failures`).run(
+      consecutive_failures=excluded.consecutive_failures, failing_since=excluded.failing_since, not_before=excluded.not_before,
+      content_type=excluded.content_type, text_hash=excluded.text_hash`).run(
     url, host, now, r.class, r.status ?? null, r.finalUrl ?? null,
     readable ? (r.etag ?? null) : prev.etag ?? null,
     readable ? (r.lastModified ?? null) : prev.last_modified ?? null,
@@ -120,6 +187,10 @@ export function saveSource(db, url, host, r, fp, now) {
     readable ? now : prev.last_ok ?? null,
     changed,
     FAIL.has(r.class) ? (prev.consecutive_failures || 0) + 1 : 0,
+    nextFailingSince(prev, r.class, now),
+    r.notBefore ?? null,
+    r.contentType != null && r.class !== 'not-modified' ? r.contentType : prev.content_type ?? null,
+    textHash ?? prev.text_hash ?? null,
   );
   return prev;
 }
@@ -127,7 +198,7 @@ export function saveSource(db, url, host, r, fp, now) {
 export function saveFact(db, fact, v, now) {
   const prev = toRow(db.prepare('SELECT * FROM facts WHERE id = ?').get(fact.id)) || {};
   const ok = ['confirmed', 'value-found', 'alive'].includes(v.verdict);
-  const missing = ['changed-candidate', 'needs-reading', 'number-gone', 'page-moved', 'words-gone', 'not-found', 'dead'].includes(v.verdict);
+  const missing = ['changed-candidate', 'needs-reading', 'number-gone', 'page-moved', 'words-gone', 'not-found', 'dead', 'moved-to-home'].includes(v.verdict);
   const firstMissing = missing ? prev.first_seen_missing ?? now : ok ? null : prev.first_seen_missing ?? null;
   db.prepare(`INSERT INTO facts (id, kind, entity, published_in, url, last_verdict, last_reason, last_checked, last_confirmed, first_seen_missing, fact_json)
     VALUES (?,?,?,?,?,?,?,?,?,?,?)

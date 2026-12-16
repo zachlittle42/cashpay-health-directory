@@ -31,11 +31,19 @@ npm run test:freshness                  # tests for the pure parts
 
 Options for `run`: `--limit N`, `--kinds clinic-price,guide-number`, `--host example.com`,
 `--concurrency 8` (parallel requests overall), `--host-delay 2000` (ms between two requests
-to one host), `--timeout 20000` (ms per request), `--ledgers DIR[:DIR]` (guide ledgers; see
-below: without it no ledger is checked and the digest says so).
+to one host), `--timeout 20000` (ms per request), `--retry-delay 3000` (ms before the first
+retry; the second waits twice as long), `--ledgers DIR[:DIR]` (guide ledgers; see below:
+without it no ledger is checked and the digest says so).
 
-Exit codes: `0` done; `1` unknown command; `2` the export failed (see "Export checks"),
-before any request or state change.
+Exit codes:
+
+| Code | Meaning |
+|---|---|
+| `0` | the command completed; for `run`, the run completed and its report can be trusted |
+| `1` | unknown command, or an unexpected error (a run that crashes changes nothing: see "Runs") |
+| `2` | the export failed (see "Export checks"), before any request or state change |
+| `3` | the network was unreachable: the canaries did not answer before the run, or network-class failures took over during it. The run is recorded as failed and no verdict or source changed |
+| `4` | another run holds the lock |
 
 A full pass over 2,578 addresses on 1,310 hosts took 15.4 minutes on 2026-12-16. Schedule
 `run --due` daily: it picks a few hundred addresses on an ordinary day. `--offline`
@@ -48,14 +56,20 @@ rebuilds the text from the stored bytes and re-verifies without a request.
 | State (SQLite) | `$VS_FRESHNESS_STATE`, default `~/.vitalityscout/freshness.sqlite` |
 | Snapshot cache | `$VS_FRESHNESS_CACHE`, default `~/.vitalityscout/snapshots/<aa>/<sha256>.{raw,txt}.gz` (keyed by the hash of the bytes served) |
 | Run output | `~/.vitalityscout/runs/<runId>/`: `report.json`, `digest.md`, `change-queue.jsonl`, `verdicts.jsonl`, `attempts.jsonl`, `facts.jsonl` |
-| Latest run | `~/.vitalityscout/latest-run.txt` holds the path of the last run directory |
+| Latest run | `~/.vitalityscout/latest-run.txt` holds the path of the last completed run directory |
+| Run lock | `$VS_FRESHNESS_STATE.lock` (`freshness.sqlite.lock`): process id, host and start time of the run that holds it |
+| Canaries | `$VS_FRESHNESS_CANARIES` (comma-separated addresses), default `https://www.iana.org/`, `https://www.wikipedia.org/`, `https://www.cloudflare.com/` |
 | Guide ledgers | only the directories passed with `--ledgers DIR[:DIR]`, each holding `<slug>/ledger.json`. There is no default location and no environment variable: a scheduled run that should check ledgers must pass the option. |
 
 State tables: `sources` (address, host, last fetch, status, HTTP status, final address,
-ETag and Last-Modified, content hash, price fingerprint, consecutive failures),
+ETag and Last-Modified, content hash, Content-Type, text hash, price fingerprint,
+consecutive failures, `failing_since`: the first run of the current 404/410/no-such-domain
+streak, `not_before`: the host's Retry-After),
 `facts` (id, last verdict, last confirmed, first seen missing, the exported fact, and
-`retired`: when the export stopped yielding that id), `runs`, and `attempts` (one row per
-request attempt). A run without `--kinds` or `--host` marks as retired every fact the
+`retired`: when the export stopped yielding that id), `runs` (with `status`: `running`,
+`done`, `failed`, or `crashed` for a run that died without finishing), and `attempts` (one
+row per request attempt, robots.txt requests included). Columns added later are added to an
+existing database when it is opened. A run without `--kinds` or `--host` marks as retired every fact the
 export no longer yields (a removed row, or an id that changed); retired facts leave the
 oldest list and the due selection, and come back if the export yields them again.
 
@@ -113,13 +127,35 @@ The export fails (exit code 2, nothing fetched, nothing written to state) when:
 
 - User agent: `Mozilla/5.0 (compatible; VitalityScoutBot/1.0; +https://vitalityscout.com)`.
 - robots.txt is read once per origin per run; the `VitalityScoutBot` group wins over `*`;
-  `Crawl-delay` is honoured up to 10 s.
-- One request at a time per host, 2 s between requests to a host, 8 in flight overall,
-  20 s timeout, two retries (3 s then 6 s) on timeouts, network errors and 5xx.
-- Redirects are followed by hand (up to 6, robots checked on each hop).
+  `Crawl-delay` is honoured up to 10 s. A robots.txt that answers 5xx or times out means the
+  host is not fetched in this run (`robots-unavailable`, no verdict); a 4xx (429 included)
+  means no rules. Paths and patterns are compared in one spelling: non-ASCII characters
+  percent-encoded as UTF-8, escapes upper-cased, unreserved characters decoded
+  (`Disallow: /café` blocks `/caf%C3%A9`). robots.txt requests are logged in `attempts`.
+- One request at a time per host (`www.` and the bare name count as one host), 2 s between
+  requests to a host, 8 in flight overall, 20 s timeout, two retries (3 s then 6 s) on
+  timeouts, network errors (a temporary DNS failure, `EAI_AGAIN`, included) and 5xx other
+  than 503.
+- After a 429 or a 503 the host is left alone for the rest of the run: its other addresses
+  are `deferred`, without a request. A `Retry-After` (seconds or a date, at most 7 days) is
+  stored as `not_before`, and `--due` does not pick the host's addresses before then.
+- Before every request (robots.txt, the page, each redirect hop) the host name is resolved
+  and the request is refused (`refused-address`) when the scheme is not http or https or
+  any address is loopback, unspecified, private (10/8, 172.16/12, 192.168/16, fc00::/7),
+  link-local (169.254/16, fe80::/10), carrier-grade NAT (100.64.0.0/10), benchmarking,
+  multicast or reserved.
+- Redirects are followed by hand (up to 6, robots and the address checked on each hop).
+- A body whose Content-Type is not HTML, XML or plain text (a PDF, an image) is not
+  downloaded: the address is reachable (`unsupported-type`) and that is all it can show.
 - On a later run the stored ETag and Last-Modified are sent; a 304 reuses the snapshot
   (its text is rebuilt from the stored bytes, so text written by an older version is not
-  reused).
+  reused). A 304 on a page that needed a browser, or was not text, keeps that class.
+- Bytes are decoded with the charset of the Content-Type header, else a `<meta charset>` in
+  the head (comments, scripts and styles skipped, so a long inline style does not hide it),
+  else UTF-8 when the bytes are valid UTF-8, else windows-1252. The Content-Type is stored,
+  so an offline rebuild decodes the same way. Bytes stored before the Content-Type was
+  recorded that declare nothing and are not UTF-8 are not rebuilt: the text stored at fetch
+  time is kept.
 - HTML becomes text: scripts, styles, SVG and comments dropped, block tags become lines,
   table cells become ` | ` and a table row stays one line. Inline tags join without a
   space (`<b>$</b>99` reads `$99`) except between two digits (`$1<sup>99</sup>` reads
@@ -149,11 +185,14 @@ The export fails (exit code 2, nothing fetched, nothing written to state) when:
 | `blocked` | robots.txt disallows us, or 401/403/429/451, or a bot challenge page |
 | `needs-browser` | answered, but no readable text without scripts |
 | `timeout` | no complete answer in time |
-| `dns-failure` | the domain does not resolve |
-| `server-error` | 5xx after retries |
-| `network-error` | connection refused or reset, TLS or HTTP/2 failure |
+| `dns-failure` | the domain does not exist (`ENOTFOUND`) |
+| `server-error` | 5xx after retries (a 503 is not retried) |
+| `network-error` | connection refused or reset, TLS or HTTP/2 failure, or a temporary DNS failure (`EAI_AGAIN`) |
 | `http-error` | other 4xx, redirect loops |
-| `unsupported-type` | PDF, image or other non-text; reachable, words not checked |
+| `unsupported-type` | PDF, image or other non-text; reachable, words not checked, body not downloaded |
+| `robots-unavailable` | robots.txt answered 5xx or timed out: the host is not fetched in this run |
+| `deferred` | not requested: the host answered 429 or 503 earlier in this run |
+| `refused-address` | not http(s), or the host resolves to a non-public address |
 
 ## Verdicts
 
@@ -199,9 +238,19 @@ Guide numbers get one verdict from all their candidate pages:
 Guide numbers do not go to the change queue; their dead links are reported as
 `guide-link` facts.
 
-Links: `alive` (reachable, including pages that need a browser and PDFs) or
-`dead` (404, 410, no DNS). A price page whose address answers 404 or has no DNS goes to
-the queue as `page-gone` (high).
+Links (dossier sources, guide links):
+
+| Verdict | Meaning |
+|---|---|
+| `alive` | reachable (pages that need a browser and PDFs included), and a redirect did not land on a home page. Counted as supported. A redirect to another page is still `alive`: `movedPages` in the report lists where each landed |
+| `moved-to-home` | a deep link redirected to a site's home page (`/`, `/en`, `/index.html`) or to the index of a section above it (`/news` for `/news/prp-therapy`): the page asked for is gone. Not support. `finalUrl` is where it landed |
+| `failing-once` | 404, 410 or no such domain, but not yet on two runs 20 hours apart. Not support, not dead |
+| `dead` | 404, 410 or no such domain on two runs at least 20 hours apart (`failingSince`: the first). A read in between starts the count again; other failures in between neither count nor reset it |
+| `no-verdict` | the fetch class: timeouts, temporary DNS failures, 5xx, 429, blocks, `robots-unavailable`, `deferred`, `refused-address`. These never count toward dead |
+
+A price page goes to the queue as `page-gone` (high) on the same rule as a dead link: after
+404, 410 or no such domain on two runs at least 20 hours apart. On the first, its facts get
+no verdict (reason: the class) and nothing is queued; the address is due again the next day.
 
 ### Calibration (first baseline, 2026-12-16)
 
@@ -234,12 +283,36 @@ fingerprints that changed since the previous run.
 
 | Tier | Which sources | Interval |
 |---|---|---|
-| daily | last fetch failed (timeout, 5xx, network, DNS, 404); or a fact went missing, or the page changed, in the last 14 days | 1 day |
+| daily | last fetch failed (timeout, 5xx, network, DNS, 404, robots-unavailable, deferred); or a fact went missing, or the page's text changed, in the last 14 days | 1 day |
 | weekly | carries price facts (clinic price, ledger, guide number); or failed 5 times in a row | 7 days |
-| monthly | link only (dossier sources, guide links without numbers); blocked; needs a browser | 30 days |
+| monthly | link only (dossier sources, guide links without numbers); blocked; needs a browser; refused address | 30 days |
 
 Never-fetched addresses are always due. There is two hours of slack so a daily job that
-drifts a few minutes still runs.
+drifts a few minutes still runs (and a 404 checked again the next day is 22 hours or more
+after the first, past the 20 hours a dead link needs). An address whose host sent a
+`Retry-After` is not due before it.
+
+A page "changed" when the hash of its extracted text changed, not its bytes: WordPress
+nonces, CSRF tokens and Cloudflare email obfuscation rotate on every reply without a word
+changing. The text hash carries a version (`TEXT_VERSION` in `freshness.mjs`): bump it when
+the text extraction changes, so a new extraction is not counted as every page changing.
+
+## Runs
+
+- One run at a time. `run` takes a lock file beside the state; a second run exits with
+  code 4. A lock whose process is gone (same machine), or older than 6 hours, was left by a
+  crashed run and is taken over; that run's row is marked `crashed`.
+- Before a live run the canaries are requested; if fewer than half answer, the run is not
+  started (exit 3, run recorded as `failed`, `failed.json` in its folder).
+- During the run the share of network-class failures (no such domain, network errors,
+  temporary DNS failures, timeouts, robots.txt timeouts) over the last 50 addresses is
+  watched. At 60% the run stops making requests and aborts (exit 3). A normal run has about
+  3% (68 of 2,578 on 2026-12-16).
+- All of a run's changes to state (sources, verdicts, attempts, retired facts) are one
+  transaction, committed when the run completes. An aborted run rolls it back; a run that
+  crashes never commits. Either way no verdict changes.
+- After a completed live run, snapshots that no source points to and no change queue of the
+  last 30 days names are deleted once they are a week old (`snapshotsPruned` in the report).
 
 ## Reading the report
 
@@ -255,7 +328,9 @@ ledgers were checked (and how many facts state retired), the oldest supported fa
 have most, and the hosts that block us.
 
 `report.json` also lists every number to check (`numbersToCheck`: guide, value, sentence,
-candidate pages) and per guide (`numbersToCheckByGuide`).
+candidate pages) and per guide (`numbersToCheckByGuide`); `deadLinks`, `failingLinks`
+(failing once) and `movedToHome` (with the landing address); `network` (canary answers,
+addresses fetched, network-class failures, also on the digest's second line).
 
 `report.json` has the same with full lists (`clinicPriceConfirmed`, `clinicPriceQuotes`).
 `change-queue.jsonl` has one row per fact to re-extract: the old row, the reason, the
@@ -271,3 +346,19 @@ price: nothing may apply it without that read. The model's job is only to say wh
 the price is now and quote it word for word, which this verifier will then confirm on
 the next run like any other fact. Rows go back through `merge_to_ts.py` and the
 `seo-pricing-batch` eval gate.
+
+## Known limits
+
+- The address check resolves the host name before each request, and `fetch` resolves it
+  again to connect. A host whose DNS answers differently between the two (DNS rebinding)
+  could still reach a private address. Closing that needs a connection-level hook that
+  Node's built-in `fetch` does not expose without a dependency.
+- Politeness is keyed by host name with `www.` removed, not by registrable domain or IP:
+  `a.example.com` and `b.example.com` get separate queues.
+- `moved-to-home` is a pattern on the landing address. A redirect to an unrelated deep page
+  (a blog post, another city) is still `alive`; check `movedPages`.
+- A link is dead after two failing runs 20 hours apart, so a removed page is reported a day
+  later than before; a page that is down for a day and back is never reported.
+- A network outage shorter than the watch window can still leave a few dozen addresses with
+  `failing-once` (no-such-domain answers from a failing resolver); they need a second
+  failure a day later to become dead.
