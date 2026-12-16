@@ -465,9 +465,12 @@ export function termList(s) {
 }
 export function termSet(s) { return new Set(termList(s)); }
 /** Names that split into nothing: "All-on-4", "All on 6", "all-on-four" are one word,
- *  "allon4"; "3 on 6" is "3on6"; "B-12" is "b12". */
+ *  "allon4"; "3 on 6" is "3on6"; "B-12" is "b12". A dose is one word with its decimal point
+ *  kept as "p": "0.50mg" and "0.5 mg" are "0p5mg", "2.5mg" is "2p5mg", never "5mg". */
 function joinNames(s) {
-  return String(s).replace(/\b([a-z])-(\d{1,2})\b/gi, '$1$2').replace(/\b(\d)[\s-]*on[\s-]*(\d)\b/gi, '$1on$2').replace(/\ball[\s-]*on[\s-]*(\d{1,2}|four|six|x)\b/gi, (m, n) => `allon${{ four: '4', six: '6' }[n.toLowerCase()] || n.toLowerCase()}`);
+  return String(s).replace(/\b([a-z])-(\d{1,2})\b/gi, '$1$2').replace(/\b(\d)[\s-]*on[\s-]*(\d)\b/gi, '$1on$2').replace(/\ball[\s-]*on[\s-]*(\d{1,2}|four|six|x)\b/gi, (m, n) => `allon${{ four: '4', six: '6' }[n.toLowerCase()] || n.toLowerCase()}`)
+    .replace(/(?<![\p{L}\d.,])\.(?=\d+\s?(?:mg|mcg|ml|iu)\b)/giu, '0.')
+    .replace(/(?<![\d.,$€£₩฿₺¥₡])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+|,\d{1,2}(?!\d))?\s?(mg|mcg|ml|iu)\b/gi, (m, n, d, u) => `${String(Number(n.replace(/,/g, '') + (d || '').replace(',', '.'))).replace('.', 'p')}${u.toLowerCase()}`);
 }
 
 const FILLER_S = new Set([...FILLER].map(stem));
@@ -487,8 +490,9 @@ export function itemWords(words) { return [...itemTerms(words)]; }
 
 function stripAmounts(s) {
   const t = joinNames(String(s || '').replace(/[*_~`]+/g, ''));
-  // numbers go, but not the digits of a word ("b12", "allon4")
-  return t.replace(new RegExp(AMOUNT_RE.source, 'giu'), ' ').replace(/(?<![\p{L}\d])\d[\d.,]*/gu, ' ');
+  // numbers go, but not the digits of a word ("b12", "allon4"), nor those that start one
+  // ("3on6", "10x10", a dose "0p5mg")
+  return t.replace(new RegExp(AMOUNT_RE.source, 'giu'), ' ').replace(/(?<![\p{L}\d])\d[\d.,]*(?![\d.,])(?!(?:on|x|p)\d|(?:mg|mcg|ml|iu)\b)/gu, ' ');
 }
 
 // ---------------------------------------------------------------------------

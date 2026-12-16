@@ -1,6 +1,6 @@
 // Verdict for one fact against one fetched page. Pure; tested.
 import {
-  wordsMatch, fragments, unstruck, norm, squash, extractAmounts, amountsIn, extractNumbers, findAmount, sameAmount,
+  wordsMatch, fragments, unstruck, norm, squash, bare, extractAmounts, amountsIn, extractNumbers, findAmount, sameAmount,
   itemTerms, termSet, termList, FILLER, UNIT_WORDS, GENERIC,
 } from './text.mjs';
 import { READABLE, landedOnHome } from './fetcher.mjs';
@@ -149,7 +149,11 @@ export function itemTermsOf(fact) {
   // words in parentheses qualify the item: "(facial add-on)", "(Los Algodones)",
   // "(hyaluronidase)". A line that misses them may still confirm the exact price, never
   // propose a new one.
+  // words that name no item ("member", "first", "intro") are not needed either: "Gold" over
+  // "$249/mo" is the "Gold Membership" card
   let outside = terms(String(src || '').replace(/\([^)]*\)/g, ' '));
+  const named = [...outside].filter((w) => !NOT_ITEM.has(w));
+  if (named.length) outside = new Set(named);
   if (!outside.size) outside = core;
   return { core, outside, all: new Set([...full, ...display, ...key, ...core]), named: new Set([...full, ...display]), quote, units: rowUnits(fact), counts: countsOf(src || '') };
 }
@@ -318,26 +322,32 @@ export function itemLines(fact, lines) {
   return out.sort((a, b) => rank[a.cls] - rank[b.cls] || a.extras - b.extras || a.unit.i - b.unit.i);
 }
 
-/** The item lines of a layer that carry a price ({ all, exact }): every line of itemLines
- *  with a live amount in the row's currency (cands) or a struck amount, and the exact ones. */
+/** The item lines of a layer that carry a price ({ all, exact, exactPriced }): every line of
+ *  itemLines with a live amount in the row's currency (cands) or a struck amount, the exact
+ *  ones, and whether an exact line carries a live amount in any currency. */
 function pricedItemLines(fact, lines, own) {
   const cur = own[0];
-  const all = itemLines(fact, lines)
+  const found = itemLines(fact, lines);
+  const all = found
     .map((c) => ({ ...c, cands: c.unit.amounts.filter((a) => sameAmount({ value: a.value, currency: cur.currency }, a)) }))
     .filter((c) => c.cands.length || c.unit.struck.length);
-  return { all, exact: all.filter((c) => c.cls === 'exact') };
+  const exactPriced = found.some((c) => c.cls === 'exact' && c.unit.amounts.length);
+  return { all, exact: all.filter((c) => c.cls === 'exact'), exactPriced };
 }
 
 /**
  * The best item line of a layer, decided against the row's own amounts. When an exact line
- * carries a price (live or struck), only exact lines are looked at; close lines count only
- * when none does.
- *   { kind: 'own', unit }                       an exact (else a close) line carries the stored price
+ * carries a price (live or struck, in any currency), only exact lines are looked at; close
+ * lines count only when none does.
+ *   { kind: 'own', unit }                       an exact (else a close) line carries the stored
+ *                                               price, alone and in the row's unit, and no other
+ *                                               line of the same rank carries another price
  *   { kind: 'candidate', unit, amounts, flags } the exact line carries a different live
  *                                               price, same currency, comparable as it stands
- *   { kind: 'ambiguous', units, reason }        exact lines disagree, or the exact line also
- *                                               carries part of the stored price, or its price
- *                                               is not comparable (reason: the flag)
+ *   { kind: 'ambiguous', units, reason }        item lines of the same rank disagree, or the
+ *                                               exact line also carries part of the stored price,
+ *                                               or its price is not comparable (reason: the
+ *                                               flag: several-prices, different-unit)
  *   { kind: 'struck', unit }                    the stored price is on the line, struck
  *   { kind: 'differs', units, strength }        no exact line, but a close or partial line
  *                                               names the item at another price: to read
@@ -345,14 +355,40 @@ function pricedItemLines(fact, lines, own) {
  */
 export function bestItemLine(fact, lines, own, layer, moved) {
   if (!own.length) return null;
-  const { all, exact: exactAll } = pricedItemLines(fact, lines, own);
+  const { all, exact: exactAll, exactPriced } = pricedItemLines(fact, lines, own);
   const hasOwn = (c) => own.every((o) => c.unit.amounts.some((a) => sameAmount(o, a)));
-  // exact lines first (decision K): when a line that names the item fully carries a price,
-  // the verdict comes from the exact lines alone, and a close line (another tier, another
-  // provider) may not confirm
-  const strong = exactAll.length ? exactAll : all.filter((c) => c.cls !== 'partial');
-  const withOwn = strong.find(hasOwn);
-  if (withOwn) return { kind: 'own', unit: withOwn.unit };
+  const otherPrice = (c) => c.cands.some((a) => !own.some((o) => sameAmount(o, a)));
+  // exact lines first (decision K): when a line that names the item fully carries a price
+  // (even only in another currency), the verdict comes from the exact lines alone, and a
+  // close line (another tier, another provider) may not confirm
+  const strong = exactAll.length ? exactAll : exactPriced ? [] : all.filter((c) => c.cls !== 'partial');
+  const withOwn = strong.filter(hasOwn);
+  // (in embedded data and hidden text a line at the stored price only ever gives a
+  // number-present, so there the first such line is enough)
+  if (withOwn.length && layer !== 'text') return { kind: 'own', unit: withOwn[0].unit };
+  if (withOwn.length) {
+    // every line of that rank must agree: another one at another price (a member line, the
+    // other tier or provider when the page names them only in headings, another dose) means
+    // the page does not say which is the item's
+    const differ = strong.filter((c) => !withOwn.includes(c) && otherPrice(c));
+    if (differ.length) return { kind: 'ambiguous', reason: 'item-lines-disagree', units: [withOwn[0].unit, ...differ.map((c) => c.unit)] };
+    // the line must carry the stored price alone (not "$199 | $249" member and non-member
+    // columns) and in the row's unit (not "$12 per area" for a per-unit row)
+    // (a pack's price per item beside its total is no other price: "2 x DEXA Scans $370
+    // $185/scan")
+    const perItem = (c) => {
+      const counts = [...countsOf(c.unit.live)].map(Number).filter((k) => k > 1);
+      return c.cands.every((a) => own.some((o) => sameAmount(o, a) || counts.some((k) => Math.abs(o.value / k - a.value) < 0.01)));
+    };
+    let first = null;
+    for (const c of withOwn) {
+      const flags = flagsFor(fact, c.unit, c.cands, own, layer, moved).filter((f) => f !== 'several-prices' || !perItem(c));
+      const nc = NOT_COMPARABLE.find((f) => flags.includes(f));
+      if (!nc) return { kind: 'own', unit: c.unit };
+      first ||= { kind: 'ambiguous', reason: nc, units: [c.unit], flags };
+    }
+    return first;
+  }
   // the stored price is still on the item's line, struck (a regular price beside a
   // promotion): not support, and not a change either
   const struck = strong.find((c) => own.some((o) => c.unit.struck.some((a) => sameAmount(o, a))));
@@ -461,7 +497,11 @@ function sharedQuoteWords(fact, words, siblings, lines, own, frags) {
  *                    { line, amounts, flags }. A candidate, never a fact: read it before use.
  *   needs-reading    reason item-lines-disagree: equally good item lines carry different
  *                    prices; reason stored-price-struck: the item's line still shows the
- *                    stored price, struck through (a regular price beside a promotion).
+ *                    stored price, struck through (a regular price beside a promotion);
+ *                    reasons several-prices, different-unit: the item's line carries the
+ *                    stored price beside another one, or in another unit; reasons sale-page,
+ *                    sale-price-beside: a regular price found where the page shows it as a
+ *                    sale price (saleContext), confirmedBy: the match it would have had.
  *   number-present   the stored price is on the page, but not tied to the item by a quote or
  *                    an item line (no match: on or next to a line with a word of the item;
  *                    match elsewhere: only far from any word of the item, most likely
@@ -534,7 +574,13 @@ function priceVerdict(fact, cls, page, siblings) {
   // 'item': the quote names the item and carries its price; otherwise it cannot tie the
   // price to the item by itself ('amount-only', or 'price-not-in-quote')
   const quote = !identifies ? 'amount-only' : carriesOwn ? 'item' : 'price-not-in-quote';
-  const v = judgePrice(fact, cls, page, own, frags, quote, carriesOwn);
+  let v = judgePrice(fact, cls, page, own, frags, quote, carriesOwn);
+  // a regular-price row confirmed on a sale page, or beside a struck or "% off" regular
+  // price, is a sale price stored as the regular one: a reader decides
+  if (v.verdict === 'confirmed') {
+    const sale = saleContext(fact, page.lines, own);
+    if (sale) v = { verdict: 'needs-reading', reason: sale.reason, quote, confirmedBy: v.match, lines: sale.lines, nowReads: sale.lines[0] };
+  }
   return shared.length ? { ...v, quoteShared: shared } : v;
 }
 
@@ -542,7 +588,9 @@ function judgePrice(fact, cls, page, own, frags, quote, carriesOwn) {
   const moved = cls === 'moved';
   if (quote === 'item') {
     const match = wordsMatch(fact.words, page, frags);
-    if (match) return { verdict: 'confirmed', match, quote };
+    // a quote read across two blocks must read as one card: "Semaglutide" at the end of a
+    // menu followed by "$299/month Membership" is not the item's price (NF-6)
+    if (match && quoteSpanOk(fact, frags, page.lines, own)) return { verdict: 'confirmed', match, quote };
   }
   // the stored words (which do not name the item) are still on the page with the price.
   // Decision O: for a quote that does not name the item, only when the stored amount is on
@@ -608,6 +656,89 @@ export function nearItem(fact, lines, own) {
   const nameOnly = (L) => names(L) && !L.amounts.length;
   return own.every((o) => lines.some((L, i) => L.amounts.some((a) => sameAmount(o, a))
     && (names(L) || nameOnly(lines[i - 1]) || nameOnly(lines[i + 1]))));
+}
+
+/** Does each fragment of a stored quote stand on one line, or across lines that read as one
+ *  card: every line after the first that it reaches names nothing but the row's own words
+ *  and the quote's (NF-6: "Semaglutide" closing a menu, then "$299/month Membership", is
+ *  not the item's price)? The last line counts only when it carries the stored price (a
+ *  description under the price is reached only at its start). A fragment that cannot be
+ *  placed line by line keeps the page-wide answer. */
+export function quoteSpanOk(fact, frags, lines, own = ownAmounts(fact)) {
+  const known = new Set([...itemTermsOf(fact).all, ...termSet(unstruck(fact.words))]);
+  const bl = lines.map((L) => bare(L.live));
+  return frags.every((f) => {
+    const b = bare(f);
+    if (b.length < 2 || bl.some((x) => x.includes(b))) return true;
+    let placed = false;
+    for (let i = 0; i < lines.length; i++) {
+      let acc = bl[i];
+      for (let j = i + 1; j < lines.length && j <= i + 5; j++) {
+        acc += bl[j];
+        if (!acc.includes(b)) continue;
+        placed = true;
+        const priced = lines[j].amounts.some((a) => own.some((o) => sameAmount(o, a)));
+        if (lines.slice(i + 1, priced ? j + 1 : j).every((L) => nameWords(L).every((w) => known.has(w)))) return true;
+        break;
+      }
+    }
+    return !placed;
+  });
+}
+
+/** Words of a row that say its price is itself a sale or an offer. */
+const SALE_ROW_RE = /\b(?:sale|specials?|promo|promotion(?:al)?|discount(?:ed)?|intro|introductory|limited|deal|offer)\b/i;
+/** An address whose page is a list of offers: "/specials", "/special-offers", "/promotions". */
+const SALE_PAGE_RE = /(?:^|[/-])(?:specials?|sales?|promos?|promotions?|deals?|offers?|discounts?)(?:[-/.]|$)/i;
+/** Words beside a price that make it a sale price: "32% off", "was $1,400", "Usually $195". */
+const SALE_MARK_RE = /\b\d{1,3}\s?%\s?off\b|\b(?:was|reg\.?|regular(?:ly)?|usually|normally|originally|retail|compare at|valued at)\s*:?\s*(?:price\s*:?\s*)?[$€£]\s?\d|\bsale\b|\bspecial price\b|\blimited[- ]time\b/i;
+
+/**
+ * Is a regular price (any price type but intro and member, with no sale word in its label or
+ * display) confirmed where the page shows it as a sale price? { reason, lines } or null.
+ *   sale-page          the address is a page of offers ("/specials").
+ *   sale-price-beside  where the stored price stands with the item's name (its line, or a
+ *                      card: the name line, the price, and the line under it when that names
+ *                      nothing), a struck price or sale words ("32% off", "Usually $195").
+ */
+export function saleContext(fact, lines, own) {
+  const row = fact.row || {};
+  if (row.priceType === 'intro' || row.priceType === 'member') return null;
+  if (SALE_ROW_RE.test(`${row.serviceLabel || ''} ${row.display || ''}`)) return null;
+  const { named, core } = itemTermsOf(fact);
+  const words = [...(named.size ? named : core)];
+  const names = (L) => !!L && words.some((w) => L.terms.has(w));
+  const spots = [];
+  let sale = false;
+  for (let i = 0; i < lines.length; i++) {
+    const L = lines[i];
+    if (!L.amounts.some((a) => own.some((o) => sameAmount(o, a)))) continue;
+    let start = i;
+    if (!names(L)) {
+      if (names(lines[i - 1]) && !lines[i - 1].amounts.length) start = i - 1;
+      else if (names(lines[i - 2]) && !lines[i - 2].amounts.length && !lines[i - 1].amounts.length) start = i - 2;
+      else continue;
+    }
+    const n = lines[i + 1];
+    const block = lines.slice(start, n && !nameWords(n).length ? i + 2 : i + 1);
+    const raw = block.map((x) => x.raw).join(' | ').slice(0, 300);
+    spots.push(raw);
+    if (block.some((x) => x.struck.length || SALE_MARK_RE.test(x.live))) { sale = true; spots.unshift(spots.pop()); }
+  }
+  let path = '';
+  try { path = new URL(fact.url).pathname; } catch { /* no address */ }
+  if (SALE_PAGE_RE.test(path)) return { reason: 'sale-page', lines: spots.length ? spots : [fact.url] };
+  return sale ? { reason: 'sale-price-beside', lines: spots } : null;
+}
+
+/** The page an address stands for, for finding a row's siblings (NF-8): host without
+ *  "www.", path without a trailing slash; query and fragment left out ("?utm_source=…",
+ *  "/?page_id=32" and "/" are one page). */
+export function pageKey(url) {
+  try {
+    const u = new URL(url);
+    return `${u.hostname.toLowerCase().replace(/^www\./, '')}${u.pathname.replace(/\/+$/, '')}`;
+  } catch { return String(url); }
 }
 
 /** The line where the words of a stored quote that names the item still stand, without

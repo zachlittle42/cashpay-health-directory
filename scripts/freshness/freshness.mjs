@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { exportAll, ExportError } from './lib/export.mjs';
 import { Fetcher, SnapshotCache, READABLE, textFromRaw, checkCanaries, NetWatch } from './lib/fetcher.mjs';
 import { preparePage, priceFingerprint, priceLines, sha256 } from './lib/text.mjs';
-import { verdictFor, settlePage, candidateCheck, combineCandidates, goneConfirmed, MULTI_SOURCE_KINDS } from './lib/verify.mjs';
+import { verdictFor, settlePage, candidateCheck, combineCandidates, goneConfirmed, pageKey, MULTI_SOURCE_KINDS } from './lib/verify.mjs';
 import { isDue, tierOf, PRICE_KINDS } from './lib/due.mjs';
 import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, logAttempts, retireFacts, acquireLock, LockHeld, nextFailingSince } from './lib/state.mjs';
 import { buildReport, digest } from './lib/report.mjs';
@@ -166,6 +166,13 @@ async function runLocked(o, started, all, facts) {
   }
 
   const byUrl = groupByUrl(facts);
+  // the single-page facts of each page, its address variants together (decision L(a))
+  const siblingsByPage = new Map();
+  for (const [u, fl] of byUrl) {
+    const k = pageKey(u);
+    if (!siblingsByPage.has(k)) siblingsByPage.set(k, []);
+    siblingsByPage.get(k).push(...fl.filter((f) => !MULTI_SOURCE_KINDS.has(f.kind)));
+  }
   let urls = [...byUrl.keys()];
   if (o.due) {
     const due = new Set(dueInfo(db, byUrl, started).filter((i) => i.due).map((i) => i.url));
@@ -258,8 +265,10 @@ async function runLocked(o, started, all, facts) {
       candidateChecks.get(fact.id).push(candidateCheck(fact, fact.sources.find((s) => s.url === url), result, page));
     }
     const single = fl.filter((f) => !MULTI_SOURCE_KINDS.has(f.kind));
-    // the other stored rows of this address: a quote word they share does not name the item
-    const items = settlePage(single.map((fact) => ({ fact, v: verdictFor(fact, result, page, { siblings: single }) })), page);
+    // the other stored rows of this page, under any variant of its address: a quote word they
+    // share does not name the item
+    const siblings = siblingsByPage.get(pageKey(url)) || single;
+    const items = settlePage(single.map((fact) => ({ fact, v: verdictFor(fact, result, page, { siblings }) })), page);
     for (const { fact, v } of items) {
       saveFact(db, fact, v, now);
       checked.push({ fact, v });
