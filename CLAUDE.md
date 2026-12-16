@@ -45,7 +45,7 @@ src/
 - When fewer than three clinics publish a price, the page says how many the range rests on.
 - Before publishing, a second pass re-opens every source and corrects or removes what it cannot confirm.
 - New guides carry `<GuideQuoteOffer position="top" />` after the answer box and `<GuideQuoteOffer />` at the end, are registered in `src/lib/guide-quote-subjects.ts`, and have no `EmailCaptureCard`.
-- Headings carry explicit Tailwind classes: `prose` does nothing here because the typography plugin is not installed.
+- Headings carry explicit Tailwind classes: `prose` does nothing by itself because the typography plugin is not installed. A small rule in `src/app/globals.css` (components layer) gives only class-less `p`, `ul`, `ol`, `h3` and `h4` inside `.prose` spacing, bullets and heading style; anything with classes, or inside `not-prose`, is untouched.
 
 ### Standard Disclaimer Block (for experimental treatments)
 ```tsx
