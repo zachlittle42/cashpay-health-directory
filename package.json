@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "corrections": "node scripts/freshness/corrections.mjs",
+    "test:corrections": "node --test tests/freshness-corrections.test.mjs",
     "test:growth": "node --test tests/growth-funnel.test.cjs",
     "geo:clinics": "node scripts/geo/geocode-clinics.cjs",
     "analytics:google": "node scripts/growth/google-analytics.mjs",
