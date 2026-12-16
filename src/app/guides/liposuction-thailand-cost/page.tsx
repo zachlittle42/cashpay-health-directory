@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: { absolute: 'Liposuction Cost in Thailand (2026): By Area and Technique' },
   alternates: { canonical: PAGE_URL },
   description:
-    "Body liposuction in Bangkok costs THB 55,000 to 173,000 ($1,620 to $5,094) at two hospitals' published prices, read Dec 2026. Tumescent, VASER, BodyTite.",
+    "Body liposuction in Bangkok: THB 55,000 to 74,000 ($1,620 to $2,179) per area at Yanhee Hospital, read Dec 2026. Bangkok Hospital's VASER package: THB 173,000.",
 };
 
 // Every figure on this page was read on 2026-12-15 from the page cited beside it.
@@ -31,7 +31,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does liposuction cost in Thailand?',
     answer:
-      "At the published prices of two Bangkok hospitals, read on 15 December 2026, body liposuction costs THB 55,000 to 173,000 (about $1,620 to $5,094). Yanhee International Hospital lists one body area at THB 55,000 to 74,000 (about $1,620 to $2,179). Bangkok Hospital's headquarters lists a VASER package of up to one to two hours of surgery with one night in hospital at THB 173,000 (about $5,094), valid until 31 December 2026. The range rests on these two hospitals only: Rattinan Medical Center publishes starting prices (from THB 59,000, about $1,737, per area), which we show but do not count. Chin liposuction is cheaper: THB 40,500 (about $1,193) at Yanhee. The final price is set after a surgeon examines you.",
+      "Body liposuction costs THB 55,000 to 74,000 (about $1,620 to $2,179) per body area, with one night in hospital, at Yanhee International Hospital in Bangkok, read on 15 December 2026. That price rests on one hospital: Yanhee is the only Thai clinic we found that publishes a fixed per-area price. Separately, Bangkok Hospital's headquarters sells a VASER liposuction package for patients flying in, covering up to one to two hours of surgery, one night in hospital and the surgeon and anaesthesia teams, at THB 173,000 (about $5,094), valid until 31 December 2026. Rattinan Medical Center publishes starting prices (from THB 59,000, about $1,737, per area), which we show but do not count. Chin liposuction is cheaper: THB 40,500 (about $1,193) at Yanhee. The final price is set after a surgeon examines you.",
   },
   {
     question: 'Is VASER liposuction more expensive than tumescent liposuction in Thailand?',
@@ -56,7 +56,7 @@ const FAQ_ITEMS = [
   {
     question: 'How do I check a liposuction surgeon and clinic in Thailand?',
     answer:
-      "Look the doctor up by name on the Medical Council of Thailand's doctor check. According to Pattaya Mail, since 3 July 2026 the Council has required doctors who advertise cosmetic services to show their full name and licence number. The Thai plastic surgery society's site has a surgeon search with licence numbers. The Department of Health Service Support runs an online licence search for clinics and hospitals, and takes reports of clinics you cannot find or suspect on hotline 1426. For hospitals, Joint Commission International lists the organisations it accredits outside the US.",
+      "Look the doctor up by first name and surname, in Thai or English, on the Medical Council of Thailand's licence check at checkmd.tmc.or.th. When we used it on 15 December 2026 it asked for no login or human check, and a result showed the doctor's name in Thai and English, the year they were permitted to practise and any specialty the Council certifies. According to Pattaya Mail, since 3 July 2026 the Council has required doctors who advertise cosmetic services to show their full name and licence number. The Thai plastic surgery society's site has a surgeon search with licence numbers. For hospitals, Joint Commission International's list of accredited organisations showed Yanhee Hospital and Bangkok Hospital Headquarters as accredited when we searched it on 15 December 2026. The Department of Health Service Support's clinic licence search, at hosp.hss.moph.go.th, did not load for us that day; the department takes reports of clinics you cannot find or suspect on hotline 1426.",
   },
 ];
 
@@ -148,7 +148,7 @@ const PRICE_ROWS: PriceRow[] = [
     sourceUrl: RATTINAN,
   },
   {
-    variant: 'VASER liposuction package, up to 1 to 2 hours of surgery (area not stated)',
+    variant: 'VASER liposuction package for patients flying in, up to 1 to 2 hours of surgery (area not stated); valid until 31 December 2026',
     clinic: 'Bangkok Hospital (headquarters), Bangkok',
     thb: 'THB 173,000',
     usd: '$5,094',
@@ -207,7 +207,8 @@ const SOURCES = [
   { title: 'CosmetAssure (complications insurance used by the study above)', publisher: 'CosmetAssure', url: 'https://www.cosmetassure.com/' },
   { title: 'Update on the use of the Renuvion/J-Plasma device for certain aesthetic procedures', publisher: 'US Food and Drug Administration', url: 'https://www.fda.gov/medical-devices/safety-communications/update-use-renuvionj-plasma-device-certain-aesthetic-procedures-fda-safety-communication' },
   { title: 'Find a surgeon (ค้นหาศัลยแพทย์)', publisher: 'Society of Plastic and Reconstructive Surgeons of Thailand', url: 'https://plasticsurgery.or.th/doctor_search/' },
-  { title: 'Medical Council advises checking a doctor before treatment (11 June 2020)', publisher: 'Thai PBS', url: 'https://www.thaipbs.or.th/news/content/293514' },
+  { title: 'License Verification (doctor licence check)', publisher: 'Medical Council of Thailand', url: 'https://checkmd.tmc.or.th/' },
+  { title: 'Find Accredited International Organizations', publisher: 'Joint Commission International', url: 'https://www.jointcommission.org/en/about-us/recognizing-excellence/find-accredited-international-organizations' },
   { title: 'OCPB investigates liposuction price complaint (6 August 2026)', publisher: 'Thairath English', url: 'https://en.thairath.co.th/news/politic/2951105' },
   { title: 'Thailand warns beauty clinics doctors must show real names and licenses (13 July 2026)', publisher: 'Pattaya Mail', url: 'https://www.pattayamail.com/news/thailand-warns-beauty-clinics-doctors-must-show-real-names-and-licenses-557312' },
   { title: 'Thailand urges public to check clinic licenses online (29 April 2026)', publisher: 'Pattaya Mail', url: 'https://www.pattayamail.com/thailandnews/thailand-urges-public-to-check-clinic-licenses-online-to-avoid-illegal-treatment-risks-546274' },
@@ -219,7 +220,7 @@ export default function LiposuctionThailandCost() {
     '@type': 'Article',
     headline: 'Liposuction in Thailand: What It Costs by Area and Technique (2026)',
     description:
-      "Body liposuction in Bangkok costs THB 55,000 to 173,000 (about $1,620 to $5,094) at two hospitals' published prices, read 15 December 2026: tumescent, VASER and BodyTite prices per area, what they include, and how to check a surgeon and clinic.",
+      "Body liposuction in Bangkok costs THB 55,000 to 74,000 (about $1,620 to $2,179) per area at Yanhee International Hospital, read 15 December 2026; Bangkok Hospital's VASER package for patients flying in is THB 173,000 (about $5,094) until 31 December 2026. Tumescent, VASER and BodyTite prices per area, what they include, and how to check a surgeon and clinic.",
     url: PAGE_URL,
     mainEntityOfPage: PAGE_URL,
     inLanguage: 'en-US',
@@ -281,18 +282,19 @@ export default function LiposuctionThailandCost() {
               <div className="rounded-lg border-l-4 border-teal-600 bg-teal-50 p-5">
                 <h2 className="text-lg font-bold text-teal-900 mb-2">The short answer</h2>
                 <p className="aeo-answer text-base text-gray-800 mb-3">
-                  Body liposuction in Thailand costs <strong>THB 55,000 to 173,000 (about $1,620 to $5,094)</strong>{' '}
-                  at the published prices of two Bangkok hospitals, read on 15 December 2026. Yanhee International
-                  Hospital lists one body area at THB 55,000 to 74,000 (about $1,620 to $2,179). Bangkok
-                  Hospital&apos;s headquarters lists a VASER package of up to one to two hours of surgery, with one
-                  night in hospital, at THB 173,000 (about $5,094), valid until 31 December 2026. The range rests on
-                  these two hospitals only: Rattinan Medical Center publishes starting prices (from THB 59,000, about
+                  Body liposuction in Thailand costs <strong>THB 55,000 to 74,000 (about $1,620 to $2,179) per
+                  body area</strong>, with one night in hospital, at Yanhee International Hospital in Bangkok, read on
+                  15 December 2026. That price rests on one hospital: Yanhee is the only Thai clinic we found that
+                  publishes a fixed per-area price. <strong>Package:</strong> Bangkok Hospital&apos;s headquarters
+                  sells a VASER liposuction package for patients flying in, covering up to one to two hours of surgery,
+                  one night in hospital and the surgeon and anaesthesia teams, at THB 173,000 (about $5,094), valid
+                  until 31 December 2026. Rattinan Medical Center publishes starting prices (from THB 59,000, about
                   $1,737, per area), which we show but do not count. Chin liposuction is listed lower, at THB 40,500
                   (about $1,193) at Yanhee.
                 </p>
                 <p className="text-sm text-gray-700 mb-0">
-                  Yanhee&apos;s body liposuction prices and Bangkok Hospital&apos;s package come with one night in
-                  hospital. Bangkok Hospital says its package includes the surgeon and anaesthesiologist teams. Every
+                  The package is priced by operating time, not by area, so it does not compare directly with a
+                  per-area price. Every
                   price on this page is from a Bangkok clinic: we found no published liposuction price from a clinic
                   in Phuket or Chiang Mai. Dollar figures use
                   THB 33.96 to US$1 (Federal Reserve, rate for 11 December 2026). The final price is set after a
@@ -309,9 +311,11 @@ export default function LiposuctionThailandCost() {
             {/* Price table */}
             <h2 className={H2}>Liposuction prices in Thailand by area and technique</h2>
             <p className={P}>
-              Each row is a price the clinic publishes on its own website, read on 15 December 2026. Prices
-              marked &quot;from&quot; are starting prices and are not counted in the range above. The US column is the American Society of Plastic
-              Surgeons (ASPS) average fee for liposuction, which covers the surgeon&apos;s fee only.
+              Each row is a price the clinic publishes on its own website, read on 15 December 2026. The per-area
+              price above comes from Yanhee&apos;s rows; Bangkok Hospital&apos;s package is shown with its label and
+              end date. Prices marked &quot;from&quot; are starting prices and are not counted. The US column is the
+              American Society of Plastic Surgeons (ASPS) average fee for liposuction, which covers the
+              surgeon&apos;s fee only.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
@@ -453,16 +457,17 @@ export default function LiposuctionThailandCost() {
             <h2 className={H2}>How to check a surgeon and a clinic in Thailand</h2>
             <h3 className={H3}>1. The doctor: Medical Council of Thailand</h3>
             <p className={P}>
-              The Medical Council of Thailand runs a public doctor check. The Thai plastic surgery society&apos;s site
-              links to it at{' '}
+              The Medical Council of Thailand&apos;s licence check is at{' '}
               <a href="https://checkmd.tmc.or.th/" target="_blank" rel="noopener noreferrer nofollow" className={A}>checkmd.tmc.or.th</a>.
-              Thai PBS described the check in 2020: type the doctor&apos;s first name and surname, in Thai or
-              English, and the result shows the doctor&apos;s status, graduation year and any specialty. If the name
-              is not found, check the spelling and any change of name; a doctor who still cannot be found is not
-              licensed to practise in Thailand. According to Pattaya Mail, since 3 July 2026 the Council has
-              required doctors who advertise cosmetic services to show their full name and licence number, so you
-              can take both from the advert. The Council&apos;s site blocked our reader on 15 December 2026, so we
-              could not test these steps ourselves.
+              We used it in a browser on 15 December 2026; it asked for no login and showed no human check. Choose
+              &quot;Search in English&quot; (or stay on the Thai tab), type the doctor&apos;s first name and surname,
+              and press Search. A result showed the doctor&apos;s name in Thai and English, the year they were
+              permitted to practise and any specialty the Council certifies, with a button to check the licence
+              number as well. The page says it lists only active physicians licensed to practise, and that if you
+              find no record you can call the Council on +66 2590 1887 (8.30 to 16.30 Thai time, Monday to
+              Friday). Check the spelling first: English spellings of Thai names vary. According to Pattaya Mail,
+              since 3 July 2026 the Council has required doctors who advertise cosmetic services to show their
+              full name and licence number, so you can take both from the advert.
             </p>
             <h3 className={H3}>2. The plastic surgeon: the Thai plastic surgery society</h3>
             <p className={P}>
@@ -476,19 +481,25 @@ export default function LiposuctionThailandCost() {
             <h3 className={H3}>3. The clinic or hospital: Department of Health Service Support</h3>
             <p className={P}>
               In April 2026, Pattaya Mail reported that the Medical Council urged the public to check that a clinic
-              is licensed through the Department of Health Service Support&apos;s online licence search, where you
-              can search by licence number or facility name and see the licence type, operator, medical staff and
-              whether the licence is current. When we tried that address (hosp.hss.moph.go.th) on 15 December 2026
-              it did not load. The same report gives the department&apos;s hotline, 1426, for reporting a clinic you
-              cannot find in the search or that you suspect.
+              is licensed through the Department of Health Service Support&apos;s online licence search at
+              hosp.hss.moph.go.th, searching by licence number or facility name. We tried that address in a browser
+              on 15 December 2026, from the United States, and it did not load: the name did not resolve, so we
+              could not test the search or check any clinic in it. Try it yourself, or ask the clinic for its
+              licence number in writing. The same report gives the department&apos;s hotline, 1426, for reporting a
+              clinic you cannot find in the search or that you suspect.
             </p>
             <h3 className={H3}>4. Hospital accreditation: Joint Commission International</h3>
             <p className={P}>
               Joint Commission International (JCI) lists the organisations it accredits outside the US, by country,
               on its{' '}
               <a href="https://www.jointcommission.org/en/about-us/recognizing-excellence/find-accredited-international-organizations" target="_blank" rel="noopener noreferrer nofollow" className={A}>Find Accredited International Organizations</a>{' '}
-              page. The page refused our reader on 15 December 2026, so we have not confirmed any Thai
-              hospital&apos;s status for this page.
+              page. We used it in a browser on 15 December 2026: type a hospital&apos;s name in &quot;Search
+              Organization&quot; and press Enter, or filter by country. Each result gives the organisation&apos;s
+              name, city, programme, decision and an effective date. Two hospitals in the price table were listed
+              that day: &quot;Yanhee Hospital&quot; (Bangkok, Thailand; Hospital Program, Accredited, effective date
+              22 January 2011) and &quot;Bangkok Hospital Headquarters&quot; (Bangkok, Thailand; Hospital Program,
+              Accredited, effective date 30 June 2007). JCI accredits hospitals and other organisations; it does
+              not check individual surgeons.
             </p>
 
             {/* Risks */}
@@ -575,8 +586,8 @@ export default function LiposuctionThailandCost() {
             </ul>
             <p className={P}>
               We found no liposuction price on the pages we read from the Phuket Plastic Surgery Institute, Asia
-              Cosmetic Hospital, Phi Beauty Clinic or Nida Esth&apos;, and Kamol Cosmetic Hospital&apos;s site
-              refused our reader. For the wider picture of cosmetic surgery prices in Thailand, see our{' '}
+              Cosmetic Hospital, Phi Beauty Clinic or Nida Esth&apos;, or on Kamol Hospital&apos;s liposuction page,
+              which we opened in a browser on 15 December 2026. For the wider picture of cosmetic surgery prices in Thailand, see our{' '}
               <Link href="/guides/thailand-cosmetic-surgery-cost" className={A}>Thailand cosmetic surgery cost guide</Link>;
               for hospitals, visas and planning, the{' '}
               <Link href="/guides/thailand-medical-tourism-guide" className={A}>Thailand medical tourism guide</Link>;

@@ -407,12 +407,21 @@ export default function FacialContouringKoreaCost() {
               <li>
                 <strong>Is the clinic registered to treat foreign patients?</strong> Open{' '}
                 <Ext href="https://www.medicalkorea.or.kr/en/registeredhospitals">Medical Korea&apos;s registered hospitals</Ext>{' '}
-                page (run by the Korea Health Industry Development Institute and the Korea Tourism Organization). Choose the hospital type and region
-                (Seoul or Busan), keep the search field on &quot;hospital&quot;, type the clinic&apos;s name and press
-                search, then press &quot;open&quot; to see its address and website. The list held 4,412 institutions,
-                updated October 2026. Medical Korea says registered institutions must carry medical malpractice liability
-                insurance (<Ext href="https://www.medicalkorea.or.kr/en/registeredsystem">registration system</Ext>). Check
-                that the address matches the clinic you are talking to.
+                page (run by the Korea Health Industry Development Institute and the Korea Tourism Organization). We used
+                it in a browser on {READ_ON}; it asked for no login and showed no human check. Type the clinic&apos;s
+                name in the search box and press the search button (pressing Enter did not run the search for us); the
+                hospital type and region filters are optional. Press &quot;open&quot; beside a result to see its address
+                and phone number, and for some its website. The list held 4,412 institutions, updated October 2026.
+                Medical Korea says registered institutions must carry medical malpractice liability insurance
+                (<Ext href="https://www.medicalkorea.or.kr/en/registeredsystem">registration system</Ext>). Names are
+                spelled differently between sites, so check that the address matches the clinic you are talking to.
+                On {READ_ON} we found these clinics from the price table, each with an address, website or e-mail
+                domain matching the clinic&apos;s own site: &quot;BANOBAGI Plastic Surgery Clinic&quot; (Seoul,
+                M-2013-01-08-2841), &quot;Lienjang Plastic Surgery • Dermatology&quot; (403 Gangnam-daero, Seocho-gu,
+                M-2017-01-08-4729), &quot;Wonjin Aesthetic Surgery Clinic&quot; (419 Gangnam-daero, Seocho-gu,
+                M-2009-01-08-0527), &quot;AB Plastic Surgery&quot; (Seocho-gu, M-2021-01-08-6134) and &quot;Belive
+                Sewoong Hospital&quot; (455 Chungnyeol-daero, Dongnae-gu, Busan, M-2024-02-02-7918), the hospital where
+                VS Plastic Surgery&apos;s surgeon practises.
               </li>
               <li>
                 <strong>Is it accredited for international patients?</strong> The separate{' '}

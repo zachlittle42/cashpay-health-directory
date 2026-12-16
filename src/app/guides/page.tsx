@@ -1504,7 +1504,7 @@ const guides = [
   {
     slug: 'liposuction-thailand-cost',
     title: 'Liposuction Cost in Thailand (2026): By Area and Technique',
-    description: 'Body liposuction in Bangkok costs THB 55,000 to 173,000 (about $1,620 to $5,094) at the published prices of two hospitals, read in December 2026: per body area, by technique (tumescent and VASER), what a price includes, and how to check a surgeon and a hospital.',
+    description: 'Body liposuction in Bangkok costs THB 55,000 to 74,000 (about $1,620 to $2,179) per area at Yanhee International Hospital, read in December 2026, with Bangkok Hospital\'s THB 173,000 VASER package for patients flying in shown beside it: per body area, by technique (tumescent and VASER), what a price includes, and how to check a surgeon and a hospital.',
     category: 'Medical Tourism',
     readTime: '12 min',
     icon: '💲',

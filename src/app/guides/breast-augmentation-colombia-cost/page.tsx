@@ -50,6 +50,7 @@ const SOURCES = [
   { id: 'invima', label: 'Alerta sanitaria 280-2026 (how to check a device’s registro sanitario)', publisher: 'INVIMA', url: 'https://www.invima.gov.co/alertas-sanitarias/sistema-de-implante-de-cadera-e-instrumental-stryker-sistema-para-la-artroplastia-parcial-yo-total-de-cadera-con-su-inst-280-2026' },
   { id: 'mccrossan', label: 'McCrossan S, Martin S, Hill C. Medical Tourism in Aesthetic Breast Surgery: A Systematic Review. Aesthetic Plast Surg. 2021;45(4):1895-1909', publisher: 'Aesthetic Plastic Surgery (PubMed 33876284)', url: 'https://pubmed.ncbi.nlm.nih.gov/33876284/' },
   { id: 'premiumcare', label: 'Premium Care Plastic Surgery, Cartagena (home page)', publisher: 'Premium Care Plastic Surgery', url: 'https://www.premiumcareplasticsurgery.com/' },
+  { id: 'reps-open', label: 'Registro Especial de Prestadores y Sedes de Servicios de Salud (open-data extract of REPS; data last updated 17 April 2026)', publisher: 'Ministerio de Salud y Protección Social, via datos.gov.co', url: 'https://www.datos.gov.co/d/c36g-9fc2' },
 ];
 
 // One row per published price. COP is shown only where the clinic gives COP.
@@ -266,8 +267,9 @@ export default function BreastAugmentationColombiaCost() {
                 Each row is a price a clinic or surgeon publishes on its own website. They are listed, not
                 ranked. Only the first three rows, from two surgeons, make up the headline range; the
                 starting prices and Health and Beauty Clinic&apos;s reference range are shown with their
-                labels. We did not check these four providers in REPS; use the steps further down before you
-                pay a deposit.
+                labels. We tried to look these four providers up in REPS and ReTHUS on 15 December 2026, but
+                neither register opened for us (see the steps further down), so this page says nothing about
+                their registration. Run those checks yourself before you pay a deposit.
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-sm">
@@ -421,22 +423,29 @@ export default function BreastAugmentationColombiaCost() {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">How to check a clinic, a surgeon and the implant</h2>
               <ol className="list-decimal pl-6 space-y-4 text-gray-700">
                 <li>
-                  <strong>The clinic, in REPS.</strong> Go to the Ministry of Health register at{' '}
-                  <a href="http://prestadores.minsalud.gov.co/habilitacion" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">prestadores.minsalud.gov.co/habilitacion</a>,
-                  open the current REPS module and click &quot;Registro Actual&quot;. You can search by
-                  provider, by site, and by service, with its mode and level of complexity. Check that the
-                  site where you will be operated on is listed with surgical services, not only the
-                  consulting office <SourceRef id="cali-reps" />.
+                  <strong>The clinic, in REPS.</strong> The Ministry of Health register is at{' '}
+                  <a href="http://prestadores.minsalud.gov.co/habilitacion" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">prestadores.minsalud.gov.co/habilitacion</a>.
+                  We opened that address in a browser on 15 December 2026, from the United States, several
+                  times over about 15 minutes: the page never answered (the connection timed out), so we
+                  could not test the search. It may work from Colombia or at another time. Cali&apos;s city
+                  government describes the steps: open the current REPS module and click &quot;Registro
+                  Actual&quot;, then search by provider, by site, or by service, with its mode and level of
+                  complexity. Check that the site where you will be operated on is listed with surgical
+                  services, not only the consulting office <SourceRef id="cali-reps" />. The Ministry also
+                  publishes an older extract of REPS as open data on datos.gov.co, which did open for us: it
+                  lists providers and their sites, not their services, and its rows carry a REPS cut-off date
+                  of 12 March 2026 <SourceRef id="reps-open" />.
                 </li>
                 <li>
                   <strong>The surgeon, in ReTHUS.</strong> ReTHUS is the national register of health workers
                   who meet the requirements of Ley 1164 de 2007; registration means a professional is
                   authorised to practise, and the register also records sanctions from ethics tribunals.
-                  The Ministry links its public lookup at{' '}
+                  The Ministry&apos;s ReTHUS page links its public lookup (&quot;Consulta al ciudadano&quot;) at{' '}
                   <a href="http://web.sispro.gov.co/THS/Cliente/ConsultasPublicas/ConsultaPublicaDeTHxIdentificacion.aspx" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">web.sispro.gov.co</a>,
                   where you can check whether a health worker has met the requirements to practise
-                  <SourceRef id="minsalud-rethus" />. Ask the surgeon for the details you need to find their
-                  record.
+                  <SourceRef id="minsalud-rethus" />. We followed that link in a browser on 15 December 2026,
+                  from the United States, and the lookup did not answer (the connection timed out), so we
+                  could not test it. Ask the surgeon for the details you need to find their record.
                 </li>
                 <li>
                   <strong>Society membership, in the SCCP directory.</strong> The Colombian Society of Plastic,
