@@ -39,6 +39,14 @@ src/
 - For international treatments, note they're "not FDA-approved"
 - Always include "consult your physician" guidance
 
+### Cost guides
+- Every number comes from a source opened on the date the page states, and the page says where it came from.
+- Clinic-published prices lead. A third-party estimate (a marketplace, an aggregator, a society's average) is labelled as one, and "from" floors never set the headline range.
+- When fewer than three clinics publish a price, the page says how many the range rests on.
+- Before publishing, a second pass re-opens every source and corrects or removes what it cannot confirm.
+- New guides carry `<GuideQuoteOffer position="top" />` after the answer box and `<GuideQuoteOffer />` at the end, are registered in `src/lib/guide-quote-subjects.ts`, and have no `EmailCaptureCard`.
+- Headings carry explicit Tailwind classes: `prose` does nothing here because the typography plugin is not installed.
+
 ### Standard Disclaimer Block (for experimental treatments)
 ```tsx
 <div className="bg-red-50 border-2 border-red-200 rounded-lg p-6">
