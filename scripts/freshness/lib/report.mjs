@@ -8,18 +8,20 @@ const vkey = (v) => v.verdict + (v.match ? `:${v.match}` : '');
  * checked: [{ fact, v, fetched }] for this run. sources: [{url, host, result}].
  * stateFacts: rows of the facts table after the run (for the oldest facts).
  */
-export function buildReport({ runId, mode, started, finished, checked, sources, stateFacts, changeQueue, priceFp }) {
+export function buildReport({ runId, mode, started, finished, checked, sources, stateFacts, changeQueue, priceFp, ledgers = { checked: false, dirs: [], facts: 0 }, retired = 0 }) {
   const byKind = {}, byFamily = {}, reasons = {};
-  const guideUnsupported = {};
+  const guideNumbers = {};
+  const numbersToCheck = [];
   const blockedHosts = {};
   for (const { fact, v } of checked) {
     byKind[fact.kind] ??= {}; inc(byKind[fact.kind], vkey(v));
     byFamily[fact.family] ??= {}; inc(byFamily[fact.family], vkey(v));
     if (v.verdict === 'no-verdict') { reasons[fact.kind] ??= {}; inc(reasons[fact.kind], v.reason); }
     if (fact.kind === 'guide-number') {
-      guideUnsupported[fact.entity] ??= { found: 0, notFound: 0, noVerdict: 0 };
-      const g = guideUnsupported[fact.entity];
+      guideNumbers[fact.entity] ??= { found: 0, notFound: 0, noVerdict: 0 };
+      const g = guideNumbers[fact.entity];
       if (v.verdict === 'value-found') g.found++; else if (v.verdict === 'not-found') g.notFound++; else g.noVerdict++;
+      if (v.verdict === 'not-found') numbersToCheck.push({ id: fact.id, guide: fact.entity, value: fact.value, sentence: fact.context, sources: fact.sources });
     }
   }
   const byClass = {};
@@ -42,7 +44,7 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
       return { id: f.id, kind: f.kind, entity: f.entity, publishedIn: f.published_in, url: f.url, value: fact.value, readOn: fact.readOn, lastVerdict: f.last_verdict, lastSupported: last ? new Date(last).toISOString().slice(0, 10) : null, ageDays: last ? Math.floor((now - last) / 86400000) : null };
     })
     .sort((a, b) => (b.ageDays ?? 1e9) - (a.ageDays ?? 1e9));
-  const unsupportedGuides = Object.entries(guideUnsupported)
+  const toCheckByGuide = Object.entries(guideNumbers)
     .map(([slug, g]) => ({ slug, ...g }))
     .sort((a, b) => b.notFound - a.notFound || b.noVerdict - a.noVerdict);
   const blockers = Object.entries(blockedHosts)
@@ -68,7 +70,11 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
     deadLinks: checked.filter((c) => c.v.verdict === 'dead').map((c) => ({ kind: c.fact.kind, entity: c.fact.entity, url: c.fact.url, reason: c.v.reason })),
     movedPages: sources.filter((s) => s.result.class === 'moved').map((s) => ({ url: s.url, finalUrl: s.result.finalUrl, facts: s.factCount })),
     oldest: oldest.slice(0, 25),
-    guidesMostUnsupported: unsupportedGuides.slice(0, 25),
+    // guide numbers no cited page carries: derived, converted or missing; code cannot tell
+    numbersToCheckByGuide: toCheckByGuide.slice(0, 25),
+    numbersToCheck,
+    ledgers,
+    retiredFacts: retired,
     blockingDomains: blockers,
   };
 }
@@ -81,6 +87,8 @@ export function digest(r) {
   const L = [];
   L.push(`# Freshness run ${r.runId} (${r.mode})`);
   L.push(`${r.finished.slice(0, 16).replace('T', ' ')} UTC, ${r.durationMin} min. ${r.sources.total} addresses on ${r.sources.hosts} hosts: ${fmtCounts(r.sources.byClass)}.`);
+  const ledgers = r.ledgers.checked ? `${r.ledgers.facts} facts from ${r.ledgers.dirs.join(', ')}` : 'not checked (no --ledgers given)';
+  L.push(`Guide ledgers: ${ledgers}.${r.retiredFacts ? ` Retired ${r.retiredFacts} facts in state that the export no longer yields.` : ''}`);
   L.push('');
   L.push('## Facts by kind');
   for (const [k, c] of Object.entries(r.facts.byKind)) L.push(`- **${k}** (${Object.values(c).reduce((a, b) => a + b, 0)}): ${fmtCounts(c)}`);
@@ -99,8 +107,8 @@ export function digest(r) {
   L.push('');
   const old = r.oldest.slice(0, 3).map((o) => `${o.entity} ${o.value} (${o.lastSupported}, ${o.lastVerdict})`).join('; ');
   L.push(`**Oldest facts (by last support):** ${old || 'none'}`);
-  const g = r.guidesMostUnsupported.slice(0, 5).map((x) => `${x.slug} ${x.notFound}/${x.found + x.notFound + x.noVerdict}`).join(', ');
-  L.push(`**Guides with most typed numbers not on their cited page:** ${g || 'none'}`);
+  const g = r.numbersToCheckByGuide.filter((x) => x.notFound).slice(0, 5).map((x) => `${x.slug} ${x.notFound}/${x.found + x.notFound + x.noVerdict}`).join(', ');
+  L.push(`**Numbers to check (typed in a guide, on none of its cited pages; may be derived):** ${r.numbersToCheck.length}. Most: ${g || 'none'}`);
   const b = r.blockingDomains.slice(0, 8).map((x) => `${x.host} (${x.facts} facts, ${x.detail})`).join(', ');
   L.push(`**Domains that block us (${r.blockingDomains.length}):** ${b || 'none'}`);
   return L.slice(0, 30).join('\n') + '\n';

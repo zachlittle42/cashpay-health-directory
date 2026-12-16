@@ -21,7 +21,7 @@ Node 22.13 or later, nothing to install beyond the repo's own `npm ci` (it needs
 ## Commands
 
 ```bash
-npm run freshness -- export             # every checkable fact -> $STATE_DIR/facts.jsonl
+npm run freshness -- export             # every checkable fact -> $STATE_DIR/facts.jsonl (add --ledgers DIR for ledgers)
 npm run freshness -- due                # how many addresses are due, by tier (no fetching)
 npm run freshness -- run                # fetch every address once, verify, report (baseline)
 npm run freshness -- run --due          # fetch only what is due (the scheduled job)
@@ -31,7 +31,11 @@ npm run test:freshness                  # tests for the pure parts
 
 Options for `run`: `--limit N`, `--kinds clinic-price,guide-number`, `--host example.com`,
 `--concurrency 8` (parallel requests overall), `--host-delay 2000` (ms between two requests
-to one host), `--timeout 20000` (ms per request), `--ledgers DIR[:DIR]`.
+to one host), `--timeout 20000` (ms per request), `--ledgers DIR[:DIR]` (guide ledgers; see
+below: without it no ledger is checked and the digest says so).
+
+Exit codes: `0` done; `1` unknown command; `2` the export failed (see "Export checks"),
+before any request or state change.
 
 A full pass over 2,578 addresses on 1,310 hosts took 15.4 minutes on 2026-12-16. Schedule
 `run --due` daily: it picks a few hundred addresses on an ordinary day. `--offline`
@@ -45,12 +49,15 @@ rebuilds the text from the stored bytes and re-verifies without a request.
 | Snapshot cache | `$VS_FRESHNESS_CACHE`, default `~/.vitalityscout/snapshots/<aa>/<sha256>.{raw,txt}.gz` (keyed by the hash of the bytes served) |
 | Run output | `~/.vitalityscout/runs/<runId>/`: `report.json`, `digest.md`, `change-queue.jsonl`, `verdicts.jsonl`, `attempts.jsonl`, `facts.jsonl` |
 | Latest run | `~/.vitalityscout/latest-run.txt` holds the path of the last run directory |
-| Guide ledgers | `docs/guide-ledgers/<slug>/ledger.json` if present, plus any directory in `$VS_FRESHNESS_LEDGERS` (colon-separated) or `--ledgers` |
+| Guide ledgers | only the directories passed with `--ledgers DIR[:DIR]`, each holding `<slug>/ledger.json`. There is no default location and no environment variable: a scheduled run that should check ledgers must pass the option. |
 
 State tables: `sources` (address, host, last fetch, status, HTTP status, final address,
 ETag and Last-Modified, content hash, price fingerprint, consecutive failures),
-`facts` (id, last verdict, last confirmed, first seen missing, the exported fact),
-`runs`, and `attempts` (one row per request attempt).
+`facts` (id, last verdict, last confirmed, first seen missing, the exported fact, and
+`retired`: when the export stopped yielding that id), `runs`, and `attempts` (one row per
+request attempt). A run without `--kinds` or `--host` marks as retired every fact the
+export no longer yields (a removed row, or an id that changed); retired facts leave the
+oldest list and the due selection, and come back if the export yields them again.
 
 ## What counts as a fact
 
@@ -58,13 +65,49 @@ ETag and Last-Modified, content hash, price fingerprint, consecutive failures),
 |---|---|---|---|
 | `clinic-price` | `src/data/pricing/*-pricing.ts` | `citation.quote` | words, then amounts |
 | `dossier-source` | `src/lib/destinations/dossiers/*.ts`, `sources[]` | none | reachability only |
-| `guide-ledger` | guide ledgers (`claim`, `value`, `sourceUrl`, `evidence`) | `evidence` | words, then numbers |
-| `guide-number` | `src/app/guides/*/*.tsx`: each currency amount in the same paragraph, list item, table row or object literal as an outside link | none | is the number on the cited page |
+| `guide-ledger` | guide ledgers (`claim`, `value`, `sourceUrl`, `evidence`, and `quotes` or `evidenceVerbatim`) | verbatim spans only | words, then numbers |
+| `guide-number` | `src/app/guides/*/*.tsx`: each currency amount typed in a paragraph, list item, table row or object literal that holds an outside link, once | none | is the number on one of its candidate pages |
 | `guide-link` | every outside link in a guide | none | alive or dead |
 
+A guide number's candidate pages (`sources`, each with a `role`): the links of its own
+sentence (`primary`; a semicolon ends a clause too, and "U.S.", "e.g." and the like end
+no sentence), then the other links of its paragraph (`alternative`). In a table row or
+an object literal every link is primary. `url` is the first candidate.
+
+A ledger row is matched only through verbatim spans: `quotes` (an array of spans copied
+word for word from the page) or `evidence` with `evidenceVerbatim: true`. Free `evidence`
+is a note (annotated, translated, a description of a search) and is kept for the reader
+but never matched, and no number is guessed out of it. Rows whose `sourceUrl` is not a web
+address (a site rule) are skipped.
+
 Fact ids are a hash of the kind and the fact's identifying fields, so they are stable
-between runs while the fact itself is unchanged. Self links (vitalityscout.com,
-schema.org) are skipped.
+between runs while the fact itself is unchanged, and unique within a run:
+
+| Kind | Id from |
+|---|---|
+| `clinic-price` | clinic, service key, service label, display, price type, unit, citation address, places, quote |
+| `dossier-source` | dossier, source id, address |
+| `guide-ledger` | guide, source address, claim, value |
+| `guide-number` | guide, file, the sentence's text, the amount as typed, its occurrence in that sentence |
+| `guide-link` | guide, address (one per guide, whichever of its files links it) |
+
+Two facts that are identical in every one of those fields (a row copied twice) get the
+same hash; the export gives the second one the id with an ordinal, so no two facts ever
+share an id. Self links (vitalityscout.com, schema.org) are skipped.
+
+### Export checks
+
+The export fails (exit code 2, nothing fetched, nothing written to state) when:
+
+- a pricing store (`src/data/pricing/*-pricing.ts`) yields no rows, or the dossier store
+  yields no sources;
+- a price row lacks `clinicId`, `serviceKey`, `display`, `priceType`, `citation.url` (an
+  http address) or `citation.quote`, or a dossier source lacks `id` or `url`;
+- a kind falls below its floor in `scripts/freshness/export-floors.json` (today 1,656
+  clinic prices and 972 dossier sources). When rows are removed on purpose, lower the floor
+  in the same commit;
+- a `--ledgers` directory is missing or holds no `<slug>/ledger.json`, a ledger is not
+  JSON or has no rows, or a ledger row has no `sourceUrl`.
 
 ## Fetching
 
@@ -107,11 +150,21 @@ Facts with stored words (clinic prices, ledger entries):
 | `number-gone` | the words and an amount are gone and no line names the item: the section was removed or is drawn by scripts. A browser read decides. | medium |
 | `words-gone` | the words are gone and hold no amount to look for (ledger notes). | low |
 | `page-moved` | the address now redirects to a different page, which lacks the words. Find the new address. | high |
-| `no-verdict` | with a reason: the fetch class; `prices-not-in-html` (the page served at most a quarter of the prices stored for it and fewer distinct amounts than it has facts: prices drawn by scripts, or a redesign; browser queue); `paraphrased-evidence`; `nothing-to-check`. | `prices-not-in-html` and `needs-browser`: browser |
+| `no-verdict` | with a reason: the fetch class; `prices-not-in-html` (the page served at most a quarter of the prices stored for it and fewer distinct amounts than it has facts: prices drawn by scripts, or a redesign; browser queue); `evidence-not-verbatim` (a ledger row whose evidence is not marked as a verbatim quote); `nothing-to-check`. | `prices-not-in-html` and `needs-browser`: browser |
 
-Facts without words: `value-found` (a guide number is on its cited page) or `not-found`
-(the page was read and the number is not on it; often a converted or computed figure,
-not an error). Links: `alive` (reachable, including pages that need a browser and PDFs) or
+Guide numbers get one verdict from all their candidate pages:
+
+| Verdict | Meaning |
+|---|---|
+| `value-found` | a candidate page that was read carries the amount. `match: primary` or `alternative` says which kind of candidate (a primary one is preferred); `via` in `verdicts.jsonl` is its address, `checks` the answer of every candidate. |
+| `not-found` | every candidate page was read and none carries the amount. A **number to check**: often a converted, summed or rounded figure, which code cannot tell from a missing one. |
+| `no-verdict` | no page that was read carries it, and some candidate could not be read (reason: their fetch class when they share one, else `candidate-unread`; a candidate not fetched in this run, as with `--due`, `--host` or `--limit`, counts as unread). |
+
+`run --due` fetches every candidate page of a guide number that is due on any of them.
+Guide numbers do not go to the change queue; their dead links are reported as
+`guide-link` facts.
+
+Links: `alive` (reachable, including pages that need a browser and PDFs) or
 `dead` (404, 410, no DNS). A price page whose address answers 404 or has no DNS goes to
 the queue as `page-gone` (high).
 
@@ -152,9 +205,13 @@ drifts a few minutes still runs.
 `digest.md` (at most 30 lines): totals by fact kind and verdict, reasons for no verdict,
 clinic prices past the 90-day window of the eval gate (`seo-pricing-batch` Gate P5) and
 how many of those this run re-confirmed, one line per store or guide family
-(supported / numbers only / changed, not found or dead / no verdict), the oldest
-supported facts, the guides with the most typed numbers not found on the page they cite,
-and the hosts that block us.
+(supported / numbers only / changed, not found or dead / no verdict), whether guide
+ledgers were checked (and how many facts state retired), the oldest supported facts, the
+**numbers to check** (guide numbers on none of their candidate pages) with the guides that
+have most, and the hosts that block us.
+
+`report.json` also lists every number to check (`numbersToCheck`: guide, value, sentence,
+candidate pages) and per guide (`numbersToCheckByGuide`).
 
 `report.json` has the same with full lists. `change-queue.jsonl` has one row per fact to
 re-extract: the old row, the reason, the address it landed on, the snapshot hash, and

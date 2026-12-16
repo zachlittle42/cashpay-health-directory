@@ -11,6 +11,19 @@ import { tierOf, isDue, DAY } from '../scripts/freshness/lib/due.mjs';
 import { verdictFor, settlePage } from '../scripts/freshness/lib/verify.mjs';
 import { materiallyMoved } from '../scripts/freshness/lib/fetcher.mjs';
 import { guideFactsFromSource, guideFamily } from '../scripts/freshness/lib/export.mjs';
+// namespaces, so a test of something not yet exported fails alone
+import * as exp from '../scripts/freshness/lib/export.mjs';
+import * as ver from '../scripts/freshness/lib/verify.mjs';
+import * as rep from '../scripts/freshness/lib/report.mjs';
+import * as st from '../scripts/freshness/lib/state.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'freshness-test-'));
 
 test('htmlToText drops scripts and styles, joins inline tags, breaks blocks and cells', () => {
   const html = '<html><head><title>T</title><style>.a{}</style></head><body><script>var p="$1"</script>' +
@@ -115,7 +128,7 @@ test('verdicts', () => {
   assert.equal(verdictFor(price('Hairline | $3,899 | $6,300 | -40%'), ok, page).verdict, 'number-present');
   assert.equal(verdictFor(price('from $3,799'), ok, page).verdict, 'number-gone');
   assert.equal(verdictFor(price('from $3,799'), { class: 'moved' }, page).verdict, 'page-moved');
-  assert.equal(verdictFor({ kind: 'guide-ledger', words: 'offices in Bogota' }, ok, page).verdict, 'words-gone');
+  assert.equal(verdictFor({ kind: 'guide-ledger', words: 'offices in Bogota', verbatim: true }, ok, page).verdict, 'words-gone');
   assert.deepEqual(verdictFor(price('from $3,799'), { class: 'blocked' }, null), { verdict: 'no-verdict', reason: 'blocked' });
   const num = (v) => ({ kind: 'guide-number', words: null, amounts: [extractAmounts(v)[0].values] });
   assert.equal(verdictFor(num('$6,300'), ok, page).verdict, 'value-found');
@@ -195,4 +208,160 @@ test('price-changed: the item is still listed, at another price; number-gone: it
   assert.equal(v.nowReads, 'Follow Up Visit $250');
   assert.equal(verdictFor(f('Single Energy Boosting Shot - $20'), { class: 'ok' }, page).verdict, 'number-gone');
   assert.equal(verdictFor(f('$650'), { class: 'ok' }, page).verdict, 'number-gone');
+});
+
+// ---------------------------------------------------------------------------
+// Export and fact ids (review findings, group export)
+// ---------------------------------------------------------------------------
+
+/** A throwaway repository root with the given pricing stores, dossiers and guides. */
+function fakeRoot({ stores = {}, dossiers = { mx: { sources: [{ id: 's1', url: 'https://gov.example/a', label: 'A' }] } }, guides = {} } = {}) {
+  const root = tmp();
+  fs.mkdirSync(path.join(root, 'src/data/pricing'), { recursive: true });
+  for (const [name, body] of Object.entries(stores)) fs.writeFileSync(path.join(root, 'src/data/pricing', `${name}-pricing.ts`), body);
+  fs.mkdirSync(path.join(root, 'src/lib/destinations/dossiers'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'src/lib/destinations/dossiers/index.ts'), `export const DOSSIERS = ${JSON.stringify(dossiers)};\n`);
+  fs.mkdirSync(path.join(root, 'src/app/guides'), { recursive: true });
+  for (const [slug, src] of Object.entries(guides)) {
+    fs.mkdirSync(path.join(root, 'src/app/guides', slug), { recursive: true });
+    fs.writeFileSync(path.join(root, 'src/app/guides', slug, 'page.tsx'), src);
+  }
+  return root;
+}
+const row = (over = {}) => ({ clinicId: 'c_1', serviceKey: 'filler', display: '$699', priceType: 'standard', asOf: '2026-12-01', citation: { url: 'https://clinic.example/prices', quote: '$699' }, ...over });
+const store = (rows) => `export const X_PRICING = ${JSON.stringify(rows)};\n`;
+
+test('audit-guide-facts-1: a typed number is one fact, its own sentence\'s links primary, the paragraph\'s others alternatives', () => {
+  const src = `export default function P() { return (<div>
+    <p>Diagnostic, both breasts $200 at <a href="https://green.example/mammo">Green Imaging</a>; $256-$385 on
+      <a href="https://mdsave.example/md">MDsave MD</a>, <a href="https://mdsave.example/ny">MDsave NY</a>.
+      For comparison, the <a href="https://uchealth.example/labs">UCHealth menu</a> lists a lipid panel at $32. The U.S. average is $250.</p>
+  </div>); }`;
+  const facts = guideFactsFromSource('mammogram-cost', 'x/page.tsx', src);
+  const nums = facts.filter((f) => f.kind === 'guide-number');
+  const by = (v) => nums.filter((f) => f.value === v);
+  // one fact per typed number, not one per link of the paragraph
+  assert.equal(by('$200').length, 1);
+  assert.equal(nums.length, 5);
+  const roles = (f) => f.sources.map((s) => `${s.role[0]}:${new URL(s.url).pathname}`).join(' ');
+  assert.equal(roles(by('$200')[0]), 'p:/mammo a:/md a:/ny a:/labs');
+  assert.equal(roles(by('$385')[0]), 'p:/md p:/ny a:/mammo a:/labs');
+  assert.equal(roles(by('$32')[0]), 'p:/labs a:/mammo a:/md a:/ny');
+  // "U.S." ends no sentence; a sentence with no link of its own has only alternatives
+  assert.ok(by('$250')[0].sources.every((s) => s.role === 'alternative'));
+  assert.equal(by('$200')[0].url, 'https://green.example/mammo');
+  assert.equal(by('$200')[0].currency, 'USD');
+  assert.equal(new Set(nums.map((f) => f.id)).size, nums.length);
+  // ids are stable: the same source gives the same ids
+  assert.deepEqual(guideFactsFromSource('mammogram-cost', 'x/page.tsx', src).map((f) => f.id), facts.map((f) => f.id));
+
+  // one verdict from all candidates
+  const ok = { class: 'ok' };
+  const green = preparePage('Mammogram $200 self-pay');
+  const md = preparePage('3D mammogram $256 to $385\nCareCredit: $200 minimum purchase');
+  const f385 = by('$385')[0];
+  const f200 = by('$200')[0];
+  const chk = (f, url, fetched, page) => ver.candidateCheck(f, f.sources.find((s) => s.url === url), fetched, page);
+  // $385 is not on Green Imaging's page but is on MDsave's: found, never not-found
+  assert.deepEqual(ver.combineCandidates(f385, [chk(f385, 'https://green.example/mammo', ok, green), chk(f385, 'https://mdsave.example/md', ok, md)]),
+    { verdict: 'value-found', match: 'primary', via: 'https://mdsave.example/md' });
+  // the primary page is preferred, and an alternative's hit is recorded as such
+  assert.equal(ver.combineCandidates(f200, [chk(f200, 'https://mdsave.example/md', ok, md), chk(f200, 'https://green.example/mammo', ok, green)]).via, 'https://green.example/mammo');
+  assert.equal(ver.combineCandidates(f200, [chk(f200, 'https://mdsave.example/md', ok, md), chk(f200, 'https://green.example/mammo', ok, preparePage('no price'))]).match, 'alternative');
+  // not-found only when every candidate was read; one unread candidate means no verdict
+  const none = preparePage('nothing here');
+  const all = f385.sources.map((s) => chk(f385, s.url, ok, none));
+  assert.equal(ver.combineCandidates(f385, all).verdict, 'not-found');
+  const oneBlocked = f385.sources.map((s, i) => chk(f385, s.url, i === 2 ? { class: 'blocked' } : ok, i === 2 ? null : none));
+  assert.deepEqual(ver.combineCandidates(f385, oneBlocked), { verdict: 'no-verdict', reason: 'blocked', unread: [f385.sources[2].url] });
+});
+
+test('audit-guide-facts-4: ledger evidence not marked verbatim gets no verdict; marked quotes are matched', () => {
+  const dir = tmp();
+  fs.mkdirSync(path.join(dir, 'lipo-thailand-cost'));
+  fs.writeFileSync(path.join(dir, 'lipo-thailand-cost', 'ledger.json'), JSON.stringify([
+    { claim: 'Recovery', value: '3 to 6 months', sourceUrl: 'https://clinic.example/a', evidence: 'may take 3 to 6 months', readOn: '2026-12-15' },
+    { claim: 'Dated', value: 'x', sourceUrl: 'https://clinic.example/a', evidence: 'Results are final (13 July 2026)', readOn: '2026-12-15' },
+    { claim: 'Register', value: 'listed', sourceUrl: 'https://gov.example/search', evidence: 'licence M-2013-01-08-2841; earlier 403s were to a non-browser reader', readOn: '2026-12-15' },
+    { claim: 'Recovery', value: '3-6 months', sourceUrl: 'https://clinic.example/a', evidence: 'page says recovery might take 3-6 months', quotes: ['might take 3-6 months'], readOn: '2026-12-15' },
+    { claim: 'Rule', value: 'n/a', sourceUrl: 'CLAUDE.md (site rule)', evidence: 'Required' },
+  ]));
+  const facts = exp.ledgerFacts([dir]);
+  assert.equal(facts.length, 4); // the site-rule row has no web address
+  const page = preparePage('Recovery might take 3-6 months.\nResults are final\nCall +66 2841 403');
+  const ok = { class: 'ok' };
+  const v = facts.map((f) => verdictFor(f, ok, page));
+  assert.deepEqual(v.slice(0, 3), [0, 1, 2].map(() => ({ verdict: 'no-verdict', reason: 'evidence-not-verbatim' })));
+  assert.equal(v[3].verdict, 'confirmed');
+  assert.equal(facts[3].evidence, 'page says recovery might take 3-6 months');
+  assert.equal(exp.ledgerQuotes({ evidence: 'a ... b', evidenceVerbatim: true })[0], 'a ... b');
+  assert.equal(exp.ledgerQuotes({ evidence: 'a' }), null);
+  // no home-directory path in the exported fact
+  assert.equal(facts[0].ledgerFile, path.join(path.basename(dir), 'lipo-thailand-cost', 'ledger.json'));
+});
+
+test('matcher-attack-10: price rows that differ only in label or quote get different, stable ids', () => {
+  const rows = [
+    row({ serviceLabel: 'Revance RHA4 (1 syringe)', citation: { url: 'https://clinic.example/prices', quote: '$699' } }),
+    row({ serviceLabel: 'Cheek Filler (1 syringe)', citation: { url: 'https://clinic.example/prices', quote: '1Syringe $699.' } }),
+    row({ serviceKey: 'dexa', display: '$149/scan', citation: { url: 'https://clinic.example/prices', quote: 'The body composition scan ($149)' } }),
+    row({ serviceKey: 'dexa', display: '$149/scan', citation: { url: 'https://clinic.example/prices', quote: 'The bone density scan ($149)' } }),
+  ];
+  const root = fakeRoot({ stores: { x: store(rows) } });
+  const a = exp.clinicPriceFacts(root);
+  assert.equal(new Set(a.map((f) => f.id)).size, 4);
+  assert.deepEqual(exp.clinicPriceFacts(root).map((f) => f.id), a.map((f) => f.id));
+});
+
+test('fetch-and-run-logic-3: no two exported facts share an id, however many copies a store holds', () => {
+  const root = fakeRoot({ stores: { x: store([row(), row(), row(), row({ display: '$700' })]) } });
+  const facts = exp.exportAll(root, { floors: {} });
+  const ids = facts.map((f) => f.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(exp.exportAll(root, { floors: {} }).map((f) => f.id), ids);
+  // and over the real stores and guides
+  const real = exp.exportAll(ROOT).map((f) => f.id);
+  assert.equal(new Set(real).size, real.length);
+  // state keeps one row per fact: two rows saved under distinct ids keep their own verdicts
+  const db = st.openState(':memory:');
+  const [f1, f2] = facts;
+  st.saveFact(db, f1, { verdict: 'confirmed', match: 'exact' }, 1);
+  st.saveFact(db, f2, { verdict: 'number-present' }, 2);
+  assert.deepEqual(st.allFacts(db).map((r) => r.last_verdict).sort(), ['confirmed:exact', 'number-present']);
+});
+
+test('fetch-and-run-logic-6: the export fails loudly instead of exporting less', () => {
+  // a renamed citation field
+  const renamed = fakeRoot({ stores: { x: store([row(), { ...row({ display: '$5' }), citation: undefined, source: { url: 'https://a.example', quote: '$5' } }]) } });
+  assert.throws(() => exp.clinicPriceFacts(renamed), (e) => e instanceof exp.ExportError && /x-pricing\.ts X_PRICING\[1\]: missing citation\.url, citation\.quote/.test(e.message));
+  // a required field missing
+  assert.throws(() => exp.clinicPriceFacts(fakeRoot({ stores: { x: store([row({ clinicId: undefined })]) } })), /missing clinicId/);
+  // a store that yields no rows
+  assert.throws(() => exp.clinicPriceFacts(fakeRoot({ stores: { x: store([row()]), y: 'export const Y_PRICING = [];\n' } })), /y-pricing\.ts: the store yielded no price rows/);
+  // a dossier source without its address
+  assert.throws(() => exp.dossierSourceFacts(fakeRoot({ dossiers: { mx: { sources: [{ id: 's1' }] } } })), /dossier mx sources\[0\]: missing url/);
+  // totals under the floor recorded beside the code
+  assert.deepEqual(exp.FLOORS, { 'clinic-price': 1656, 'dossier-source': 972 });
+  assert.throws(() => exp.exportAll(fakeRoot({ stores: { x: store([row()]) } })), /clinic-price: 1 facts, below the floor of 1656/);
+  // a ledger directory that is missing, or holds no ledger
+  assert.throws(() => exp.ledgerFacts([path.join(tmp(), 'missing')]), /ledger directory not found/);
+  assert.throws(() => exp.ledgerFacts([tmp()]), /no <slug>\/ledger\.json/);
+  // the command exits non-zero, and without --ledgers the report says ledgers were not checked
+  const out = path.join(tmp(), 'facts.jsonl');
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/freshness/freshness.mjs'), 'export', '--out', out, '--ledgers', path.join(tmp(), 'missing')], { encoding: 'utf8', env: { ...process.env, VS_FRESHNESS_STATE: path.join(tmp(), 'state.sqlite') } });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /ledger directory not found/);
+  const report = rep.buildReport({ runId: 'r', mode: 'full', started: 0, finished: 1, checked: [], sources: [], stateFacts: [], changeQueue: [], priceFp: { pages: 0, changed: 0 } });
+  assert.match(rep.digest(report), /Guide ledgers: not checked/);
+});
+
+test('retired facts leave the oldest list and the due selection', () => {
+  const db = st.openState(':memory:');
+  const f = (id) => ({ id, kind: 'clinic-price', url: 'https://a.example', readOn: '2026-01-01' });
+  st.saveFact(db, f('old'), { verdict: 'confirmed' }, 1);
+  st.saveFact(db, f('new'), { verdict: 'confirmed' }, 1);
+  assert.equal(st.retireFacts(db, new Set(['new']), 2), 1);
+  assert.deepEqual(st.allFacts(db).map((r) => r.id), ['new']);
+  st.saveFact(db, f('old'), { verdict: 'confirmed' }, 3); // exported again
+  assert.equal(st.allFacts(db).length, 2);
 });

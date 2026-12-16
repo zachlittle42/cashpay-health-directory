@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS facts (
   last_checked INTEGER,
   last_confirmed INTEGER,
   first_seen_missing INTEGER,
-  fact_json TEXT
+  fact_json TEXT,
+  retired INTEGER
 );
 CREATE INDEX IF NOT EXISTS facts_url ON facts(url);
 CREATE TABLE IF NOT EXISTS runs (
@@ -67,6 +68,8 @@ export function openState(file = statePath()) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode=WAL;');
   db.exec(SCHEMA);
+  // state written before the column existed
+  if (!db.prepare('PRAGMA table_info(facts)').all().some((c) => c.name === 'retired')) db.exec('ALTER TABLE facts ADD COLUMN retired INTEGER');
   return db;
 }
 
@@ -78,8 +81,21 @@ export function getSource(db, url) {
 export function allSources(db) {
   return db.prepare('SELECT * FROM sources').all().map(toRow);
 }
+/** Facts still exported (retired ones left out). */
 export function allFacts(db) {
-  return db.prepare('SELECT * FROM facts').all().map(toRow);
+  return db.prepare('SELECT * FROM facts WHERE retired IS NULL').all().map(toRow);
+}
+
+/** Mark as retired every fact whose id the export no longer yields (its row was removed or
+ *  its id changed), so it drops out of the oldest list and the due selection. A fact that
+ *  comes back is un-retired when it is next saved. Returns how many were newly retired. */
+export function retireFacts(db, exportedIds, now) {
+  const st = db.prepare('UPDATE facts SET retired = ? WHERE id = ?');
+  let n = 0;
+  for (const { id } of db.prepare('SELECT id FROM facts WHERE retired IS NULL').all()) {
+    if (!exportedIds.has(id)) { st.run(now, id); n++; }
+  }
+  return n;
 }
 
 const FAIL = new Set(['timeout', 'server-error', 'network-error', 'dns-failure', 'not-found', 'http-error', 'blocked']);
@@ -117,7 +133,7 @@ export function saveFact(db, fact, v, now) {
     VALUES (?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(id) DO UPDATE SET kind=excluded.kind, entity=excluded.entity, published_in=excluded.published_in, url=excluded.url,
       last_verdict=excluded.last_verdict, last_reason=excluded.last_reason, last_checked=excluded.last_checked,
-      last_confirmed=excluded.last_confirmed, first_seen_missing=excluded.first_seen_missing, fact_json=excluded.fact_json`).run(
+      last_confirmed=excluded.last_confirmed, first_seen_missing=excluded.first_seen_missing, fact_json=excluded.fact_json, retired=NULL`).run(
     fact.id, fact.kind, fact.entity ?? null, fact.publishedIn ?? null, fact.url,
     v.verdict + (v.match ? `:${v.match}` : ''), v.reason ?? null, now,
     ok ? now : prev.last_confirmed ?? null, firstMissing, JSON.stringify(fact),

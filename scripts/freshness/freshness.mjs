@@ -1,20 +1,23 @@
 #!/usr/bin/env node
 // VitalityScout data-freshness verifier. See scripts/freshness/README.md.
 //
-//   node scripts/freshness/freshness.mjs export [--out FILE]
+//   node scripts/freshness/freshness.mjs export [--out FILE] [--ledgers DIR[:DIR]]
 //   node scripts/freshness/freshness.mjs due
-//   node scripts/freshness/freshness.mjs run [--due] [--offline] [--limit N] [--kinds a,b] [--host H]
+//   node scripts/freshness/freshness.mjs run [--due] [--offline] [--limit N] [--kinds a,b] [--host H] [--ledgers DIR[:DIR]]
+//
+// Exit codes: 0 done; 1 usage; 2 the export failed (a store yielded no rows, a required
+// field is missing, a kind fell below its floor, or a ledger directory is missing).
 //
 // No model, no browser, no API key. Fetched pages are stored, never executed.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exportAll } from './lib/export.mjs';
+import { exportAll, ExportError } from './lib/export.mjs';
 import { Fetcher, SnapshotCache, READABLE, textFromRaw } from './lib/fetcher.mjs';
 import { preparePage, priceFingerprint, priceLines } from './lib/text.mjs';
-import { verdictFor, settlePage } from './lib/verify.mjs';
+import { verdictFor, settlePage, candidateCheck, combineCandidates, MULTI_SOURCE_KINDS } from './lib/verify.mjs';
 import { isDue, tierOf, PRICE_KINDS } from './lib/due.mjs';
-import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, logAttempts } from './lib/state.mjs';
+import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, logAttempts, retireFacts } from './lib/state.mjs';
 import { buildReport, digest } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -32,25 +35,32 @@ function args(argv) {
   return o;
 }
 
+/** Ledger directories: only those passed with --ledgers. */
 function ledgerDirs(o) {
-  const v = o.ledgers || process.env.VS_FRESHNESS_LEDGERS || '';
-  return [path.join(ROOT, 'docs/guide-ledgers'), ...String(v).split(':').filter(Boolean)];
+  if (o.ledgers === true) throw new ExportError('--ledgers needs a directory');
+  return String(o.ledgers || '').split(':').filter(Boolean).map((d) => path.resolve(d));
 }
 
+/** Addresses a fact is checked against: its candidate pages, or its one address. */
+const factUrls = (f) => (MULTI_SOURCE_KINDS.has(f.kind) ? f.sources.map((s) => s.url) : [f.url]);
+
+/** { all, facts }: every exported fact, and those the options select. */
 function loadFacts(o) {
-  let facts = exportAll(ROOT, { ledgerDirs: ledgerDirs(o) });
+  const all = exportAll(ROOT, { ledgerDirs: ledgerDirs(o) });
+  let facts = all;
   if (o.kinds) { const ks = new Set(String(o.kinds).split(',')); facts = facts.filter((f) => ks.has(f.kind)); }
-  if (o.host) facts = facts.filter((f) => new URL(f.url).hostname === o.host);
-  return facts;
+  if (o.host) facts = facts.filter((f) => factUrls(f).some((u) => new URL(u).hostname === o.host));
+  return { all, facts };
 }
 
 function writeJsonl(file, rows) {
   fs.writeFileSync(file, rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''));
 }
 
+/** address -> facts checked against it (a guide number is listed under each candidate). */
 function groupByUrl(facts) {
   const m = new Map();
-  for (const f of facts) { if (!m.has(f.url)) m.set(f.url, []); m.get(f.url).push(f); }
+  for (const f of facts) for (const u of new Set(factUrls(f))) { if (!m.has(u)) m.set(u, []); m.get(u).push(f); }
   return m;
 }
 
@@ -73,7 +83,7 @@ function dueInfo(db, byUrl, now) {
 }
 
 function cmdExport(o) {
-  const facts = loadFacts(o);
+  const { facts } = loadFacts(o);
   const out = o.out || path.join(stateDir(), 'facts.jsonl');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   writeJsonl(out, facts);
@@ -85,7 +95,7 @@ function cmdExport(o) {
 
 function cmdDue(o) {
   const db = openState();
-  const info = dueInfo(db, groupByUrl(loadFacts(o)), Date.now());
+  const info = dueInfo(db, groupByUrl(loadFacts(o).facts), Date.now());
   const t = {};
   for (const i of info) { t[i.tier] ??= { total: 0, due: 0 }; t[i.tier].total++; if (i.due) t[i.tier].due++; }
   console.log(`state: ${statePath()}`);
@@ -96,16 +106,26 @@ function cmdDue(o) {
 async function cmdRun(o) {
   const started = Date.now();
   const runId = new Date(started).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const { all, facts } = loadFacts(o); // throws ExportError before anything is recorded
   const db = openState();
-  const facts = loadFacts(o);
   const byUrl = groupByUrl(facts);
   let urls = [...byUrl.keys()];
-  if (o.due) { const due = new Set(dueInfo(db, byUrl, started).filter((i) => i.due).map((i) => i.url)); urls = urls.filter((u) => due.has(u)); }
+  if (o.due) {
+    const due = new Set(dueInfo(db, byUrl, started).filter((i) => i.due).map((i) => i.url));
+    // a guide number due on one candidate page is checked against all of them
+    for (const u of [...due]) for (const f of byUrl.get(u)) if (MULTI_SOURCE_KINDS.has(f.kind)) for (const c of factUrls(f)) due.add(c);
+    urls = urls.filter((u) => due.has(u));
+  }
+  if (o.host) urls = urls.filter((u) => new URL(u).hostname === o.host);
   if (o.limit) urls = urls.slice(0, Number(o.limit));
+  const runFacts = [...new Set(urls.flatMap((u) => byUrl.get(u)))];
   const runDir = path.join(stateDir(), 'runs', runId);
   fs.mkdirSync(runDir, { recursive: true });
-  writeJsonl(path.join(runDir, 'facts.jsonl'), urls.flatMap((u) => byUrl.get(u)));
+  writeJsonl(path.join(runDir, 'facts.jsonl'), runFacts);
   db.prepare('INSERT INTO runs (id, started, mode) VALUES (?,?,?)').run(runId, started, o.offline ? 'offline' : o.due ? 'due' : 'full');
+  // facts no longer exported (row removed, id changed) leave the oldest list and due selection
+  const retired = o.kinds || o.host ? 0 : retireFacts(db, new Set(all.map((f) => f.id)), started);
+  const ledgers = { checked: ledgerDirs(o).length > 0, dirs: ledgerDirs(o).map((d) => path.basename(d)), facts: all.filter((f) => f.kind === 'guide-ledger').length };
 
   const cache = new SnapshotCache(process.env.VS_FRESHNESS_CACHE || path.join(stateDir(), 'snapshots'));
   let done = 0;
@@ -115,7 +135,7 @@ async function cmdRun(o) {
     hostDelayMs: Number(o['host-delay'] || 2000),
     timeoutMs: Number(o.timeout || 20000),
   });
-  console.log(`run ${runId}: ${urls.length} addresses, ${urls.reduce((n, u) => n + byUrl.get(u).length, 0)} facts; state ${statePath()}`);
+  console.log(`run ${runId}: ${urls.length} addresses, ${runFacts.length} facts; state ${statePath()}`);
 
   const checked = [];
   const sources = [];
@@ -123,6 +143,7 @@ async function cmdRun(o) {
   const attemptsOut = fs.createWriteStream(path.join(runDir, 'attempts.jsonl'));
   const verdictsOut = fs.createWriteStream(path.join(runDir, 'verdicts.jsonl'));
   const priceFp = { pages: 0, changed: 0 };
+  const candidateChecks = new Map(); // guide-number id -> [candidateCheck]
 
   await Promise.all(urls.map(async (url) => {
     const host = new URL(url).hostname;
@@ -151,7 +172,12 @@ async function cmdRun(o) {
     }
     if (!o.offline) saveSource(db, url, host, result, fp, now);
     sources.push({ url, host, result, factCount: fl.length });
-    const items = settlePage(fl.map((fact) => ({ fact, v: verdictFor(fact, result, page) })), page);
+    for (const fact of fl.filter((f) => MULTI_SOURCE_KINDS.has(f.kind))) {
+      if (!candidateChecks.has(fact.id)) candidateChecks.set(fact.id, []);
+      candidateChecks.get(fact.id).push(candidateCheck(fact, fact.sources.find((s) => s.url === url), result, page));
+    }
+    const single = fl.filter((f) => !MULTI_SOURCE_KINDS.has(f.kind));
+    const items = settlePage(single.map((fact) => ({ fact, v: verdictFor(fact, result, page) })), page);
     for (const { fact, v } of items) {
       saveFact(db, fact, v, now);
       checked.push({ fact, v });
@@ -175,11 +201,22 @@ async function cmdRun(o) {
     }
     if (++done % 100 === 0 || done === urls.length) console.log(`  ${done}/${urls.length} (${Math.round((Date.now() - started) / 1000)}s)`);
   }));
+  // guide numbers: one verdict from all their candidate pages; a candidate not fetched in
+  // this run counts as unread. Not queued: their dead links are reported as guide-link facts.
+  const finishedAt = Date.now();
+  for (const fact of runFacts.filter((f) => MULTI_SOURCE_KINDS.has(f.kind))) {
+    const got = candidateChecks.get(fact.id) || [];
+    const checks = fact.sources.map((s) => got.find((c) => c.url === s.url) || { url: s.url, role: s.role, read: false, found: false, reason: 'not-fetched' });
+    const v = combineCandidates(fact, checks);
+    saveFact(db, fact, v, finishedAt);
+    checked.push({ fact, v });
+    verdictsOut.write(JSON.stringify({ id: fact.id, kind: fact.kind, entity: fact.entity, url: fact.url, ...v, checks }) + '\n');
+  }
   attemptsOut.end();
   verdictsOut.end();
 
   const finished = Date.now();
-  const report = buildReport({ runId, mode: o.offline ? 'offline' : o.due ? 'due' : 'full', started, finished, checked, sources, stateFacts: allFacts(db), changeQueue, priceFp });
+  const report = buildReport({ runId, mode: o.offline ? 'offline' : o.due ? 'due' : 'full', started, finished, checked, sources, stateFacts: allFacts(db), changeQueue, priceFp, ledgers, retired });
   writeJsonl(path.join(runDir, 'change-queue.jsonl'), changeQueue);
   fs.writeFileSync(path.join(runDir, 'report.json'), JSON.stringify(report, null, 2) + '\n');
   const md = digest(report);
@@ -194,10 +231,16 @@ const LINKISH = (f) => f.kind === 'dossier-source' || f.kind === 'guide-link';
 
 const o = args(process.argv.slice(2));
 const cmd = o._[0];
-if (cmd === 'export') cmdExport(o);
-else if (cmd === 'due') cmdDue(o);
-else if (cmd === 'run') await cmdRun(o);
-else {
-  console.log('usage: freshness.mjs export [--out FILE] | due | run [--due] [--offline] [--limit N] [--kinds k1,k2] [--host H] [--concurrency 8] [--host-delay 2000] [--timeout 20000] [--ledgers DIR[:DIR]]');
+try {
+  if (cmd === 'export') cmdExport(o);
+  else if (cmd === 'due') cmdDue(o);
+  else if (cmd === 'run') await cmdRun(o);
+} catch (e) {
+  if (!(e instanceof ExportError)) throw e;
+  console.error(e.message);
+  process.exit(2);
+}
+if (!['export', 'due', 'run'].includes(cmd)) {
+  console.log('usage: freshness.mjs export [--out FILE] [--ledgers DIR[:DIR]] | due | run [--due] [--offline] [--limit N] [--kinds k1,k2] [--host H] [--concurrency 8] [--host-delay 2000] [--timeout 20000] [--ledgers DIR[:DIR]]');
   process.exit(cmd ? 1 : 0);
 }

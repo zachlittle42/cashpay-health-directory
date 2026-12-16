@@ -5,12 +5,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
-import { extractAmounts } from './text.mjs';
+import { extractAmounts, norm } from './text.mjs';
 
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 
 export const KINDS = ['clinic-price', 'dossier-source', 'guide-ledger', 'guide-number', 'guide-link'];
+
+/** A store that cannot be exported as it should. The command exits non-zero on it. */
+export class ExportError extends Error {
+  constructor(problems) {
+    const list = [].concat(problems);
+    super(`export failed:\n- ${list.slice(0, 20).join('\n- ')}${list.length > 20 ? `\n- … and ${list.length - 20} more` : ''}`);
+    this.name = 'ExportError';
+    this.problems = list;
+  }
+}
+
+/** Least number of facts of a kind a healthy export yields (export-floors.json, next to
+ *  freshness.mjs). Lower a floor on purpose, in the same commit that removes the rows. */
+export const FLOORS = JSON.parse(fs.readFileSync(new URL('../export-floors.json', import.meta.url), 'utf8'));
 
 export function factId(...parts) {
   return 'f_' + crypto.createHash('sha1').update(parts.join('␟')).digest('hex').slice(0, 12);
@@ -48,19 +62,36 @@ export function loadTs(file, root) {
 // Clinic price rows
 // ---------------------------------------------------------------------------
 
+const isWebUrl = (u) => /^https?:$/.test(safeUrl(u)?.protocol || '');
+function safeUrl(u) { try { return new URL(String(u).trim()); } catch { return null; } }
+
+/** Fields every price row must carry (citation.url and citation.quote included). */
+export const PRICE_REQUIRED = ['clinicId', 'serviceKey', 'display', 'priceType'];
+
 export function clinicPriceFacts(root) {
   const dir = path.join(root, 'src/data/pricing');
   const facts = [];
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('-pricing.ts')).sort()) {
+  const problems = [];
+  const files = fs.readdirSync(dir).filter((x) => x.endsWith('-pricing.ts')).sort();
+  if (!files.length) problems.push('src/data/pricing has no *-pricing.ts store');
+  for (const f of files) {
     const mod = loadTs(path.join(dir, f), root);
     const store = f.replace(/\.ts$/, '');
-    for (const rows of Object.values(mod)) {
+    let n = 0;
+    for (const [name, rows] of Object.entries(mod)) {
       if (!Array.isArray(rows)) continue;
-      for (const r of rows) {
-        if (!r || !r.citation) continue;
+      rows.forEach((r, i) => {
+        const where = `${f} ${name}[${i}]`;
+        const missing = PRICE_REQUIRED.filter((k) => r?.[k] == null || r[k] === '');
+        if (!r?.citation?.url) missing.push('citation.url');
+        else if (!isWebUrl(r.citation.url)) missing.push('citation.url (not an http address)');
+        if (!r?.citation?.quote) missing.push('citation.quote');
+        if (missing.length) { problems.push(`${where}: missing ${missing.join(', ')}`); return; }
+        n++;
         const url = canonicalUrl(r.citation.url);
         facts.push({
-          id: factId('clinic-price', r.clinicId, r.serviceKey, r.display, r.priceType, r.citation.url, (r.places || []).join(',')),
+          // the label and the quote tell apart rows of one clinic that share a price and an address
+          id: factId('clinic-price', r.clinicId, r.serviceKey, r.serviceLabel ?? '', r.display, r.priceType, r.unit ?? '', r.citation.url, (r.places || []).join(','), r.citation.quote),
           kind: 'clinic-price',
           entity: r.clinicId,
           publishedIn: `src/data/pricing/${f}`,
@@ -72,9 +103,11 @@ export function clinicPriceFacts(root) {
           readOn: r.asOf || null,
           row: r,
         });
-      }
+      });
     }
+    if (!n && !problems.some((p) => p.startsWith(f))) problems.push(`${f}: the store yielded no price rows`);
   }
+  if (problems.length) throw new ExportError(problems);
   return facts;
 }
 
@@ -91,8 +124,13 @@ export function amountValues(text) {
 export function dossierSourceFacts(root) {
   const { DOSSIERS } = loadTs(path.join(root, 'src/lib/destinations/dossiers/index.ts'), root);
   const facts = [];
-  for (const [slug, d] of Object.entries(DOSSIERS)) {
-    for (const s of d.sources || []) {
+  const problems = [];
+  for (const [slug, d] of Object.entries(DOSSIERS || {})) {
+    for (const [i, s] of (d.sources || []).entries()) {
+      const missing = [];
+      if (!s?.id) missing.push('id');
+      if (!s?.url) missing.push('url'); else if (!isWebUrl(s.url)) missing.push('url (not an http address)');
+      if (missing.length) { problems.push(`dossier ${slug} sources[${i}]: missing ${missing.join(', ')}`); continue; }
       const url = canonicalUrl(s.url);
       facts.push({
         id: factId('dossier-source', slug, s.id, s.url),
@@ -110,28 +148,50 @@ export function dossierSourceFacts(root) {
       });
     }
   }
+  if (!facts.length && !problems.length) problems.push('the dossier store yielded no sources');
+  if (problems.length) throw new ExportError(problems);
   return facts;
 }
-
-/** Ledger evidence that says it is not a verbatim span. */
-export const PARAPHRASE_RE = /paraphrase|translat|summar|\[[a-z ]+\]|\be\.g\.|\(.*\b(page|table|list) (note|shows|says)\b/i;
 
 // ---------------------------------------------------------------------------
 // Guide fact ledgers (written by the guide batch; JSON array per guide)
 // ---------------------------------------------------------------------------
 
+/** Verbatim spans of a ledger row, or null. A row marks them either with `quotes` (an
+ *  array of spans copied word for word from the page) or with `evidenceVerbatim: true`
+ *  (its `evidence` is such a span; separate spans joined by " ... "). Anything else is a
+ *  note, which the verifier does not match: it may be annotated, translated or paraphrased. */
+export function ledgerQuotes(r) {
+  if (Array.isArray(r.quotes)) {
+    const q = r.quotes.filter((x) => typeof x === 'string' && x.trim());
+    return q.length ? q : null;
+  }
+  if (r.evidenceVerbatim === true && typeof r.evidence === 'string' && r.evidence.trim()) return [r.evidence];
+  return null;
+}
+
+/** Ledger facts from the directories given (each holds <slug>/ledger.json). A directory
+ *  that is missing or holds no ledger, a ledger with no rows, or a row with no sourceUrl
+ *  fails the export. Rows whose source is not a web address (a site rule) are skipped. */
 export function ledgerFacts(ledgerDirs) {
   const facts = [];
+  const problems = [];
   for (const dir of ledgerDirs) {
-    if (!fs.existsSync(dir)) continue;
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) { problems.push(`ledger directory not found: ${dir}`); continue; }
+    let ledgers = 0;
     for (const slug of fs.readdirSync(dir).sort()) {
       const file = path.join(dir, slug, 'ledger.json');
       if (!fs.existsSync(file)) continue;
-      const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+      ledgers++;
+      let data;
+      try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { problems.push(`${file}: ${e.message}`); continue; }
       const rows = Array.isArray(data) ? data : Object.values(data).find(Array.isArray) || [];
-      for (const r of rows) {
-        if (!r.sourceUrl) continue;
-        try { if (SELF_HOSTS.test(new URL(r.sourceUrl).hostname)) continue; } catch { continue; }
+      if (!rows.length) { problems.push(`${file}: no rows`); continue; }
+      rows.forEach((r, i) => {
+        if (!r?.sourceUrl) { problems.push(`${file} [${i}]: missing sourceUrl`); return; }
+        const u = safeUrl(r.sourceUrl);
+        if (!u || !/^https?:$/.test(u.protocol) || SELF_HOSTS.test(u.hostname)) return;
+        const quotes = ledgerQuotes(r);
         facts.push({
           id: factId('guide-ledger', slug, r.sourceUrl, r.claim, r.value),
           kind: 'guide-ledger',
@@ -139,26 +199,35 @@ export function ledgerFacts(ledgerDirs) {
           publishedIn: `src/app/guides/${slug}`,
           family: guideFamily(slug),
           url: canonicalUrl(r.sourceUrl),
-          words: r.evidence || null,
-          paraphrased: PARAPHRASE_RE.test(r.evidence || ''),
+          // only verbatim spans are matched; notes stay in `evidence` for the reader
+          words: quotes ? quotes.join(' ... ') : null,
+          quotes,
+          verbatim: !!quotes,
+          evidence: r.evidence || null,
           value: r.value,
           claim: r.claim,
           amounts: [],
           readOn: r.readOn || null,
-          ledgerFile: file,
+          ledgerFile: path.join(path.basename(dir), slug, 'ledger.json'),
         });
-      }
+      });
     }
+    if (!ledgers) problems.push(`no <slug>/ledger.json in ${dir}`);
   }
+  if (problems.length) throw new ExportError(problems);
   return facts;
 }
 
 // ---------------------------------------------------------------------------
-// Hand-typed guides: each outside link plus the numbers in its paragraph/row/object
+// Hand-typed guides: each outside link, and each typed number with the links that may
+// support it (its own sentence's links first, the rest of its paragraph as alternatives)
 // ---------------------------------------------------------------------------
 
 const SELF_HOSTS = /(^|\.)(vitalityscout\.com|schema\.org|cashpay-health-directory\.vercel\.app|w3\.org|fonts\.googleapis\.com|fonts\.gstatic\.com)$/i;
 const CONTEXT_TAGS = new Set(['p', 'li', 'tr', 'dd', 'dt', 'blockquote', 'figcaption', 'caption', 'h2', 'h3', 'h4', 'summary']);
+/** Context tags that hold prose, split into sentences. A table row or an object literal is
+ *  one unit: every link in it is a primary source for every number in it. */
+const PROSE_TAGS = new Set(['p', 'li', 'dd', 'dt', 'blockquote', 'figcaption', 'caption', 'h2', 'h3', 'h4', 'summary']);
 
 export function guideFamily(slug) {
   if (/dexa|body-comp|bone-density/.test(slug)) return 'guides-dexa';
@@ -188,94 +257,181 @@ function contextNode(node) {
   return td || node.parent;
 }
 
-function textOf(node) {
-  const parts = [];
-  const visit = (n) => {
-    if (ts.isJsxAttribute(n)) {
-      const name = n.name.getText();
-      if (name === 'className' || name === 'href' || name === 'rel' || name === 'target' || name === 'src') return;
-    }
-    if (ts.isPropertyAssignment(n)) {
-      const k = n.name.getText().replace(/['"]/g, '');
-      if (/^(url|href|siteUrl|sourceUrl|link|src|@type|@context|@id|id|slug|className)$/.test(k)) return;
-    }
-    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
-      if (!/^https?:\/\//.test(n.text)) parts.push(n.text);
-    } else if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) {
-      parts.push(n.text);
-    } else if (ts.isJsxText(n)) {
-      parts.push(n.getText());
-    }
-    ts.forEachChild(n, visit);
+const SKIP_ATTRS = new Set(['className', 'href', 'rel', 'target', 'src']);
+const SKIP_PROPS = /^(url|href|siteUrl|sourceUrl|link|src|@type|@context|@id|id|slug|className)$/;
+
+const outsideUrl = (text) => {
+  if (!/^https?:\/\/\S+$/.test(text)) return null;
+  const url = canonicalUrl(text);
+  const host = url ? new URL(url).hostname : '';
+  return url && host && !SELF_HOSTS.test(host) ? url : null;
+};
+
+/** Text of a context node, in document order, with the outside links inside it placed at
+ *  the offset of the text that follows them (an anchor's href sits at its anchor text).
+ *  pieces map text offsets back to source positions: [{ at, src }]. */
+function unitOf(node) {
+  let text = '';
+  const pieces = [];
+  const links = [];
+  let pending = [];
+  const addText = (raw, src) => {
+    const lead = raw.length - raw.trimStart().length;
+    const t = raw.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    if (text) text += ' ';
+    for (const url of pending) links.push({ url, at: text.length });
+    pending = [];
+    pieces.push({ at: text.length, src: src + lead });
+    text += t;
   };
-  visit(node);
-  return parts.join(' ').replace(/\s+/g, ' ').trim();
+  const visit = (n, textOn) => {
+    if (ts.isJsxAttribute(n) && SKIP_ATTRS.has(n.name.getText())) textOn = false;
+    if (ts.isPropertyAssignment(n) && SKIP_PROPS.test(n.name.getText().replace(/['"]/g, ''))) textOn = false;
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+      const url = outsideUrl(n.text);
+      if (url) pending.push(url);
+      else if (textOn && !/^https?:\/\//.test(n.text)) addText(n.text, n.getStart() + 1);
+    } else if (textOn && (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n))) {
+      addText(n.text, n.getStart() + 1);
+    } else if (textOn && ts.isJsxText(n)) {
+      addText(n.getText(), n.getStart());
+    }
+    ts.forEachChild(n, (c) => visit(c, textOn));
+  };
+  visit(node, true);
+  for (const url of pending) links.push({ url, at: text.length });
+  return { text, pieces, links };
 }
 
-/** Facts in one guide source file. Exported for tests. */
+// A period after one of these, or after a single letter ("U.S.", "J. Smith"), ends no sentence.
+const ABBREV = /(?:^|[\s(])(?:e\.g|i\.e|vs|etc|approx|incl|est|no|nos|dr|mr|mrs|ms|st|mt|jr|sr|inc|ltd|co|corp|dept|fig|al|ca|min|max|avg|u\.s|a\.m|p\.m|[a-z])\.$/i;
+
+/** [start, end) of each sentence (or clause after a semicolon) of a prose text. */
+export function sentenceSpans(text) {
+  const spans = [];
+  const re = /([.!?;])\s+(?=\S)/g;
+  let start = 0;
+  let m;
+  while ((m = re.exec(text))) {
+    const end = m.index + 1;
+    if (m[1] === '.' && ABBREV.test(text.slice(Math.max(0, end - 12), end))) continue;
+    if (m[1] !== ';' && /\p{Ll}/u.test(text[re.lastIndex])) continue; // lower-case continuation
+    spans.push([start, end]);
+    start = re.lastIndex;
+  }
+  spans.push([start, text.length]);
+  return spans;
+}
+
+/** Facts in one guide source file. Exported for tests.
+ *  guide-link: one per outside link. guide-number: one per currency amount typed in a
+ *  paragraph, list item, table row or object literal that holds an outside link. Its
+ *  `sources` list the links of its own sentence (role primary) and then the other links of
+ *  that unit (role alternative); `url` is the first of them. */
 export function guideFactsFromSource(slug, fileRel, src) {
   const sf = ts.createSourceFile(fileRel, src, ts.ScriptTarget.ES2020, true, ts.ScriptKind.TSX);
   const dm = /dateModified:\s*['"](\d{4}-\d{2}-\d{2})/.exec(src);
   const readOn = dm ? dm[1] : null;
   const family = guideFamily(slug);
   const links = new Map(); // url -> fact
-  const numbers = new Map(); // id -> fact
+  const contexts = new Set();
   const visit = (n) => {
-    if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && /^https?:\/\/\S+$/.test(n.text)) {
-      const url = canonicalUrl(n.text);
-      let host = '';
-      try { host = new URL(url).hostname; } catch { /* ignore */ }
-      if (url && host && !SELF_HOSTS.test(host)) {
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+      const url = outsideUrl(n.text);
+      if (url) {
         if (!links.has(url)) {
           links.set(url, {
             id: factId('guide-link', slug, url), kind: 'guide-link', entity: slug, publishedIn: fileRel, family,
             url, words: null, value: null, amounts: [], readOn,
           });
         }
-        const ctx = textOf(contextNode(n));
-        for (const a of extractAmounts(ctx)) {
-          const id = factId('guide-number', slug, url, a.values.join('/'));
-          if (numbers.has(id)) continue;
-          numbers.set(id, {
-            id, kind: 'guide-number', entity: slug, publishedIn: fileRel, family, url,
-            words: null, value: a.raw, amounts: [a.values], readOn,
-            context: ctx.length > 240 ? ctx.slice(0, 240) + '…' : ctx,
-          });
-        }
+        contexts.add(contextNode(n));
       }
     }
     ts.forEachChild(n, visit);
   };
   visit(sf);
-  return [...links.values(), ...numbers.values()];
+
+  const numbers = [];
+  const typed = new Set(); // source position of each typed number already exported
+  // innermost units first, so a number in a nested unit gets that unit's links
+  const units = [...contexts].sort((a, b) => (a.end - a.pos) - (b.end - b.pos) || a.pos - b.pos);
+  for (const node of units) {
+    const { text, pieces, links: ulinks } = unitOf(node);
+    if (!text || !ulinks.length) continue;
+    const spans = PROSE_TAGS.has(tagName(node)) ? sentenceSpans(text) : [[0, text.length]];
+    const seenInSentence = new Map();
+    for (const a of extractAmounts(text)) {
+      const piece = pieces.filter((p) => p.at <= a.index).pop();
+      const key = piece ? piece.src + (a.index - piece.at) : a.index;
+      if (typed.has(key)) continue;
+      typed.add(key);
+      const [s0, s1] = spans.find(([s, e]) => a.index >= s && a.index < e) || [0, text.length];
+      const sentence = text.slice(s0, s1);
+      const primary = [...new Set(ulinks.filter((l) => l.at >= s0 && l.at < s1 || (s1 === text.length && l.at === s1)).map((l) => l.url))];
+      const others = [...new Set(ulinks.map((l) => l.url))].filter((u) => !primary.includes(u));
+      const sources = [...primary.map((url) => ({ url, role: 'primary' })), ...others.map((url) => ({ url, role: 'alternative' }))];
+      const nth = (seenInSentence.get(`${s0}|${a.raw}`) || 0) + 1;
+      seenInSentence.set(`${s0}|${a.raw}`, nth);
+      numbers.push({
+        id: factId('guide-number', slug, fileRel, norm(sentence), a.raw, String(nth)),
+        kind: 'guide-number', entity: slug, publishedIn: fileRel, family,
+        url: sources[0].url, sources,
+        words: null, value: a.raw, currency: a.currency, amounts: [a.values], readOn,
+        context: sentence.length > 240 ? sentence.slice(0, 240) + '…' : sentence,
+      });
+    }
+  }
+  return [...links.values(), ...numbers];
 }
 
 export function guideFacts(root) {
   const dir = path.join(root, 'src/app/guides');
   const facts = [];
+  const linkIds = new Set();
   for (const slug of fs.readdirSync(dir).sort()) {
     const gdir = path.join(dir, slug);
     if (!fs.statSync(gdir).isDirectory()) continue;
     for (const f of fs.readdirSync(gdir).filter((x) => /\.(tsx?|jsx?)$/.test(x)).sort()) {
       const rel = path.relative(root, path.join(gdir, f));
-      facts.push(...guideFactsFromSource(slug, rel, fs.readFileSync(path.join(gdir, f), 'utf8')));
+      for (const fact of guideFactsFromSource(slug, rel, fs.readFileSync(path.join(gdir, f), 'utf8'))) {
+        // one guide-link per guide and address, whichever file of the guide links it
+        if (fact.kind === 'guide-link') { if (linkIds.has(fact.id)) continue; linkIds.add(fact.id); }
+        facts.push(fact);
+      }
     }
   }
   return facts;
 }
 
-export function exportAll(root, { ledgerDirs = [] } = {}) {
+/** Facts of every store. Throws ExportError when a store yields no rows, a required field
+ *  is missing, or a kind falls below its floor. Ledgers are read only from ledgerDirs;
+ *  with none, no guide-ledger fact is exported (the report says ledgers were not checked).
+ *  Ids are unique: a second identical fact gets the id with an ordinal (stable while the
+ *  store's order is). */
+export function exportAll(root, { ledgerDirs = [], floors = FLOORS } = {}) {
   const facts = [
     ...clinicPriceFacts(root),
     ...dossierSourceFacts(root),
     ...ledgerFacts(ledgerDirs),
     ...guideFacts(root),
-  ].filter((f) => f.url && /^https?:/.test(f.url));
-  // stable ids must be unique
-  const seen = new Map();
+  ];
+  const problems = [];
+  const count = {};
+  for (const f of facts) count[f.kind] = (count[f.kind] || 0) + 1;
+  for (const [kind, min] of Object.entries(floors || {})) {
+    if ((count[kind] || 0) < min) problems.push(`${kind}: ${count[kind] || 0} facts, below the floor of ${min} in scripts/freshness/export-floors.json`);
+  }
+  if (problems.length) throw new ExportError(problems);
+  const used = new Set();
   for (const f of facts) {
-    if (seen.has(f.id)) { f.id = factId(f.id, String(seen.get(f.id))); }
-    seen.set(f.id, (seen.get(f.id) || 0) + 1);
+    if (used.has(f.id)) {
+      let n = 1;
+      while (used.has(factId(f.id, 'copy', String(n)))) n++;
+      f.id = factId(f.id, 'copy', String(n));
+    }
+    used.add(f.id);
   }
   return facts;
 }
