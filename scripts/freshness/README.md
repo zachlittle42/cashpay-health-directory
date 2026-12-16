@@ -291,8 +291,12 @@ service's line (a two-syringe headline for a one-syringe row, `Lip Filler Dissol
 `Lip Filler`), card layouts the item-line finder missed, guide numbers supported by any
 page-wide occurrence of the amount or by embedded data, a hijacked link counted alive, and
 small runs that no network watch judged. After those fixes (offline, same snapshots, with
-`--ledgers`), of 1,656 clinic prices: CONFIRMED_LINE; CANDIDATES_LINE. Of 1,045 guide
-numbers: GUIDE_LINE. `tests/freshness-round2.test.mjs` holds one test per finding.
+`--ledgers`), of 1,656 clinic prices: 536 confirmed exact, 192
+by an item line, 5 by punctuation; 21 changed candidates; 49 needs reading (24 of them
+`item-line-differs`); 124 number-present only far from the item. Of 1,045 guide numbers:
+528 found on their own links, 30 on an alternative of a sentence with none, 36 only in
+embedded data, 155 to check, 296 no verdict (111 of them on pages that draw their prices
+with scripts). Links: 11 `moved-off-site`. `tests/freshness-round2.test.mjs` holds one test per finding.
 
 ## Price fingerprint
 
