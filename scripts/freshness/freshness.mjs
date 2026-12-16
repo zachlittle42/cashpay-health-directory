@@ -114,7 +114,7 @@ const CANARIES = ['https://www.iana.org/', 'https://www.wikipedia.org/', 'https:
 const canaryList = () => (process.env.VS_FRESHNESS_CANARIES ? process.env.VS_FRESHNESS_CANARIES.split(',').map((s) => s.trim()).filter(Boolean) : CANARIES);
 /** Version of the extracted text. Bump it when htmlToText's output changes, so that a new
  *  extraction is not counted as every page changing. */
-const TEXT_VERSION = 't3';
+const TEXT_VERSION = 't4';
 /** Snapshots no source points to any more, and no change queue of the last 30 days names,
  *  are deleted once they are this old. */
 const PRUNE_AFTER_MS = 7 * 86400000;
@@ -258,7 +258,8 @@ async function runLocked(o, started, all, facts) {
       candidateChecks.get(fact.id).push(candidateCheck(fact, fact.sources.find((s) => s.url === url), result, page));
     }
     const single = fl.filter((f) => !MULTI_SOURCE_KINDS.has(f.kind));
-    const items = settlePage(single.map((fact) => ({ fact, v: verdictFor(fact, result, page) })), page);
+    // the other stored rows of this address: a quote word they share does not name the item
+    const items = settlePage(single.map((fact) => ({ fact, v: verdictFor(fact, result, page, { siblings: single }) })), page);
     for (const { fact, v } of items) {
       saveFact(db, fact, v, now);
       checked.push({ fact, v });

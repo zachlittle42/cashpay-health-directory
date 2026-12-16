@@ -52,17 +52,31 @@ const MARKERS = /[\u0000-\u0002\uE000\uE001\uE010\uE011]/g;
 
 const TAG_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
 
-function attr(attrs, name) {
-  const m = new RegExp(String.raw`(?:^|\s)${name}\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))`, 'i').exec(attrs);
-  return m ? (m[1] ?? m[2] ?? m[3] ?? '') : null;
+/** The attributes of a tag as a Map (names lower case, a boolean attribute's value ''),
+ *  read name by name: a word inside a quoted value is never taken for an attribute. */
+const ATTR_RE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+function parseAttrs(attrs) {
+  const out = new Map();
+  for (const m of String(attrs || '').matchAll(ATTR_RE)) {
+    const name = m[1].toLowerCase();
+    if (!out.has(name)) out.set(name, m[2] ?? m[3] ?? m[4] ?? '');
+  }
+  return out;
 }
+function attr(attrs, name) {
+  return parseAttrs(attrs).get(name) ?? null;
+}
+/** Hidden by its own markup: the boolean `hidden` attribute, aria-hidden="true", an inline
+ *  display:none or visibility:hidden; and textarea. */
 function isHidden(tag, attrs) {
   if (tag === 'textarea') return true;
+  const a = parseAttrs(attrs);
   // React and Next.js stream a page's body in <div hidden id="S:0"> and move it into place
   // as soon as it loads: what a reader sees, not a hidden panel
-  if (tag === 'div' && /^S:\d+$/.test(attr(attrs, 'id') || '')) return false;
-  if (/(?:^|\s)hidden(?=[\s=/]|$)/i.test(attrs)) return true;
-  const style = attr(attrs, 'style');
+  if (tag === 'div' && /^S:\d+$/.test(a.get('id') || '')) return false;
+  if (a.has('hidden')) return true;
+  if (String(a.get('aria-hidden') ?? '').trim().toLowerCase() === 'true') return true;
+  const style = a.get('style');
   return !!style && /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b/i.test(style);
 }
 function isStruck(tag, attrs) {

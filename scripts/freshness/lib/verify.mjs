@@ -318,9 +318,21 @@ export function itemLines(fact, lines) {
   return out.sort((a, b) => rank[a.cls] - rank[b.cls] || a.extras - b.extras || a.unit.i - b.unit.i);
 }
 
+/** The item lines of a layer that carry a price ({ all, exact }): every line of itemLines
+ *  with a live amount in the row's currency (cands) or a struck amount, and the exact ones. */
+function pricedItemLines(fact, lines, own) {
+  const cur = own[0];
+  const all = itemLines(fact, lines)
+    .map((c) => ({ ...c, cands: c.unit.amounts.filter((a) => sameAmount({ value: a.value, currency: cur.currency }, a)) }))
+    .filter((c) => c.cands.length || c.unit.struck.length);
+  return { all, exact: all.filter((c) => c.cls === 'exact') };
+}
+
 /**
- * The best item line of a layer, decided against the row's own amounts:
- *   { kind: 'own', unit }                       an exact or close line carries the stored price
+ * The best item line of a layer, decided against the row's own amounts. When an exact line
+ * carries a price (live or struck), only exact lines are looked at; close lines count only
+ * when none does.
+ *   { kind: 'own', unit }                       an exact (else a close) line carries the stored price
  *   { kind: 'candidate', unit, amounts, flags } the exact line carries a different live
  *                                               price, same currency, comparable as it stands
  *   { kind: 'ambiguous', units, reason }        exact lines disagree, or the exact line also
@@ -333,19 +345,19 @@ export function itemLines(fact, lines) {
  */
 export function bestItemLine(fact, lines, own, layer, moved) {
   if (!own.length) return null;
-  const cur = own[0];
-  const all = itemLines(fact, lines)
-    .map((c) => ({ ...c, cands: c.unit.amounts.filter((a) => sameAmount({ value: a.value, currency: cur.currency }, a)) }))
-    .filter((c) => c.cands.length || c.unit.struck.length);
+  const { all, exact: exactAll } = pricedItemLines(fact, lines, own);
   const hasOwn = (c) => own.every((o) => c.unit.amounts.some((a) => sameAmount(o, a)));
-  const strong = all.filter((c) => c.cls !== 'partial');
+  // exact lines first (decision K): when a line that names the item fully carries a price,
+  // the verdict comes from the exact lines alone, and a close line (another tier, another
+  // provider) may not confirm
+  const strong = exactAll.length ? exactAll : all.filter((c) => c.cls !== 'partial');
   const withOwn = strong.find(hasOwn);
   if (withOwn) return { kind: 'own', unit: withOwn.unit };
   // the stored price is still on the item's line, struck (a regular price beside a
   // promotion): not support, and not a change either
   const struck = strong.find((c) => own.some((o) => c.unit.struck.some((a) => sameAmount(o, a))));
   if (struck) return { kind: 'struck', unit: struck.unit };
-  const exact = all.filter((c) => c.cls === 'exact' && c.cands.length);
+  const exact = exactAll.filter((c) => c.cands.length);
   if (exact.length) {
     const sets = new Set(exact.map((c) => [...new Set(c.cands.map((a) => a.value))].sort((x, y) => x - y).join(',')));
     if (sets.size > 1) return { kind: 'ambiguous', reason: 'item-lines-disagree', units: exact.map((c) => c.unit) };
@@ -376,16 +388,60 @@ export function bestItemLine(fact, lines, own, layer, moved) {
  *  ("first", "one time", "to continue", "member"). A quote that is only an amount, with or
  *  without unit words, does not. */
 export function quoteIdentifies(fact, text = unstruck(fact.words)) {
+  return identifyingWords(fact, text).length > 0;
+}
+
+/** The words of a quote that name the row's item (see quoteIdentifies): [] when none does. */
+export function identifyingWords(fact, text = unstruck(fact.words)) {
   const units = rowUnits(fact);
-  const q = [...itemTerms(text)].filter((w) => !units.has(w) && !NOT_ITEM.has(w));
-  if (!q.length) return false;
-  const row = fact.row || {};
   const words = (t) => [...itemTerms(t)].filter((w) => !units.has(w) && !NOT_ITEM.has(w));
-  if (row.serviceLabel) return q.some((w) => words(row.serviceLabel).includes(w));
+  const q = words(text);
+  if (!q.length) return [];
+  const row = fact.row || {};
+  if (row.serviceLabel) { const l = words(row.serviceLabel); return q.filter((w) => l.includes(w)); }
   // a row with no label names its item in its display, else nowhere but in the quote (its
   // service key, a category, is the item on a page of one service: "Single DEXA $255")
   const disp = words(row.display);
-  return !disp.length || q.some((w) => disp.includes(w) || words(String(row.serviceKey || '').replace(/[-_]+/g, ' ')).includes(w));
+  if (!disp.length) return q;
+  const key = words(String(row.serviceKey || '').replace(/[-_]+/g, ' '));
+  return q.filter((w) => disp.includes(w) || key.includes(w));
+}
+
+/**
+ * Decision L: do the quote's identifying words tell the item apart from its siblings? []
+ * when they do; else why not, one or both of:
+ *   'siblings'  (a) every one is in the label of another stored row on the same address
+ *               (a row with the same label and price is the same item and does not count);
+ *   'page'      (b) every one is on a priced line or card of the page that carries another
+ *               amount in the row's currency (the line where the quote itself stands left out).
+ * Either makes the quote amount-only: it then needs the item's own line to confirm. Asked
+ * only for a quote found on the page: one that is not cannot confirm anyway.
+ */
+function sharedQuoteWords(fact, words, siblings, lines, own, frags) {
+  const out = [];
+  const row = fact.row || {};
+  const labelOf = (r) => (r?.serviceLabel || r?.display || '');
+  const same = (r) => labelOf(r) === labelOf(row) && r.low === row.low && r.high === row.high && (r.currency || 'USD') === (row.currency || 'USD');
+  const others = (siblings || []).filter((s) => s !== fact && s.kind === 'clinic-price' && s.row && !same(s.row));
+  if (others.length && words.every((w) => others.some((s) => termSet(labelOf(s.row)).has(w)))) out.push('siblings');
+  const cur = own[0]?.currency;
+  const other = (a) => sameAmount({ value: a.value, currency: cur }, a) && !own.some((o) => o.value === a.value);
+  for (let i = 0; cur && i < lines.length; i++) {
+    // the line, or a card: a name line with no price joined to the lines under it, up to its first price
+    let terms = new Set(lines[i].terms);
+    let amounts = lines[i].amounts;
+    let text = lines[i].live;
+    for (let j = i + 1; !amounts.length && !lines[i].struck.length && j <= i + 3 && lines[j]; j++) {
+      terms = new Set([...terms, ...lines[j].terms]);
+      amounts = lines[j].amounts;
+      text += ` | ${lines[j].live}`;
+      if (lines[j].struck.length) break;
+    }
+    // where the stored quote itself stands is not another item's line
+    if (frags.some((f) => squash(text).includes(squash(f)))) continue;
+    if (amounts.some(other) && words.every((w) => terms.has(w))) { out.push('page'); break; }
+  }
+  return out;
 }
 
 /**
@@ -418,7 +474,9 @@ export function quoteIdentifies(fact, text = unstruck(fact.words)) {
  *   number-gone      the stored price is not on the page and no line names the item.
  *   words-gone       the words are gone and hold no amount to look for.
  *   quote: 'item' (the quote names the item and carries its price), 'amount-only' (it names
- *   no item: only an amount, with or without unit words), or 'price-not-in-quote'.
+ *   no item: only an amount, with or without unit words; or its item words are shared by a
+ *   sibling, quoteShared: see sharedQuoteWords), or 'price-not-in-quote'.
+ *   ctx.siblings: the facts stored for the same address (decision L).
  * Ledger rows (verbatim quotes): confirmed (exact | punctuation), number-present (every
  * currency amount of the quote is on the page; never plain numbers), page-moved,
  * words-gone, number-gone.
@@ -426,7 +484,7 @@ export function quoteIdentifies(fact, text = unstruck(fact.words)) {
  * no-verdict, with a reason: the fetch class, evidence-not-verbatim, nothing-to-check, or
  *   prices-not-in-html (set by settlePage).
  */
-export function verdictFor(fact, fetched, page) {
+export function verdictFor(fact, fetched, page, ctx = {}) {
   const cls = fetched?.class || 'not-fetched';
   if (LINK_KINDS.has(fact.kind)) return linkVerdict(fact, fetched);
   if (MULTI_SOURCE_KINDS.has(fact.kind)) {
@@ -440,7 +498,7 @@ export function verdictFor(fact, fetched, page) {
   if (!READABLE.has(cls) || !page) return { verdict: 'no-verdict', reason: cls };
   if (!fact.words) return { verdict: 'no-verdict', reason: 'nothing-to-check' };
   if (fact.kind === 'guide-ledger') return ledgerVerdict(fact, cls, page);
-  return priceVerdict(fact, cls, page);
+  return priceVerdict(fact, cls, page, ctx.siblings);
 }
 
 function ledgerVerdict(fact, cls, page) {
@@ -459,34 +517,48 @@ function ledgerVerdict(fact, cls, page) {
   return { verdict: 'number-gone' };
 }
 
-function priceVerdict(fact, cls, page) {
+function priceVerdict(fact, cls, page, siblings) {
   const own = ownAmounts(fact);
-  const moved = cls === 'moved';
   const frags = fragments(unstruck(fact.words));
   // the quote confirms when it names the item and carries the row's price; for a quote
   // split at an omission, the span that carries the price must name the item itself
   const priced = frags.filter((f) => own.some((o) => textCarries(f, o)));
   const carriesOwn = own.length > 0 && own.every((o) => frags.some((f) => textCarries(f, o)));
-  const identifies = frags.length > 1 ? priced.length > 0 && priced.every((f) => quoteIdentifies(fact, f)) : quoteIdentifies(fact);
+  const idWords = frags.length > 1
+    ? (priced.length > 0 && priced.every((f) => quoteIdentifies(fact, f)) ? [...new Set(priced.flatMap((f) => identifyingWords(fact, f)))] : [])
+    : identifyingWords(fact);
+  // decision L: words that the item's siblings share do not tell it apart. Checked when
+  // the quote stands on the page, the only case in which it could confirm by itself
+  const shared = idWords.length && carriesOwn && wordsMatch(fact.words, page, frags) ? sharedQuoteWords(fact, idWords, siblings, page.lines, own, frags) : [];
+  const identifies = idWords.length > 0 && !shared.length;
   // 'item': the quote names the item and carries its price; otherwise it cannot tie the
   // price to the item by itself ('amount-only', or 'price-not-in-quote')
   const quote = !identifies ? 'amount-only' : carriesOwn ? 'item' : 'price-not-in-quote';
+  const v = judgePrice(fact, cls, page, own, frags, quote, carriesOwn);
+  return shared.length ? { ...v, quoteShared: shared } : v;
+}
+
+function judgePrice(fact, cls, page, own, frags, quote, carriesOwn) {
+  const moved = cls === 'moved';
   if (quote === 'item') {
     const match = wordsMatch(fact.words, page, frags);
     if (match) return { verdict: 'confirmed', match, quote };
   }
-  // the stored words (which do not name the item) are still on the page with the price
-  const quoteOnPage = carriesOwn && !!wordsMatch(fact.words, page, frags);
+  // the stored words (which do not name the item) are still on the page with the price.
+  // Decision O: for a quote that does not name the item, only when the stored amount is on
+  // a line of this item (its exact lines, when one carries a price); the amount on another
+  // item's line says nothing about this one
+  let onItem = false;
+  if (quote !== 'item' && own.length) {
+    const { all, exact } = pricedItemLines(fact, page.lines, own);
+    onItem = (exact.length ? exact : all).some((c) => own.some((o) => c.unit.amounts.some((a) => sameAmount(o, a))));
+  }
+  const quoteOnPage = carriesOwn && (quote === 'item' || onItem) && !!wordsMatch(fact.words, page, frags);
   const best = bestItemLine(fact, page.lines, own, 'text', moved);
   if (best?.kind === 'own') {
     if (quote !== 'item') return { verdict: 'confirmed', match: 'item-line', quote, itemLine: best.unit.raw.slice(0, 300) };
     return { verdict: 'number-present', match: 'item-line', quote, nowReads: best.unit.raw.slice(0, 300) };
   }
-  // a hidden panel (a tab, an accordion) that still lists the stored price never supports
-  // it, but it is not a change either
-  const H = page.hidden;
-  const inHidden = (carriesOwn && !!wordsMatch(fact.words, H, frags)) || bestItemLine(fact, H.lines, own, 'hidden', moved)?.kind === 'own';
-  if (inHidden) return { verdict: 'number-present', match: 'hidden', quote };
   if (best?.kind === 'candidate') return candidateVerdict(best, quote, quoteOnPage);
   if (best?.kind === 'ambiguous') return needsReading(best.reason, quote, best.units, best.flags);
   if (best?.kind === 'struck') return needsReading('stored-price-struck', quote, [best.unit]);
@@ -509,6 +581,12 @@ function priceVerdict(fact, cls, page) {
     if (differs) return needsReading('item-line-differs', quote, differs.units);
     return { verdict: 'number-present', match: 'elsewhere', quote };
   }
+  // a hidden panel (a tab, an accordion) that still lists the stored price never supports
+  // it, but it is not a change either. Decision P: only after every visible route (the
+  // stored quote, the item's line, the price anywhere in the visible text)
+  const H = page.hidden;
+  const inHidden = (carriesOwn && !!wordsMatch(fact.words, H, frags)) || bestItemLine(fact, H.lines, own, 'hidden', moved)?.kind === 'own';
+  if (inHidden) return { verdict: 'number-present', match: 'hidden', quote };
   if (data?.kind === 'own') return { verdict: 'number-present', match: 'structured-data', quote, nowReads: data.unit.raw.slice(0, 300) };
   if (data?.kind === 'candidate') return candidateVerdict(data, quote, quoteOnPage);
   if (data?.kind === 'ambiguous') return needsReading(data.reason, quote, data.units, data.flags);

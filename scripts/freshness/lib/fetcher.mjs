@@ -491,9 +491,9 @@ export async function checkCanaries(urls, timeoutMs = 10000) {
  * 2,578).
  *   record(result, host) returns a reason to abort, else null:
  *   - the share over the last `window` addresses reaches `maxShare`;
- *   - the last `streak` results (10) were all connection errors or no-such-domain failures
- *     (timeouts excluded: one slow host can time out ten times) on at least `hosts` (3)
- *     different hosts: the network went away part way through a run.
+ *   - the last `streak` results (10) were all network-class failures, timeouts included, on
+ *     at least `hosts` (3) different hosts (so one slow host timing out ten times is not
+ *     enough): the network went away part way through a run.
  *   finish() judges a run too small to fill the window (a --limit or --host run, or a --due
  *   run with few addresses): a reason when the share over all of it reaches `maxShare` and
  *   the failures came from at least `hosts` hosts (or from every host of a run on fewer),
@@ -504,7 +504,7 @@ export class NetWatch {
   constructor({ window = 50, maxShare = 0.6, streak = 10, hosts = 3 } = {}) {
     Object.assign(this, { window, maxShare, streak, hosts });
     this.recent = [];
-    this.trail = []; // [host] of the current run of non-timeout network failures
+    this.trail = []; // [host] of the current run of network failures (timeouts included)
     this.failedHosts = new Set();
     this.hostsSeen = new Set();
     this.seen = 0;
@@ -518,10 +518,11 @@ export class NetWatch {
     this.seen++;
     this.hostsSeen.add(host ?? result.url ?? this.seen);
     if (bad) { this.failed++; this.failedHosts.add(host ?? result.url ?? this.seen); }
-    const cls = result.class === 'robots-unavailable' ? result.cause : result.class;
-    if (bad && cls !== 'timeout') this.trail.push(host ?? result.url ?? this.seen); else this.trail = [];
+    // a timeout counts like a refused connection (decision N); one slow host cannot make a
+    // streak, which needs several hosts
+    if (bad) this.trail.push(host ?? result.url ?? this.seen); else this.trail = [];
     if (this.trail.length >= this.streak && new Set(this.trail.slice(-this.streak)).size >= this.hosts) {
-      return `the last ${this.streak} addresses, on ${new Set(this.trail.slice(-this.streak)).size} hosts, all failed to connect`;
+      return `the last ${this.streak} addresses, on ${new Set(this.trail.slice(-this.streak)).size} hosts, all failed to connect or timed out`;
     }
     this.recent.push(bad);
     if (this.recent.length > this.window) this.recent.shift();

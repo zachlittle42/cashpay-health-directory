@@ -59,7 +59,8 @@ test('CA1-1: "first", "one time", "continue" or "member" never name an item', ()
   assert.equal(ver.quoteIdentifies(cp('$95 to continue', r)), false);
   const v = verdict(cp('$95 to continue', r), page('Weight Loss Quick Start\n$ 85 to Start\nThen $95 to continue monthly'));
   assert.notEqual(v.verdict, 'confirmed');
-  assert.equal(v.verdict, 'needs-reading');
+  // the $95 is not on the item's card, so the card's new price is a line to read (decision O)
+  assert.deepEqual([v.verdict, v.candidate?.amounts], ['changed-candidate', [85]]);
   // nor do the kind-of-price words "Introductory Price" or "Holiday Price"
   assert.equal(ver.quoteIdentifies(cp('Introductory Price -$300', usd('VI Peel Precision Plus - Introductory Price', 300))), false);
 });
@@ -126,8 +127,10 @@ test('CA1-2: a card\'s price line and its unit line belong together; a weekly pr
 
 test('CA1-3: a stored quote still on the page beside the item is to read, not a change', () => {
   const r = usd('Annual membership', 365, { display: '$365/yr' });
-  const v = verdict(cp('Charged annually at $365', r), page('Annual membership | $29/mo\nCharged annually at $365'));
-  assert.deepEqual([v.verdict, v.reason], ['needs-reading', 'stored-quote-still-on-page']);
+  // decision O: an amount-only quote on a line that is not the item's does not hold the
+  // item's new price back; the candidate is a line to read, never a price to apply
+  const w = verdict(cp('Charged annually at $365', r), page('Annual membership | $29/mo\nCharged annually at $365'));
+  assert.deepEqual([w.verdict, w.candidate?.amounts], ['changed-candidate', [29]]);
 });
 
 test('CA1-6: an abbreviated table row is a row, and curator words in a label do not hide a same-item line', () => {

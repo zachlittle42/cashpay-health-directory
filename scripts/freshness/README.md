@@ -180,10 +180,12 @@ The export fails (exit code 2, nothing fetched, nothing written to state) when:
     JSON-LD currency; a bare integer may be cents and is skipped), and image alt text
     that holds an amount (`[image] ...`, the whole alt text);
   - **hidden text**: elements with an inline `display:none` or `visibility:hidden`, the
-    `hidden` attribute, and `textarea` (a stylesheet that hides an element is not read). Never support; a stored price found
-    only there is not a change either. One exception: `<div hidden id="S:0">` (`S:` and a
-    number) is how React and Next.js stream a page's body, moved into place as soon as it
-    loads; it is read as visible text.
+    boolean `hidden` attribute, `aria-hidden="true"`, and `textarea` (a stylesheet that
+    hides an element is not read). Attributes are read one by one, so the word "hidden"
+    inside another attribute's value (`class="x hidden"`, a `props="…"` JSON blob) hides
+    nothing. Never support; a stored price found only there is not a change either. One
+    exception: `<div hidden id="S:0">` (`S:` and a number) is how React and Next.js stream a
+    page's body, moved into place as soon as it loads; it is read as visible text.
 
 ### Failure classes (one per attempt, in `attempts`)
 
@@ -211,10 +213,10 @@ Facts with stored words (clinic prices, ledger entries):
 
 | Verdict | Meaning | Change queue |
 |---|---|---|
-| `confirmed` | the only verdict that confirms, and only from the visible, live text. `match: exact`: the stored quote is on the page (case, spacing, markdown `**` / `~~` and table pipes ignored), it names the item and it carries the row's own price. A quote names the item when it shares a word with the row's label (or, with no label, its display or service key) that is not a unit (`per Crown`, `/SIDE`, `per arch`), a purchase-order or membership word (`first`, `one time`, `to continue`, `member`) or a kind-of-price word (`Introductory Price`, `Holiday Price`, `add-on`); names such as `All-on-4`, `All on 6` and `B-12` are one word. `match: punctuation`: the same, also ignoring punctuation not between digits (quotes a crawler stitched from two adjacent lines). `match: item-line`: the quote is only an amount, and one line (or table row) of the page carries the row's exact price in the same currency together with the item's distinguishing words from the row's own fields; the line is kept as `itemLine`. A card counts as one line: the item's name on a line of its own, joined to the lines under it up to its first live price (a `Starting at` line, a struck regular price and a unit line such as `Per Week` right after the price belong to it; one sentence describing the item may sit between), or a sentence that names the item followed by a line that is only its price. A line whose item count differs (`1 syringe` against `2 Syringes`, a count of one included) is another item. Edges are clean: `$299` never matches `$2990`, `$30.` never matches `$30.99`. | `item-line`: `quote-upgrade`, low (replace the amount-only quote with that line) |
-| `number-present` | the stored price is on the page but is not tied to the item. No match: on or next to a line with a word of the item. `match: elsewhere`: only far from any word of the item, most likely another item's price. `quote`: the stored quote, which names no item, is still there word for word. `item-line`: the quote is gone, but the item's line still carries the price (`nowReads`). `hidden`: the quote or the item's line is only in hidden text. `structured-data`: only in the page's embedded data. Not a confirmation. | `elsewhere`: medium; others low |
-| `changed-candidate` | the item's exact line (every word of the row's label, whole words, the same item count, a price line rather than prose, no other naming words) carries one live price in the same currency that differs from the stored one, and the stored quote is not still on the page; or the words of a stored quote that names the item are still on a line, now beside one other price (flag `quote-words-on-line`). `candidate: { line, amounts, flags }`; flags: `struck-price-beside`, `sale-or-intro-wording`, `line-states-no-unit`, `package-or-member-price`, `structured-data` (the line is from embedded data), `page-moved`, `quote-words-on-line`. A line to read, never a price to apply. | high |
-| `needs-reading` | anything weaker than a clean same-item new price. reason `item-line-differs`: a line close to the item's (a longer name such as `Lip Filler Dissolve`, a label word missing) carries another price; `different-unit`: the item's line states another unit (`$40 Per Week` against a monthly row); `several-prices`: the item's line carries more prices than the row; `stored-quote-still-on-page`: the item's line has another price but the stored quote is still on the page word for word (the page says both); `item-lines-disagree`: equally good item lines carry different prices (`lines`), or the item's line carries part of the stored price beside a new one; `stored-price-struck`: the item's line still shows the stored price, struck through. `nowReads` is the line; `candidate` is kept where there was one. | medium |
+| `confirmed` | the only verdict that confirms, and only from the visible, live text. `match: exact`: the stored quote is on the page (case, spacing, markdown `**` / `~~` and table pipes ignored), it names the item and it carries the row's own price. A quote names the item when it shares a word with the row's label (or, with no label, its display or service key) that is not a unit (`per Crown`, `/SIDE`, `per arch`), a purchase-order or membership word (`first`, `one time`, `to continue`, `member`) or a kind-of-price word (`Introductory Price`, `Holiday Price`, `add-on`); names such as `All-on-4`, `All on 6` and `B-12` are one word. Those words must also tell the item apart from its siblings: a quote found on the page is treated as amount-only when (a) every one of them is in the label of another stored row of the same address (a row with the same label and price does not count), or (b) every one of them is on another priced line or card of the page (not where the quote itself stands) that carries a different amount in the same currency. `TOX: $6 PER UNIT` cannot tell the Radiance tier from the Luminous one. The verdict then says which (`quoteShared: ['siblings', 'page']`). `match: punctuation`: the same, also ignoring punctuation not between digits (quotes a crawler stitched from two adjacent lines). `match: item-line`: the quote is only an amount, and one line (or table row) of the page carries the row's exact price in the same currency together with the item's distinguishing words from the row's own fields; the line is kept as `itemLine`. Exact lines (every word of the label, see `changed-candidate`) come first: when any exact line carries a price, only exact lines decide, and a close line (`Botox (Luminous members) $6/unit` for a Radiance row whose own line says `$5/unit`) never confirms. A card counts as one line: the item's name on a line of its own, joined to the lines under it up to its first live price (a `Starting at` line, a struck regular price and a unit line such as `Per Week` right after the price belong to it; one sentence describing the item may sit between), or a sentence that names the item followed by a line that is only its price. A line whose item count differs (`1 syringe` against `2 Syringes`, a count of one included) is another item. Edges are clean: `$299` never matches `$2990`, `$30.` never matches `$30.99`. | `item-line`: `quote-upgrade`, low (replace the amount-only quote with that line) |
+| `number-present` | the stored price is on the page but is not tied to the item. No match: on or next to a line with a word of the item. `match: elsewhere`: only far from any word of the item, most likely another item's price. `quote`: the stored quote, which names no item, is still there word for word, and the stored amount is on a line of this item (its exact lines, when one carries a price). `item-line`: the quote is gone, but the item's line still carries the price (`nowReads`). `hidden`: the quote or the item's line is only in hidden text, and the price is nowhere in the visible text (visible evidence is tried first). `structured-data`: only in the page's embedded data. Not a confirmation. | `elsewhere`: medium; others low |
+| `changed-candidate` | the item's exact line (every word of the row's label, whole words, the same item count, a price line rather than prose, no other naming words) carries one live price in the same currency that differs from the stored one, and the stored quote is not still on the page (for a quote that names no item: the stored amount on a line of this item; the amount on another item's line does not count); or the words of a stored quote that names the item are still on a line, now beside one other price (flag `quote-words-on-line`). `candidate: { line, amounts, flags }`; flags: `struck-price-beside`, `sale-or-intro-wording`, `line-states-no-unit`, `package-or-member-price`, `structured-data` (the line is from embedded data), `page-moved`, `quote-words-on-line`. A line to read, never a price to apply. | high |
+| `needs-reading` | anything weaker than a clean same-item new price. reason `item-line-differs`: a line close to the item's (a longer name such as `Lip Filler Dissolve`, a label word missing) carries another price; `different-unit`: the item's line states another unit (`$40 Per Week` against a monthly row); `several-prices`: the item's line carries more prices than the row; `stored-quote-still-on-page`: the item's line has another price but the stored quote is still on the page word for word, on a line of this item when the quote names none (the page says both); `item-lines-disagree`: equally good item lines carry different prices (`lines`), or the item's line carries part of the stored price beside a new one; `stored-price-struck`: the item's line still shows the stored price, struck through. `nowReads` is the line; `candidate` is kept where there was one. | medium |
 | `number-gone` | the stored price is not on the page and no line names the item: the section was removed or is drawn by scripts, or the page re-priced without naming the item. reason `page-states-no-price`: the page carries no amount and says in words that it lists none ("has no list price", "priced at consultation", "call for pricing"); `nowReads` is that line. | medium |
 | `words-gone` | the words are gone and hold no amount to look for (ledger notes). | low |
 | `page-moved` | the address now redirects to a different page that shows neither the price nor the item. Find the new address. reason `moved-to-home`: the address redirected to the site's home page (a closed location often does); nothing on the home page supports the row, even its price. | high |
@@ -230,8 +232,9 @@ applies to both ends (`₩1.89–2.23 million`), and so does a currency after a 
 be any dollar currency; the same digits in another currency are not the price.
 
 Each clinic verdict carries `quote`: `item` (the quote names the item and carries its
-price), `amount-only` (it names no item: only an amount, with or without unit words; it
-never confirms by itself), or `price-not-in-quote`.
+price), `amount-only` (it names no item: only an amount, with or without unit words, or
+its item words are shared by a sibling, see `quoteShared`; it never confirms by itself),
+or `price-not-in-quote`.
 
 Ledger rows: `confirmed` when a marked verbatim span that names something (not only an
 amount) is on the page; `number-present` (or `number-present:structured-data`) when every
@@ -298,6 +301,22 @@ by an item line, 5 by punctuation; 21 changed candidates; 49 needs reading (22 o
 embedded data, 155 to check, 296 no verdict (111 of them on pages that draw their prices
 with scripts). Links: 11 `moved-off-site`. `tests/freshness-round2.test.mjs` holds one test per finding.
 
+The third review found that a quote word shared by sibling items (a membership tier, a
+provider, a crown type) could confirm another item's price, that a close line could confirm
+over the item's exact line at another price, that the word "hidden" inside any attribute
+value hid a whole page, that an amount-only quote found on another item's line held back
+a same-item new price, that hidden text was tried before the visible price, and that a run
+of timeouts did not count as an outage. After those fixes (offline, same snapshots, with
+`--ledgers`), of 1,656 clinic prices: 232 confirmed exact, 395 by an item line, 1 by
+punctuation (628 in all, against 733); 27 changed candidates; 55 needs reading (33 of them
+`item-line-differs`); 127 number-present only far from the item; 13 only in hidden text.
+The sibling rule made 308 quotes amount-only (197 through another row's label, 273
+through another priced line of the page, 162 through both): 202 of them still confirm
+through the item's own line, 106 lost their confirmation. Of 1,045 guide numbers: 527
+found on their own links, 29 on an alternative, 36 only in embedded data, 151 to check,
+302 no verdict (115 of them on pages with no price in their HTML).
+`tests/freshness-round3.test.mjs` holds one test per finding.
+
 ## Price fingerprint
 
 For every readable page that carries price facts the run stores a fingerprint: the
@@ -334,8 +353,9 @@ the text extraction changes, so a new extraction is not counted as every page ch
 - During the run network-class failures (no such domain, network errors, temporary DNS
   failures, timeouts, robots.txt timeouts) are watched. The run stops making requests and
   aborts (exit 3) when they reach 60% of the last 50 addresses, or when the last 10
-  addresses, on at least 3 hosts, all failed to connect (timeouts left out: one slow host
-  can time out ten times). A normal run has about 3% (68 of 2,578 on 2026-12-16).
+  addresses, on at least 3 hosts, all failed to connect or timed out (one slow host timing
+  out ten times is not enough: it is one host). A normal run has about 3% (68 of 2,578 on
+  2026-12-16).
 - At the end, a run too small for that window (a `--limit` or `--host` run, a quiet `--due`
   day) is judged as a whole: 60% or more failures from at least 3 hosts (or from every
   host of a run on fewer) abort it. A `--host` run against a host that cannot be reached is
@@ -383,6 +403,44 @@ the next run like any other fact. Rows go back through `merge_to_ts.py` and the
 `seo-pricing-batch` eval gate.
 
 ## Known limits
+
+Matching and verdicts (rates measured in the audits of 2026-12-16 and the offline run
+above):
+
+1. A `changed-candidate` is a hint for a reader and is never applied unread. In the last
+   audit 2 of 5 sampled candidates proposed a sale price with no flag, and filler words in
+   product names (`Plus`, `Core+`, `Total`, `New`, `Select`) can pull in another item's
+   line (`Lip Filler Plus $799` for a `Lip Filler` row).
+2. A guide number's `value-found` means the number is on a linked page near related words,
+   not that the page confirms the sentence: 4 of 45 sampled were coincidences. About half
+   of the "numbers to check" are real problems; the rest are converted, summed or rounded
+   figures.
+3. `number-present:elsewhere` and `number-present:hidden` err on the cautious side: 3 of 10
+   and 5 of 10 sampled were really the item's own visible price (measured before this
+   round's attribute fix, which moved the hidden ones it could).
+4. Pages that draw prices with scripts, such as BodySpec's city pages, can show as
+   `number-gone` when some other amount is in their HTML.
+5. Card layouts with metadata lines between the name and the price (`Last Updated…`), or
+   side-by-side tables, can lose the item line; the fact then gets a `number-present`
+   rather than a confirmation.
+6. The sibling rule cannot catch this case: the item is removed from the page, and a
+   sibling that is not a stored row carries the same words at the same price. The stored
+   quote is then still on the page and still confirms.
+7. A close line still confirms when no exact line carries a price, even if another close
+   line names the item at another price: 19 of the 395 item-line confirmations of the last
+   run rest on such a line (provider visits on a page that names the provider only in a
+   heading are among them).
+8. `aria-hidden="true"` counts as hidden, but some sites show the price that way and give
+   screen readers a copy in words (Wix Bookings: `$150` aria-hidden beside "150 US
+   dollars"). In the last run 4 clinic prices and 6 guide numbers lost their visible
+   price that way. No clinic price among them was confirmed before; 2 of the guide numbers
+   had been `value-found` and are now `only-in-hidden-text`.
+
+The lasting fix for weak quotes is a stored quote that holds the item and the price
+together (`Radiance TOX: $6 PER UNIT`, not `TOX: $6 PER UNIT` or `$6`): such a quote
+confirms by itself and needs none of the rules above.
+
+Fetching and links:
 
 - The address check resolves the host name before each request, and `fetch` resolves it
   again to connect. A host whose DNS answers differently between the two (DNS rebinding)
