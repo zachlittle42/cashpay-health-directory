@@ -1,7 +1,7 @@
 // GENERATED — DO NOT HAND-EDIT.
 // Regenerate with scripts/ingest/pricing/merge_to_ts.py from a reviewed batch.
 // Batch: pricing-batch-dexa-national
-// As of: 2026-12-14
+// As of: 2026-12-16
 // Rows: 308
 //
 // Verified per-clinic prices keyed by stable entity id (never slug).
@@ -20,8 +20,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "1 DEXA Scan + 1 RMR test + 1 VO2 Max test\n$275" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "Longevity Package 1 DEXA Scan + 1 RMR test + 1 VO2 Max test $275" },
   },
   {
     clinicId: "c_050927b50c",
@@ -33,8 +33,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "2 DEXA Scans + 1 RMR test + 2 Nutritional Consults\n$425" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "Starting Line Package 2 DEXA Scans + 1 RMR test + 2 Nutritional Consults $425" },
   },
   {
     clinicId: "c_050927b50c",
@@ -46,8 +46,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "3 DEXA Scans + 1 RMR test + 3 Nutritional Consults\n$575" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "Live Leaner Package 3 DEXA Scans + 1 RMR test + 3 Nutritional Consults $575" },
   },
   {
     clinicId: "c_050927b50c",
@@ -59,8 +59,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "2 DEXA Scans + 2 VO2 Max tests + 1 RMR test + 2 Nutritional Consults\n$650" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "Performance Package 2 DEXA Scans + 2 VO2 Max tests + 1 RMR test + 2 Nutritional Consults $650" },
   },
   {
     clinicId: "c_050927b50c",
@@ -72,8 +72,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "One DEXA Body Composition Scan\n$75" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "DEXA Scan One DEXA Body Composition Scan $75" },
   },
   {
     clinicId: "c_050927b50c",
@@ -85,8 +85,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "One RMR Test\n$105" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "RMR Test One RMR Test $105" },
   },
   {
     clinicId: "c_050927b50c",
@@ -98,8 +98,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "One VO2 Max Test\n$125" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/denver-south-colorado", quote: "VO2 Max One VO2 Max Test $125" },
   },
   {
     clinicId: "c_15317a832f",
@@ -371,7 +371,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-phoenix-az", quote: "DEXA + RMR* $360" },
   },
   {
@@ -397,7 +397,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-phoenix-az", quote: "DEXA + Calcium Score** $485" },
   },
   {
@@ -423,7 +423,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-phoenix-az", quote: "2 x DEXA + 1 x RMR* $540" },
   },
   {
@@ -449,7 +449,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-phoenix-az", quote: "Single DEXA $195" },
   },
   {
@@ -462,7 +462,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-phoenix-az", quote: "DEXA Scan (Body Comp + Bone Density) $410" },
   },
   {
@@ -592,8 +592,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://www.dexafitny.com/book-now", quote: "VO2 Max Test Cardio fitness and training zones $199" },
+    asOf: "2026-12-16",
+    citation: { url: "https://www.dexafitny.com/book-now", quote: "VO2 Max Testing Cardio fitness, $199" },
   },
   {
     clinicId: "c_331d5f6ae3",
@@ -605,7 +605,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-san-diego-ca", quote: "DEXA + RMR $415" },
   },
   {
@@ -631,7 +631,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-san-diego-ca", quote: "DEXA Body Comp + Calcium Score* $535" },
   },
   {
@@ -644,7 +644,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-san-diego-ca", quote: "2 x DEXA + 1 X RMR $625" },
   },
   {
@@ -670,7 +670,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-san-diego-ca", quote: "DEXA + RMR + VO2 Max $695" },
   },
   {
@@ -696,7 +696,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-san-diego-ca", quote: "Single DEXA Body Comp $225" },
   },
   {
@@ -709,7 +709,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-san-diego-ca", quote: "DEXA Scan (Body Comp + Bone Density) $520" },
   },
   {
@@ -722,7 +722,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-dallas-tx", quote: "DEXA + RMR* $430" },
   },
   {
@@ -735,7 +735,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-dallas-tx", quote: "DEXA + VO2 Max* $500" },
   },
   {
@@ -761,7 +761,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-dallas-tx", quote: "2 x DEXA + 1 x RMR* $675" },
   },
   {
@@ -774,7 +774,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-dallas-tx", quote: "DEXA + RMR* + VO2 Max* $680" },
   },
   {
@@ -800,7 +800,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-dallas-tx", quote: "DEXA + Calcium Score** $785" },
   },
   {
@@ -826,7 +826,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-dallas-tx", quote: "Single DEXA Scan $260" },
   },
   {
@@ -878,8 +878,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://nomadfitlab.com/pricing", quote: "3-Pack MOST POPULAR $169.95" },
+    asOf: "2026-12-16",
+    citation: { url: "https://nomadfitlab.com/pricing", quote: "3-Pack Most Popular $169.95" },
   },
   {
     clinicId: "c_3f77cd47c0",
@@ -891,7 +891,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://nomadfitlab.com/pricing", quote: "Single Scan $59.95" },
   },
   {
@@ -904,8 +904,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.75,
-    asOf: "2026-12-07",
-    citation: { url: "https://nomadfitlab.com/pricing", quote: "Annual Plan $39.95 /month Includes 1 scan per month." },
+    asOf: "2026-12-16",
+    citation: { url: "https://nomadfitlab.com/pricing", quote: "Annual Plan $39.95/month Includes 1 scan per month." },
   },
   {
     clinicId: "c_4f54dfbf5e",
@@ -956,8 +956,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://preamblehealth.com/dexa-scan-scottsdale", quote: "The bone density scan ($149)" },
+    asOf: "2026-12-16",
+    citation: { url: "https://preamblehealth.com/dexa-scan-scottsdale", quote: "Bone Density Analysis with FRAX Score Recommended for perimenopausal women or anyone over 50. $149" },
   },
   {
     clinicId: "c_4f54dfbf5e",
@@ -969,7 +969,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://preamblehealth.com/services", quote: "Resting Metabolic Rate (RMR) & Respiratory Exchange Ratio (RER) $149" },
   },
   {
@@ -982,7 +982,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://preamblehealth.com/services", quote: "VO₂ Max Test (Complete Metabolic Exercise) $299" },
   },
   {
@@ -995,8 +995,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "floor",
     source: "clinic-site",
     confidence: 0.8,
-    asOf: "2026-12-07",
-    citation: { url: "https://www.houstonconciergemedicine.com/dexa-scan", quote: "It is a self-pay test starting at $100." },
+    asOf: "2026-12-16",
+    citation: { url: "https://www.houstonconciergemedicine.com/dexa-scan", quote: "our DEXA body composition scan is not covered by insurance. It is a self-pay test starting at $100." },
   },
   {
     clinicId: "c_5352a3a761",
@@ -1267,7 +1267,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://moonshotmp.com/medical/dexa-scan", quote: "A DEXA body composition scan costs $150 at Moonshot Medical and Performance in Park Ridge, IL." },
   },
   {
@@ -1436,8 +1436,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "1 DEXA Scan + 1 RMR test + 1 VO2 Max test\n$275" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "Longevity Package 1 DEXA Scan + 1 RMR test + 1 VO2 Max test $275" },
   },
   {
     clinicId: "c_7279c5328d",
@@ -1449,8 +1449,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "2 DEXA Scans + 1 RMR test + 2 Nutritional Consults\n$425" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "Starting Line Package 2 DEXA Scans + 1 RMR test + 2 Nutritional Consults $425" },
   },
   {
     clinicId: "c_7279c5328d",
@@ -1462,8 +1462,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "3 DEXA Scans + 1 RMR test + 3 Nutritional Consults\n$575" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "Live Leaner Package 3 DEXA Scans + 1 RMR test + 3 Nutritional Consults $575" },
   },
   {
     clinicId: "c_7279c5328d",
@@ -1475,8 +1475,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "2 DEXA Scans + 2 VO2 Max tests + 1 RMR test + 2 Nutritional Consults\n$650" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "Performance Package 2 DEXA Scans + 2 VO2 Max tests + 1 RMR test + 2 Nutritional Consults $650" },
   },
   {
     clinicId: "c_7279c5328d",
@@ -1488,8 +1488,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "One DEXA Body Composition Scan\n$75" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "One DEXA Body Composition Scan $75" },
   },
   {
     clinicId: "c_7279c5328d",
@@ -1501,8 +1501,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "One RMR Test\n$105" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "RMR Test One RMR Test $105" },
   },
   {
     clinicId: "c_7279c5328d",
@@ -1514,8 +1514,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "One VO2 Max Test\n$125" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/atlanta-georgia", quote: "VO2 Max One VO2 Max Test $125" },
   },
   {
     clinicId: "c_741f485174",
@@ -1683,8 +1683,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-14",
-    citation: { url: "https://basemarks.health/pricing", quote: "DEXA 3-pack\n$120 Three DEXA scans." },
+    asOf: "2026-12-16",
+    citation: { url: "https://basemarks.health/pricing", quote: "DEXA 3-pack $120 Three DEXA scans." },
   },
   {
     clinicId: "c_784646741f",
@@ -1696,8 +1696,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-14",
-    citation: { url: "https://basemarks.health/pricing", quote: "Complete Assessment\n$200 DEXA, RMR and VO₂ max in one 80-minute visit" },
+    asOf: "2026-12-16",
+    citation: { url: "https://basemarks.health/pricing", quote: "Complete Assessment $200 DEXA, RMR and VO₂ max in one 80-minute visit, in that order." },
   },
   {
     clinicId: "c_784646741f",
@@ -1709,8 +1709,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-14",
-    citation: { url: "https://basemarks.health/pricing", quote: "DEXA Body Composition Scan\n$50" },
+    asOf: "2026-12-16",
+    citation: { url: "https://basemarks.health/pricing", quote: "DEXA Body Composition Scan $50" },
   },
   {
     clinicId: "c_784646741f",
@@ -1722,8 +1722,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-14",
-    citation: { url: "https://basemarks.health/pricing", quote: "DEXA membership\n$20 a month\nOne DEXA scan each month." },
+    asOf: "2026-12-16",
+    citation: { url: "https://basemarks.health/pricing", quote: "DEXA membership $20 a month One DEXA scan each month." },
   },
   {
     clinicId: "c_784646741f",
@@ -1735,8 +1735,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-14",
-    citation: { url: "https://basemarks.health/pricing", quote: "RMR test\n$100" },
+    asOf: "2026-12-16",
+    citation: { url: "https://basemarks.health/pricing", quote: "RMR test $100" },
   },
   {
     clinicId: "c_784646741f",
@@ -1748,8 +1748,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-14",
-    citation: { url: "https://basemarks.health/pricing", quote: "VO₂ max test\n$100" },
+    asOf: "2026-12-16",
+    citation: { url: "https://basemarks.health/pricing", quote: "VO₂ max test $100" },
   },
   {
     clinicId: "c_794d95f87b",
@@ -1800,7 +1800,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-seattle-wa", quote: "DEXA + Calcium Score* $525" },
   },
   {
@@ -1839,7 +1839,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-seattle-wa", quote: "Single DEXA Scan $210" },
   },
   {
@@ -2008,7 +2008,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["washington-dc/washington"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-arlington-va", quote: "DEXA + RMR $415" },
   },
@@ -2022,7 +2022,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["new-york/new-york-city"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nyc", quote: "DEXA + RMR $430" },
   },
@@ -2078,7 +2078,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["new-york/new-york-city"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nyc", quote: "DEXA + VO2 Max $530" },
   },
@@ -2106,7 +2106,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["washington-dc/washington"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-arlington-va", quote: "DEXA Body Comp + Calcium Score* $555" },
   },
@@ -2134,7 +2134,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["washington-dc/washington"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-arlington-va", quote: "2 x DEXA + RMR $630" },
   },
@@ -2148,7 +2148,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["new-york/new-york-city"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nyc", quote: "DEXA + Calcium Score* $630" },
   },
@@ -2204,7 +2204,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["new-york/new-york-city"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nyc", quote: "2 x DEXA + 1 x RMR $685" },
   },
@@ -2218,7 +2218,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["new-york/new-york-city"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nyc", quote: "DEXA + RMR + VO2 Max $705" },
   },
@@ -2246,7 +2246,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["california/los-angeles"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-los-angeles-ca", quote: "DEXA + Calcium Score* $725" },
   },
@@ -2358,7 +2358,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["washington-dc/washington"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-arlington-va", quote: "Single DEXA $230" },
   },
@@ -2372,7 +2372,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["new-york/new-york-city"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nyc", quote: "Single DEXA Scan $270" },
   },
@@ -2400,7 +2400,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     places: ["california/los-angeles"],
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-los-angeles-ca", quote: "Single DEXA $335" },
   },
@@ -2428,8 +2428,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://bodyfatusa.com/affordable-body-fat-testing", quote: "DEXA and RMR together ($175)." },
+    asOf: "2026-12-16",
+    citation: { url: "https://bodyfatusa.com/affordable-body-fat-testing", quote: "DEXA and RMR together ($175). Both tests and both reports in one 30-minute appointment." },
   },
   {
     clinicId: "c_87ddc273e4",
@@ -2441,7 +2441,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://bodyfatusa.com/affordable-body-fat-testing", quote: "DEXA body composition scan ($85)." },
   },
   {
@@ -2454,7 +2454,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://bodyfatusa.com/affordable-body-fat-testing", quote: "Resting metabolic rate (RMR) test ($100)." },
   },
   {
@@ -2467,7 +2467,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-franklin-tn", quote: "DEXA + RMR* $435" },
   },
   {
@@ -2480,7 +2480,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nashville-tn", quote: "DEXA + RMR $465" },
   },
   {
@@ -2519,7 +2519,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-franklin-tn", quote: "DEXA + Calcium Score** $515" },
   },
   {
@@ -2532,7 +2532,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-franklin-tn", quote: "2 x DEXA & 1 x RMR* $675" },
   },
   {
@@ -2545,7 +2545,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nashville-tn", quote: "2 x DEXA & 1 x RMR $690" },
   },
   {
@@ -2571,7 +2571,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-franklin-tn", quote: "DEXA + RMR* + VO2 Max* $735" },
   },
   {
@@ -2597,7 +2597,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nashville-tn", quote: "DEXA + RMR + VO2 Max $755" },
   },
   {
@@ -2636,7 +2636,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-nashville-tn", quote: "Single DEXA $240" },
   },
   {
@@ -2662,8 +2662,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "2 DEXA Package\n2 DEXA Scans\n$119" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "2 DEXA Package 2 DEXA Scans $119" },
   },
   {
     clinicId: "c_90d0add3e8",
@@ -2675,8 +2675,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "DEXA + RMR\n1 DEXA Scan, 1 RMR\n$140" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "DEXA + RMR 1 DEXA Scan, 1 RMR $140" },
   },
   {
     clinicId: "c_90d0add3e8",
@@ -2688,8 +2688,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "DEXA + VO2\n1 DEXA, 1 VO2\n$155" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "DEXA + VO2 1 DEXA, 1 VO2 $155" },
   },
   {
     clinicId: "c_90d0add3e8",
@@ -2701,8 +2701,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "LLRX Starter Pack\nDEXA | VO2 | RMR\n$235" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "LLRX Starter Pack DEXA | VO2 | RMR $235" },
   },
   {
     clinicId: "c_90d0add3e8",
@@ -2714,8 +2714,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "DEXA Scan\nOne DEXA Body Composition Scan\n$65" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "DEXA Scan One DEXA Body Composition Scan $65" },
   },
   {
     clinicId: "c_90d0add3e8",
@@ -2727,8 +2727,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "RMR Test\nOne RMR Test\n$85" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "RMR Test One RMR Test $85" },
   },
   {
     clinicId: "c_90d0add3e8",
@@ -2740,8 +2740,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "VO2 Max\nOne VO2 Max Test\n$100" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/austin-texas", quote: "VO2 Max One VO2 Max Test $100" },
   },
   {
     clinicId: "c_a237ab8e18",
@@ -2870,8 +2870,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "4 Pack Mix and Match\nDEXA | VO2 | RMR\n$275" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "4 Pack Mix and Match DEXA | VO2 | RMR $275" },
   },
   {
     clinicId: "c_a9569578f1",
@@ -2883,8 +2883,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "6 Pack Mix and Match\nDEXA | VO2 | RMR\n$370" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "6 Pack Mix and Match DEXA | VO2 | RMR $370" },
   },
   {
     clinicId: "c_a9569578f1",
@@ -2896,8 +2896,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "12 Pack Mix and Match\nDEXA | VO2 | RMR\n$650" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "12 Pack Mix and Match DEXA | VO2 | RMR $650" },
   },
   {
     clinicId: "c_a9569578f1",
@@ -2909,8 +2909,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "DEXA Scan\nOne DEXA Body Composition Scan\n$150" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "DEXA Scan One DEXA Body Composition Scan $150" },
   },
   {
     clinicId: "c_a9569578f1",
@@ -2922,8 +2922,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "RMR Test\nOne RMR Test\n$150" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "RMR Test One RMR Test $150" },
   },
   {
     clinicId: "c_a9569578f1",
@@ -2935,8 +2935,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "VO2 Max\nOne VO2 Max Test\n$105" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/dallas-fort-worth-texas", quote: "VO2 Max One VO2 Max Test $105" },
   },
   {
     clinicId: "c_af07314191",
@@ -3039,7 +3039,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-denver-co", quote: "DEXA + Calcium Score $625" },
   },
   {
@@ -3078,7 +3078,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-denver-co", quote: "Single DEXA Body Comp $260" },
   },
   {
@@ -3091,7 +3091,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-denver-co", quote: "DEXA Scan (Body Comp + Bone Density) $500" },
   },
   {
@@ -3182,7 +3182,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-raleigh-nc", quote: "DEXA + RMR* $390" },
   },
   {
@@ -3208,7 +3208,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-raleigh-nc", quote: "DEXA + VO2 Max* $530" },
   },
   {
@@ -3221,7 +3221,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-raleigh-nc", quote: "2 x DEXA & 1 x RMR* $630" },
   },
   {
@@ -3234,7 +3234,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-raleigh-nc", quote: "DEXA + RMR* + VO2 Max* $675" },
   },
   {
@@ -3273,7 +3273,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-raleigh-nc", quote: "Single DEXA $255" },
   },
   {
@@ -3286,7 +3286,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-raleigh-nc", quote: "DEXA Scan (Body Comp + Bone Density) $440" },
   },
   {
@@ -3299,7 +3299,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-las-vegas-spring-valley-nv", quote: "DEXA + RMR $360" },
   },
   {
@@ -3325,7 +3325,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-las-vegas-spring-valley-nv", quote: "DEXA Body Comp + Calcium Score** $490" },
   },
   {
@@ -3351,7 +3351,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-las-vegas-spring-valley-nv", quote: "2 x DEXA + 1 x RMR $540" },
   },
   {
@@ -3364,7 +3364,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-las-vegas-spring-valley-nv", quote: "DEXA + RMR + VO2 Max $585" },
   },
   {
@@ -3390,7 +3390,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-las-vegas-spring-valley-nv", quote: "Single DEXA Scan $195" },
   },
   {
@@ -3442,8 +3442,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "intro",
     source: "clinic-site",
     confidence: 0.8,
-    asOf: "2026-12-07",
-    citation: { url: "https://www.liveleanrxhouston.com/our-services/dexa-scan", quote: "New Client Special! $99" },
+    asOf: "2026-12-16",
+    citation: { url: "https://www.liveleanrxhouston.com/our-services/dexa-scan", quote: "New Client Special! $99 1 DEXA Scan + 1 Fit3D Scan" },
   },
   {
     clinicId: "c_f01ae03311",
@@ -3455,8 +3455,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "1 DEXA Scan + 1 RMR test + 1 VO2 Max test\n$275" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "Longevity Package 1 DEXA Scan + 1 RMR test + 1 VO2 Max test $275" },
   },
   {
     clinicId: "c_f01ae03311",
@@ -3468,8 +3468,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "2 DEXA Scans + 1 RMR test + 2 Nutritional Consults\n$425" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "Starting Line Package 2 DEXA Scans + 1 RMR test + 2 Nutritional Consults $425" },
   },
   {
     clinicId: "c_f01ae03311",
@@ -3481,8 +3481,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "3 DEXA Scans + 1 RMR test + 3 Nutritional Consults\n$575" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "Live Leaner Package 3 DEXA Scans + 1 RMR test + 3 Nutritional Consults $575" },
   },
   {
     clinicId: "c_f01ae03311",
@@ -3494,8 +3494,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "2 DEXA Scans + 2 VO2 Max tests + 1 RMR test + 2 Nutritional Consults\n$650" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "Performance Package 2 DEXA Scans + 2 VO2 Max tests + 1 RMR test + 2 Nutritional Consults $650" },
   },
   {
     clinicId: "c_f01ae03311",
@@ -3507,8 +3507,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "One DEXA Body Composition Scan\n$75" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "DEXA Scan One DEXA Body Composition Scan $75" },
   },
   {
     clinicId: "c_f01ae03311",
@@ -3520,8 +3520,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "One RMR Test\n$105" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "RMR Test One RMR Test $105" },
   },
   {
     clinicId: "c_f01ae03311",
@@ -3533,8 +3533,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "One VO2 Max Test\n$125" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/chicago-illinois", quote: "VO2 Max One VO2 Max Test $125" },
   },
   {
     clinicId: "c_f05d6aba22",
@@ -3663,8 +3663,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/nashville-tn", quote: "One DEXA Body Composition Scan\n$150" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/nashville-tn", quote: "One DEXA Body Composition Scan $150" },
   },
   {
     clinicId: "c_f05d6aba22",
@@ -3676,8 +3676,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/nashville-tn", quote: "One RMR Test\n$150" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/nashville-tn", quote: "RMR Test One RMR Test $150" },
   },
   {
     clinicId: "c_f05d6aba22",
@@ -3689,8 +3689,8 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
-    citation: { url: "https://liveleanrx.com/locations/nashville-tn", quote: "One VO2 Max Test\n$125" },
+    asOf: "2026-12-16",
+    citation: { url: "https://liveleanrx.com/locations/nashville-tn", quote: "VO2 Max One VO2 Max Test $125" },
   },
   {
     clinicId: "c_f1e635e27e",
@@ -3858,7 +3858,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-boston-ma", quote: "DEXA + RMR $350" },
   },
   {
@@ -3884,7 +3884,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-boston-ma", quote: "2 x DEXA + 1 x RMR $530" },
   },
   {
@@ -3910,7 +3910,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-boston-ma", quote: "DEXA + RMR + VO2 Max* $675" },
   },
   {
@@ -3936,7 +3936,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-boston-ma", quote: "Single DEXA $195" },
   },
   {
@@ -3949,7 +3949,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://www.fitnescity.com/dexa-scan-in-boston-ma", quote: "DEXA Scan (Body Comp + Bone Density*) $535" },
   },
   {
@@ -3988,7 +3988,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://dexaslim.com/pricing", quote: "Bone density + body composition $399 1 bone-density scan + 1 body-composition scan" },
   },
   {
@@ -4001,7 +4001,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://dexaslim.com/pricing", quote: "2 bone-density + 2 body-composition scans $499" },
   },
   {
@@ -4014,7 +4014,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://dexaslim.com/pricing", quote: "1 DEXA body-composition scan $179" },
   },
   {
@@ -4027,7 +4027,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://dexaslim.com/pricing", quote: "Bone-density scan $299" },
   },
   {
@@ -4040,7 +4040,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://dexaslim.com/pricing", quote: "Resting metabolic rate (RMR) $179" },
   },
   {
@@ -4053,7 +4053,7 @@ export const DEXA_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-07",
+    asOf: "2026-12-16",
     citation: { url: "https://dexaslim.com/pricing", quote: "VO2 max test $189" },
   },
 ];
