@@ -13,7 +13,7 @@ import { htmlToText, preparePage, sha256 } from '../scripts/freshness/lib/text.m
 import { clinicPriceFacts } from '../scripts/freshness/lib/export.mjs';
 import * as stores from '../scripts/freshness/lib/stores.mjs';
 import * as reading from '../scripts/freshness/lib/reading.mjs';
-import { checkReadings, applyPlan } from '../scripts/freshness/corrections.mjs';
+import { checkReadings, applyPlan, settledByAgreement } from '../scripts/freshness/corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = path.join(ROOT, 'scripts/freshness/corrections.mjs');
@@ -290,7 +290,7 @@ test('check: a quote may span adjacent lines; a quote with one word besides amou
 
 test('check: a new price under a quarter of the stored one is kept but flagged needs-human; item words missing are flagged', () => {
   const r = check([{ factId: 'f_tiny', outcome: 'changed', quote: 'Hydrafacial Signature $199', low: 199, high: 199 }]);
-  assert.deepEqual(r.items[0].flags, ['needs-human']);
+  assert.deepEqual(r.items[0].flags, ['price-ratio', 'needs-human']);
   const s = check([{ factId: 'f_hydra', outcome: 'changed', quote: 'Microneedling with PRP $300', low: 300, high: 300 }]);
   assert.deepEqual(s.items[0].flags, ['item-words-missing', 'needs-human']);
 });
@@ -867,4 +867,183 @@ test('reader prompt: members sections, regions and offers, units, script prices,
   assert.match(prompt, /begins with `confirmed`[\s\S]{0,300}You still judge from the lines alone/);
   assert.match(prompt, /`L12 cont\.: \.\.\.` continues line L12 after one space/);
   assert.match(prompt, /400 characters/);
+});
+
+// ---------------------------------------------------------------------------
+// Second pass: a bundle read as a single item, superseding readings, two readers' agreement
+// ---------------------------------------------------------------------------
+
+test('bundle-price: a bundle read for a row priced per single scan, test, visit, session, unit or month is kept for a person', () => {
+  const page = html([
+    '<p>DEXA Scan (Body Comp + Bone Density*)</p><p>$390</p><p>DEXA Comprehensive Pack</p>',
+    '<p>Lab Test Pricing: 1 test $30, Package of 6 tests $145</p>',
+    '<p>Laser Facial series of 3 $900</p>',
+    '<p>Botox injections 2 for $500</p>',
+    '<p>Deep tissue massage 4 sessions $320</p>',
+    '<p>Vitamin B12 shot x2 $40</p>',
+    '<p>Body composition scan and bone density test $250</p>',
+    '<p>Hydrafacial Signature $199</p>',
+    '<p>Glow Facial package $450</p>',
+  ].join(''));
+  const rows = [
+    row('c_1111111111', 'DEXA Scan', '$390/scan', 390, 390, U, 'DEXA Scan $390', { unit: 'scan' }),
+    row('c_2222222222', 'Lab Test', '$145', 145, 145, U, 'Lab Test $145', { unit: 'test' }),
+    row('c_3333333333', 'Laser Facial', '$900', 900, 900, U, 'Laser Facial $900', { unit: 'session' }),
+    row('c_4444444444', 'Botox', '$500', 500, 500, U, 'Botox $500', { unit: 'unit' }),
+    row('c_5555555555', 'Massage', '$320', 320, 320, U, 'Massage $320', { unit: 'visit' }),
+    row('c_6666666666', 'Vitamin B12 shot', '$40/month', 40, 40, U, 'Vitamin B12 shot $40', { unit: 'month' }),
+    row('c_7777777777', 'Body composition scan', '$250', 250, 250, U, 'Body composition scan $250', { unit: 'scan' }),
+    row('c_8888888888', 'Hydrafacial Signature', '$175', 175, 175, U, 'Hydrafacial Signature $175'),
+    // a package row, and a row per treatment: a bundle is not their problem here
+    row('c_9999999999', 'Glow Facial package', '$450', 450, 450, U, 'Glow Facial package $450', { priceType: 'package', unit: 'package' }),
+    row('c_aaaaaaaaaa', 'Glow Facial', '$450', 450, 450, U, 'Glow Facial $450', { unit: 'treatment' }),
+  ];
+  const { fx, res } = checked(rows, { [U]: page }, null, (ids) => [
+    { factId: ids[0], outcome: 'current', quote: 'DEXA Scan (Body Comp + Bone Density*) $390' },
+    { factId: ids[1], outcome: 'current', quote: 'Lab Test Pricing: 1 test $30, Package of 6 tests $145' },
+    { factId: ids[2], outcome: 'current', quote: 'Laser Facial series of 3 $900' },
+    { factId: ids[3], outcome: 'current', quote: 'Botox injections 2 for $500' },
+    { factId: ids[4], outcome: 'current', quote: 'Deep tissue massage 4 sessions $320' },
+    { factId: ids[5], outcome: 'current', quote: 'Vitamin B12 shot x2 $40' },
+    { factId: ids[6], outcome: 'current', quote: 'Body composition scan and bone density test $250' },
+    { factId: ids[7], outcome: 'changed', quote: 'Hydrafacial Signature $199', low: 199, high: 199 },
+    { factId: ids[8], outcome: 'current', quote: 'Glow Facial package $450' },
+    { factId: ids[9], outcome: 'current', quote: 'Glow Facial package $450' },
+  ]);
+  assert.equal(res.items.length, 10, JSON.stringify(res.rejected));
+  const fl = (clinicId) => res.items.find((i) => i.factId === fx.facts.find((f) => f.row.clinicId === clinicId).id).flags;
+  for (const c of ['c_1111111111', 'c_2222222222', 'c_3333333333', 'c_4444444444', 'c_5555555555', 'c_6666666666', 'c_7777777777']) {
+    assert.ok(fl(c).includes('bundle-price'), c);
+    assert.ok(fl(c).includes('needs-human'), c);
+  }
+  assert.deepEqual(fl('c_1111111111'), ['bundle-price', 'needs-human']);
+  for (const c of ['c_8888888888', 'c_9999999999', 'c_aaaaaaaaaa']) assert.ok(!fl(c).includes('bundle-price'), c);
+  // an amount followed by "for" is no "2 for"; a single "1 test" is no bundle
+  assert.equal(reading.namesBundle('Consultation $60 for 30 minutes'), false);
+  assert.equal(reading.namesBundle('DEXA scan 1 test $99'), false);
+  // apply leaves the row, even on two readers' agreement
+  const before = fs.readFileSync(fx.store, 'utf8');
+  const { rep } = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: res, date: '2026-12-16', root: fx.root, dryRun: false, agreed: fx.facts.map((f) => f.id) });
+  assert.ok(rep.manual.some((m) => m.row.clinicId === 'c_1111111111' && /bundle-price/.test(m.why)));
+  assert.ok(!rep.confirmed.some((c) => c.row.clinicId === 'c_1111111111'));
+  assert.equal(readStoreRows(fx.store).find((r) => r.clinicId === 'c_1111111111').asOf, '2026-07-12');
+  assert.notEqual(fs.readFileSync(fx.store, 'utf8'), before); // the clean rows were applied
+});
+
+test('check-readings --supersede: a second reading replaces the first instead of disagreeing, and is recorded', () => {
+  const fx = applyFixture();
+  const readings = path.join(fx.dir, 'readings.jsonl');
+  fs.writeFileSync(readings, [
+    { factId: fx.id(3), outcome: 'unclear', note: 'not-shown: excerpt' },
+    { factId: fx.id(2), outcome: 'current', quote: 'Laser Hair Removal small area $50 per month' },
+  ].map((x) => JSON.stringify(x)).join('\n'));
+  const supDir = path.join(fx.dir, 'second');
+  fs.mkdirSync(supDir);
+  fs.writeFileSync(path.join(supDir, 'deep-01.json'), JSON.stringify([
+    { factId: fx.id(3), outcome: 'changed', quote: 'Hydrafacial Signature $199', low: 199, high: 199 },
+    { factId: fx.id(4), outcome: 'gone' },
+  ]));
+  // without --supersede the two readings of fact 3 disagree and are both rejected
+  const both = checkReadings(reading.buildReadingList(fx.run, fx.state, { all: true }), [
+    { factId: fx.id(3), outcome: 'unclear', note: 'not-shown: excerpt' },
+    { factId: fx.id(3), outcome: 'changed', quote: 'Hydrafacial Signature $199', low: 199, high: 199 },
+  ]);
+  assert.equal(both.rejected.filter((r) => /disagree/.test(r.why)).length, 2);
+  const accFile = path.join(fx.dir, 'accepted.json');
+  const b = spawnSync(process.execPath, [CLI, 'check-readings', '--run', fx.run, '--state', fx.state, '--readings', readings, '--supersede', supDir, '--out', accFile], { encoding: 'utf8' });
+  assert.equal(b.status, 0, b.stderr);
+  const acc = JSON.parse(fs.readFileSync(accFile, 'utf8'));
+  assert.deepEqual(acc.rejected, []);
+  assert.deepEqual(acc.superseded, [fx.id(3)]);
+  assert.equal(acc.stats.superseded, 1);
+  const by = Object.fromEntries(acc.items.map((i) => [i.factId, i]));
+  assert.deepEqual([by[fx.id(3)].action, by[fx.id(3)].low], ['change', 199]);
+  assert.equal(by[fx.id(2)].action, 'confirm');
+  assert.equal(by[fx.id(4)].action, 'remove');
+  // a superseding reading is checked like any other
+  const bad = path.join(fx.dir, 'bad.json');
+  fs.writeFileSync(bad, JSON.stringify({ factId: fx.id(2), outcome: 'current', quote: 'Laser Hair Removal small area $55 per month' }));
+  const c = spawnSync(process.execPath, [CLI, 'check-readings', '--run', fx.run, '--state', fx.state, '--readings', readings, '--supersede', bad, '--out', accFile], { encoding: 'utf8' });
+  assert.equal(c.status, 0, c.stderr);
+  const acc2 = JSON.parse(fs.readFileSync(accFile, 'utf8'));
+  assert.deepEqual(acc2.superseded, [fx.id(2)]);
+  assert.ok(!acc2.items.some((i) => i.factId === fx.id(2)));
+  assert.equal(acc2.rejected.length, 1);
+  // a missing --supersede path refuses
+  const d = spawnSync(process.execPath, [CLI, 'check-readings', '--run', fx.run, '--state', fx.state, '--readings', readings, '--supersede', path.join(fx.dir, 'nope'), '--out', accFile], { encoding: 'utf8' });
+  assert.equal(d.status, 2);
+});
+
+test('apply --agreed: a second reader\'s same outcome settles item-words-missing and several-prices (confirm, change) and item-still-named (remove), nothing else', () => {
+  const page = html([
+    '<p>Botox $14 per unit</p><p>Dysport $12 per unit</p>',
+    '<p>Hydrafacial Signature $199 or Deluxe $249</p>',
+    '<p>Lip Filler $700</p>',
+    '<p>Dermaplaning facial</p>',
+    '<p>Chemical Peel from $150</p>',
+    '<p>Glow Facial $10</p>',
+    '<p>Microneedling $300 or $350 with PRP</p>',
+  ].join(''));
+  const rows = [
+    row('c_1111111111', 'Botox', '$12/unit', 12, 12, U, 'Botox $12 per unit (old)', { unit: 'unit' }), // confirm, item-words-missing
+    row('c_2222222222', 'Hydrafacial Signature', '$175', 175, 175, U, 'Hydrafacial Signature $175'), // change, several-prices
+    row('c_3333333333', 'Lip Filler', '$650', 650, 650, U, 'Lip Filler $650'), // change, clean, not listed
+    row('c_4444444444', 'Dermaplaning', '$80', 80, 80, U, 'Dermaplaning $80'), // remove, item-still-named
+    row('c_5555555555', 'Chemical Peel', '$150', 150, 150, U, 'Chemical Peel $150'), // confirm, from-price: held
+    row('c_6666666666', 'Glow Facial', '$100', 100, 100, U, 'Glow Facial $100'), // change $10, price-ratio: held
+    row('c_7777777777', 'Microneedling', '$300', 300, 300, U, 'Microneedling $300 (old)'), // confirm, several-prices, not agreed: held
+  ];
+  const { fx, res } = checked(rows, { [U]: page }, null, (ids) => [
+    { factId: ids[0], outcome: 'current', quote: 'Dysport $12 per unit' },
+    { factId: ids[1], outcome: 'changed', quote: 'Hydrafacial Signature $199 or Deluxe $249', low: 199, high: 199 },
+    { factId: ids[2], outcome: 'changed', quote: 'Lip Filler $700', low: 700, high: 700 },
+    { factId: ids[3], outcome: 'gone' },
+    { factId: ids[4], outcome: 'current', quote: 'Chemical Peel from $150' },
+    { factId: ids[5], outcome: 'changed', quote: 'Glow Facial $10', low: 10, high: 10 },
+    { factId: ids[6], outcome: 'current', quote: 'Microneedling $300 or $350 with PRP' },
+  ]);
+  assert.equal(res.items.length, 7, JSON.stringify(res.rejected));
+  const of = (clinicId) => fx.facts.find((f) => f.row.clinicId === clinicId).id;
+  const fl = (clinicId) => res.items.find((i) => i.factId === of(clinicId)).flags;
+  assert.deepEqual(fl('c_1111111111'), ['item-words-missing', 'needs-human']);
+  assert.deepEqual(fl('c_2222222222'), ['several-prices', 'needs-human']);
+  assert.deepEqual(fl('c_4444444444'), ['item-still-named', 'needs-human']);
+  assert.ok(fl('c_5555555555').includes('from-price'));
+  assert.deepEqual(fl('c_6666666666'), ['price-ratio', 'needs-human']);
+  assert.ok(fl('c_7777777777').includes('several-prices'));
+
+  // without --agreed: every flagged row is left for a person
+  const plain = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: res, date: '2026-12-16', root: fx.root, dryRun: true });
+  assert.equal(plain.rep.manual.length, 6);
+  assert.equal(plain.rep.agreed.length, 0);
+
+  // with --agreed (every fact but the last): the settled ones are applied, the rest held
+  const agreedFile = path.join(fx.dir, 'agreed.json');
+  fs.writeFileSync(agreedFile, JSON.stringify(fx.facts.slice(0, 6).map((f) => f.id)));
+  const accFile = path.join(fx.dir, 'accepted.json');
+  fs.writeFileSync(accFile, JSON.stringify(res));
+  const r = spawnSync(process.execPath, [CLI, 'apply', '--run', fx.run, '--state', fx.state, '--accepted', accFile, '--date', '2026-12-16', '--root', fx.root, '--agreed', agreedFile], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const rows2 = Object.fromEntries(readStoreRows(fx.store).map((x) => [x.clinicId, x]));
+  assert.deepEqual([rows2.c_1111111111.asOf, rows2.c_1111111111.citation.quote], ['2026-12-16', 'Dysport $12 per unit']);
+  assert.deepEqual([rows2.c_2222222222.low, rows2.c_2222222222.display], [199, '$199']);
+  assert.equal(rows2.c_3333333333.low, 700);
+  assert.equal(rows2.c_4444444444, undefined);
+  assert.equal(rows2.c_5555555555.asOf, '2026-07-12');
+  assert.equal(rows2.c_6666666666.low, 100);
+  assert.equal(rows2.c_7777777777.asOf, '2026-07-12');
+  const md = fs.readFileSync(path.join(fx.dir, 'apply-report.md'), 'utf8');
+  assert.match(md, /\| Applied on two readers' agreement \(counted above too\) \| 3 \|/);
+  assert.match(md, /\| Left for a person \| 3 \|/);
+  const section = md.split("## Applied on two readers' agreement")[1].split('\n## ')[0];
+  for (const c of ['c_1111111111', 'c_2222222222', 'c_4444444444']) assert.ok(section.includes(of(c)), c);
+  for (const c of ['c_3333333333', 'c_5555555555', 'c_6666666666', 'c_7777777777']) assert.ok(!section.includes(of(c)), c);
+
+  // needs-human with no named reason is never released; a bad --agreed file refuses
+  const bare = { runId: 'TESTRUN', items: [{ factId: 'f_x', action: 'confirm', flags: ['needs-human'] }] };
+  assert.equal(bare.items.filter((it) => settledByAgreement(it, new Set(['f_x']))).length, 0);
+  fs.writeFileSync(agreedFile, JSON.stringify({ ids: [] }));
+  const bad = spawnSync(process.execPath, [CLI, 'apply', '--run', fx.run, '--state', fx.state, '--accepted', accFile, '--date', '2026-12-16', '--root', fx.root, '--agreed', agreedFile, '--dry-run'], { encoding: 'utf8' });
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /JSON array of fact ids/);
 });

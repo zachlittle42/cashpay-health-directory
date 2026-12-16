@@ -585,6 +585,28 @@ const MEMBER_RE = /\b(?:members?|membership|vip|subscribers?|subscription)\b/i;
 const INTRO_RE = /\b(?:first[- ]?(?:time|visit|session|treatment|appointment|month)|1st (?:visit|time|session|month)|new (?:patients?|clients?|customers?)|intro(?:ductory)?|trial)\b/i;
 const SALE_RE = /\b(?:sale|specials?|promo(?:tion|tional)?|limited[- ]time|holiday|discount(?:ed)?|black friday|clearance)\b|\d\s?% off\b/i;
 
+// A quote that names a bundle: a pack, package, bundle, combo, duo or trio, a series or set
+// of, "2 for", "x2", a number of sessions, tests, scans, visits or treatments sold together,
+// or two items joined by "+" (or two tests by "and") under one price. Read against a row
+// priced per single scan, test, visit, session, unit or month that is not a package, it is
+// a person's call: a "DEXA Comprehensive Pack" (a body-composition scan plus a bone density
+// test) was once stored as a price per scan.
+const COUNT = '(?:[2-9]|[1-9]\\d|two|three|four|five|six|eight|ten|twelve)';
+const TEST_WORD = '(?:tests?|scans?|panels?|screens?|screenings?|analys[ie]s|density|composition|comp)';
+const BUNDLE_RE = [
+  /\b(?:packs?|package[sd]?|bundles?|bundled|combos?|duo|trio)\b/u,
+  /\b(?:series|set) of\b/u,
+  new RegExp(`(?<![\\p{N}$€£.,])\\b${COUNT}\\s?for\\b`, 'u'),
+  /(?:\bx\s?[2-9]\b|(?<![\p{N}.,$€£])\b[2-9]\s?x\b|×\s?[2-9]\b)/u,
+  new RegExp(`(?<![\\p{N}$€£.,])\\b${COUNT}[\\s-]?(?:sessions?|tests?|scans?|visits?|treatments?)\\b`, 'u'),
+  /\p{L}\s?\+\s?\p{L}/u,
+  new RegExp(`\\b${TEST_WORD}\\s(?:and|&)\\s(?:[\\p{L}-]+\\s){0,3}${TEST_WORD}\\b`, 'u'),
+];
+const SINGLE_UNITS = new Set(['scan', 'test', 'visit', 'session', 'unit', 'month']);
+
+/** Does a quote name a bundle (BUNDLE_RE)? */
+export const namesBundle = (quote) => { const q = norm(quote); return BUNDLE_RE.some((re) => re.test(q)); };
+
 const UNIT_ALIAS = {
   mo: 'month', mos: 'month', mth: 'month', monthly: 'month', wk: 'week', weekly: 'week', yr: 'year', yearly: 'year', annually: 'year',
   annual: 'year', hr: 'hour', qtr: 'quarter', quarterly: 'quarter', daily: 'day', min: 'minute', mins: 'minute', tx: 'treatment',
@@ -715,6 +737,8 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   const units = rowUnitKeys(fact);
   const other = [...statedUnits(lineText)].filter((u) => !units.has(u));
   if (other.length) flag('different-unit');
+  // a bundle's price read against a row priced per single item
+  if (row.priceType !== 'package' && SINGLE_UNITS.has(String(row.unit || '').toLowerCase()) && namesBundle(quote)) flag('bundle-price');
 
   // a page that moved to another host or to the home page: the new address is a person's call
   if (moved) {
@@ -753,7 +777,7 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   const oldLow = row.low ?? own[0]?.value;
   const oldHigh = row.high ?? oldLow;
   const far = (n, o) => typeof o === 'number' && o > 0 && (n < o / 4 || n > o * 4);
-  if (far(low, oldLow) || far(high, oldHigh)) flag();
+  if (far(low, oldLow) || far(high, oldHigh)) flag('price-ratio');
   disagrees();
   return item({ quote, low, high });
 }

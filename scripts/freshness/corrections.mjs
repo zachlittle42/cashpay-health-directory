@@ -3,8 +3,8 @@
 //
 //   node scripts/freshness/corrections.mjs reading-list --run <run dir> --state <state dir> --out <dir> [--all]
 //   node scripts/freshness/corrections.mjs show-page --run <run dir> --state <state dir> --url <address>
-//   node scripts/freshness/corrections.mjs check-readings --run <run dir> --state <state dir> --readings <file or dir> --out <accepted.json>
-//   node scripts/freshness/corrections.mjs apply --run <run dir> --state <state dir> --accepted <file> --date YYYY-MM-DD [--root <repo root>] [--dry-run]
+//   node scripts/freshness/corrections.mjs check-readings --run <run dir> --state <state dir> --readings <file or dir> [--supersede <file or dir>] --out <accepted.json>
+//   node scripts/freshness/corrections.mjs apply --run <run dir> --state <state dir> --accepted <file> --date YYYY-MM-DD [--agreed <file>] [--root <repo root>] [--dry-run]
 //
 // Exit codes: 0 done; 1 usage or an unexpected error; 2 refused, no store changed (a store
 // that merge_to_ts.py does not reproduce, a written store that differs from the plan, a
@@ -154,8 +154,8 @@ function cmdShowPage(o) {
 
 /** Readings from a file (a JSON array, one JSON object, or one object per line) or every
  *  .json / .jsonl file of a directory. */
-function readReadings(p) {
-  if (!fs.existsSync(p)) throw new Refused(`--readings ${p} does not exist`);
+function readReadings(p, opt = 'readings') {
+  if (!fs.existsSync(p)) throw new Refused(`--${opt} ${p} does not exist`);
   const files = fs.statSync(p).isDirectory()
     ? fs.readdirSync(p).filter((f) => /\.jsonl?$/.test(f)).sort().map((f) => path.join(p, f))
     : [p];
@@ -172,9 +172,15 @@ function readReadings(p) {
   return out;
 }
 
-/** Check readings against a reading list: { runId, items, rejected, stats }. Two readings
- *  for one fact that disagree are both rejected; identical copies count once. */
-export function checkReadings(list, readings) {
+/** Check readings against a reading list: { runId, items, rejected, superseded, stats }.
+ *  Two readings for one fact that disagree are both rejected; identical copies count once.
+ *  supersede: readings that replace every reading of the same fact in readings (a second
+ *  reading of a fact, not a disagreement); superseded lists the facts so replaced. */
+export function checkReadings(list, readings, supersede = []) {
+  const over = new Set(supersede.filter((r) => r && typeof r === 'object' && typeof r.factId === 'string').map((r) => r.factId));
+  const superseded = [...new Set(readings.filter((r) => r && typeof r === 'object' && over.has(r.factId)).map((r) => r.factId))].sort();
+  const replaced = readings.filter((r) => r && typeof r === 'object' && over.has(r.factId)).length;
+  readings = [...readings.filter((r) => !(r && typeof r === 'object' && over.has(r.factId))), ...supersede];
   const inList = new Map();
   for (const p of list.pages) for (const { fact, v } of p.facts) inList.set(fact.id, { fact, v, page: p });
   const items = [];
@@ -198,15 +204,17 @@ export function checkReadings(list, readings) {
   for (const it of items) byAction[it.action] = (byAction[it.action] || 0) + 1;
   const flagged = {};
   for (const it of items) for (const f of it.flags) flagged[f] = (flagged[f] || 0) + 1;
-  return { runId: list.runId, items, rejected, stats: { readings: readings.length, facts: by.size, accepted: items.length, rejected: rejected.length, byAction, flagged } };
+  return { runId: list.runId, items, rejected, superseded, stats: { readings: readings.length, facts: by.size, accepted: items.length, rejected: rejected.length, superseded: superseded.length, readingsReplaced: replaced, byAction, flagged } };
 }
 
 function cmdCheckReadings(o) {
   need(o, 'run', 'state', 'readings', 'out');
   const list = readingListOrRefuse(o);
-  const result = checkReadings(list, readReadings(path.resolve(o.readings)));
+  if (o.supersede !== undefined && typeof o.supersede !== 'string') throw new Refused('missing --supersede <value>');
+  const supersede = typeof o.supersede === 'string' ? readReadings(path.resolve(o.supersede), 'supersede') : [];
+  const result = checkReadings(list, readReadings(path.resolve(o.readings)), supersede);
   writeJson(path.resolve(o.out), result);
-  console.log(`run ${result.runId}: ${result.stats.readings} readings, ${result.stats.accepted} accepted, ${result.stats.rejected} rejected -> ${path.resolve(o.out)}`);
+  console.log(`run ${result.runId}: ${result.stats.readings} readings, ${result.stats.accepted} accepted, ${result.stats.rejected} rejected${supersede.length ? `, ${result.stats.superseded} facts superseded` : ''} -> ${path.resolve(o.out)}`);
   console.log(result.stats);
 }
 
@@ -223,7 +231,28 @@ const scriptOf = (root) => {
   return fs.existsSync(own) ? own : MERGE_SCRIPT;
 };
 
-export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, script = scriptOf(root) }) {
+/** Flags a second reader's same outcome (--agreed) settles, by action: a needs-human row
+ *  whose every other flag is in its action's set is applied. Any other flag, or needs-human
+ *  with no named reason (the price-ratio guard, before it had a name), still holds the row. */
+export const AGREED_SETTLES = {
+  confirm: new Set(['item-words-missing', 'several-prices']),
+  change: new Set(['item-words-missing', 'several-prices']),
+  remove: new Set(['item-still-named']),
+};
+// flags that never hold a row by themselves (disagrees-with-code is a note for the second
+// reader, whose agreement --agreed records)
+const NOT_REASONS = new Set(['needs-human', 'disagrees-with-code']);
+
+/** Is a held item released by a second reader's agreement? */
+export function settledByAgreement(it, agreed) {
+  if (!agreed.has(it.factId)) return false;
+  const settles = AGREED_SETTLES[it.action];
+  const reasons = it.flags.filter((f) => !NOT_REASONS.has(f));
+  return !!settles && reasons.length > 0 && reasons.every((f) => settles.has(f));
+}
+
+export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agreed = [], script = scriptOf(root) }) {
+  const agreedIds = new Set(agreed);
   const stores = loadStores(root);
   const bad = stores.filter((s) => !s.parsed);
   if (bad.length) throw new Refused(`stores that cannot be read as merge_to_ts.py output (nothing written):\n${bad.map((s) => `- ${s.rel}: ${s.problem}`).join('\n')}`);
@@ -282,14 +311,16 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, scri
   const work = new Map(stores.map((s) => [s.rel, s.store.rows.map((r) => structuredClone(r))]));
   const touched = new Set(); // store rel
   const removed = new Set(); // "rel#index"
-  const rep = { untouchedConfirmed, confirmed: [], changed: [], removed: [], moved: [], manual: [], refused, refiled: [], disagree: [] };
+  const rep = { untouchedConfirmed, confirmed: [], changed: [], removed: [], moved: [], manual: [], refused, refiled: [], disagree: [], agreed: [] };
   const later = (a, b) => (!a || b > a ? b : a); // asOf never moves backwards
 
   for (const it of readings) {
     const { rel, index } = rows.get(it.factId);
     const row = work.get(rel)[index];
     const v = run.verdicts.get(it.factId);
-    if (it.flags.includes('needs-human') || it.flags.includes('item-words-missing')) { rep.manual.push({ row, factId: it.factId, why: `${it.action}: flagged ${(it.flags || []).join(', ')}${it.action === 'change' ? ` (new price ${it.low}–${it.high} against ${row.low}–${row.high})` : ''}${it.note ? `; reader's note: ${it.note}` : ''}` }); continue; }
+    const held = it.flags.includes('needs-human') || it.flags.includes('item-words-missing');
+    const byAgreement = held && settledByAgreement(it, agreedIds);
+    if (held && !byAgreement) { rep.manual.push({ row, factId: it.factId, why: `${it.action}: flagged ${(it.flags || []).join(', ')}${it.action === 'change' ? ` (new price ${it.low}–${it.high} against ${row.low}–${row.high})` : ''}${it.note ? `; reader's note: ${it.note}` : ''}` }); continue; }
     const moved = v?.verdict === 'page-moved' ? pageOf(run, snaps, it.factId).finalUrl : null;
     const moveUrl = () => {
       if (moved && moved !== row.citation.url) { rep.moved.push({ row, from: row.citation.url, to: moved }); row.citation = { ...row.citation, url: moved }; }
@@ -318,6 +349,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, scri
       rep.manual.push({ row, factId: it.factId, why: `unknown action ${it.action}` });
       continue;
     }
+    if (byAgreement) rep.agreed.push({ row, factId: it.factId, action: it.action, flags: it.flags });
     if (it.flags.includes('disagrees-with-code')) rep.disagree.push({ row, factId: it.factId, action: it.action, verdict: verdictKey(v) });
   }
 
@@ -370,6 +402,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, scri
   md.push(`| Address moved | ${rep.moved.length} |`);
   md.push(`| Changed or removed by a reading against a code confirmation (\`disagrees-with-code\`) | ${rep.disagree.length} |`);
   md.push(`| Changed by normalize | ${rep.refiled.length} |`);
+  md.push(`| Applied on two readers' agreement (counted above too) | ${rep.agreed.length} |`);
   md.push(`| Left for a person | ${rep.manual.length} |`);
   md.push(`| Confirmed by the verifier in code, no accepted reading: left untouched | ${rep.untouchedConfirmed} |`);
   md.push(`| Readings rejected | ${(accepted.rejected || []).length} |`);
@@ -399,6 +432,12 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, scri
     md.push('The verifier confirmed these rows in code; an accepted reading changed or removed them. One of the two is wrong: a second reader looks at each.', '');
     md.push('| Clinic | Service | Fact | Verdict | Action |', '|---|---|---|---|---|');
     for (const d of rep.disagree) md.push(`| ${cell(nameOf(d.row))} | ${cell(service(d.row))} | ${cell(d.factId)} | ${cell(d.verdict)} | ${cell(d.action)} |`);
+  } else md.push('None.');
+  md.push('', "## Applied on two readers' agreement", '');
+  if (rep.agreed.length) {
+    md.push(`A second reader reached the same outcome on these rows (\`--agreed\`, ${agreedIds.size} fact ids). Their only flags were ones that agreement settles: \`item-words-missing\` and \`several-prices\` for a confirmation or a change, \`item-still-named\` for a removal.`, '');
+    md.push('| Clinic | Service | Fact | Action | Flags |', '|---|---|---|---|---|');
+    for (const a of rep.agreed) md.push(`| ${cell(nameOf(a.row))} | ${cell(service(a.row))} | ${cell(a.factId)} | ${cell(a.action)} | ${cell(a.flags.join(', '))} |`);
   } else md.push('None.');
   md.push('', '## Changed by normalize', '');
   if (rep.refiled.length) {
@@ -433,11 +472,17 @@ function cmdApply(o) {
   for (const k of ['run', 'state', 'accepted']) if (!fs.existsSync(o[k])) throw new Refused(`--${k} ${o[k]} does not exist`);
   let accepted;
   try { accepted = JSON.parse(fs.readFileSync(o.accepted, 'utf8')); } catch (e) { throw new Refused(`--accepted: not JSON (${e.message})`); }
+  let agreed = [];
+  if (o.agreed !== undefined) {
+    if (typeof o.agreed !== 'string' || !fs.existsSync(o.agreed)) throw new Refused(`--agreed ${o.agreed === true ? '' : o.agreed} does not exist`);
+    try { agreed = JSON.parse(fs.readFileSync(o.agreed, 'utf8')); } catch (e) { throw new Refused(`--agreed: not JSON (${e.message})`); }
+    if (!Array.isArray(agreed) || !agreed.every((id) => typeof id === 'string')) throw new Refused('--agreed: must be a JSON array of fact ids');
+  }
   const root = path.resolve(typeof o.root === 'string' ? o.root : ROOT);
-  const { md, rep, written } = applyPlan({ runDir: path.resolve(o.run), stateDir: path.resolve(o.state), accepted, date: o.date, root, dryRun: !!o['dry-run'] });
+  const { md, rep, written } = applyPlan({ runDir: path.resolve(o.run), stateDir: path.resolve(o.state), accepted, date: o.date, root, dryRun: !!o['dry-run'], agreed });
   const reportFile = path.join(path.dirname(path.resolve(o.accepted)), 'apply-report.md');
   fs.writeFileSync(reportFile, md);
-  console.log(`${o['dry-run'] ? 'dry run: ' : ''}${rep.confirmed.length} confirmed, ${rep.changed.length} changed, ${rep.removed.length} removed, ${rep.moved.length} moved, ${rep.refiled.length} changed by normalize, ${rep.manual.length} for a person, ${rep.refused.length} refused at apply, ${rep.untouchedConfirmed} code-confirmed rows left untouched; ${written.length} stores ${o['dry-run'] ? 'would change' : 'written'}`);
+  console.log(`${o['dry-run'] ? 'dry run: ' : ''}${rep.confirmed.length} confirmed, ${rep.changed.length} changed, ${rep.removed.length} removed, ${rep.moved.length} moved, ${rep.refiled.length} changed by normalize, ${rep.agreed.length} applied on two readers' agreement, ${rep.manual.length} for a person, ${rep.refused.length} refused at apply, ${rep.untouchedConfirmed} code-confirmed rows left untouched; ${written.length} stores ${o['dry-run'] ? 'would change' : 'written'}`);
   console.log(`report: ${reportFile}`);
 }
 
@@ -449,7 +494,7 @@ if (isMain) {
   const o = args(process.argv.slice(2));
   const cmd = COMMANDS[o._[0]];
   if (!cmd) {
-    console.log('usage: corrections.mjs reading-list --run DIR --state DIR --out DIR [--all] | show-page --run DIR --state DIR --url ADDRESS | check-readings --run DIR --state DIR --readings FILE|DIR --out FILE | apply --run DIR --state DIR --accepted FILE --date YYYY-MM-DD [--root DIR] [--dry-run]');
+    console.log('usage: corrections.mjs reading-list --run DIR --state DIR --out DIR [--all] | show-page --run DIR --state DIR --url ADDRESS | check-readings --run DIR --state DIR --readings FILE|DIR [--supersede FILE|DIR] --out FILE | apply --run DIR --state DIR --accepted FILE --date YYYY-MM-DD [--agreed FILE] [--root DIR] [--dry-run]');
     process.exit(o._[0] ? 1 : 0);
   }
   try { cmd(o); } catch (e) {

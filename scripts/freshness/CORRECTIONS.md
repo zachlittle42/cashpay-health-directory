@@ -14,8 +14,8 @@ its report is the text of a pull request that the owner merges or not.
 npm run corrections -- reading-list   --run <run dir> --state <state dir> --out <dir> [--all]
 npm run corrections -- show-page      --run <run dir> --state <state dir> --url <address>
 # a reader writes one reading per fact (scripts/freshness/reader-prompt.md)
-npm run corrections -- check-readings --run <run dir> --state <state dir> --readings <file or dir> --out <accepted.json>
-npm run corrections -- apply          --run <run dir> --state <state dir> --accepted <accepted.json> --date YYYY-MM-DD [--root <repo root>] [--dry-run]
+npm run corrections -- check-readings --run <run dir> --state <state dir> --readings <file or dir> [--supersede <file or dir>] --out <accepted.json>
+npm run corrections -- apply          --run <run dir> --state <state dir> --accepted <accepted.json> --date YYYY-MM-DD [--agreed <file>] [--root <repo root>] [--dry-run]
 npm run test:corrections
 ```
 
@@ -127,6 +127,11 @@ edited to pass.
 1. The fact id is in the run's reading list, taken with `--all`'s facts (a reading of a
    fact confirmed in code is checked like any other). Two readings of one fact that
    disagree (in outcome, quote, low or high) are all rejected; identical copies count once.
+   `--supersede <file or dir>` (same formats as `--readings`) holds later readings, such as
+   a second pass's: a reading there replaces every reading of the same fact from
+   `--readings` instead of disagreeing with it, and is checked like any other. The output
+   lists the facts so replaced in `superseded` (and counts them in `stats.superseded`);
+   readings there that disagree among themselves are rejected as usual.
 2. `outcome` is one of the four.
 3. `current`: a quote is required. It must
    - be at most 300 characters, and hold no `~~` and no `L12:` or `L12 cont.:` prefix;
@@ -145,7 +150,7 @@ edited to pass.
    price must differ from the stored one. A quote that also holds a stored amount (one that
    is not also a new amount), as a currency amount or as a plain number (`$500 (was
    450)`), is rejected. A new `low` or `high` under a quarter or over four times the stored
-   one is kept but flagged `needs-human`.
+   one is kept but flagged `price-ratio` and `needs-human`.
 5. `gone`: rejected while the stored quote is still on the page word for word (the
    verifier's own match). Kept but flagged `needs-human`, with the reason, when
    - `item-still-named`: a line of the page still holds every item word of the row (a page
@@ -182,14 +187,24 @@ edited to pass.
    - `range-ends-apart`: a range's two ends do not stand together as one range in the
      quote ("$450 to $800", "$11,000-13,000"), so they may belong to two items;
    - `moved-off-site`, `moved-to-home`: a `page-moved` fact whose final address is on
-     another host, or is the site's home page (or a parent page).
+     another host, or is the site's home page (or a parent page);
+   - `bundle-price`: the quote names a bundle (pack, package, bundle, combo, duo, trio,
+     "series of", "set of", "2 for", "x2", a number of sessions, tests, scans, visits or
+     treatments sold together, two items joined by "+", or two tests joined by "and") while
+     the row's `priceType` is not `package` and its unit is a single scan, test, visit,
+     session, unit or month. A "DEXA Comprehensive Pack" (a body-composition scan plus a
+     bone density test, "DEXA Scan (Body Comp + Bone Density) $390") stored as a price per
+     scan is one. The rule is cautious: a brand name with "+" in it ("Root + Bloom") is
+     flagged too;
+   - `price-ratio` (a `changed` reading): the new `low` or `high` is under a quarter or over
+     four times the stored one (rule 4).
 7. A `changed` or `gone` reading of a fact the verifier confirmed in code is flagged
    `disagrees-with-code`: one of the two is wrong. It is a note for the second reader, not
    `needs-human`: apply applies it like any other, and its report lists it under
    "Readings against a code confirmation".
 
 Output: `{ runId, items: [ { factId, action, quote, low, high, flags, note } ], rejected:
-[ { factId, why } ], stats }`. A rejected reading changes nothing.
+[ { factId, why } ], superseded: [ factId ], stats }`. A rejected reading changes nothing.
 
 ## apply
 
@@ -225,7 +240,19 @@ The flags are the check's own, plus any the file carries.
    `asOf` and `citation.quote`. `remove` deletes the row. For a `page-moved` fact, `confirm`
    and `change` set `citation.url` to the final address.
 5. Rows flagged `needs-human` or `item-words-missing` are not changed; they are listed as
-   manual.
+   manual. With `--agreed <file>`, a JSON array of fact ids on which a second reader reached
+   the same outcome, such a row is applied when its fact is listed and every other flag on
+   it is one that agreement settles: `item-words-missing` and `several-prices` for `confirm`
+   and `change`, `item-still-named` for `remove` (`disagrees-with-code` is a note for the
+   second reader, not a reason, and does not count). Any other flag (`bundle-price`,
+   `different-unit`, `from-price`, `sale-price`, `intro-price`, `member-price`,
+   `struck-price`, `stored-price-struck`, `stored-price-on-page`, `stored-price-hidden`,
+   `stored-price-in-data`, `range-ends-apart`, `page-moved`, `moved-off-site`,
+   `moved-to-home`, `price-ratio`), or `needs-human` with no named reason, still leaves the
+   row for a person. Every other step applies as usual (a display that cannot be rewritten
+   is still manual). The report lists the rows applied this way under "Applied on two
+   readers' agreement" (they are counted under their action too). A file that is not a JSON
+   array of strings exits 2.
 6. `asOf` never moves backwards (a row dated after `--date` keeps its date).
 7. Each store that changed is written by `merge_to_ts.py` on its planned rows, with the
    store's own `--out`, `--export-name` and `--batch-id` (the repository's rule: the
@@ -239,7 +266,8 @@ The flags are the check's own, plus any the file carries.
    the report under "Changed by normalize". A store with no change is not written.
 8. Writes `apply-report.md` beside the accepted file: counts by action, a table of changed
    prices (clinic, service, old, new, address), removed rows, moved addresses, readings
-   against a code confirmation, rows changed by normalize, rows left for a person, accepted
+   against a code confirmation, rows applied on two readers' agreement, rows changed by
+   normalize, rows left for a person, accepted
    items refused at apply, rejected readings, and the code-confirmed rows left untouched.
    It is the text of the pull request. `--dry-run` runs every step, writing each changed
    store to a temporary file instead of the store, and writes the report only.
@@ -259,10 +287,12 @@ a copy.
 
 - Every row in "Left for a person": any reading flagged `needs-human` (a far-off new price,
   a sale or struck price, a quote that does not name the item, a member, intro or "from"
-  price, another unit, several prices, a `gone` while the stored price or the item is
+  price, another unit, a bundle read as a single item, several prices, a `gone` while the stored price or the item is
   still on the page or hidden, a moved page), and a display that does not hold exactly
   the old price.
 - Every item refused at apply.
+- The `--agreed` file: code does not check that the second reading matched; whoever writes
+  the file lists only facts whose second reader reached the same outcome.
 - Every `unclear` reading and every rejected reading: the row stays as it is, whatever
   the verifier's verdict.
 - Every reading flagged `disagrees-with-code`: a second reader looks at it before the pull
