@@ -142,7 +142,7 @@ export default function PanamaDentalCostGuide() {
             </p>
           </div>
 
-          <h2>Panama dental cost at a glance: procedure by procedure</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Panama dental cost at a glance: procedure by procedure</h2>
           <p>
             Panama has become one of the more popular dental-tourism destinations in the Americas, partly
             because of geography (it&apos;s a 3-4 hour flight from much of the southern and eastern US) and
@@ -217,7 +217,7 @@ export default function PanamaDentalCostGuide() {
             </p>
           </div>
 
-          <h2>What&apos;s included &mdash; and what&apos;s usually not</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What&apos;s included &mdash; and what&apos;s usually not</h2>
           <p>
             The single biggest source of &quot;surprise&quot; bills in dental tourism is a quote that covers less
             than you assumed. A complete single-implant price should include the <strong>implant fixture, the
@@ -237,7 +237,7 @@ export default function PanamaDentalCostGuide() {
             so weigh it against travel cost.
           </p>
 
-          <h2>Why dental work is cheaper in Panama</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why dental work is cheaper in Panama</h2>
           <p>
             Lower price does not come from cutting the actual implant or crown &mdash; reputable Panama clinics use
             the same brand-name implant systems (Straumann, Nobel Biocare, Zimmer Biomet) and the same E.max or
@@ -255,7 +255,7 @@ export default function PanamaDentalCostGuide() {
             clinic&apos;s credentials, materials, and track record as the more important ones.
           </p>
 
-          <h2>How to choose a Panama dental clinic safely</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to choose a Panama dental clinic safely</h2>
           <p>
             Safety in dental tourism is a <em>clinic</em> question, not a <em>country</em> question. Panama City has
             genuinely high-end infrastructure &mdash; <strong>Hospital Punta Pacifica (Pacifica Salud)</strong> is a
@@ -277,7 +277,7 @@ export default function PanamaDentalCostGuide() {
             </Link>{' '}walks through credential-checking and review sources in detail.
           </p>
 
-          <h2>Travel, trips &amp; recovery</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel, trips &amp; recovery</h2>
           <p>
             Most <strong>single implants require two trips</strong>: one to place the implant, then a return roughly
             3-6 months later (after the implant integrates with the bone) for the final crown. <strong>Crowns,
@@ -298,7 +298,7 @@ export default function PanamaDentalCostGuide() {
             larger cases (multiple implants, full-arch, or a full set of veneers).
           </p>
 
-          <h2>Financing &amp; how to pay</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Financing &amp; how to pay</h2>
           <p>
             US dental insurance generally does <strong>not</strong> reimburse care performed abroad, so plan to pay
             out of pocket. Common ways patients fund a Panama dental trip:
@@ -324,7 +324,7 @@ export default function PanamaDentalCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much do dental implants cost in Panama?</h3>

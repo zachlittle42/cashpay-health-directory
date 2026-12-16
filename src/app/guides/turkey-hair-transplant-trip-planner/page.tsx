@@ -72,7 +72,7 @@ export default function TurkeyTripPlanner() {
         </div>
 
         <div className="prose prose-lg max-w-none">
-          <h2>No Visa Required!</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">No Visa Required!</h2>
           <div className="bg-green-50 border border-green-200 rounded-lg p-6 my-6">
             <h4 className="text-green-900 mt-0 mb-2">Turkey entry rules for US citizens</h4>
             <p className="text-sm text-green-800 mb-0">
@@ -80,7 +80,7 @@ export default function TurkeyTripPlanner() {
             </p>
           </div>
 
-          <h2>Your 7-Day Trip Timeline</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Your 7-Day Trip Timeline</h2>
 
           <div className="space-y-6 my-8 not-prose">
             <div className="border-l-4 border-blue-500 pl-4">
@@ -141,7 +141,7 @@ export default function TurkeyTripPlanner() {
             </div>
           </div>
 
-          <h2>What to Pack: Essential Checklist</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What to Pack: Essential Checklist</h2>
 
           <div className="bg-white border border-gray-300 rounded-lg p-6 my-8 not-prose">
             <h3 className="text-gray-900 font-bold mb-4">✈️ Travel Documents</h3>
@@ -197,7 +197,7 @@ export default function TurkeyTripPlanner() {
             </ul>
           </div>
 
-          <h2>Getting Around Istanbul</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Getting Around Istanbul</h2>
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 my-6 not-prose">
             <h4 className="font-bold text-blue-900 mb-4">Airport to Hotel Options</h4>
@@ -232,7 +232,7 @@ export default function TurkeyTripPlanner() {
             </div>
           </div>
 
-          <h2>Sample Trip Budget (All-In)</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Sample Trip Budget (All-In)</h2>
 
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 my-6 not-prose">
             <div className="space-y-2 text-sm">
@@ -275,7 +275,7 @@ export default function TurkeyTripPlanner() {
             </div>
           </div>
 
-          <h2>Pro Tips from Repeat Medical Tourists</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Pro Tips from Repeat Medical Tourists</h2>
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 my-6">
             <ul className="text-sm text-blue-800 space-y-2 mb-0">
@@ -286,7 +286,7 @@ export default function TurkeyTripPlanner() {
             </ul>
           </div>
 
-          <h2>After You Return Home</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">After You Return Home</h2>
           <ul>
             <li><strong>Days 7-14:</strong> Scabs fall off naturally (don&apos;t pick!)</li>
             <li><strong>Weeks 3-12:</strong> Shock loss phase—transplanted hairs fall out (normal!)</li>

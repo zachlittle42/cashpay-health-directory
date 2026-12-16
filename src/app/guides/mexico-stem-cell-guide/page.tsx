@@ -81,7 +81,7 @@ export default function MexicoStemCellGuide() {
           </p>
         </div>
 
-        <h2>Why Americans Go to Mexico for Stem Cells</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Americans Go to Mexico for Stem Cells</h2>
         <p>
           Over the past decade, Mexico has become one of the top destinations for Americans seeking stem cell and regenerative medicine treatments. Here&apos;s what&apos;s driving this trend:
         </p>
@@ -105,7 +105,7 @@ export default function MexicoStemCellGuide() {
           </ul>
         </div>
 
-        <h2>What Treatments Are Offered?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What Treatments Are Offered?</h2>
         <p>
           Mexico clinics offer a range of regenerative treatments. The most common involve mesenchymal stem cells (MSCs) derived from umbilical cord tissue (Wharton&apos;s jelly) or placental tissue:
         </p>
@@ -160,7 +160,7 @@ export default function MexicoStemCellGuide() {
           </p>
         </div>
 
-        <h2>Major Clinics by Location</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Major Clinics by Location</h2>
 
         <h3>Tijuana</h3>
         <p>
@@ -280,7 +280,7 @@ export default function MexicoStemCellGuide() {
           </div>
         </div>
 
-        <h2>What Does Treatment Involve?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What Does Treatment Involve?</h2>
         <p>
           A typical stem cell treatment trip to Mexico follows this general pattern:
         </p>
@@ -327,7 +327,7 @@ export default function MexicoStemCellGuide() {
           </div>
         </div>
 
-        <h2>The Science: What We Know and Don&apos;t Know</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Science: What We Know and Don&apos;t Know</h2>
 
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 my-8">
           <h4 className="text-blue-900 mt-0 mb-3">What Research Suggests</h4>
@@ -350,7 +350,7 @@ export default function MexicoStemCellGuide() {
           </ul>
         </div>
 
-        <h2>Risks and Considerations</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Risks and Considerations</h2>
 
         <div className="bg-red-50 border border-red-200 rounded-lg p-6 my-8">
           <h4 className="text-red-900 mt-0 mb-3">Known Risks</h4>
@@ -364,7 +364,7 @@ export default function MexicoStemCellGuide() {
           </ul>
         </div>
 
-        <h2>How to Evaluate a Clinic</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to Evaluate a Clinic</h2>
         <p>
           If you&apos;re considering stem cell therapy in Mexico, here&apos;s how to do your due diligence:
         </p>
@@ -399,7 +399,7 @@ export default function MexicoStemCellGuide() {
           </ul>
         </div>
 
-        <h2>Questions to Ask Before Booking</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Questions to Ask Before Booking</h2>
         <ol>
           <li><strong>What type of stem cells do you use?</strong> (MSCs from umbilical cord/placenta are most common)</li>
           <li><strong>Where do you source your cells?</strong> (Should have clear answer about donor screening)</li>
@@ -413,7 +413,7 @@ export default function MexicoStemCellGuide() {
           <li><strong>Do you have before/after data or outcome tracking?</strong></li>
         </ol>
 
-        <h2>Practical Considerations</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Practical Considerations</h2>
 
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
@@ -437,7 +437,7 @@ export default function MexicoStemCellGuide() {
           </div>
         </div>
 
-        <h2>Who Should NOT Go</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Who Should NOT Go</h2>
         <ul>
           <li><strong>Active cancer patients</strong> - Stem cells may theoretically promote tumor growth</li>
           <li><strong>Active infections</strong> - Need to be healthy for treatment</li>
@@ -446,7 +446,7 @@ export default function MexicoStemCellGuide() {
           <li><strong>Those who haven&apos;t exhausted proven options</strong> - Try evidence-based treatments first</li>
         </ul>
 
-        <h2>The Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Bottom Line</h2>
         <p>
           Stem cell therapy in Mexico offers access to treatments unavailable or heavily restricted in the United States, at significantly lower costs. However, these treatments remain largely experimental, with limited clinical trial data for most applications.
         </p>

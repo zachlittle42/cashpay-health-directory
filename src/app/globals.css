@@ -1,5 +1,47 @@
 @tailwind base;
 @tailwind components;
+
+/*
+ * `prose` does nothing on its own: the typography plugin is not installed.
+ * Give only class-less text elements inside it spacing, bullets and heading
+ * style. Anything with its own classes, and anything inside `not-prose`, is
+ * untouched; `:where` keeps specificity low so utilities still win.
+ */
+@layer components {
+  :where(.prose) :where(p, ul, ol):not([class]):not(:where(.not-prose *)) {
+    margin-bottom: 1rem;
+  }
+  :where(.prose) :where(ul):not([class]):not(:where(.not-prose *)) {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+  }
+  :where(.prose) :where(ol):not([class]):not(:where(.not-prose *)) {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+  }
+  :where(.prose) :where(ul, ol):not([class]):not(:where(.not-prose *)) > :where(li + li) {
+    margin-top: 0.25rem;
+  }
+  :where(.prose) :where(h3):not([class]):not(:where(.not-prose *)) {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: theme('colors.gray.900');
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  :where(.prose) :where(h4):not([class]):not(:where(.not-prose *)) {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: theme('colors.gray.900');
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  :where(.prose) :where(p, ul, ol):not([class]):not(:where(.not-prose *)):where(:last-child) {
+    margin-bottom: 0;
+  }
+}
 @tailwind utilities;
 
 :root {

@@ -63,7 +63,7 @@ export default function MedicalTravelInsuranceGuide() {
           </p>
         </div>
 
-        <h2>Understanding the Insurance Landscape</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Understanding the Insurance Landscape</h2>
         <p>
           There are three types of insurance relevant to medical tourism, and they cover completely different things:
         </p>
@@ -112,7 +112,7 @@ export default function MedicalTravelInsuranceGuide() {
           </div>
         </div>
 
-        <h2>What Does "Medical Tourism Insurance" Actually Cover?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What Does "Medical Tourism Insurance" Actually Cover?</h2>
         <p>
           Specialized medical tourism complication insurance typically includes:
         </p>
@@ -135,7 +135,7 @@ export default function MedicalTravelInsuranceGuide() {
           <li>Pre-existing conditions unrelated to the procedure</li>
         </ul>
 
-        <h2>Do You Actually Need It?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Do You Actually Need It?</h2>
         <p>
           <strong>Honest answer: It depends on your risk tolerance and the procedure.</strong>
         </p>
@@ -163,7 +163,7 @@ export default function MedicalTravelInsuranceGuide() {
           </div>
         </div>
 
-        <h2>Your Insurance Options</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Your Insurance Options</h2>
 
         <h3>Option 1: Regular Travel Insurance + Self-Insure Complications</h3>
         <p><strong>Cost:</strong> $50-150 for trip insurance</p>
@@ -202,7 +202,7 @@ export default function MedicalTravelInsuranceGuide() {
           <strong>Best for:</strong> Frequent travelers who want evacuation peace of mind year-round.
         </p>
 
-        <h2>What About Your US Health Insurance?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What About Your US Health Insurance?</h2>
         <p>
           <strong>It probably won&apos;t help abroad.</strong> Here&apos;s why:
         </p>
@@ -219,7 +219,7 @@ export default function MedicalTravelInsuranceGuide() {
           </p>
         </div>
 
-        <h2>Reading the Fine Print: What to Look For</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Reading the Fine Print: What to Look For</h2>
         <p>
           Before buying medical tourism insurance, verify these details:
         </p>
@@ -258,7 +258,7 @@ export default function MedicalTravelInsuranceGuide() {
           </ul>
         </div>
 
-        <h2>Recommended Approach by Procedure Type</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Recommended Approach by Procedure Type</h2>
 
         <div className="space-y-6 my-8">
           <div className="border-l-4 border-red-500 pl-4">
@@ -295,7 +295,7 @@ export default function MedicalTravelInsuranceGuide() {
           </div>
         </div>
 
-        <h2>What Your Clinic Might Include</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What Your Clinic Might Include</h2>
         <p>
           <strong>Many reputable medical tourism facilities offer their own guarantees:</strong>
         </p>
@@ -319,7 +319,7 @@ export default function MedicalTravelInsuranceGuide() {
           If the clinic offers robust complication coverage and you&apos;re doing a lower-risk procedure, you might not need separate insurance.
         </p>
 
-        <h2>Real-World Scenarios</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Real-World Scenarios</h2>
 
         <h3>Scenario 1: Hair Transplant Gone Wrong</h3>
         <p className="text-sm text-gray-700">
@@ -351,7 +351,7 @@ export default function MedicalTravelInsuranceGuide() {
           <strong>Clinic warranty:</strong> ✅ Most reputable clinics cover this at no charge
         </p>
 
-        <h2>My Honest Recommendation</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">My Honest Recommendation</h2>
 
         <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-6 my-8">
           <h3 className="text-blue-900 mt-0 mb-4">Tiered Approach</h3>
@@ -378,7 +378,7 @@ export default function MedicalTravelInsuranceGuide() {
           </ul>
         </div>
 
-        <h2>Where to Buy Medical Tourism Insurance</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Where to Buy Medical Tourism Insurance</h2>
         <p>
           Specialized medical tourism insurance is still a niche product. Options include:
         </p>
@@ -393,7 +393,7 @@ export default function MedicalTravelInsuranceGuide() {
           <strong>Note:</strong> This is not an endorsement of specific insurers. Read policies carefully and compare coverage limits, exclusions, and claim processes.
         </p>
 
-        <h2>The Realistic Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Realistic Bottom Line</h2>
         <p>
           <strong>Most medical tourists don&apos;t buy specialized insurance</strong> for low/medium-risk procedures. They rely on:
         </p>

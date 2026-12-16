@@ -165,7 +165,7 @@ export default function ColombiaPlasticSurgeryCostGuide() {
             </p>
           </div>
 
-          <h2>What plastic surgery actually costs in Colombia</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What plastic surgery actually costs in Colombia</h2>
           <p>
             Colombia has become one of the leading destinations for cosmetic surgery in the Americas, drawing
             patients from the US, Canada, and Europe to Medellín, Bogotá, Cali, and Cartagena. The draw is
@@ -232,6 +232,13 @@ export default function ColombiaPlasticSurgeryCostGuide() {
           </div>
 
           <p>
+            For what individual Colombian surgeons publish on their own sites, with the implant brands they name, see{' '}
+            <Link href="/guides/breast-augmentation-colombia-cost" className="text-blue-600 hover:underline">
+              breast augmentation prices in Colombia, clinic by clinic
+            </Link>.
+          </p>
+
+          <p>
             One important caveat before you compare a $12,000 US BBL to a $6,000 Colombia package: a lower
             price reflects lower local costs, not a different procedure or a guaranteed result. The right way
             to read this table is &quot;what a credentialed surgeon in each market typically charges,&quot; not
@@ -239,7 +246,7 @@ export default function ColombiaPlasticSurgeryCostGuide() {
             on the country.
           </p>
 
-          <h2>What&apos;s included — and what isn&apos;t</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What&apos;s included — and what isn&apos;t</h2>
           <p>
             Most reputable Colombian clinics quote an <strong>all-inclusive surgical package</strong>. When the
             package is structured well, it typically covers:
@@ -259,7 +266,7 @@ export default function ColombiaPlasticSurgeryCostGuide() {
             once garments, labs, and massages are added on.
           </p>
 
-          <h2>Why plastic surgery is cheaper in Colombia</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why plastic surgery is cheaper in Colombia</h2>
           <p>
             The savings are structural, not a discount on quality:
           </p>
@@ -275,7 +282,7 @@ export default function ColombiaPlasticSurgeryCostGuide() {
             expect at home — the difference is the cost base around the operation, not the operation.
           </p>
 
-          <h2>How to choose a clinic safely</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to choose a clinic safely</h2>
           <p>
             This is the part that matters more than price. In a market with both elite surgeons and unlicensed
             operators, your safety comes down to verification. Before you book anywhere:
@@ -299,7 +306,7 @@ export default function ColombiaPlasticSurgeryCostGuide() {
             </Link>.
           </p>
 
-          <h2>Travel, recovery &amp; the all-in cost</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel, recovery &amp; the all-in cost</h2>
           <p>
             The quoted surgical price is not the total you pay. For a realistic budget, add the trip:
           </p>
@@ -316,7 +323,7 @@ export default function ColombiaPlasticSurgeryCostGuide() {
             surgeon and a comfortable recovery, not toward shaving the quote.
           </p>
 
-          <h2>Financing &amp; payment</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Financing &amp; payment</h2>
           <p>
             Cosmetic surgery is <strong>cash-pay everywhere</strong> — US insurance does not cover elective
             procedures whether they&apos;re done in Miami or Medellín, and insurers do not reimburse care
@@ -345,7 +352,7 @@ export default function ColombiaPlasticSurgeryCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does plastic surgery cost in Colombia in 2026?</h3>

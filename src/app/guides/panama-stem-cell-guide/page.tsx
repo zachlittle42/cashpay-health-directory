@@ -456,7 +456,7 @@ export default function PanamaStemCellGuide() {
           </ul>
         </div>
 
-        <h2>Panama vs. Other Stem Cell Destinations</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Panama vs. Other Stem Cell Destinations</h2>
 
         <div className="overflow-x-auto not-prose my-8">
           <table className="w-full text-sm border-collapse">
@@ -503,7 +503,7 @@ export default function PanamaStemCellGuide() {
           </table>
         </div>
 
-        <h2>Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Bottom Line</h2>
 
         <p>
           Panama is the <strong>premium choice for Americans seeking stem cell therapy</strong>,

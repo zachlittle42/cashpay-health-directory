@@ -142,7 +142,7 @@ export default function SpainIvfCostGuide() {
             </p>
           </div>
 
-          <h2>Why &quot;the price of IVF&quot; is never one number</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why &quot;the price of IVF&quot; is never one number</h2>
           <p>
             There is no single sticker price for IVF — in Spain, the US, or anywhere. A clinic&apos;s headline
             &quot;cycle&quot; figure is a starting point, and what you actually pay depends on a handful of variables:
@@ -162,7 +162,7 @@ export default function SpainIvfCostGuide() {
           </p>
 
           {/* Cost comparison table */}
-          <h2>IVF cost: US vs Spain, procedure by procedure</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">IVF cost: US vs Spain, procedure by procedure</h2>
           <p>
             The table below compares typical US prices with typical Spain prices for the most common fertility
             procedures. US figures reflect aggregated 2026 clinic pricing; Spain figures are euro ranges converted
@@ -225,7 +225,7 @@ export default function SpainIvfCostGuide() {
             </p>
           </div>
 
-          <h2>What&apos;s included — and what&apos;s usually extra</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What&apos;s included — and what&apos;s usually extra</h2>
           <p>
             Most Spanish clinics quote a &quot;cycle&quot; price that bundles the core medical steps. A typical
             own-egg IVF quote includes:
@@ -253,7 +253,7 @@ export default function SpainIvfCostGuide() {
             not cheaper than a €6,500 cycle that includes them.
           </p>
 
-          <h2>Why IVF is cheaper in Spain than the US</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why IVF is cheaper in Spain than the US</h2>
           <p>
             Spain&apos;s lower prices are structural, not a sign of cut corners:
           </p>
@@ -268,7 +268,7 @@ export default function SpainIvfCostGuide() {
             the specific clinic&apos;s lab and protocols, so treat price as one input among several.
           </p>
 
-          <h2>How to choose a clinic safely (accreditation)</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to choose a clinic safely (accreditation)</h2>
           <p>
             Because cost varies so much and outcomes ride on the clinic, vetting matters more than chasing the lowest
             quote. Spain is heavily regulated, which makes verification easier than in many destinations. Look for:
@@ -291,7 +291,7 @@ export default function SpainIvfCostGuide() {
             </Link>.
           </p>
 
-          <h2>Travel and recovery costs to budget</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel and recovery costs to budget</h2>
           <p>
             The quoted treatment price is not your all-in cost. For any Spain trip, also budget for:
           </p>
@@ -307,7 +307,7 @@ export default function SpainIvfCostGuide() {
             especially for donor-egg treatment.
           </p>
 
-          <h2>Financing and payment</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Financing and payment</h2>
           <p>
             US insurance generally won&apos;t reimburse treatment done abroad, so plan to pay out of pocket. That said,
             several options soften the cash hit:
@@ -326,7 +326,7 @@ export default function SpainIvfCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does IVF cost in Spain in 2026?</h3>

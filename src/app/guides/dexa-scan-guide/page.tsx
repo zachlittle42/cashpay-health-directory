@@ -64,7 +64,7 @@ export default function DexaScanGuide() {
           </p>
         </div>
 
-        <h2>What Is a DEXA Scan?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What Is a DEXA Scan?</h2>
         <p>
           DEXA (Dual-Energy X-ray Absorptiometry) was originally developed to measure bone density for osteoporosis diagnosis. But the same technology that sees through bone also precisely measures body composition—making it the gold standard for tracking fat loss and muscle gain.
         </p>
@@ -72,7 +72,7 @@ export default function DexaScanGuide() {
           Think of it as an X-ray that can distinguish between bone, muscle, and fat tissue in every region of your body.
         </p>
 
-        <h2>What DEXA Actually Measures</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What DEXA Actually Measures</h2>
 
         <div className="bg-white border border-gray-300 rounded-lg p-6 my-6">
           <h4 className="mt-0 mb-4 text-gray-900">Your Complete Body Composition Report</h4>
@@ -110,7 +110,7 @@ export default function DexaScanGuide() {
           </div>
         </div>
 
-        <h2>Why DEXA Beats Everything Else</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why DEXA Beats Everything Else</h2>
 
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 my-6">
           <h4 className="mt-0 mb-4">Accuracy Comparison</h4>
@@ -143,7 +143,7 @@ export default function DexaScanGuide() {
           </ul>
         </div>
 
-        <h2>Who Should Get a DEXA Scan?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Who Should Get a DEXA Scan?</h2>
 
         <h3>Essential For:</h3>
         <ul>
@@ -161,7 +161,7 @@ export default function DexaScanGuide() {
           <li>People wanting baseline data before making changes</li>
         </ul>
 
-        <h2>What Your Results Tell You</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What Your Results Tell You</h2>
         <p>
           Here&apos;s how to interpret your scan:
         </p>
@@ -202,7 +202,7 @@ export default function DexaScanGuide() {
           <li><strong>160+ cm²:</strong> High risk for metabolic disease, cardiovascular issues</li>
         </ul>
 
-        <h2>How Often Should You Scan?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How Often Should You Scan?</h2>
         <p>
           This depends on your goals and what you&apos;re tracking:
         </p>
@@ -212,7 +212,7 @@ export default function DexaScanGuide() {
           <li><strong>Monthly:</strong> Usually overkill—body comp doesn&apos;t change that fast</li>
         </ul>
 
-        <h2>Cost & Where to Get Scanned</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Cost & Where to Get Scanned</h2>
 
         <div className="bg-white border border-gray-300 rounded-lg p-6 my-6">
           <h4 className="mt-0 mb-4 text-gray-900">Pricing Overview (2024)</h4>
@@ -235,7 +235,7 @@ export default function DexaScanGuide() {
           </div>
         </div>
 
-        <h2>How to Prepare for Your Scan</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to Prepare for Your Scan</h2>
         <ul>
           <li>Wear comfortable clothing without metal (zippers, bras with underwire, etc.)</li>
           <li>Remove all jewelry and accessories</li>
@@ -245,7 +245,7 @@ export default function DexaScanGuide() {
           <li>Scan at same time of day for consistent tracking</li>
         </ul>
 
-        <h2>Real-World Use Cases</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Real-World Use Cases</h2>
 
         <h3>Example 1: Weight Loss Done Right</h3>
         <p className="text-sm text-gray-700">
@@ -262,7 +262,7 @@ export default function DexaScanGuide() {
           On semaglutide, Jennifer lost 40 lbs. Without adequate protein, her DEXA showed 30 lbs fat + 10 lbs muscle lost. She increased protein to 100g/day and added resistance training. Next 20 lbs lost: 19 lbs fat, 1 lb muscle. Much better ratio.
         </p>
 
-        <h2>Why BMI Is Useless (And DEXA Isn&apos;t)</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why BMI Is Useless (And DEXA Isn&apos;t)</h2>
         <p>
           BMI (Body Mass Index) is a ratio of height to weight. It can&apos;t tell the difference between a bodybuilder and someone with high body fat at the same weight. Examples:
         </p>
@@ -274,7 +274,7 @@ export default function DexaScanGuide() {
           <strong>DEXA solves this</strong> by showing your actual tissue composition. Two people with identical BMI can have 15%+ difference in body fat percentage.
         </p>
 
-        <h2>The Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Bottom Line</h2>
         <p>
           At $40-45/scan, DEXA is the single best investment for anyone serious about fitness or health optimization. It&apos;s the only way to know if your diet and training are actually working, or if you&apos;re just spinning your wheels.
         </p>

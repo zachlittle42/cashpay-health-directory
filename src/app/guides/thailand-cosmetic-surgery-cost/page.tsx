@@ -162,7 +162,7 @@ export default function ThailandCosmeticSurgeryCostGuide() {
             </p>
           </div>
 
-          <h2>Why &quot;cost&quot; isn&apos;t a single number</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why &quot;cost&quot; isn&apos;t a single number</h2>
           <p>
             There is no flat price for cosmetic surgery in Thailand. Two clinics in Bangkok can quote very
             different numbers for the same-sounding procedure, because what you are buying is not standardized.
@@ -180,7 +180,7 @@ export default function ThailandCosmeticSurgeryCostGuide() {
             point for the quote you will collect, not a fixed fee.
           </p>
 
-          <h2>Thailand vs US cosmetic surgery cost (2026 estimates)</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Thailand vs US cosmetic surgery cost (2026 estimates)</h2>
           <p>
             Here is how common procedures compare. The US column reflects typical <em>total</em> cost (surgeon,
             anesthesia, and facility — not surgeon fee alone), and the Thailand column reflects ranges drawn from
@@ -244,7 +244,14 @@ export default function ThailandCosmeticSurgeryCostGuide() {
             </p>
           </div>
 
-          <h2>What&apos;s included in a Thailand package</h2>
+          <p>
+            For the prices two Bangkok hospitals publish, area by area and by technique, see{' '}
+            <Link href="/guides/liposuction-thailand-cost" className="text-blue-600 hover:underline">
+              liposuction prices in Thailand by area and technique
+            </Link>.
+          </p>
+
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What&apos;s included in a Thailand package</h2>
           <p>
             One reason the math works even after airfare is that many Thai hospitals and clinics quote an{' '}
             <strong>all-inclusive package</strong> rather than itemizing every line the way US providers do. A
@@ -265,7 +272,7 @@ export default function ThailandCosmeticSurgeryCostGuide() {
             in writing, exactly what happens — and who pays — if a complication or revision arises.
           </p>
 
-          <h2>Why it&apos;s cheaper than the US</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why it&apos;s cheaper than the US</h2>
           <p>
             The discount is structural, not a quality cut. Thailand&apos;s lower labor, real-estate, and
             malpractice-insurance costs, combined with very high procedure volume at established international
@@ -279,7 +286,7 @@ export default function ThailandCosmeticSurgeryCostGuide() {
             real, but they are only worth it if you spend the difference on diligence, not skip it.
           </p>
 
-          <h2>How to choose a clinic safely</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to choose a clinic safely</h2>
           <p>
             Accreditation is the most useful filter when you cannot evaluate a surgeon in person. Look for these
             signals, in roughly this order:
@@ -301,7 +308,7 @@ export default function ThailandCosmeticSurgeryCostGuide() {
             </Link>.
           </p>
 
-          <h2>Travel and recovery: budget for the whole trip</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel and recovery: budget for the whole trip</h2>
           <p>
             The quoted surgery price is not the total you will spend. For a realistic all-in budget, add:
           </p>
@@ -317,7 +324,7 @@ export default function ThailandCosmeticSurgeryCostGuide() {
             after surgery raises real risks, including blood clots after longer body procedures.
           </p>
 
-          <h2>How to pay: financing and cash-pay options</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to pay: financing and cash-pay options</h2>
           <p>
             Cosmetic surgery is elective, so <strong>health insurance does not cover it</strong> — in the US or
             in Thailand. You will pay out of pocket. Common approaches:
@@ -343,7 +350,7 @@ export default function ThailandCosmeticSurgeryCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does cosmetic surgery cost in Thailand in 2026?</h3>

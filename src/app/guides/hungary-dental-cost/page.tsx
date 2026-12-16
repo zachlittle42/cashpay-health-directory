@@ -145,7 +145,7 @@ export default function HungaryDentalCostGuide() {
             </p>
           </div>
 
-          <h2>Why Hungary is Europe&apos;s dental-tourism capital</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Hungary is Europe&apos;s dental-tourism capital</h2>
           <p>
             Hungary has been the dental-tourism hub of Europe for decades. Western Europeans — especially
             Austrians, Germans, Brits, and the Irish — have crossed into Hungary for affordable, high-quality
@@ -163,7 +163,7 @@ export default function HungaryDentalCostGuide() {
             patients who drive across from Vienna (about 70-80 km away) for the day.
           </p>
 
-          <h2>Hungary dental cost vs the US: the comparison table</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Hungary dental cost vs the US: the comparison table</h2>
           <p>
             Here is how the most-searched procedures compare. Hungarian figures reflect typical Budapest and
             border-clinic pricing for 2026; US figures are national cash-pay ranges. All numbers are estimates —
@@ -245,7 +245,7 @@ export default function HungaryDentalCostGuide() {
             </Link>{' '}(written around Mexico, but the procedure and cost logic apply directly to Hungary).
           </p>
 
-          <h2>What&apos;s included — and what costs extra</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What&apos;s included — and what costs extra</h2>
           <p>
             One reason Hungarian quotes look so low is that reputable clinics bundle a lot into the headline price.
             A typical implant package <strong>includes</strong>:
@@ -266,7 +266,7 @@ export default function HungaryDentalCostGuide() {
             comparison to a US quote is apples-to-apples.
           </p>
 
-          <h2>Why dental work is cheaper in Hungary</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why dental work is cheaper in Hungary</h2>
           <p>
             The savings are not a quality discount — they reflect a genuinely lower cost base:
           </p>
@@ -281,7 +281,7 @@ export default function HungaryDentalCostGuide() {
             variable that matters is the individual clinic, which is why vetting comes next.
           </p>
 
-          <h2>How to choose a clinic safely</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to choose a clinic safely</h2>
           <p>
             Hungary has excellent clinics and weaker ones, just like every country. Because you&apos;re traveling
             for a procedure that&apos;s hard to redo, do the due diligence before you book:
@@ -301,7 +301,7 @@ export default function HungaryDentalCostGuide() {
             spanning Budapest as well as the Sopron and Mosonmagyaróvár border clinics.
           </p>
 
-          <h2>Travel, recovery &amp; the two-trip reality</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel, recovery &amp; the two-trip reality</h2>
           <p>
             For standard implants, plan on <strong>two trips</strong>. The first visit (usually 3-7 days) places
             the implant fixtures; you then heal at home for <strong>3-6 months</strong> while the implant fuses to
@@ -319,7 +319,7 @@ export default function HungaryDentalCostGuide() {
             <li><strong>Follow-up:</strong> ask whether post-op checks, the second-trip fitting, and the guarantee&apos;s remedial-work terms are spelled out in writing.</li>
           </ul>
 
-          <h2>Financing &amp; payment</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Financing &amp; payment</h2>
           <p>
             US dental insurance generally does <strong>not</strong> cover treatment performed abroad, so dental
             tourism is a cash-pay decision. That said, there are ways to manage the outlay:
@@ -337,7 +337,7 @@ export default function HungaryDentalCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does dental work cost in Hungary vs the US?</h3>

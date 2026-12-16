@@ -128,6 +128,7 @@ export const SOUTH_KOREA_JOURNEY: DestinationJourney = {
       links: [
         { href: '/destinations/south-korea#prices', label: 'Korea vs US price table', blurb: 'Every major procedure with sources and typical stay.' },
         { href: '/guides/korea-plastic-surgery-cost', label: 'Korea plastic surgery cost', blurb: 'Rhinoplasty, eyelid, facial contouring and breast prices versus the US.' },
+        { href: '/guides/facial-contouring-korea-cost', label: 'Facial contouring cost in South Korea', blurb: 'Cheekbone, jaw and chin surgery prices from Korean clinics\' own fee lists, in won.' },
         { href: '/guides/korea-dermatology-cost', label: 'Korea dermatology and skin treatment cost', blurb: 'Published Seoul clinic menus for lasers, Ultherapy, Rejuran and skin boosters.' },
         { href: '/guides/korea-health-screening-cost', label: 'Korea health screening cost', blurb: 'Published check-up packages at major hospitals and screening centers.' },
         { href: '/guides/rhinoplasty-cost-by-country', label: 'Rhinoplasty cost by country', blurb: 'Korea against Turkey, Mexico and the US.' },
@@ -271,6 +272,7 @@ export const THAILAND_JOURNEY: DestinationJourney = {
     { id: 'prices', label: 'Prices', question: 'What will it cost, all in, versus staying home?', links: [
       { href: '/destinations/thailand#prices', label: 'Thailand vs US price table', blurb: 'Every major procedure with sources, hospital and typical stay.' },
       { href: '/guides/thailand-cosmetic-surgery-cost', label: 'Cosmetic surgery Thailand cost', blurb: 'Published hospital prices versus the US.' },
+      { href: '/guides/liposuction-thailand-cost', label: 'Liposuction cost in Thailand', blurb: 'Bangkok hospital prices in baht, by body area and by technique.' },
       { href: '/guides/plastic-surgery-abroad-cost-comparison', label: 'Plastic surgery abroad compared', blurb: 'Thailand against Korea, Colombia, Brazil and Turkey.' },
       { href: '/guides/rhinoplasty-cost-by-country', label: 'Rhinoplasty cost by country', blurb: 'Where Thailand sits on price.' },
     ] },
@@ -306,6 +308,7 @@ export const COLOMBIA_JOURNEY: DestinationJourney = {
     { id: 'prices', label: 'Prices', question: 'What will it cost, all in, versus staying home?', links: [
       { href: '/destinations/colombia#prices', label: 'Colombia vs US price table', blurb: 'Every major procedure with sources, city and typical stay.' },
       { href: '/guides/colombia-plastic-surgery-cost', label: 'Colombia plastic surgery cost', blurb: 'BBL, liposuction and breast prices versus the US.' },
+      { href: '/guides/breast-augmentation-colombia-cost', label: 'Breast augmentation cost in Colombia', blurb: 'Clinic prices in pesos and dollars, implant brands and their FDA status.' },
       { href: '/guides/colombia-stem-cell-guide', label: 'Colombia stem cell therapy guide', blurb: 'What Medellín clinics charge and what the evidence says.' },
       { href: '/guides/plastic-surgery-abroad-cost-comparison', label: 'Plastic surgery abroad compared', blurb: 'Colombia against Korea, Thailand, Brazil and Turkey.' },
     ] },

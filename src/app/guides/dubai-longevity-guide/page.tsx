@@ -444,7 +444,7 @@ export default function DubaiLongevityGuide() {
           </table>
         </div>
 
-        <h2>Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Bottom Line</h2>
 
         <p>
           Dubai is for patients who want the <strong>ultimate luxury experience</strong> combined

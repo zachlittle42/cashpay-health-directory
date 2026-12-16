@@ -272,7 +272,7 @@ export default function EggFreezingAbroadCost() {
         {/* Why cheaper */}
         <section className="bg-gray-50 px-4 py-12">
           <div className="mx-auto max-w-4xl prose prose-lg max-w-none">
-            <h2>Why Egg Freezing Costs Less Abroad</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Egg Freezing Costs Less Abroad</h2>
             <p>
               For US patients, a single egg-freezing cycle commonly runs $12,000-20,000 once medications
               and first-year storage are counted, and many patients do more than one cycle. The same
@@ -306,7 +306,7 @@ export default function EggFreezingAbroadCost() {
 
         {/* What's included */}
         <section className="mx-auto max-w-4xl px-4 py-12 prose prose-lg max-w-none">
-          <h2>What the Price Does — and Doesn&apos;t — Include</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What the Price Does — and Doesn&apos;t — Include</h2>
           <p>
             The single most important question when comparing quotes is &quot;what does this number
             actually cover?&quot; A quoted egg-freezing <em>procedure</em> fee abroad typically bundles:
@@ -448,7 +448,7 @@ export default function EggFreezingAbroadCost() {
         {/* How to choose a clinic */}
         <section className="bg-gray-50 px-4 py-12">
           <div className="mx-auto max-w-4xl prose prose-lg max-w-none">
-            <h2>How to Choose a Clinic Safely</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to Choose a Clinic Safely</h2>
             <p>
               Price comparison only works once you&apos;ve confirmed quality. Look for these verifiable
               signals before you put down a deposit:
@@ -471,7 +471,7 @@ export default function EggFreezingAbroadCost() {
 
         {/* Budgeting */}
         <section className="mx-auto max-w-4xl px-4 py-12 prose prose-lg max-w-none">
-          <h2>Budgeting the Real, All-In Number</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Budgeting the Real, All-In Number</h2>
           <p>
             The quoted procedure fee is only part of your true cost. To compare a US cycle against an
             abroad cycle honestly, add up:

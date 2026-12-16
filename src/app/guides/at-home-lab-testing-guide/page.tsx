@@ -63,7 +63,7 @@ export default function LabTestingGuide() {
           </p>
         </div>
 
-        <h2>How At-Home Lab Testing Actually Works</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How At-Home Lab Testing Actually Works</h2>
         <p>
           There are two main models, and they&apos;re quite different:
         </p>
@@ -86,7 +86,7 @@ export default function LabTestingGuide() {
           <strong>Cons:</strong> Still requires a lab visit, costs more
         </p>
 
-        <h2>Are At-Home Tests Accurate?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Are At-Home Tests Accurate?</h2>
         <p>
           The answer depends on which type you&apos;re using:
         </p>
@@ -119,7 +119,7 @@ export default function LabTestingGuide() {
           <strong>Bottom line:</strong> At-home tests using professional lab draws are just as accurate as doctor-ordered labs—because they&apos;re using the exact same labs. Finger-prick tests are good enough for routine monitoring but less reliable for critical medical decisions.
         </p>
 
-        <h2>What Should You Actually Test?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What Should You Actually Test?</h2>
         <p>
           This depends on your goals. Here&apos;s a framework:
         </p>
@@ -160,7 +160,7 @@ export default function LabTestingGuide() {
           <li>Cancer markers (optional)</li>
         </ul>
 
-        <h2>When to Use At-Home vs. Doctor</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">When to Use At-Home vs. Doctor</h2>
 
         <div className="grid gap-6 md:grid-cols-2 my-8">
           <div className="bg-green-50 border border-green-200 rounded-lg p-6">
@@ -187,7 +187,7 @@ export default function LabTestingGuide() {
           </div>
         </div>
 
-        <h2>How to Read Your Results</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to Read Your Results</h2>
         <p>
           Most services give you results with reference ranges, but understanding what they mean is different:
         </p>
@@ -204,7 +204,7 @@ export default function LabTestingGuide() {
           </ul>
         </div>
 
-        <h2>Comparing Popular Services</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Comparing Popular Services</h2>
 
         <div className="bg-white border border-gray-300 rounded-lg overflow-hidden my-6">
           <table className="min-w-full text-sm">
@@ -251,7 +251,7 @@ export default function LabTestingGuide() {
           </table>
         </div>
 
-        <h2>Common Mistakes People Make</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Common Mistakes People Make</h2>
         <ul>
           <li><strong>Testing too frequently</strong> - Most markers don&apos;t change meaningfully week-to-week. Test quarterly at most.</li>
           <li><strong>Not fasting properly</strong> - Many tests require 8-12 hour fasting. Follow instructions exactly.</li>
@@ -260,7 +260,7 @@ export default function LabTestingGuide() {
           <li><strong>Ignoring critical values</strong> - If something is way out of range, see a doctor. Don&apos;t try to self-treat.</li>
         </ul>
 
-        <h2>Who Should Use At-Home Testing?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Who Should Use At-Home Testing?</h2>
 
         <h3>Great Candidates:</h3>
         <ul>
@@ -279,7 +279,7 @@ export default function LabTestingGuide() {
           <li>You need prescriptions based on results</li>
         </ul>
 
-        <h2>The Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Bottom Line</h2>
         <p>
           At-home lab testing has democratized access to health data. You no longer need a doctor&apos;s permission to see what&apos;s going on inside your body. When using reputable services that work with Quest or LabCorp, accuracy is excellent.
         </p>

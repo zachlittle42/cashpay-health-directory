@@ -1502,6 +1502,14 @@ const guides = [
     icon: '💲',
   },
   {
+    slug: 'liposuction-thailand-cost',
+    title: 'Liposuction Cost in Thailand (2026): By Area and Technique',
+    description: 'Body liposuction in Bangkok costs THB 55,000 to 74,000 (about $1,620 to $2,179) per area at Yanhee International Hospital, read in December 2026, with Bangkok Hospital\'s THB 173,000 VASER package for patients flying in shown beside it: per body area, by technique (tumescent and VASER), what a price includes, and how to check a surgeon and a hospital.',
+    category: 'Medical Tourism',
+    readTime: '12 min',
+    icon: '💲',
+  },
+  {
     slug: 'brazil-plastic-surgery-cost',
     title: 'Brazil Plastic Surgery Cost in 2026: BBL, Lipo & Tummy Tuck',
     description: 'BBL, liposuction, tummy tuck, breast augmentation, and mommy makeover costs in Brazil vs the US — what is included, why it is cheaper, and how to choose a clinic safely.',
@@ -1535,6 +1543,14 @@ const guides = [
     icon: '💲',
   },
   {
+    slug: 'breast-augmentation-colombia-cost',
+    title: 'Breast Augmentation Cost in Colombia (2026): Clinic Prices',
+    description: 'Two Medellín plastic surgeons publish US$3,800 to US$6,500 for breast augmentation with implants (read December 2026). Clinic starting prices in pesos, the implant brands clinics name and their FDA status, and how to check a surgeon in ReTHUS and the SCCP.',
+    category: 'Medical Tourism',
+    readTime: '12 min',
+    icon: '💲',
+  },
+  {
     slug: 'costa-rica-cosmetic-surgery-cost',
     title: 'Costa Rica Cosmetic Surgery Cost (2026): Prices vs the US',
     description: 'What plastic surgery costs in Costa Rica vs the US, procedure by procedure — breast augmentation, tummy tuck, liposuction, mommy makeover, facelift, BBL — plus what is included and how to vet an accredited clinic.',
@@ -1548,6 +1564,14 @@ const guides = [
     description: 'What plastic surgery costs in South Korea vs the US, procedure by procedure — rhinoplasty, double eyelid, V-line, breast, facelift — plus what is included and how to vet an accredited clinic.',
     category: 'Medical Tourism',
     readTime: '10 min',
+    icon: '💲',
+  },
+  {
+    slug: 'facial-contouring-korea-cost',
+    title: 'Facial Contouring Cost in South Korea (2026): Clinic Prices',
+    description: 'Cheekbone or square-jaw reduction costs ₩3,000,000 to ₩7,700,000 (about $2,236 to $5,740) at the four Korean clinics that post a price for it, read in December 2026: VAT, what the price leaves out, the hospital stay, and how to check a clinic.',
+    category: 'Medical Tourism',
+    readTime: '12 min',
     icon: '💲',
   },
   {

@@ -72,7 +72,7 @@ export default function MexicoDentalGuide() {
           </ul>
         </div>
 
-        <h2>Why Americans Choose Mexico for Dental Work</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Americans Choose Mexico for Dental Work</h2>
         <p>
           Mexico is the #1 destination for American dental tourists, and it&apos;s not hard to see why. The combination of dramatic savings, proximity, and quality care makes it the obvious choice for millions every year.
         </p>
@@ -144,7 +144,7 @@ export default function MexicoDentalGuide() {
           </p>
         </div>
 
-        <h2>The Three Major Destinations</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Three Major Destinations</h2>
         <p>
           Not all Mexico dental destinations are created equal. Each has its own character, pros, and cons:
         </p>
@@ -247,7 +247,7 @@ export default function MexicoDentalGuide() {
           </div>
         </div>
 
-        <h2>Top Clinics by Location</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Top Clinics by Location</h2>
 
         <h3>Tijuana</h3>
         <div className="space-y-4 my-6">
@@ -319,7 +319,7 @@ export default function MexicoDentalGuide() {
           </ul>
         </div>
 
-        <h2>Planning Your Trip</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Planning Your Trip</h2>
 
         <div className="space-y-4 my-8">
           <div className="border-l-4 border-green-500 pl-4">
@@ -358,7 +358,7 @@ export default function MexicoDentalGuide() {
           </div>
         </div>
 
-        <h2>Border Crossing Tips</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Border Crossing Tips</h2>
 
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
@@ -384,7 +384,7 @@ export default function MexicoDentalGuide() {
           </div>
         </div>
 
-        <h2>All-on-4 in Mexico: Deep Dive</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">All-on-4 in Mexico: Deep Dive</h2>
         <p>
           Full-mouth restoration with All-on-4 is one of the most popular reasons to travel to Mexico. Here&apos;s what you need to know:
         </p>
@@ -442,7 +442,7 @@ export default function MexicoDentalGuide() {
           </p>
         </div>
 
-        <h2>Safety Considerations</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Safety Considerations</h2>
         <p>
           Is dental work in Mexico safe? <strong>Yes, if you choose carefully.</strong> Here&apos;s the honest assessment:
         </p>
@@ -466,7 +466,7 @@ export default function MexicoDentalGuide() {
           </ul>
         </div>
 
-        <h2>What About Aftercare?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What About Aftercare?</h2>
         <p>
           This is the most common concern - and it&apos;s valid. Here&apos;s how it typically works:
         </p>
@@ -477,7 +477,7 @@ export default function MexicoDentalGuide() {
           <li><strong>Warranty work:</strong> Reputable clinics offer warranties but you must return to Mexico to use them.</li>
         </ul>
 
-        <h2>Common Questions</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Common Questions</h2>
 
         <div className="space-y-6">
           <div>

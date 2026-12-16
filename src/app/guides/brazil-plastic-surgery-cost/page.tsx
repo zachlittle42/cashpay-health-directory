@@ -160,7 +160,7 @@ export default function BrazilPlasticSurgeryCostGuide() {
             </p>
           </div>
 
-          <h2>Why Brazil is a plastic surgery destination</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Brazil is a plastic surgery destination</h2>
           <p>
             Brazil has one of the deepest cosmetic surgery cultures in the world. The country runs among the highest
             volumes of aesthetic procedures globally, the Brazilian Butt Lift is named for the technique Brazilian
@@ -176,7 +176,7 @@ export default function BrazilPlasticSurgeryCostGuide() {
             flying home.
           </p>
 
-          <h2>Brazil vs US plastic surgery cost (2026 estimates)</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Brazil vs US plastic surgery cost (2026 estimates)</h2>
           <p>
             Here is how the most-searched procedures compare. US figures are typical all-in ranges (surgeon,
             anesthesia, and facility); Brazil figures are common surgeon/clinic ranges. Both are estimates to verify
@@ -240,7 +240,7 @@ export default function BrazilPlasticSurgeryCostGuide() {
             </p>
           </div>
 
-          <h2>What&apos;s included — and what usually isn&apos;t</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What&apos;s included — and what usually isn&apos;t</h2>
           <p>
             The biggest source of confusion is what a quoted number actually buys. Two patterns dominate in Brazil:
           </p>
@@ -266,7 +266,7 @@ export default function BrazilPlasticSurgeryCostGuide() {
             <li><strong>Extended recovery</strong> if your stay runs longer than planned</li>
           </ul>
 
-          <h2>Why plastic surgery is cheaper in Brazil</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why plastic surgery is cheaper in Brazil</h2>
           <p>
             Lower price is mostly structural, not a quality cut. The main drivers:
           </p>
@@ -282,7 +282,7 @@ export default function BrazilPlasticSurgeryCostGuide() {
             or São Paulo. Treat price as one input, not a quality signal.
           </p>
 
-          <h2>How to choose a clinic safely</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to choose a clinic safely</h2>
           <p>
             In a market this large, the single most important step is verifying the surgeon. Do this before you
             compare prices:
@@ -318,7 +318,7 @@ export default function BrazilPlasticSurgeryCostGuide() {
             </Link>{' '}page, with city, accreditations, and what each clinic is best for.
           </p>
 
-          <h2>Travel and recovery</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel and recovery</h2>
           <p>
             Brazil is a long flight from the US — typically 9-12 hours to São Paulo or Rio from the East Coast, more
             with connections — so build the trip around recovery, not sightseeing:
@@ -332,7 +332,7 @@ export default function BrazilPlasticSurgeryCostGuide() {
             <li><strong>Confirm follow-up after you fly home</strong> — many international-focused clinics offer remote check-ins, but a local surgeon for in-person follow-up is worth lining up in advance.</li>
           </ul>
 
-          <h2>Financing and paying for it</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Financing and paying for it</h2>
           <p>
             Because cosmetic surgery is elective, US insurance does not cover it — in Brazil or at home. Plan to pay
             cash. Common approaches:
@@ -358,7 +358,7 @@ export default function BrazilPlasticSurgeryCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does plastic surgery cost in Brazil in 2026?</h3>

@@ -63,7 +63,7 @@ export default function MexicoVsCostaRicaDental() {
 
       <article className="mx-auto max-w-4xl px-4 py-12 prose prose-lg">
 
-        <h2>The Quick Answer</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Quick Answer</h2>
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-green-50 border-2 border-green-300 rounded-lg p-6">
             <h3 className="text-xl font-bold text-green-800 mt-0 mb-3">🇲🇽 Choose Mexico If:</h3>
@@ -87,7 +87,7 @@ export default function MexicoVsCostaRicaDental() {
           </div>
         </div>
 
-        <h2>Price Comparison</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Price Comparison</h2>
         <p>
           Mexico is cheaper, but not by as much as you might think when comparing apples to apples:
         </p>
@@ -142,7 +142,7 @@ export default function MexicoVsCostaRicaDental() {
           </p>
         </div>
 
-        <h2>Quality Comparison</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Quality Comparison</h2>
 
         <div className="space-y-4 my-8">
           <div className="bg-white border border-gray-200 rounded-lg p-5">
@@ -167,7 +167,7 @@ export default function MexicoVsCostaRicaDental() {
           </div>
         </div>
 
-        <h2>Travel Comparison</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel Comparison</h2>
 
         <div className="overflow-x-auto my-8">
           <table className="text-sm w-full border border-gray-200">
@@ -213,7 +213,7 @@ export default function MexicoVsCostaRicaDental() {
           </table>
         </div>
 
-        <h2>The Honest Tradeoffs</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Honest Tradeoffs</h2>
 
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 my-8">
           <h4 className="text-yellow-900 mt-0 mb-3">Mexico Advantages</h4>
@@ -238,7 +238,7 @@ export default function MexicoVsCostaRicaDental() {
           </ul>
         </div>
 
-        <h2>Our Recommendation</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Our Recommendation</h2>
 
         <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-gray-200 rounded-lg p-6 my-8">
           <p className="text-gray-700 mb-4">
@@ -252,7 +252,7 @@ export default function MexicoVsCostaRicaDental() {
           </p>
         </div>
 
-        <h2>Related Guides</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Related Guides</h2>
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <Link href="/guides/mexico-dental-guide" className="block bg-white border border-gray-200 rounded-lg p-5 hover:shadow-lg transition-shadow">
             <span className="text-2xl">🇲🇽</span>

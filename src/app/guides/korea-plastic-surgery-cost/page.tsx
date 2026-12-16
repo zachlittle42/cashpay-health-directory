@@ -150,7 +150,7 @@ export default function KoreaPlasticSurgeryCostGuide() {
           </div>
           <GuideQuoteOffer position="top" />
 
-          <h2>Korea vs US: the procedure-by-procedure cost table</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Korea vs US: the procedure-by-procedure cost table</h2>
           <p>
             Below are typical 2026 cost ranges for the procedures international patients most often travel to South Korea for,
             shown against US prices for the same work. Korean figures reflect Seoul (Gangnam) clinics; premium Apgujeong and
@@ -223,7 +223,14 @@ export default function KoreaPlasticSurgeryCostGuide() {
             </p>
           </div>
 
-          <h2>What&apos;s included — and what isn&apos;t</h2>
+          <p>
+            For cheekbone, jaw and chin surgery priced from the fee lists Korean clinics post themselves, in won, see{' '}
+            <Link href="/guides/facial-contouring-korea-cost" className="text-blue-600 hover:underline">
+              facial contouring cost in South Korea, from clinic price lists
+            </Link>.
+          </p>
+
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What&apos;s included — and what isn&apos;t</h2>
           <p>
             The number a clinic quotes and the number you actually spend are rarely the same. A typical Korean surgery price
             usually <strong>includes</strong> the procedure itself, surgeon and facility fees, anesthesia, and basic post-op
@@ -245,7 +252,7 @@ export default function KoreaPlasticSurgeryCostGuide() {
             exactly what its price covers before you treat one quote as cheaper than another.
           </p>
 
-          <h2>Why plastic surgery is cheaper in South Korea</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why plastic surgery is cheaper in South Korea</h2>
           <p>
             Korea is a <em>premium</em> destination — its draw is surgical volume and technique, not bargain-basement pricing — yet
             it still lands well below US figures for a few structural reasons:
@@ -261,7 +268,7 @@ export default function KoreaPlasticSurgeryCostGuide() {
             so the surgeon and clinic you choose matter far more than the headline number.
           </p>
 
-          <h2>How to choose a clinic safely (accreditation)</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to choose a clinic safely (accreditation)</h2>
           <p>
             Cost should never be your only filter. The strongest formal signal for an international patient is the South Korean
             government&apos;s <strong>KAHF</strong> program — the Korean Accreditation Program for Hospitals Serving Foreign Patients,
@@ -282,7 +289,7 @@ export default function KoreaPlasticSurgeryCostGuide() {
             </Link>{' '}and read clinic profiles, accreditations, and what each is best for.
           </p>
 
-          <h2>Travel and recovery: the all-in cost</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel and recovery: the all-in cost</h2>
           <p>
             The treatment price is only part of the budget. South Korea is a 12-14 hour flight from the US, and most procedures
             require a <strong>7-14 day stay</strong> — longer for facial-bone surgery. Seoul has purpose-built recovery
@@ -295,7 +302,7 @@ export default function KoreaPlasticSurgeryCostGuide() {
             </Link>.
           </p>
 
-          <h2>Financing and payment</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Financing and payment</h2>
           <p>
             Cosmetic plastic surgery is elective, so <strong>US insurance does not cover it</strong>, whether performed at home or
             abroad. HSA/FSA funds generally cannot be used for purely cosmetic procedures either; the rare exceptions are
@@ -313,7 +320,7 @@ export default function KoreaPlasticSurgeryCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does plastic surgery cost in South Korea in 2026?</h3>

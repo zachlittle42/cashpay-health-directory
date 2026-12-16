@@ -149,7 +149,7 @@ export default function StemCellTherapyCostGuide() {
             </p>
           </div>
 
-          <h2>Why &quot;cost&quot; is the hardest number to pin down</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why &quot;cost&quot; is the hardest number to pin down</h2>
           <p>
             There is no list price for stem cell therapy. Two clinics in the same city can quote wildly
             different numbers for what sounds like the same treatment, because the &quot;treatment&quot; is not
@@ -164,7 +164,7 @@ export default function StemCellTherapyCostGuide() {
             <li><strong>Destination</strong> — the US and premium island/Latin-American destinations price highest; Mexico is the value leader.</li>
           </ul>
 
-          <h2>US stem cell therapy cost</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">US stem cell therapy cost</h2>
           <p>
             In the United States, regenerative-medicine clinics generally offer autologous treatments —
             most commonly Bone Marrow Aspirate Concentrate (BMAC) or platelet-rich plasma (PRP), and
@@ -215,7 +215,7 @@ export default function StemCellTherapyCostGuide() {
             Higher cost does not buy proven outcomes. Treat price as one input, not a quality signal.
           </p>
 
-          <h2>Mexico stem cell therapy cost</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Mexico stem cell therapy cost</h2>
           <p>
             Mexico is the value destination for Americans — partly proximity (Tijuana is 20 minutes from San Diego),
             partly a regulatory framework (COFEPRIS) that permits mesenchymal stem cell treatments. Clinics there
@@ -262,7 +262,7 @@ export default function StemCellTherapyCostGuide() {
             </p>
           </div>
 
-          <h2>Panama, Colombia &amp; Cayman: the premium tier</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Panama, Colombia &amp; Cayman: the premium tier</h2>
           <p>
             Outside Mexico, the most-traveled stem cell destinations price higher — largely because they
             emphasize <strong>culture-expanded</strong> cells (grown to much larger numbers in a lab over weeks)
@@ -313,7 +313,7 @@ export default function StemCellTherapyCostGuide() {
             </p>
           </div>
 
-          <h2>The all-in cost: don&apos;t forget the trip</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The all-in cost: don&apos;t forget the trip</h2>
           <p>
             The quoted treatment price is rarely the total you pay. For any destination, budget for:
           </p>
@@ -325,7 +325,7 @@ export default function StemCellTherapyCostGuide() {
             <li><strong>Repeat sessions:</strong> some protocols recommend more than one visit — clarify before you commit</li>
           </ul>
 
-          <h2>Does insurance cover any of it?</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Does insurance cover any of it?</h2>
           <p>
             For orthopedic and most chronic-disease uses, no. <strong>Medicare and private insurers classify
             stem cell therapy for conditions like osteoarthritis as investigational</strong> and do not reimburse it.
@@ -333,7 +333,7 @@ export default function StemCellTherapyCostGuide() {
             plan administrator before assuming it applies. Plan to pay out of pocket.
           </p>
 
-          <h2>How to compare quotes without getting burned</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to compare quotes without getting burned</h2>
           <p>
             Because pricing isn&apos;t standardized, the only fair comparison is apples-to-apples on what&apos;s actually
             delivered. When you collect quotes, normalize on:
@@ -361,7 +361,7 @@ export default function StemCellTherapyCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does stem cell therapy cost in 2026?</h3>

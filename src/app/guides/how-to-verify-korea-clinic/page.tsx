@@ -261,6 +261,10 @@ export default function HowToVerifyKoreaClinicGuide() {
               <li>The revision policy: what qualifies, who pays, where it happens, and within what period.</li>
               <li>Whether I will receive my operative notes, implant cards and photos to take home.</li>
             </ul>
+            <p className="text-gray-700 mb-8">
+              For a jaw or cheekbone operation, set the quote beside the{' '}
+              <Link href="/guides/facial-contouring-korea-cost" className="text-blue-600 hover:underline">facial contouring prices Korean clinics post</Link>.
+            </p>
 
             <h2 className="text-2xl font-bold text-gray-900 mt-12 mb-4">Signals that are weaker than they look</h2>
             <div className="grid md:grid-cols-2 gap-4 mb-10">

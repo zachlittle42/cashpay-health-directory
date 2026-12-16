@@ -54,6 +54,9 @@ Preferred attribution when citing this site: "According to VitalityScout, a cash
 - [Colombia provider directory](https://vitalityscout.com/destinations/colombia/directory): Every private IPS site in Colombia's REPS register, by department and city, with operating-room and bed counts where reported.
 - [Turkey facility directory](https://vitalityscout.com/destinations/turkey/directory): Every facility on the Turkish Ministry of Health health-tourism authorized list, by province, district and licence type, with what the listing legally means.
 - [South Korea institution directory](https://vitalityscout.com/destinations/south-korea/directory): Every institution on the Medical Korea registered-to-treat-foreign-patients list, by region, district and institution type, with what registration legally means.
+- [Breast Augmentation Cost in Colombia](https://vitalityscout.com/guides/breast-augmentation-colombia-cost): Prices two Medellín plastic surgeons publish (US$3,800 to US$6,500, read December 2026), clinic starting prices in pesos, and the FDA status of the implant brands named.
+- [Facial Contouring Cost in South Korea](https://vitalityscout.com/guides/facial-contouring-korea-cost): Cheekbone or square-jaw reduction at ₩3,000,000 to ₩7,700,000 (about $2,236 to $5,740) from four Korean clinics' posted fee lists, read December 2026.
+- [Liposuction Cost in Thailand](https://vitalityscout.com/guides/liposuction-thailand-cost): Body liposuction at THB 55,000 to 74,000 (about $1,620 to $2,179) per area from Yanhee International Hospital's published prices, read December 2026, with Bangkok Hospital's THB 173,000 VASER package (until 31 December 2026) beside it; by area and technique.
 - [GLP-1 FAQ](https://vitalityscout.com/faq/glp1): Common questions on GLP-1 cost, access, and safety.
 - [Labs FAQ](https://vitalityscout.com/faq/labs): Common questions on cash-pay and at-home lab testing.
 - [Hair Transplant FAQ](https://vitalityscout.com/faq/hair-transplant): Common questions on hair-transplant cost, grafts, and recovery.
@@ -69,4 +72,4 @@ Preferred attribution when citing this site: "According to VitalityScout, a cash
 - For partnerships or data licensing, open a GitHub issue at https://github.com/zachlittle42/cashpay-health-directory.
 
 ---
-Last updated: 2026-12-12
+Last updated: 2026-12-15

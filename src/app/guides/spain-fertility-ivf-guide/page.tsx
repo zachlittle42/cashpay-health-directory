@@ -70,7 +70,7 @@ export default function SpainFertilityGuide() {
           </ul>
         </div>
 
-        <h2>Why Spain for Fertility Treatment?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Spain for Fertility Treatment?</h2>
         <p>
           Spain has become Europe&apos;s fertility tourism capital for good reasons. The country combines strict quality regulations with competitive pricing and - crucially - some of the highest success rates for donor-egg IVF in the world.
         </p>
@@ -130,7 +130,7 @@ export default function SpainFertilityGuide() {
           </p>
         </div>
 
-        <h2>Spain vs. Czech Republic: Which to Choose?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Spain vs. Czech Republic: Which to Choose?</h2>
         <p>
           Both are popular European fertility destinations. Here&apos;s how to decide:
         </p>
@@ -169,7 +169,7 @@ export default function SpainFertilityGuide() {
           </ul>
         </div>
 
-        <h2>Top Fertility Clinics in Spain</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Top Fertility Clinics in Spain</h2>
 
         <div className="space-y-6 my-8">
           <div className="bg-white border border-gray-200 rounded-lg p-6">
@@ -293,7 +293,7 @@ export default function SpainFertilityGuide() {
           </div>
         </div>
 
-        <h2>Understanding the IVF Process in Spain</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Understanding the IVF Process in Spain</h2>
         <p>
           Treatment abroad requires different planning than local IVF. Here&apos;s what to expect:
         </p>
@@ -364,7 +364,7 @@ export default function SpainFertilityGuide() {
           </div>
         </div>
 
-        <h2>Practical Information</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Practical Information</h2>
 
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
@@ -408,7 +408,7 @@ export default function SpainFertilityGuide() {
           </div>
         </div>
 
-        <h2>Common Questions</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Common Questions</h2>
 
         <div className="space-y-6">
           <div>
