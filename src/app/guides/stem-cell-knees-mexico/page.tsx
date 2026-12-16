@@ -149,7 +149,7 @@ export default function StemCellKneesMexicoGuide() {
             </p>
           </div>
 
-          <h2>Why knees are the #1 reason people look abroad</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why knees are the #1 reason people look abroad</h2>
           <p>
             Knee osteoarthritis is common, painful, and progressive, and the conventional pathway —
             physical therapy, anti-inflammatories, cortisone injections, then eventually a knee replacement —
@@ -162,7 +162,7 @@ export default function StemCellKneesMexicoGuide() {
             The rest of this guide does that.
           </p>
 
-          <h2>What the treatment actually involves</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What the treatment actually involves</h2>
           <p>
             For knees, the most common approaches are an injection directly into the joint (intra-articular),
             sometimes combined with an IV infusion. Cell types vary by where you go:
@@ -176,7 +176,7 @@ export default function StemCellKneesMexicoGuide() {
             cell count, and processing is exactly why prices and protocols differ so much between clinics.
           </p>
 
-          <h2>What it costs</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What it costs</h2>
           <div className="bg-white border-2 border-gray-200 rounded-lg p-6 my-8 not-prose">
             <h3 className="text-lg font-bold text-gray-900 mt-0 mb-4">Knee stem cell cost (estimates)</h3>
             <div className="overflow-x-auto">
@@ -219,7 +219,7 @@ export default function StemCellKneesMexicoGuide() {
             lodging ($80-$200/night for 3-5 nights), meals, and any follow-up imaging or labs not bundled into the price.
           </p>
 
-          <h2>What the evidence actually shows</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What the evidence actually shows</h2>
           <p>
             This is the part the marketing usually skips. The honest summary is: <strong>mixed and still developing.</strong>
           </p>
@@ -249,7 +249,7 @@ export default function StemCellKneesMexicoGuide() {
             &quot;avoid surgery for sure&quot; is overselling what the evidence supports.
           </p>
 
-          <h2>Why people choose Mexico specifically</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why people choose Mexico specifically</h2>
           <p>
             For knee cases, the draw is straightforward:
           </p>
@@ -269,7 +269,7 @@ export default function StemCellKneesMexicoGuide() {
             </Link>.
           </p>
 
-          <h2>How to vet a clinic for a knee case</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to vet a clinic for a knee case</h2>
           <p>
             If you and your physician decide it&apos;s worth exploring, due diligence is everything. Ask:
           </p>
@@ -292,7 +292,7 @@ export default function StemCellKneesMexicoGuide() {
             </ul>
           </div>
 
-          <h2>Who should be cautious</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Who should be cautious</h2>
           <ul>
             <li><strong>Anyone with active cancer</strong> — stem cells may theoretically promote tumor growth.</li>
             <li><strong>Anyone with an active infection</strong> — you need to be healthy for an injection.</li>
@@ -301,7 +301,7 @@ export default function StemCellKneesMexicoGuide() {
           </ul>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does stem cell therapy for knees cost?</h3>

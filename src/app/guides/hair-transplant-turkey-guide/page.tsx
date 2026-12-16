@@ -79,7 +79,7 @@ export default function HairTransplantTurkeyGuide() {
           </p>
         </div>
 
-        <h2>Why Turkey for Hair Transplants?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Turkey for Hair Transplants?</h2>
         <p>
           Istanbul isn&apos;t just popular for hair transplants—it&apos;s the global epicenter. The city performs over 1 million procedures annually, representing roughly 40% of all hair transplants worldwide. This means:
         </p>
@@ -106,7 +106,7 @@ export default function HairTransplantTurkeyGuide() {
           </div>
         </div>
 
-        <h2>FUE vs DHI: Understanding the Techniques</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">FUE vs DHI: Understanding the Techniques</h2>
         <p>
           You&apos;ll hear these acronyms constantly when researching Turkish clinics. Here&apos;s what they actually mean:
         </p>
@@ -154,7 +154,7 @@ export default function HairTransplantTurkeyGuide() {
           </p>
         </div>
 
-        <h2>Safety: How to Separate Good Clinics from Bad</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Safety: How to Separate Good Clinics from Bad</h2>
         <p>
           Here&apos;s the uncomfortable truth: Turkey has both world-class clinics and absolute horror stories. The difference comes down to research and knowing what to look for.
         </p>
@@ -201,7 +201,7 @@ export default function HairTransplantTurkeyGuide() {
           <li><strong>Technicians doing critical steps</strong> - Channel creation MUST be done by a physician</li>
         </ul>
 
-        <h2>What to Expect: The Full Experience</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What to Expect: The Full Experience</h2>
 
         <h3>Before You Go</h3>
         <ul>
@@ -244,7 +244,7 @@ export default function HairTransplantTurkeyGuide() {
           <li><strong>Month 12-18:</strong> Final results, maximum density achieved</li>
         </ul>
 
-        <h2>Pricing Breakdown</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Pricing Breakdown</h2>
         <p>
           All-inclusive packages typically range from $1,800 to $6,000 depending on clinic prestige, technique, and graft count. Here&apos;s what &quot;all-inclusive&quot; actually includes:
         </p>
@@ -275,7 +275,7 @@ export default function HairTransplantTurkeyGuide() {
           Remember: The cheapest option often isn&apos;t the best. Factor in the surgeon&apos;s experience and accreditations, not just price.
         </p>
 
-        <h2>Choosing a Clinic: Your Checklist</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Choosing a Clinic: Your Checklist</h2>
         <p>
           Don&apos;t book based on Instagram ads or WhatsApp messages. Here&apos;s your due diligence checklist:
         </p>
@@ -322,7 +322,7 @@ export default function HairTransplantTurkeyGuide() {
           </ul>
         </div>
 
-        <h2>The Honest Pros and Cons</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Honest Pros and Cons</h2>
 
         <div className="grid gap-6 md:grid-cols-2 my-8">
           <div className="bg-green-50 border border-green-200 rounded-lg p-6">
@@ -350,7 +350,7 @@ export default function HairTransplantTurkeyGuide() {
           </div>
         </div>
 
-        <h2>What About Results?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What About Results?</h2>
         <p>
           When done well, Turkish clinics produce results comparable to anywhere in the world. Graft survival rates of 90-95% are standard at quality clinics—same as US/UK clinics.
         </p>
@@ -365,7 +365,7 @@ export default function HairTransplantTurkeyGuide() {
           <li><strong>Aftercare compliance</strong> - Following post-op instructions matters</li>
         </ul>
 
-        <h2>Horror Stories: What Goes Wrong?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Horror Stories: What Goes Wrong?</h2>
         <p>
           Let&apos;s address this head-on. Bad outcomes in Turkey usually trace back to:
         </p>
@@ -380,7 +380,7 @@ export default function HairTransplantTurkeyGuide() {
           <strong>How to avoid:</strong> Stick to JCI-accredited clinics with verified Ministry licensing, named surgeons, and extensive before/after portfolios at 12+ months.
         </p>
 
-        <h2>Practical Planning Tips</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Practical Planning Tips</h2>
 
         <h3>Best Time to Go</h3>
         <p>
@@ -405,7 +405,7 @@ export default function HairTransplantTurkeyGuide() {
           <li><strong>Total trip:</strong> Add $1,000-2,000 to procedure cost</li>
         </ul>
 
-        <h2>After You Return Home</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">After You Return Home</h2>
         <p>
           Most clinics offer remote follow-up via WhatsApp or email. You&apos;ll send photos at 1, 3, 6, and 12 months. Reputable clinics stay engaged throughout your growth journey.
         </p>
@@ -418,7 +418,7 @@ export default function HairTransplantTurkeyGuide() {
           <li>PRP treatments for density</li>
         </ul>
 
-        <h2>Is It Worth It?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Is It Worth It?</h2>
         <p>
           For the right person, absolutely. If you:
         </p>

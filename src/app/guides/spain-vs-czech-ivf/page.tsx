@@ -61,7 +61,7 @@ export default function SpainVsCzechIVF() {
 
       <article className="mx-auto max-w-4xl px-4 py-12 prose prose-lg">
 
-        <h2>The Quick Answer</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Quick Answer</h2>
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-6">
             <h3 className="text-xl font-bold text-orange-800 mt-0 mb-3">🇪🇸 Choose Spain If:</h3>
@@ -85,7 +85,7 @@ export default function SpainVsCzechIVF() {
           </div>
         </div>
 
-        <h2>Price Comparison</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Price Comparison</h2>
         <p>
           Czech Republic is significantly cheaper. Spain offers higher success rates but at a premium:
         </p>
@@ -140,7 +140,7 @@ export default function SpainVsCzechIVF() {
           </p>
         </div>
 
-        <h2>Success Rates</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Success Rates</h2>
         <p>
           This is where Spain pulls ahead, especially for donor eggs:
         </p>
@@ -194,7 +194,7 @@ export default function SpainVsCzechIVF() {
           </ul>
         </div>
 
-        <h2>Donor Availability</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Donor Availability</h2>
         <p>
           If you need donor eggs, this is a critical factor:
         </p>
@@ -222,7 +222,7 @@ export default function SpainVsCzechIVF() {
           </div>
         </div>
 
-        <h2>Legal Considerations</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Legal Considerations</h2>
 
         <div className="bg-white border border-gray-200 rounded-lg p-6 my-8">
           <div className="overflow-x-auto">
@@ -275,7 +275,7 @@ export default function SpainVsCzechIVF() {
           </div>
         </div>
 
-        <h2>Travel Comparison</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel Comparison</h2>
 
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-5">
@@ -302,7 +302,7 @@ export default function SpainVsCzechIVF() {
           </div>
         </div>
 
-        <h2>Top Clinics</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Top Clinics</h2>
 
         <div className="space-y-4 my-8">
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-5">
@@ -326,7 +326,7 @@ export default function SpainVsCzechIVF() {
           </div>
         </div>
 
-        <h2>Our Recommendation</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Our Recommendation</h2>
 
         <div className="bg-gradient-to-r from-orange-50 to-blue-50 border border-gray-200 rounded-lg p-6 my-8">
           <p className="text-gray-700 mb-4">
@@ -340,7 +340,7 @@ export default function SpainVsCzechIVF() {
           </p>
         </div>
 
-        <h2>Related Guides</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Related Guides</h2>
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <Link href="/guides/spain-fertility-ivf-guide" className="block bg-white border border-gray-200 rounded-lg p-5 hover:shadow-lg transition-shadow">
             <span className="text-2xl">🇪🇸</span>

@@ -70,7 +70,7 @@ export default function CostaRicaDentalGuide() {
           </ul>
         </div>
 
-        <h2>Why Costa Rica for Dental Work?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Costa Rica for Dental Work?</h2>
         <p>
           Costa Rica offers a compelling middle ground between the rock-bottom prices of Mexico&apos;s border towns and the quality-at-any-cost approach of staying in the US. It&apos;s not the cheapest option, but many Americans prefer it because:
         </p>
@@ -133,7 +133,7 @@ export default function CostaRicaDentalGuide() {
           </p>
         </div>
 
-        <h2>Costa Rica vs. Mexico: Which to Choose?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Costa Rica vs. Mexico: Which to Choose?</h2>
         <p>
           This is the most common question for dental tourists. Here&apos;s a honest comparison:
         </p>
@@ -161,7 +161,7 @@ export default function CostaRicaDentalGuide() {
           </div>
         </div>
 
-        <h2>Top Dental Clinics in San Jose</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Top Dental Clinics in San Jose</h2>
 
         <div className="space-y-6 my-8">
           <div className="bg-white border border-gray-200 rounded-lg p-6">
@@ -246,7 +246,7 @@ export default function CostaRicaDentalGuide() {
           </div>
         </div>
 
-        <h2>Trip Planning Timeline</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Trip Planning Timeline</h2>
 
         <div className="space-y-4 my-8">
           <div className="border-l-4 border-green-500 pl-4">
@@ -297,7 +297,7 @@ export default function CostaRicaDentalGuide() {
           </p>
         </div>
 
-        <h2>Practical Information</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Practical Information</h2>
 
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
@@ -341,7 +341,7 @@ export default function CostaRicaDentalGuide() {
           </div>
         </div>
 
-        <h2>Combine with Tourism</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Combine with Tourism</h2>
         <p>
           Costa Rica is famous for its natural beauty. If you have time before or after treatment:
         </p>
@@ -355,7 +355,7 @@ export default function CostaRicaDentalGuide() {
           <strong>Note:</strong> Plan tourism for BEFORE dental work or after full recovery. You don&apos;t want to be zip-lining the day after implant surgery.
         </p>
 
-        <h2>Common Questions</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Common Questions</h2>
 
         <div className="space-y-6">
           <div>

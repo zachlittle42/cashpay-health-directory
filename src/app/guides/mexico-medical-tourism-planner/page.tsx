@@ -70,7 +70,7 @@ export default function MexicoTripPlanner() {
           </ul>
         </div>
 
-        <h2>Choosing Your Destination in Mexico</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Choosing Your Destination in Mexico</h2>
         <p>
           Mexico has three main medical tourism hubs, each with different advantages:
         </p>
@@ -113,7 +113,7 @@ export default function MexicoTripPlanner() {
           </div>
         </div>
 
-        <h2>Border Crossing 101</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Border Crossing 101</h2>
 
         <h3>Tijuana (from San Diego)</h3>
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 my-6">
@@ -144,7 +144,7 @@ export default function MexicoTripPlanner() {
           </p>
         </div>
 
-        <h2>What to Pack: The Essential Checklist</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What to Pack: The Essential Checklist</h2>
 
         <div className="bg-white border border-gray-300 rounded-lg p-6 my-8">
           <h3 className="text-gray-900 mt-0 mb-4">Documents (Non-Negotiable)</h3>
@@ -220,7 +220,7 @@ export default function MexicoTripPlanner() {
           </ul>
         </div>
 
-        <h2>Typical Trip Timeline: Bariatric Surgery Example</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Typical Trip Timeline: Bariatric Surgery Example</h2>
 
         <div className="space-y-4 my-8">
           <div className="border-l-4 border-green-500 pl-4">
@@ -287,7 +287,7 @@ export default function MexicoTripPlanner() {
           </div>
         </div>
 
-        <h2>Border Crossing Tips: Avoid Common Mistakes</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Border Crossing Tips: Avoid Common Mistakes</h2>
 
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 my-6">
           <h4 className="text-yellow-900 mt-0 mb-3">🚗 Driving Your Car Across</h4>
@@ -332,7 +332,7 @@ export default function MexicoTripPlanner() {
           <li><strong>Check wait times:</strong> CBP Border Wait Times app or call 619-690-8999</li>
         </ul>
 
-        <h2>Where to Stay</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Where to Stay</h2>
         <p>
           Most all-inclusive packages include a hotel, but if you&apos;re booking separately:
         </p>
@@ -351,7 +351,7 @@ export default function MexicoTripPlanner() {
           <li>Some stay in Los Algodones itself ($40-80/night) but limited options</li>
         </ul>
 
-        <h2>Safety Considerations</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Safety Considerations</h2>
 
         <div className="bg-red-50 border border-red-200 rounded-lg p-6 my-6">
           <h4 className="text-red-900 mt-0 mb-3">⚠️ Stay Safe in Border Towns</h4>
@@ -369,7 +369,7 @@ export default function MexicoTripPlanner() {
           <strong>Reality check:</strong> Millions of Americans visit Tijuana and Los Algodones annually for medical care without incident. The medical tourism zones are generally safe, especially during daytime. Just use common sense.
         </p>
 
-        <h2>Money Matters</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Money Matters</h2>
         <h3>Payment Methods:</h3>
         <ul>
           <li><strong>Clinics accept:</strong> Cash (USD), credit cards, wire transfer, Zelle</li>
@@ -386,7 +386,7 @@ export default function MexicoTripPlanner() {
           <li><strong>Bottled water:</strong> $1-2 (don&apos;t drink tap water)</li>
         </ul>
 
-        <h2>Communication</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Communication</h2>
         <ul>
           <li><strong>English widely spoken</strong> at medical tourism facilities</li>
           <li><strong>Get WhatsApp</strong> before you go (how clinics communicate)</li>
@@ -394,7 +394,7 @@ export default function MexicoTripPlanner() {
           <li><strong>Clinic translators</strong> provided for all medical discussions</li>
         </ul>
 
-        <h2>Sample 5-Day Budget: Bariatric Surgery</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Sample 5-Day Budget: Bariatric Surgery</h2>
 
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 my-6 text-sm">
           <div className="space-y-2">
@@ -437,7 +437,7 @@ export default function MexicoTripPlanner() {
           </div>
         </div>
 
-        <h2>Common Questions Before You Go</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Common Questions Before You Go</h2>
 
         <h3>&quot;Should I bring someone with me?&quot;</h3>
         <p>

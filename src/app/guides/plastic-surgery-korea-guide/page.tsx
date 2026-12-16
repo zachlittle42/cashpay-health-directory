@@ -72,7 +72,7 @@ export default function PlasticSurgeryKoreaGuide() {
           </ul>
         </div>
 
-        <h2>Why Korea for Plastic Surgery?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Korea for Plastic Surgery?</h2>
         <p>
           South Korea isn&apos;t just a popular destination for plastic surgery - it&apos;s <strong>the</strong> destination. The country has the highest rate of cosmetic procedures per capita in the world, and Seoul&apos;s Gangnam district has more plastic surgery clinics per square kilometer than anywhere on Earth.
         </p>
@@ -139,7 +139,7 @@ export default function PlasticSurgeryKoreaGuide() {
           </p>
         </div>
 
-        <h2>Most Popular Procedures</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Most Popular Procedures</h2>
 
         <div className="space-y-6 my-8">
           <div className="bg-white border border-gray-200 rounded-lg p-6">
@@ -232,7 +232,7 @@ export default function PlasticSurgeryKoreaGuide() {
           </div>
         </div>
 
-        <h2>Top Gangnam Clinics</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Top Gangnam Clinics</h2>
         <p>
           Gangnam has 814+ plastic surgery clinics. Here are some reputable ones frequently recommended for international patients:
         </p>
@@ -299,7 +299,7 @@ export default function PlasticSurgeryKoreaGuide() {
           </ul>
         </div>
 
-        <h2>Planning Your Trip</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Planning Your Trip</h2>
 
         <div className="space-y-4 my-8">
           <div className="border-l-4 border-pink-500 pl-4">
@@ -339,7 +339,7 @@ export default function PlasticSurgeryKoreaGuide() {
           </div>
         </div>
 
-        <h2>Recovery in Seoul</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Recovery in Seoul</h2>
         <p>
           Seoul has infrastructure specifically designed for plastic surgery recovery:
         </p>
@@ -380,7 +380,7 @@ export default function PlasticSurgeryKoreaGuide() {
           </ul>
         </div>
 
-        <h2>Combining Procedures</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Combining Procedures</h2>
         <p>
           Many patients combine procedures to save on anesthesia, facility fees, and trip costs. Common combinations:
         </p>
@@ -397,7 +397,7 @@ export default function PlasticSurgeryKoreaGuide() {
           </p>
         </div>
 
-        <h2>Practical Information</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Practical Information</h2>
 
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
@@ -441,7 +441,7 @@ export default function PlasticSurgeryKoreaGuide() {
           </div>
         </div>
 
-        <h2>Common Questions</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Common Questions</h2>
 
         <div className="space-y-6">
           <div>

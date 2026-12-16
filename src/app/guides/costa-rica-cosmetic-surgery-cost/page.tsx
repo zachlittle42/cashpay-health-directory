@@ -143,7 +143,7 @@ export default function CostaRicaCosmeticSurgeryCostGuide() {
             </p>
           </div>
 
-          <h2>Why Costa Rica became a cosmetic-surgery destination</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Costa Rica became a cosmetic-surgery destination</h2>
           <p>
             Costa Rica has one of the longest track records in Latin American surgical tourism. San José and the
             upscale suburb of Escazú concentrate most of the country&apos;s cosmetic surgeons, several of whom
@@ -161,7 +161,7 @@ export default function CostaRicaCosmeticSurgeryCostGuide() {
             </Link>. This page is about cosmetic and plastic surgery: breast, body, and facial procedures.
           </p>
 
-          <h2>Costa Rica vs US cosmetic surgery cost (2026)</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Costa Rica vs US cosmetic surgery cost (2026)</h2>
           <p>
             Here is how the most-requested procedures compare. The US column reflects typical <em>all-in</em> pricing
             (surgeon, anesthesia, and facility fees combined), which runs well above the bare surgeon fee that
@@ -231,7 +231,7 @@ export default function CostaRicaCosmeticSurgeryCostGuide() {
             </p>
           </div>
 
-          <h2>What&apos;s included in the price</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What&apos;s included in the price</h2>
           <p>
             One reason Costa Rica quotes look so much lower is that they are often <strong>bundled</strong>. A
             typical package quote includes:
@@ -250,7 +250,7 @@ export default function CostaRicaCosmeticSurgeryCostGuide() {
             retreat into one number — ask for an itemized breakdown so you can compare like with like.
           </p>
 
-          <h2>Why it&apos;s cheaper than the US</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why it&apos;s cheaper than the US</h2>
           <p>
             The discount is structural, not a quality cut. Surgeons in Costa Rica carry far lower overhead than
             their US counterparts: lower labor and facility costs, dramatically lower malpractice-insurance premiums,
@@ -260,7 +260,7 @@ export default function CostaRicaCosmeticSurgeryCostGuide() {
             diligence should go.
           </p>
 
-          <h2>How to choose a clinic safely</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to choose a clinic safely</h2>
           <p>
             Cosmetic surgery is real surgery with real risk. The single most important thing you control is
             <strong> who operates on you and where</strong>. Before you book, verify:
@@ -302,7 +302,7 @@ export default function CostaRicaCosmeticSurgeryCostGuide() {
             </Link>.
           </p>
 
-          <h2>Travel and recovery</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel and recovery</h2>
           <p>
             Costa Rica is a 3-5 hour flight from most US hubs, and the international airport (SJO) is about 20 minutes
             from the Escazú clinics. Plan your stay around recovery, not the surgery date:
@@ -318,7 +318,7 @@ export default function CostaRicaCosmeticSurgeryCostGuide() {
             transport, which is worth budgeting for body procedures.
           </p>
 
-          <h2>Financing and payment</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Financing and payment</h2>
           <p>
             Elective cosmetic surgery is <strong>not covered by US health insurance</strong>, in Costa Rica or at
             home, so plan to pay out of pocket. Common approaches include:
@@ -333,7 +333,7 @@ export default function CostaRicaCosmeticSurgeryCostGuide() {
             commit, and keep a contingency in case a revision or longer stay is needed.
           </p>
 
-          <h2>What drives the price within Costa Rica</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What drives the price within Costa Rica</h2>
           <p>
             Two patients can get very different quotes for the &quot;same&quot; procedure. The biggest drivers:
           </p>
@@ -359,7 +359,7 @@ export default function CostaRicaCosmeticSurgeryCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does cosmetic surgery cost in Costa Rica in 2026?</h3>

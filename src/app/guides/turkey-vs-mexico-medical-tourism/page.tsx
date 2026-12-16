@@ -63,7 +63,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
 
       <article className="mx-auto max-w-4xl px-4 py-12 prose prose-lg">
 
-        <h2>The Quick Answer</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Quick Answer</h2>
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-red-50 border-2 border-red-300 rounded-lg p-6">
             <h3 className="text-xl font-bold text-red-800 mt-0 mb-3">🇹🇷 Choose Turkey If:</h3>
@@ -87,7 +87,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
           </div>
         </div>
 
-        <h2>What Each Country Does Best</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What Each Country Does Best</h2>
 
         <div className="bg-white border-2 border-gray-200 rounded-lg p-6 my-8">
           <div className="overflow-x-auto">
@@ -145,7 +145,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
           </p>
         </div>
 
-        <h2>Hair Transplants: Turkey Is the Clear Winner</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Hair Transplants: Turkey Is the Clear Winner</h2>
         <p>
           This is Turkey&apos;s specialty. The country performs <strong>60% of the world&apos;s hair transplants</strong>. It&apos;s not even close:
         </p>
@@ -165,7 +165,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
           Mexico does hair transplants, but at 2-3x the price with less specialization. If hair restoration is your goal, Turkey is the obvious choice.
         </p>
 
-        <h2>Dental Work: It Depends on What You Need</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Dental Work: It Depends on What You Need</h2>
 
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-red-50 border border-red-200 rounded-lg p-5">
@@ -192,7 +192,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
           <strong>Our take:</strong> For a full-mouth makeover or lots of veneers, Turkey&apos;s all-inclusive packages make the long flight worthwhile. For a few implants or ongoing dental work, Mexico&apos;s proximity is unbeatable - especially if you can drive there.
         </p>
 
-        <h2>Bariatric Surgery: Mexico Is the Clear Winner</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Bariatric Surgery: Mexico Is the Clear Winner</h2>
         <p>
           For gastric sleeve, bypass, or other weight loss surgery, Mexico dominates:
         </p>
@@ -212,7 +212,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
           Turkey does bariatric surgery at similar prices, but the 10+ hour flight and 7-8 hour time difference make post-op complications riskier. For weight loss surgery specifically, Mexico is the safer choice.
         </p>
 
-        <h2>Travel Comparison</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel Comparison</h2>
 
         <div className="bg-white border border-gray-200 rounded-lg p-6 my-8">
           <div className="overflow-x-auto">
@@ -260,7 +260,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
           </div>
         </div>
 
-        <h2>Package Experience Comparison</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Package Experience Comparison</h2>
 
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-red-50 border border-red-200 rounded-lg p-5">
@@ -299,7 +299,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
           <strong>Which is better?</strong> Turkey&apos;s all-inclusive approach is more convenient but less flexible. Mexico&apos;s à la carte approach costs less but requires more planning.
         </p>
 
-        <h2>Safety Comparison</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Safety Comparison</h2>
         <p>
           Both countries have excellent top-tier clinics and questionable budget options. The key differences:
         </p>
@@ -326,7 +326,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
           </ul>
         </div>
 
-        <h2>Our Recommendations by Procedure</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Our Recommendations by Procedure</h2>
 
         <div className="bg-gradient-to-r from-red-50 to-green-50 border border-gray-200 rounded-lg p-6 my-8">
           <div className="space-y-4">
@@ -381,7 +381,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
           </div>
         </div>
 
-        <h2>Related Guides</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Related Guides</h2>
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <Link href="/destinations/turkey" className="block bg-white border border-gray-200 rounded-lg p-5 hover:shadow-lg transition-shadow">
             <span className="text-2xl">🇹🇷</span>

@@ -66,7 +66,7 @@ export default function GastricSleeveGuide() {
           </p>
         </div>
 
-        <h2>The Honest Safety Picture</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Honest Safety Picture</h2>
         <p>
           Let&apos;s address the elephant in the room: &quot;Is it safe to have major surgery in Mexico?&quot;
         </p>
@@ -90,7 +90,7 @@ export default function GastricSleeveGuide() {
           </p>
         </div>
 
-        <h2>Why Mexico for Bariatric Surgery?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Mexico for Bariatric Surgery?</h2>
         <p>
           Tijuana has become the bariatric surgery capital for Americans for good reasons:
         </p>
@@ -102,7 +102,7 @@ export default function GastricSleeveGuide() {
           <li><strong>Massive savings</strong> - 75-80% less than US cash pay</li>
         </ul>
 
-        <h2>Understanding the Procedure</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Understanding the Procedure</h2>
         <p>
           Gastric sleeve (or sleeve gastrectomy) permanently removes about 80% of your stomach, leaving a banana-shaped sleeve. This:
         </p>
@@ -135,7 +135,7 @@ export default function GastricSleeveGuide() {
           </div>
         </div>
 
-        <h2>Costs: What&apos;s Actually Included</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Costs: What&apos;s Actually Included</h2>
 
         <div className="bg-white border border-gray-300 rounded-lg p-6 my-6">
           <h4 className="mt-0 mb-4 text-gray-900">Typical All-Inclusive Package ($4,000-6,500)</h4>
@@ -165,7 +165,7 @@ export default function GastricSleeveGuide() {
           </div>
         </div>
 
-        <h2>Potential Complications (Be Informed)</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Potential Complications (Be Informed)</h2>
         <p>
           This is major surgery. Complications can happen, though they&apos;re rare at quality centers:
         </p>
@@ -192,7 +192,7 @@ export default function GastricSleeveGuide() {
           <strong>Critical:</strong> Choose a center with a clear complication protocol and US-based aftercare coordinator. Mexico Bariatric Center and ALO Bariatrics both have 24/7 hotlines and relationships with US doctors.
         </p>
 
-        <h2>Choosing a Bariatric Surgeon in Mexico</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Choosing a Bariatric Surgeon in Mexico</h2>
 
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 my-6">
           <h4 className="text-yellow-900 mt-0 mb-4">Your Safety Checklist</h4>
@@ -228,7 +228,7 @@ export default function GastricSleeveGuide() {
           </ul>
         </div>
 
-        <h2>Life After Gastric Sleeve</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Life After Gastric Sleeve</h2>
         <p>
           Surgery is just the beginning. Success requires permanent lifestyle changes:
         </p>
@@ -251,7 +251,7 @@ export default function GastricSleeveGuide() {
           <li><strong>12-18 months:</strong> Reaching goal weight (50-70% excess weight lost)</li>
         </ul>
 
-        <h2>The Honest Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Honest Bottom Line</h2>
         <p>
           <strong>Gastric sleeve in Mexico can be just as safe as the US</strong> when you choose certified facilities with experienced surgeons. The 75% cost savings are real, and proximity to San Diego makes it accessible.
         </p>

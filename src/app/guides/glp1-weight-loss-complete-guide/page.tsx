@@ -81,7 +81,7 @@ export default function GLP1Guide() {
           </p>
         </div>
 
-        <h2>What Are GLP-1 Medications?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What Are GLP-1 Medications?</h2>
         <p>
           GLP-1 (glucagon-like peptide-1) medications are a class of drugs originally developed for type 2 diabetes that have proven remarkably effective for weight loss. You might know them by brand names like <strong>Ozempic</strong>, <strong>Wegovy</strong>, <strong>Mounjaro</strong>, or <strong>Zepbound</strong>.
         </p>
@@ -89,7 +89,7 @@ export default function GLP1Guide() {
           Here&apos;s the simple version: GLP-1 is a hormone your gut naturally produces after eating. It tells your brain "I&apos;m full" and slows down digestion. These medications are synthetic versions of that hormone, but they stick around much longer—giving you that "full" feeling for days instead of minutes.
         </p>
 
-        <h2>How Do They Work?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How Do They Work?</h2>
         <p>
           GLP-1 medications work through multiple mechanisms:
         </p>
@@ -100,7 +100,7 @@ export default function GLP1Guide() {
           <li><strong>Decreases food noise</strong> - Many users report thinking about food less often throughout the day</li>
         </ul>
 
-        <h2>Semaglutide vs. Tirzepatide: What&apos;s the Difference?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Semaglutide vs. Tirzepatide: What&apos;s the Difference?</h2>
 
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 my-6">
           <h3 className="mt-0 mb-4">Quick Comparison</h3>
@@ -132,7 +132,7 @@ export default function GLP1Guide() {
           <strong>Bottom line:</strong> Tirzepatide works on two hormone pathways instead of one, leading to slightly better weight loss results (about 3-5% more on average). Both are weekly injections you do yourself at home with a small pen needle.
         </p>
 
-        <h2>How Much Weight Will I Lose?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How Much Weight Will I Lose?</h2>
         <p>
           Clinical trials show impressive results, but real-world outcomes vary:
         </p>
@@ -149,7 +149,7 @@ export default function GLP1Guide() {
           </p>
         </div>
 
-        <h2>Common Side Effects</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Common Side Effects</h2>
         <p>
           Let&apos;s be honest: most people experience side effects, especially in the first few weeks. The good news is they usually improve over time.
         </p>
@@ -182,7 +182,7 @@ export default function GLP1Guide() {
           <strong>About 10% of people stop taking GLP-1s due to side effects</strong>, mostly GI issues. The key is starting at a low dose and increasing gradually.
         </p>
 
-        <h2>Brand-Name vs. Compounded: What&apos;s the Difference?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Brand-Name vs. Compounded: What&apos;s the Difference?</h2>
         <p>
           This is crucial to understand because it affects both price and what you&apos;re actually getting:
         </p>
@@ -214,7 +214,7 @@ export default function GLP1Guide() {
           </p>
         </div>
 
-        <h2>Who Should (and Shouldn&apos;t) Take GLP-1s?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Who Should (and Shouldn&apos;t) Take GLP-1s?</h2>
 
         <h3>Good Candidates:</h3>
         <ul>
@@ -234,7 +234,7 @@ export default function GLP1Guide() {
           <li>Severe gastroparesis (stomach emptying issues)</li>
         </ul>
 
-        <h2>How Much Does It Cost?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How Much Does It Cost?</h2>
         <p>
           This is where cash-pay options shine. Without insurance, here&apos;s what you&apos;re looking at:
         </p>
@@ -277,7 +277,7 @@ export default function GLP1Guide() {
           </div>
         </div>
 
-        <h2>What to Expect: The Timeline</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What to Expect: The Timeline</h2>
 
         <div className="space-y-4 my-6">
           <div className="border-l-4 border-blue-500 pl-4">
@@ -309,7 +309,7 @@ export default function GLP1Guide() {
           </div>
         </div>
 
-        <h2>The Biggest Questions People Have</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Biggest Questions People Have</h2>
 
         <h3>Do I have to take it forever?</h3>
         <p>
@@ -343,7 +343,7 @@ export default function GLP1Guide() {
           You&apos;ll regret it. Because these medications slow stomach emptying, eating too much leads to intense nausea, vomiting, and discomfort that can last hours. Most people quickly learn their new, much smaller capacity.
         </p>
 
-        <h2>Comparing Your Options</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Comparing Your Options</h2>
         <p>
           If you&apos;re considering GLP-1s for weight loss, here are your main paths:
         </p>
@@ -382,7 +382,7 @@ export default function GLP1Guide() {
           </table>
         </div>
 
-        <h2>Tips for Success</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Tips for Success</h2>
         <ol>
           <li><strong>Start low, go slow</strong> - Don&apos;t rush dose increases even if you&apos;re eager for faster results</li>
           <li><strong>Prioritize protein</strong> - With reduced appetite, hitting 80-100g protein/day prevents muscle loss</li>
@@ -391,7 +391,7 @@ export default function GLP1Guide() {
           <li><strong>Plan for maintenance</strong> - Build habits now for when/if you stop the medication</li>
         </ol>
 
-        <h2>Common Mistakes to Avoid</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Common Mistakes to Avoid</h2>
         <ul>
           <li><strong>Eating too much too fast</strong> - Learn your new capacity; smaller plates help</li>
           <li><strong>Not eating enough protein</strong> - Muscle loss accelerates without adequate protein</li>
@@ -400,7 +400,7 @@ export default function GLP1Guide() {
           <li><strong>Skipping strength training</strong> - Cardio is great but weights preserve muscle</li>
         </ul>
 
-        <h2>The Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The Bottom Line</h2>
         <p>
           GLP-1 medications are genuinely effective weight-loss tools—the data is clear on that. They work by making it physically easier to eat less, which is why they succeed where willpower alone often fails.
         </p>

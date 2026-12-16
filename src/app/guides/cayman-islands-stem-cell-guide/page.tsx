@@ -463,7 +463,7 @@ export default function CaymanStemCellGuide() {
           <li><strong>Tip:</strong> Book hotels well in advance - limited availability</li>
         </ul>
 
-        <h2>Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Bottom Line</h2>
 
         <p>
           The Cayman Islands is the <strong>quality-focused choice</strong> for patients who want expanded

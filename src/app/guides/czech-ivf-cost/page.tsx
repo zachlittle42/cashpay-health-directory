@@ -143,7 +143,7 @@ export default function CzechIVFCostGuide() {
             </p>
           </div>
 
-          <h2>Why the Czech Republic is Europe&apos;s value leader for IVF</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why the Czech Republic is Europe&apos;s value leader for IVF</h2>
           <p>
             For US patients facing five-figure IVF bills with little or no insurance coverage, the Czech
             Republic has become one of the most-traveled-to fertility destinations in Europe — drawing tens
@@ -218,7 +218,7 @@ export default function CzechIVFCostGuide() {
             </p>
           </div>
 
-          <h2>What&apos;s included — and what isn&apos;t</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What&apos;s included — and what isn&apos;t</h2>
           <p>
             The single most important question when comparing Czech quotes is &quot;what does this number
             actually cover?&quot; All-inclusive own-egg packages in the Czech Republic commonly bundle:
@@ -239,7 +239,7 @@ export default function CzechIVFCostGuide() {
             agency fees. Always ask each clinic for an itemized quote before you compare.
           </p>
 
-          <h2>Why IVF costs so much less in the Czech Republic</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why IVF costs so much less in the Czech Republic</h2>
           <p>
             Lower price here is not a quality compromise — it reflects a different cost structure and a
             different donation model:
@@ -260,7 +260,7 @@ export default function CzechIVFCostGuide() {
             </Link>.
           </p>
 
-          <h2>How to choose a Czech clinic safely</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to choose a Czech clinic safely</h2>
           <p>
             Price comparison only works once you&apos;ve confirmed quality. Reputable Czech fertility centers
             share a few verifiable signals — look for them before you put down a deposit:
@@ -282,7 +282,7 @@ export default function CzechIVFCostGuide() {
             </Link>, which list Prague and Brno centers with their accreditations and pricing estimates.
           </p>
 
-          <h2>Travel, timing &amp; recovery</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Travel, timing &amp; recovery</h2>
           <p>
             The structure of your trip depends on whether you&apos;re doing an own-egg or donor-egg cycle:
           </p>
@@ -294,7 +294,7 @@ export default function CzechIVFCostGuide() {
             <li><strong>Aftercare:</strong> confirm how the clinic coordinates a pregnancy test and early monitoring once you&apos;re home, and whether medications continue post-transfer.</li>
           </ul>
 
-          <h2>Financing and payment</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Financing and payment</h2>
           <p>
             IVF is almost always paid out of pocket for travel patients. A few practical points:
           </p>
@@ -313,7 +313,7 @@ export default function CzechIVFCostGuide() {
           </p>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">How much does IVF cost in the Czech Republic in 2026?</h3>

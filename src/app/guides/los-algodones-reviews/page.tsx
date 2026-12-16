@@ -134,7 +134,7 @@ export default function LosAlgodonesReviewsGuide() {
             </p>
           </div>
 
-          <h2>What is Los Algodones (&quot;Molar City&quot;)?</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What is Los Algodones (&quot;Molar City&quot;)?</h2>
           <p>
             Los Algodones is a small town in Baja California, Mexico, directly across the border from Yuma, Arizona.
             It has earned the nickname <strong>&quot;Molar City&quot;</strong> for its extraordinary density of dental
@@ -148,7 +148,7 @@ export default function LosAlgodonesReviewsGuide() {
             which is exactly why reviews and credentials matter so much here.
           </p>
 
-          <h2>Is it actually safe? The honest answer</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Is it actually safe? The honest answer</h2>
           <p>
             Safety in dental tourism is a clinic-level question, not a city-level one. A well-credentialed Los Algodones
             practice with decades of experience and thousands of documented cases is a very different proposition from
@@ -165,7 +165,7 @@ export default function LosAlgodonesReviewsGuide() {
             you&apos;re exposed.
           </p>
 
-          <h2>How to read the reviews (without getting fooled)</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">How to read the reviews (without getting fooled)</h2>
           <p>
             Reviews are the single most useful signal for a dental clinic abroad — but only if you read them well.
             We don&apos;t publish patient testimonials here (we won&apos;t put words in patients&apos; mouths). Instead, here&apos;s how to
@@ -203,7 +203,7 @@ export default function LosAlgodonesReviewsGuide() {
             </ul>
           </div>
 
-          <h2>The most-established clinics</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">The most-established clinics</h2>
           <p>
             Below are well-documented dental clinics serving the Mexico dental-tourism market, drawn from our
             verified provider directory. We list <strong>credentials and pricing we can stand behind</strong> — not
@@ -294,7 +294,7 @@ export default function LosAlgodonesReviewsGuide() {
             </Link>{' '}breaks down the costs.
           </p>
 
-          <h2>What savings actually look like</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What savings actually look like</h2>
           <div className="bg-white border-2 border-gray-200 rounded-lg p-6 my-8 not-prose">
             <h3 className="text-lg font-bold text-gray-900 mt-0 mb-4">Los Algodones vs US pricing (estimates)</h3>
             <div className="overflow-x-auto">
@@ -331,7 +331,7 @@ export default function LosAlgodonesReviewsGuide() {
             </p>
           </div>
 
-          <h2>Your pre-trip safety checklist</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Your pre-trip safety checklist</h2>
           <ol>
             <li><strong>Verify credentials</strong> — ADA affiliation, BBB rating, and the dentist&apos;s training.</li>
             <li><strong>Read recent reviews</strong> on Google and Trustpilot for your specific procedure.</li>
@@ -343,7 +343,7 @@ export default function LosAlgodonesReviewsGuide() {
           </ol>
 
           {/* FAQ */}
-          <h2>Frequently asked questions</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Frequently asked questions</h2>
           <div className="space-y-4 not-prose my-6">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
               <h3 className="font-bold text-gray-900 mt-0 mb-2">Is Los Algodones safe for dental work?</h3>

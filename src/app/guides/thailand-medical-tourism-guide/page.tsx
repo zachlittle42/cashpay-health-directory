@@ -72,7 +72,7 @@ export default function ThailandMedicalTourismGuide() {
           </ul>
         </div>
 
-        <h2>Why Thailand for Medical Tourism?</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Why Thailand for Medical Tourism?</h2>
         <p>
           Thailand was the first Asian country to embrace medical tourism at scale, and it shows. Bumrungrad International Hospital received JCI accreditation in 2002 - the first in Asia. Today, Thailand has 61 JCI-accredited organizations, more than any other country in Southeast Asia.
         </p>
@@ -130,7 +130,7 @@ export default function ThailandMedicalTourismGuide() {
           </p>
         </div>
 
-        <h2>Top JCI-Accredited Bangkok Hospitals</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Top JCI-Accredited Bangkok Hospitals</h2>
 
         <div className="space-y-6 my-8">
           <div className="bg-white border border-gray-200 rounded-lg p-6">
@@ -268,7 +268,7 @@ export default function ThailandMedicalTourismGuide() {
           </div>
         </div>
 
-        <h2>Planning Your Trip: Step by Step</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Planning Your Trip: Step by Step</h2>
 
         <div className="space-y-4 my-8">
           <div className="border-l-4 border-teal-500 pl-4">
@@ -327,7 +327,7 @@ export default function ThailandMedicalTourismGuide() {
           </div>
         </div>
 
-        <h2>Practical Information</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Practical Information</h2>
 
         <div className="grid gap-4 md:grid-cols-2 my-8">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-5">
@@ -371,7 +371,7 @@ export default function ThailandMedicalTourismGuide() {
           </div>
         </div>
 
-        <h2>Where to Stay</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Where to Stay</h2>
         <p>
           Location matters in Bangkok - traffic is notorious. Stay near your hospital or along the BTS Skytrain line for easy access.
         </p>
@@ -410,7 +410,7 @@ export default function ThailandMedicalTourismGuide() {
           </ul>
         </div>
 
-        <h2>Climate & Best Time to Visit</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Climate & Best Time to Visit</h2>
         <p>
           Bangkok is hot and humid year-round. For medical travel, the most comfortable months are November through February (cool season, 25-30°C/77-86°F). Avoid March-May (hottest, 35°C+) if possible.
         </p>
@@ -421,7 +421,7 @@ export default function ThailandMedicalTourismGuide() {
           </p>
         </div>
 
-        <h2>What to Pack</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">What to Pack</h2>
         <div className="bg-white border border-gray-300 rounded-lg p-6 my-8">
           <div className="grid md:grid-cols-2 gap-6">
             <div>
@@ -449,7 +449,7 @@ export default function ThailandMedicalTourismGuide() {
           </div>
         </div>
 
-        <h2>Common Questions</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Common Questions</h2>
 
         <div className="space-y-6">
           <div>

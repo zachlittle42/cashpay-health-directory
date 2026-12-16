@@ -465,7 +465,7 @@ export default function ColombiaStemCellGuide() {
           </table>
         </div>
 
-        <h2>Bottom Line</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Bottom Line</h2>
 
         <p>
           Colombia offers a <strong>strong middle ground</strong> between budget Mexico options and
