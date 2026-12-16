@@ -461,7 +461,8 @@ above):
 9. Sale prices are recognised by words and addresses only. A regular price shown as a sale
    only by a stylesheet (a class that strikes the old price, with no `% off`, `was` or
    `Usually` beside it) still confirms. Sale words that are about something else (a
-   membership card's `10% off retail products`) cost a confirmation.
+   membership card's `10% off retail products`) cost a confirmation: 1 of the 12 rows the
+   rule moved in the last run.
 10. Siblings are found by host and path, query string left out: two pages that differ only
     in their query string count as one, which can only make more quotes amount-only.
 11. A quote read across two blocks is checked only for other naming words on the blocks it
