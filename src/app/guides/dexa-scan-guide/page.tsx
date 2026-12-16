@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Guide: What It Measures, Cost & Why You Need One (2024)' },
@@ -309,6 +310,7 @@ export default function DexaScanGuide() {
             <li>• <a href="https://radiology.ucsf.edu/blog/dxadexa-beats-bmi-using-x-ray-exam-measure-body-composition-fat-loss" target="_blank" rel="noopener" className="text-blue-600 hover:underline">UCSF Radiology: Why DEXA Beats BMI</a></li>
           </ul>
         </div>
+        <GuideQuoteOffer />
       </article>
 
       </SidebarShell>

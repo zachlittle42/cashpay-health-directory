@@ -3,6 +3,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Hair Transplant in Turkey: Complete Safety & Cost Guide' },
@@ -471,6 +472,7 @@ export default function HairTransplantTurkeyGuide() {
             <li>• <a href="https://www.clinicadvisor.com/hair-restoration-turkey/safe-hair-transplant-clinic" target="_blank" rel="noopener" className="text-blue-600 hover:underline">How to Pick a Legit Clinic in Turkey</a></li>
           </ul>
         </div>
+        <GuideQuoteOffer />
       </article>
 
       {/* Footer */}

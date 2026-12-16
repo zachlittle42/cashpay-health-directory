@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
-import { getConsentState } from '@/lib/tracking/consent';
+import { getConsentState, noticeSeen } from '@/lib/tracking/consent';
 import { useQuote } from './QuoteProvider';
 import RequestQuoteButton from './RequestQuoteButton';
 
@@ -16,8 +16,9 @@ function closedThisVisit() {
 }
 
 /**
- * The hand-off offer, floating at the bottom of every page. It waits until the
- * cookie question is answered, steps aside where the footer makes the same
+ * The hand-off offer, floating at the bottom of every page. It waits while the
+ * analytics notice holds the bottom of the screen (until a choice, or until the
+ * visitor scrolls into the page), steps aside where the footer makes the same
  * offer, and stays closed for the rest of the visit once dismissed.
  */
 export default function QuoteBar() {
@@ -32,11 +33,13 @@ export default function QuoteBar() {
   useEffect(() => {
     const show = () => setReady(!closedThisVisit());
     const hide = () => setReady(false);
-    if (getConsentState() !== null) show();
+    if (getConsentState() !== null || noticeSeen()) show();
     window.addEventListener('vs_consent_change', show);
+    window.addEventListener('vs_notice_closed', show);
     window.addEventListener('vs_open_consent', hide);
     return () => {
       window.removeEventListener('vs_consent_change', show);
+      window.removeEventListener('vs_notice_closed', show);
       window.removeEventListener('vs_open_consent', hide);
     };
   }, []);

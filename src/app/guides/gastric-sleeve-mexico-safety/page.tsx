@@ -4,6 +4,7 @@ import SidebarShell from '@/components/SidebarShell';
 import type { Metadata } from 'next';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'Gastric Sleeve in Mexico: Safety Guide, Costs & What to Expect' },
   alternates: { canonical: 'https://vitalityscout.com/guides/gastric-sleeve-mexico-safety' },
@@ -294,6 +295,7 @@ export default function GastricSleeveGuide() {
             <li>• <a href="https://mexicobariatriccenter.com/gastric-sleeve-surgery-costs/" target="_blank" rel="noopener" className="text-blue-600 hover:underline">Mexico Bariatric Center: Gastric Sleeve Costs & Information</a></li>
           </ul>
         </div>
+        <GuideQuoteOffer />
       </article>
 
       <div className="mx-auto max-w-5xl px-4 pb-8"><JourneyNext currentPath="/guides/gastric-sleeve-mexico-safety" /></div>

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Dubai Longevity & Stem Cell Guide: AEON Clinic, Victor Longevity' },
@@ -459,6 +460,7 @@ export default function DubaiLongevityGuide() {
           Dubai ensures the experience matches the investment.
         </p>
 
+        <GuideQuoteOffer />
       </article>
 
       {/* CTA Section */}

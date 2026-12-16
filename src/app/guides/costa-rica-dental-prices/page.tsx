@@ -8,6 +8,7 @@ import DestinationClinicTable from '@/components/DestinationClinicTable';
 import { buildFAQSchema } from '@/lib/jsonLd';
 import { formatAsOfMonth } from '@/lib/pricing';
 import { getDestinationStat, getDestinationAsOf, clinicIdsInCluster, fmtUsd } from '@/lib/destination-pricing';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 const URL = 'https://vitalityscout.com/guides/costa-rica-dental-prices';
 const CLUSTER = 'costa-rica-dental';
@@ -248,6 +249,7 @@ export default function CostaRicaDentalPricesPage() {
               treatment decisions.
             </p>
           </div>
+          <GuideQuoteOffer />
         </article>
       </SidebarShell>
       <Footer />

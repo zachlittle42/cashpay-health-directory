@@ -8,6 +8,7 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 import { getDestinationStat, fmtUsd } from '@/lib/destination-pricing';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 const URL = 'https://vitalityscout.com/guides/gastric-sleeve-mexico-vs-glp1-program';
 
 // Candidate ownership-disclosure wording per monetization-plan §5 / §6-D2. NOT
@@ -376,6 +377,7 @@ export default function GastricSleeveVsGlp1Page() {
               verify everything directly before acting.
             </p>
           </div>
+          <GuideQuoteOffer />
         </article>
       </SidebarShell>
       <div className="mx-auto max-w-5xl px-4 pb-8"><JourneyNext currentPath="/guides/gastric-sleeve-mexico-vs-glp1-program" /></div>

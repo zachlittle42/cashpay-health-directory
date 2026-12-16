@@ -10,6 +10,7 @@ import { formatAsOfMonth } from '@/lib/pricing';
 import { getDestinationStat, getDestinationAsOf, clinicIdsInCluster, fmtUsd } from '@/lib/destination-pricing';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 const URL = 'https://vitalityscout.com/guides/mexico-dental-implant-prices';
 const CLUSTER = 'mexico-dental';
 
@@ -260,6 +261,7 @@ export default function MexicoDentalImplantPricesPage() {
               treatment decisions.
             </p>
           </div>
+          <GuideQuoteOffer />
         </article>
       </SidebarShell>
       <div className="mx-auto max-w-5xl px-4 pb-8"><JourneyNext currentPath="/guides/mexico-dental-implant-prices" /></div>

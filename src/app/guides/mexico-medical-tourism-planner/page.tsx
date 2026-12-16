@@ -4,6 +4,7 @@ import SidebarShell from '@/components/SidebarShell';
 import type { Metadata } from 'next';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'Mexico Medical Tourism: Complete Trip Planning Guide' },
   alternates: { canonical: 'https://vitalityscout.com/guides/mexico-medical-tourism-planner' },
@@ -502,6 +503,7 @@ export default function MexicoTripPlanner() {
             <li>• <a href="https://renewbariatrics.com/faqs/travel/" target="_blank" rel="noopener" className="text-blue-600 hover:underline">Travel Guide to Bariatric Surgery in Mexico</a></li>
           </ul>
         </div>
+        <GuideQuoteOffer />
       </article>
 
       <div className="mx-auto max-w-5xl px-4 pb-8"><JourneyNext currentPath="/guides/mexico-medical-tourism-planner" /></div>

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Panama vs Cayman Islands Stem Cells: Which Premium Destination?' },
@@ -430,6 +431,8 @@ export default function PanamaVsCaymanStemCells() {
           </Link>
         </div>
       </section>
+
+      <div className="mx-auto max-w-4xl px-4"><GuideQuoteOffer /></div>
 
       {/* Disclaimer */}
       <section className="mx-auto max-w-4xl px-4 py-8">

@@ -31,7 +31,7 @@ export default function PrivacyNotice() {
             You can read every price, listing and guide on VitalityScout without telling us who you are. This page sets out what
             information the site handles when you browse or send us a request, where it goes, and the choices you have.
           </p>
-          <p className="mt-3 text-sm text-gray-500">Last updated December 14, 2026</p>
+          <p className="mt-3 text-sm text-gray-500">Last updated December 15, 2026</p>
 
           <div className="mt-10 space-y-9 leading-relaxed text-gray-700">
             <section>
@@ -98,8 +98,8 @@ export default function PrivacyNotice() {
                 so our team can see which pages led to it.
               </p>
               <p className="mt-3">
-                <strong>Opting out.</strong> The first time you visit, a banner says the site uses analytics. Choose &ldquo;Opt
-                out&rdquo; there, or &ldquo;Privacy settings&rdquo; at the bottom of any page to see the banner again. Detailed analytics
+                <strong>Opting out.</strong> The first time you visit, a banner says the site uses analytics. It moves out of the way
+                once you scroll into the page, without recording a choice. Choose &ldquo;Opt out&rdquo; there, or &ldquo;Privacy settings&rdquo; at the bottom of any page to see the banner again. Detailed analytics
                 also stop if your browser sends a Global Privacy Control or Do Not Track signal, whatever you chose in the banner.
                 Opting out stops PostHog and Google Analytics from recording anything new.
               </p>
@@ -115,7 +115,7 @@ export default function PrivacyNotice() {
               <ul className="list-disc space-y-2 pl-6">
                 <li><strong>Your analytics choice.</strong> One cookie, <code>vs_consent</code>, remembers it for a year.</li>
                 <li><strong>How you arrived.</strong> The record described above, not kept once you opt out.</li>
-                <li><strong>Closed banners.</strong> When you close a banner or the quote bar, your browser remembers that so it stays closed.</li>
+                <li><strong>Closed banners.</strong> When you close a banner or the quote bar, or the analytics banner moves out of the way, your browser remembers that so it stays closed.</li>
                 <li><strong>Google Analytics cookies.</strong> Set unless you opt out.</li>
               </ul>
               <p className="mt-3">The site loads no advertising or social-media trackers, and it has no accounts or logins.</p>

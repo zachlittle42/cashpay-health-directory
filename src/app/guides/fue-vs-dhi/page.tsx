@@ -3,6 +3,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'FUE vs DHI Hair Transplant: Complete Comparison Guide' },
@@ -445,6 +446,7 @@ export default function FueVsDhiGuide() {
               <li>• American Board of Hair Restoration Surgery guidelines</li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

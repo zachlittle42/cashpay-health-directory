@@ -3,6 +3,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Hair Transplant Recovery Timeline: Day-by-Day Guide' },
@@ -540,6 +541,7 @@ export default function HairTransplantRecoveryTimeline() {
               <li>• Hair Transplant Network: patient experience surveys</li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

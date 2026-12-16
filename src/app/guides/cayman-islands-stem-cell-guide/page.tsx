@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Cayman Islands Stem Cell Guide: DVC Stem, Regenexx-C' },
@@ -477,6 +478,7 @@ export default function CaymanStemCellGuide() {
           standards.
         </p>
 
+        <GuideQuoteOffer />
       </article>
 
       {/* CTA Section */}

@@ -3,6 +3,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Turkey vs Mexico for Medical Tourism: Which Is Better?' },
@@ -400,6 +401,7 @@ export default function TurkeyVsMexicoMedicalTourism() {
             This comparison is for informational purposes only. Prices and details change frequently. Verify all information directly with clinics before making decisions. Individual results may vary.
           </p>
         </div>
+        <GuideQuoteOffer />
       </article>
 
         <JourneyNext currentPath="/guides/turkey-vs-mexico-medical-tourism" destinationSlug="turkey" />

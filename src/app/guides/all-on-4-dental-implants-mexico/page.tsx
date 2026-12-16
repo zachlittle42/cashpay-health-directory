@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'All-on-4 Dental Implants in Mexico: Complete Guide' },
   alternates: { canonical: 'https://vitalityscout.com/guides/all-on-4-dental-implants-mexico' },
@@ -533,6 +534,7 @@ export default function AllOn4MexicoGuide() {
               <li>• <a href="https://heva.co/blog/all-on-4-dental-implants-mexico-vs-us-complete-cost-analysis" target="_blank" rel="noopener" className="text-blue-600 hover:underline">Heva: Mexico vs US All-on-4 Cost Analysis</a></li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

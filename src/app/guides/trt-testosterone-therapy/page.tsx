@@ -3,6 +3,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'TRT Guide: Complete Testosterone Replacement Therapy Explained (2025)' },
@@ -623,6 +624,7 @@ export default function TRTGuide() {
               <li>• <a href="https://utswmed.org/medblog/low-testosterone-symptoms-causes-treatment/" target="_blank" rel="noopener" className="text-blue-600 hover:underline">UT Southwestern: Low Testosterone Treatment Effects</a></li>
             </ul>
           </div>
+          <GuideQuoteOffer />
         </article>
       </main>
       </SidebarShell>

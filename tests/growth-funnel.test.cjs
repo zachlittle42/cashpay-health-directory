@@ -507,6 +507,19 @@ test('the form hook blocks simultaneous submits, preserves retry identity and em
   } finally { globalThis.FormData = originalFormData; }
 });
 
+test('every guide quote subject names a real guide, fits the form and the top offers are quotable guides', () => {
+  const { GUIDE_QUOTE_SUBJECTS, GUIDES_WITH_TOP_OFFER } = load('lib/guide-quote-subjects.ts');
+  for (const [slug, subject] of Object.entries(GUIDE_QUOTE_SUBJECTS)) {
+    assert.ok(fs.existsSync(path.join(sourceRoot, 'app/guides', slug, 'page.tsx')), slug);
+    assert.ok(subject.service.length > 0 && subject.service.length <= 120 && (subject.where ?? '').length <= 120, slug);
+  }
+  assert.equal(GUIDES_WITH_TOP_OFFER.length, 10);
+  for (const slug of GUIDES_WITH_TOP_OFFER) {
+    assert.ok(GUIDE_QUOTE_SUBJECTS[slug], slug);
+    assert.match(fs.readFileSync(path.join(sourceRoot, 'app/guides', slug, 'page.tsx'), 'utf8'), /<GuideQuoteOffer position="top" \/>/);
+  }
+});
+
 test('configured ED referrals cannot redirect primary-care or weight-loss services', () => {
   const { getReferralLink } = load('lib/referral-links.ts');
   process.env.ED_HIMS_REFERRAL_URL = 'https://partner.example/hims-ed';

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Turkey Hair Transplant Trip Planner: 7-Day Istanbul Guide' },
@@ -316,6 +317,7 @@ export default function TurkeyTripPlanner() {
             </ul>
           </div>
         </div>
+        <GuideQuoteOffer />
       </article>
 
         <JourneyNext currentPath="/guides/turkey-hair-transplant-trip-planner" />

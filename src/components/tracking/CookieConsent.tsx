@@ -1,15 +1,38 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getConsentState, setConsentState } from '@/lib/tracking/consent';
+import { getConsentState, markNoticeSeen, noticeSeen, setConsentState } from '@/lib/tracking/consent';
 
+/**
+ * The analytics notice. On a first visit it shows until the visitor chooses or
+ * scrolls into the page; then it moves out of the way, without recording a
+ * choice, so the quote bar can take the bottom of the screen. "Privacy
+ * settings" in the footer reopens it, and a reopened notice stays until a choice.
+ */
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    setVisible(getConsentState() === null);
-    const open = () => setVisible(true);
+    const first = getConsentState() === null && !noticeSeen();
+    setVisible(first);
+    let reopened = false;
+    let startY: number | undefined;
+    const open = () => { reopened = true; setVisible(true); };
+    // Measured from where the reader is once the notice has been on screen a
+    // moment, so a restored scroll position or an #anchor does not hide it unseen.
+    const onScroll = () => {
+      if (reopened || startY === undefined || Math.abs(window.scrollY - startY) < window.innerHeight * 0.5) return;
+      window.removeEventListener('scroll', onScroll);
+      setVisible(false);
+      markNoticeSeen();
+    };
+    const timer = first ? window.setTimeout(() => { startY = window.scrollY; }, 1000) : undefined;
+    if (first) window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('vs_open_consent', open);
-    return () => window.removeEventListener('vs_open_consent', open);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('vs_open_consent', open);
+    };
   }, []);
   function choose(state: 'granted' | 'denied') {
     setConsentState(state);

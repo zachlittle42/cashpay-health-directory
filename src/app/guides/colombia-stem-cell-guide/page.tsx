@@ -5,6 +5,7 @@ import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 export const metadata: Metadata = {
   title: { absolute: 'Colombia Stem Cell Therapy Guide: BioXcellerator, Medellin Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/colombia-stem-cell-guide' },
@@ -480,6 +481,7 @@ export default function ColombiaStemCellGuide() {
           realistic expectations.
         </p>
 
+        <GuideQuoteOffer />
       </article>
 
       {/* CTA Section */}

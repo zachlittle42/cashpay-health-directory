@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Spain IVF & Fertility Tourism: Complete Guide for Americans (2024)' },
@@ -479,6 +480,7 @@ export default function SpainFertilityGuide() {
             <li>• <a href="https://ovu.com/guide-fertility-treatment-costs-eastern-europe2025" target="_blank" rel="noopener" className="text-blue-600 hover:underline">OVU - Eastern Europe IVF Guide 2025</a></li>
           </ul>
         </div>
+        <GuideQuoteOffer />
       </article>
 
       </SidebarShell>

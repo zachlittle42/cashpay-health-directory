@@ -3,6 +3,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import { JourneyRail, JourneyNext } from '@/components/destinations/JourneyRail';
 import type { Metadata } from 'next';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
   title: { absolute: 'Plastic Surgery in Korea: Gangnam Clinics, Costs, Complete Guide' },
@@ -509,6 +510,7 @@ export default function PlasticSurgeryKoreaGuide() {
             <li>• <a href="https://www.ingbale.com/prices/korean-plastic-surgery-prices-2025-complete-guide" target="_blank" rel="noopener" className="text-blue-600 hover:underline">Seoul Skin Guide - 2025 Price Guide</a></li>
           </ul>
         </div>
+        <GuideQuoteOffer />
       </article>
 
         <JourneyNext currentPath="/guides/plastic-surgery-korea-guide" />

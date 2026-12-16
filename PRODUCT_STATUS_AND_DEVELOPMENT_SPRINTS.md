@@ -7,6 +7,13 @@
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
 
+### 2026-12-15 The quote offer sits inside the guides; the quote bar no longer waits on the analytics notice
+
+- **Why.** Zach, 2026-12-15: "quote requests per week/month really is the right objective function to optimize for - it's selling leads!" No guide showed a quote button in its own content, and since the notice stopped asking a question a first-time visitor who never touched it never saw the floating quote bar.
+- **Guides.** 156 of the 227 guides (those about a procedure, scan, test or treatment a clinic gives in person) end with the quote offer, prefilled with the guide's subject from `src/lib/guide-quote-subjects.ts`. The other 71 (medicine prices, telehealth brands and apps, at-home kits, wearables, insurance, tax and HSA rules) get none. The ten quotable guides with the most Bing clicks also show it after their first price summary. Clicks count in Vercel as `Quote opened` with placement `guide_top` or `guide_end`.
+- **Quote bar.** The analytics notice now moves out of the way once a first-time visitor scrolls into the page, without recording a choice, and the quote bar takes its place. `/privacy` says so and is dated December 15.
+- **Found, not changed.** `EmailCaptureCard` ignores its `title` and `description`, so the worksheets and checklists named in 92 guides' code are never shown; every card reads "Request price report updates", and a submission only emails the team.
+
 ### 2026-12-14 Detailed analytics run unless the visitor opts out
 
 - **Why.** Zach, 2026-12-14: "i want to change that to track for everyone without opt-in because this isnt phi".

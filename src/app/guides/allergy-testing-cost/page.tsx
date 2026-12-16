@@ -8,6 +8,7 @@ import BrandCtaGrid from '@/components/BrandCtaGrid';
 import RelatedGuides from '@/components/RelatedGuides';
 import { getRelatedGuides } from '@/data/related-guides';
 import { buildFAQSchema } from '@/lib/jsonLd';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 const ALLERGY_BRANDS = [
   {
@@ -213,6 +214,7 @@ export default function AllergyTestingCost() {
               </div>
             </div>
           </div>
+          <GuideQuoteOffer position="top" />
 
           {/* Bottom Line */}
           <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-8">
