@@ -16,10 +16,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ExportError } from './lib/export.mjs';
 import { preparePage } from './lib/text.mjs';
-import { ownAmounts } from './lib/verify.mjs';
 import {
   buildReadingList, readerView, factEntry, packPages, clinicNames, checkReading, loadRun, openSnapshots, pageOf,
-  quoteProblem, carries, verdictKey, CODE_CONFIRMED,
+  verdictKey, CODE_CONFIRMED, OUTCOMES, ACTION_OF,
 } from './lib/reading.mjs';
 import {
   loadStores, rowsByFactId, parseStore, renderStore, updateHeader, rewriteDisplay, writable, StoreFormatError,
@@ -146,7 +145,7 @@ export function checkReadings(list, readings) {
     const agree = rs.every((r) => r.outcome === rs[0].outcome && (r.quote ?? null) === (rs[0].quote ?? null)
       && Number(r.low ?? -1) === Number(rs[0].low ?? -1) && Number(r.high ?? -1) === Number(rs[0].high ?? -1));
     if (!agree) { for (let i = 0; i < rs.length; i++) rejected.push({ factId, why: `${rs.length} readings for this fact disagree` }); continue; }
-    const res = checkReading(rs[0], hit.fact, hit.page.page, hit.page.text);
+    const res = checkReading(rs[0], hit.fact, hit.page.page, hit.page.text, { v: hit.v, url: hit.page.url, finalUrl: hit.page.finalUrl });
     if (res.ok) items.push(res.item); else rejected.push({ factId, why: res.why });
   }
   const byAction = {};
@@ -185,9 +184,26 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
   if (accepted.runId !== run.runId) throw new Refused(`the accepted file is from run ${accepted.runId}, not ${run.runId}`);
   const snaps = openSnapshots(stateDir);
 
+  // the accepted file is checked again, item by item, against the reading list rebuilt from
+  // the run and the saved pages: a hand-written or edited file gets no further than a
+  // reading would. An item that fails is not applied; flags are the check's own (and any
+  // the file carries).
+  const OUTCOME_OF = Object.fromEntries(OUTCOMES.map((o) => [ACTION_OF[o], o]));
+  const given = (accepted.items || []).filter((it) => it && typeof it === 'object');
+  const refused = [];
+  const asReadings = [];
+  for (const it of given) {
+    if (!OUTCOME_OF[it.action]) { refused.push({ factId: it.factId ?? null, why: `unknown action ${it.action}` }); continue; }
+    asReadings.push({ factId: it.factId, outcome: OUTCOME_OF[it.action], quote: it.quote ?? null, low: it.low ?? null, high: it.high ?? null, note: it.note });
+  }
+  const recheck = checkReadings(buildReadingList(runDir, stateDir), asReadings);
+  refused.push(...recheck.rejected);
+  const givenFlags = new Map(given.map((it) => [it.factId, Array.isArray(it.flags) ? it.flags.filter((f) => typeof f === 'string') : []]));
+  const checked = recheck.items.map((it) => ({ ...it, flags: [...new Set([...it.flags, ...(givenFlags.get(it.factId) || [])])] }));
+
   // the plan: dates of facts the run confirmed in code, and the accepted readings that change something
   const confirmed = [...run.verdicts.values()].filter((v) => v.kind === 'clinic-price' && CODE_CONFIRMED.has(verdictKey(v)));
-  const readings = (accepted.items || []).filter((it) => it.action !== 'none');
+  const readings = checked.filter((it) => it.action !== 'none');
   const readIds = new Set(readings.map((it) => it.factId));
   const planIds = [...confirmed.map((v) => v.id).filter((id) => !readIds.has(id)), ...readIds];
   const stale = planIds.filter((id) => !rows.has(id));
@@ -198,7 +214,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
   const service = (r) => r.serviceLabel || r.serviceKey;
   const work = new Map(stores.map((s) => [s.rel, s.store.rows.map((r) => structuredClone(r))]));
   const removed = new Set(); // "rel#index"
-  const rep = { dated: 0, quoteUpgrades: [], quoteKept: [], confirmed: [], changed: [], removed: [], moved: [], manual: [] };
+  const rep = { dated: 0, quoteUpgrades: [], quoteKept: [], confirmed: [], changed: [], removed: [], moved: [], manual: [], refused };
   const later = (a, b) => (!a || b > a ? b : a); // asOf never moves backwards
 
   for (const v of confirmed) {
@@ -208,10 +224,12 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
     row.asOf = later(row.asOf, date);
     rep.dated++;
     if (verdictKey(v) === 'confirmed:item-line' && v.itemLine) {
+      // the item line becomes the quote only if it passes every check a "current" reading
+      // of it would, with no flag
       const p = pageOf(run, snaps, v.id);
       const page = p.text != null ? preparePage(p.text) : null;
-      const why = !page ? 'no saved page' : quoteProblem(v.itemLine, page, p.text)
-        || (ownAmounts(fact).every((o) => carries(v.itemLine, o)) ? null : 'the line does not hold the stored amount');
+      const res = page ? checkReading({ outcome: 'current', quote: v.itemLine }, fact, page, p.text, { v, url: p.url, finalUrl: p.finalUrl }) : null;
+      const why = !page ? 'no saved page' : !res.ok ? res.why : res.item.flags.length ? `flagged ${res.item.flags.join(', ')}` : null;
       if (why) rep.quoteKept.push({ row, why, line: v.itemLine });
       else { rep.quoteUpgrades.push({ row, old: row.citation.quote, line: v.itemLine }); row.citation = { ...row.citation, quote: v.itemLine }; }
     }
@@ -221,7 +239,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
     const { rel, index } = rows.get(it.factId);
     const row = work.get(rel)[index];
     const v = run.verdicts.get(it.factId);
-    if ((it.flags || []).includes('needs-human')) { rep.manual.push({ row, factId: it.factId, why: `${it.action}: flagged ${(it.flags || []).join(', ')}${it.action === 'change' ? ` (new price ${it.low}–${it.high} against ${row.low}–${row.high})` : ''}${it.note ? `; reader's note: ${it.note}` : ''}` }); continue; }
+    if (it.flags.includes('needs-human') || it.flags.includes('item-words-missing')) { rep.manual.push({ row, factId: it.factId, why: `${it.action}: flagged ${(it.flags || []).join(', ')}${it.action === 'change' ? ` (new price ${it.low}–${it.high} against ${row.low}–${row.high})` : ''}${it.note ? `; reader's note: ${it.note}` : ''}` }); continue; }
     const moved = v?.verdict === 'page-moved' ? pageOf(run, snaps, it.factId).finalUrl : null;
     const moveUrl = () => {
       if (moved && moved !== row.citation.url) { rep.moved.push({ row, from: row.citation.url, to: moved }); row.citation = { ...row.citation, url: moved }; }
@@ -277,6 +295,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
   md.push(`| Left for a person | ${rep.manual.length} |`);
   md.push(`| Item line not used as a quote (date moved, quote kept) | ${rep.quoteKept.length} |`);
   md.push(`| Readings rejected | ${(accepted.rejected || []).length} |`);
+  md.push(`| Accepted items refused at apply (failed the check again) | ${refused.length} |`);
   md.push(`| Readings with no change (unclear) | ${(accepted.items || []).filter((it) => it.action === 'none').length} |`, '');
   for (const w of written) md.push(`- \`${w.rel}\`: ${w.before} rows before, ${w.rows} after.`);
   if (written.length) md.push('');
@@ -308,6 +327,12 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun }) {
     md.push('| Clinic | Service | Why | Line |', '|---|---|---|---|');
     for (const q of rep.quoteKept) md.push(`| ${cell(nameOf(q.row))} | ${cell(service(q.row))} | ${cell(q.why)} | ${cell(q.line)} |`);
   } else md.push('None.');
+  md.push('', '## Accepted items refused at apply', '');
+  if (refused.length) {
+    md.push('apply checks the accepted file again against the saved pages; these items failed and changed nothing.', '');
+    md.push('| Fact | Why |', '|---|---|');
+    for (const r of refused) md.push(`| ${cell(r.factId)} | ${cell(r.why)} |`);
+  } else md.push('None.');
   md.push('', '## Rejected readings', '');
   if ((accepted.rejected || []).length) {
     md.push('| Fact | Why |', '|---|---|');
@@ -327,7 +352,7 @@ function cmdApply(o) {
   const { md, rep, written } = applyPlan({ runDir: path.resolve(o.run), stateDir: path.resolve(o.state), accepted, date: o.date, root, dryRun: !!o['dry-run'] });
   const reportFile = path.join(path.dirname(path.resolve(o.accepted)), 'apply-report.md');
   fs.writeFileSync(reportFile, md);
-  console.log(`${o['dry-run'] ? 'dry run: ' : ''}${rep.dated} dates moved, ${rep.quoteUpgrades.length} quotes upgraded, ${rep.confirmed.length} confirmed, ${rep.changed.length} changed, ${rep.removed.length} removed, ${rep.moved.length} moved, ${rep.manual.length} for a person; ${written.length} stores ${o['dry-run'] ? 'would change' : 'written'}`);
+  console.log(`${o['dry-run'] ? 'dry run: ' : ''}${rep.dated} dates moved, ${rep.quoteUpgrades.length} quotes upgraded, ${rep.confirmed.length} confirmed, ${rep.changed.length} changed, ${rep.removed.length} removed, ${rep.moved.length} moved, ${rep.manual.length} for a person, ${rep.refused.length} refused at apply; ${written.length} stores ${o['dry-run'] ? 'would change' : 'written'}`);
   console.log(`report: ${reportFile}`);
 }
 

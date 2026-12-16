@@ -98,28 +98,69 @@ edited to pass.
    - be at most 300 characters, and hold no `~~` and no `L12:` prefix;
    - stand in the page's live visible text, contiguous and in order, under the verifier's
      normalisation (`wordsMatch`: case, spacing, table pipes and markdown ignored, then
-     punctuation not between digits); it may span adjacent lines. A quote found only in
-     struck text, hidden text or embedded data is rejected with that reason;
+     punctuation not between digits). A quote found only in struck text, hidden text or
+     embedded data is rejected with that reason;
+   - stand within at most three adjacent lines (lines with no live text, such as a line
+     that is all struck, do not count), and begin and end on whole words: the quote's
+     words must be a run of the words of those lines ("tox $12" is not in "Detox $12");
    - hold at least two words that are not amounts, units or currency names;
    - hold the stored amount (`low`, and `high` for a range) as a currency amount in the
      row's currency (a page's plain `$` counts for any dollar currency, as in the verifier).
 4. `changed`: the quote checks of 3, but the quote must hold the new amount(s), `low` and
    `high` (positive numbers, `high` at least `low`; `high` missing means `low`). The new
    price must differ from the stored one. A quote that also holds a stored amount (one that
-   is not also a new amount) is rejected. A new `low` or `high` under a quarter or over four
-   times the stored one is kept but flagged `needs-human`.
+   is not also a new amount), as a currency amount or as a plain number (`$500 (was
+   450)`), is rejected. A new `low` or `high` under a quarter or over four times the stored
+   one is kept but flagged `needs-human`.
 5. `gone`: rejected while the stored quote is still on the page word for word (the
-   verifier's own match). Kept but flagged `item-still-named` and `needs-human` when a
-   line of the page still holds every item word of the row: a page that still names the
-   item may still sell it (a plan selector whose prices scripts draw), and removing the row
-   is a person's call.
-6. Any reading whose quote holds no item word of the service label (else the display) is
-   kept but flagged `item-words-missing`.
+   verifier's own match). Kept but flagged `needs-human`, with the reason, when
+   - `item-still-named`: a line of the page still holds every item word of the row (a page
+     that still names the item may still sell it: a plan selector whose prices scripts draw);
+   - `stored-price-on-page`: the stored amount is still in the page's visible lines, live
+     or struck, anywhere (a card can name its item in a picture or far above its price);
+   - `stored-price-hidden`: the verdict is `number-present:hidden`, or the stored quote is
+     in the page's hidden text, or the stored amount is there with a word of the item (a
+     closed tab or menu the reader cannot see);
+   - `stored-price-in-data`: a line of embedded data holds the stored amount and a word of
+     the item;
+   - `page-moved`: the fact's address now lands on another page; the item has probably
+     only moved.
+6. `current` and `changed` readings are kept but flagged `needs-human`, with the reason,
+   when the lines the quote stands on (every place it stands) show that code cannot tell
+   the price is this row's regular price:
+   - `item-words-missing`: the quote holds fewer than two of the row's item words (the
+     only one, for a one-word item; the words `linesOfInterest` uses: the distinguishing
+     words of the label and display). "DEXA Bone Density Scan $99" does not name a "DEXA
+     Body Composition Scan";
+   - `struck-price`: a line the quote stands on has a struck amount (a sale beside a struck
+     regular price; a quote may leave the struck text out and bridge it);
+     `stored-price-struck`: the stored amount is struck on those lines or the line before
+     or after;
+   - `from-price`: "from", "starting", "as low as" (and Spanish) before an amount, for a
+     row that is not a `floor` and whose display is not a "from" price;
+   - `member-price`, `intro-price`, `sale-price`: member, first-visit or new-patient,
+     sale or promotion words on those lines, for a row whose type, label, display and key
+     say no such thing (`intro` rows may carry intro and sale words);
+   - `different-unit`: a unit those lines state ("per half syringe", "/mo", "$199
+     monthly") that is not one of the row's units (its unit field, the words after "per"
+     or "/" in its label, display and stored quote, its item words);
+   - `several-prices`: the quote holds a currency amount other than the price it reads;
+   - `range-ends-apart`: a range's two ends do not stand together as one range in the
+     quote ("$450 to $800", "$11,000-13,000"), so they may belong to two items;
+   - `moved-off-site`, `moved-to-home`: a `page-moved` fact whose final address is on
+     another host, or is the site's home page (or a parent page).
 
 Output: `{ runId, items: [ { factId, action, quote, low, high, flags, note } ], rejected:
 [ { factId, why } ], stats }`. A rejected reading changes nothing.
 
 ## apply
+
+The accepted file is checked again, item by item, with every check
+of check-readings against the reading list rebuilt from the run and the saved pages
+(`confirm` read as `current`, `change` as `changed`, `remove` as `gone`). A hand-written
+or edited file gets no further than a reading would: an item that fails, or has an
+unknown action, changes nothing and is listed under "Accepted items refused at apply".
+The flags are the check's own, plus any the file carries.
 
 1. Every store is parsed into rows (`lib/stores.mjs`) and written back in the exact format
    of `scripts/ingest/pricing/merge_to_ts.py`: its field order, `fmt_num` (whole numbers
@@ -133,8 +174,8 @@ Output: `{ runId, items: [ { factId, action, quote, low, high, flags, note } ], 
    exit 2, nothing written. The accepted file must be from the same run (exit 2).
 3. Facts the run confirmed in code (`confirmed:exact`, `confirmed:punctuation`,
    `confirmed:item-line`): `asOf` becomes the date. For `confirmed:item-line`, the item line
-   becomes `citation.quote` only if it passes check 3 against the saved page; otherwise the
-   quote stays and the report lists it.
+   becomes `citation.quote` only if it passes every check of a `current` reading against the
+   saved page with no flag; otherwise the quote stays and the report lists it.
 4. Accepted readings: `confirm` sets `asOf` and `citation.quote`. `change` sets `low` and
    `high` and rewrites `display` by replacing the old number(s) with the new, in the same
    style (`$199/crown` to `$300/crown`, `$11,000-13,000` to `$12,000-14,500`), only when the
@@ -143,7 +184,9 @@ Output: `{ runId, items: [ { factId, action, quote, low, high, flags, note } ], 
    number `fmt_num` cannot write exactly (`12345.67`) is manual too. `change` also sets
    `asOf` and `citation.quote`. `remove` deletes the row. For a `page-moved` fact, `confirm`
    and `change` set `citation.url` to the final address.
-5. Rows flagged `needs-human` are not changed; they are listed as manual.
+5. Rows flagged `needs-human` or `item-words-missing` are not changed; they are listed as
+   manual.
+
 6. `asOf` never moves backwards (a row dated after `--date` keeps its date).
 7. In each store that changed, the header's `// Rows:` count is corrected and one line is
    added after it, once: `// Maintained in place by scripts/freshness/corrections.mjs since
@@ -151,8 +194,8 @@ Output: `{ runId, items: [ { factId, action, quote, low, high, flags, note } ], 
    kept). The `// As of:` line is left as it was.
 8. Writes `apply-report.md` beside the accepted file: counts by action, a table of changed
    prices (clinic, service, old, new, address), removed rows, moved addresses, rows left for
-   a person, item lines not used as quotes, rejected readings. It is the text of the pull
-   request. `--dry-run` writes the report and no store.
+   a person, item lines not used as quotes, accepted items refused at apply, rejected
+   readings. It is the text of the pull request. `--dry-run` writes the report and no store.
 
 `--root` points at another repository root (one holding `src/data/pricing`), for a trial on
 a copy.
@@ -167,9 +210,12 @@ a copy.
 
 ## Left to a person
 
-- Every row in "Left for a person": a new price under a quarter or over four times the
-  stored one, a `gone` on a page that still names the item, a display that does not hold
-  exactly the old price.
+- Every row in "Left for a person": any reading flagged `needs-human` (a far-off new price,
+  a sale or struck price, a quote that does not name the item, a member, intro or "from"
+  price, another unit, several prices, a `gone` while the stored price or the item is
+  still on the page or hidden, a moved page), and a display that does not hold exactly
+  the old price.
+- Every item refused at apply.
 - Every `unclear` reading and every rejected reading: the verifier's verdict stands, and
   the row keeps no "Price verified" badge.
 - Removing rows lowers the clinic-price count below the floor in

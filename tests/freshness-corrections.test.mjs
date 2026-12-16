@@ -255,9 +255,12 @@ test('check: one good reading of each outcome is accepted', () => {
 });
 
 test('check: a quote may span adjacent lines; a quote with one word besides amounts and units is rejected', () => {
-  const r = check([{ factId: 'f_hydra', outcome: 'changed', quote: 'Lip Filler 1 syringe $550 Hydrafacial Signature $199', low: 199, high: 199 }]);
+  const r = check([{ factId: 'f_hydra', outcome: 'changed', quote: 'Hydrafacial Signature $199 Microneedling with PRP', low: 199, high: 199 }]);
   assert.equal(r.items.length, 1);
   assert.deepEqual(r.items[0].flags, []);
+  // a quote over another item's line, struck price and all, is kept for a person
+  const o = check([{ factId: 'f_hydra', outcome: 'changed', quote: 'Lip Filler 1 syringe $550 Hydrafacial Signature $199', low: 199, high: 199 }]);
+  assert.deepEqual(o.items[0].flags, ['struck-price', 'several-prices', 'needs-human']);
   const s = check([{ factId: 'f_micro', outcome: 'current', quote: 'PRP $300' }]);
   assert.match(why(s, 'f_micro')[0], /fewer than two words/);
 });
@@ -266,7 +269,7 @@ test('check: a new price under a quarter of the stored one is kept but flagged n
   const r = check([{ factId: 'f_tiny', outcome: 'changed', quote: 'Hydrafacial Signature $199', low: 199, high: 199 }]);
   assert.deepEqual(r.items[0].flags, ['needs-human']);
   const s = check([{ factId: 'f_hydra', outcome: 'changed', quote: 'Microneedling with PRP $300', low: 300, high: 300 }]);
-  assert.deepEqual(s.items[0].flags, ['item-words-missing']);
+  assert.deepEqual(s.items[0].flags, ['item-words-missing', 'needs-human']);
 });
 
 test('check: gone on a page that still names the item is flagged for a person', () => {
@@ -350,7 +353,7 @@ function applyFixture() {
       { factId: id(4), action: 'remove', quote: null, low: null, high: null, flags: [], note: 'not on the price list' },
       { factId: id(5), action: 'confirm', quote: 'Vitamin Drip Classic $150', low: 150, high: 150, flags: [], note: '' },
       { factId: id(6), action: 'change', quote: 'Dysport per unit $4', low: 4, high: 4, flags: ['needs-human'], note: '' },
-      { factId: id(7), action: 'change', quote: 'Peel deluxe $90 ($120 with mask)', low: 90, high: 90, flags: [], note: '' },
+      { factId: id(7), action: 'change', quote: 'Peel deluxe $90', low: 90, high: 90, flags: [], note: '' },
     ],
     rejected: [{ factId: 'f_x', why: 'the quote is not on the page' }],
   };
@@ -391,7 +394,7 @@ test('apply: every action on a throwaway copy of a store', () => {
   assert.match(md, /\| Left for a person \| 2 \|/);
   assert.match(md, /\| c_4444444444 \| Hydrafacial Signature \| \$175 \(175 USD\) \| \$199 \(199 USD\) \| https:\/\/spa\.example\/prices \|/);
   assert.match(md, new RegExp(`\\| ${MOVED_FROM.replace(/[./]/g, '\\$&')} \\| ${MOVED_TO.replace(/[./]/g, '\\$&')} \\|`));
-  assert.match(md, /flagged needs-human/);
+  assert.match(md, /flagged [a-z, -]*needs-human/);
   assert.match(md, /does not hold exactly the old price/);
   assert.match(md, /\| f_x \| the quote is not on the page \|/);
   assert.match(md, /lower the `clinic-price` floor/);
@@ -487,4 +490,204 @@ test('reading-list and check-readings end to end on a made-up run', () => {
   assert.equal(acc.runId, 'TESTRUN');
   assert.deepEqual(acc.items.map((i) => i.action).sort(), ['change', 'confirm']);
   assert.deepEqual(acc.rejected, [{ factId: fx.id(0), why: 'the fact is not in the reading list of this run' }]);
+});
+
+// ---------------------------------------------------------------------------
+// Review findings F1 to F8: each case below was accepted (and applied) before the fix
+// ---------------------------------------------------------------------------
+
+/** A made-up run of the given rows and pages, its reading list checked against readings. */
+function checked(rows, pages, verdicts, readings) {
+  const fx = fixture(rows, pages, verdicts || rows.map(() => ({ verdict: 'number-present' })));
+  const list = reading.buildReadingList(fx.run, fx.state);
+  const res = checkReadings(list, readings(fx.facts.map((f) => f.id)));
+  return { fx, res };
+}
+const U = 'https://clinic.example/prices';
+const html = (body) => `<html><body>${body}</body></html>`;
+const flagsOf = (res) => res.items[0]?.flags;
+
+test('F1: a sale price beside a struck regular price is kept for a person, never applied', () => {
+  const page = html('<p>Root Canal | $1,800 | <del>$550</del> | $450</p><p>Bone Graft | $1,200 | <del>$550</del> | $450</p><p>Limited time: Gift Function for <s>$365</s> $295</p>');
+  const rows = [
+    row('c_1111111111', 'Root Canal', '$550 root canal', 550, 550, U, 'Root Canal $550'),
+    row('c_2222222222', 'Bone Graft', '$550 bone graft', 550, 550, U, 'Bone Graft $550'),
+    row('c_3333333333', 'Root Canal', '$450 root canal', 450, 450, U, 'Root Canal special $450'),
+  ];
+  const { fx, res } = checked(rows, { [U]: page }, null, ([a, b, c]) => [
+    { factId: a, outcome: 'changed', quote: 'Root Canal | $1,800 | | $450', low: 450, high: 450 },
+    { factId: b, outcome: 'changed', quote: 'Bone Graft | $1,200', low: 1200, high: 1200 },
+    { factId: c, outcome: 'current', quote: 'Root Canal | $1,800 | | $450' },
+  ]);
+  assert.equal(res.items.length, 3);
+  for (const it of res.items) {
+    assert.ok(it.flags.includes('struck-price'), it.factId);
+    assert.ok(it.flags.includes('needs-human'), it.factId);
+  }
+  assert.ok(res.items.find((i) => i.factId === fx.facts[0].id).flags.includes('stored-price-struck'));
+  const before = fs.readFileSync(fx.store, 'utf8');
+  const { rep } = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: res, date: '2026-12-16', root: fx.root, dryRun: false });
+  assert.equal(fs.readFileSync(fx.store, 'utf8'), before);
+  assert.equal(rep.manual.length, 3);
+  assert.equal(rep.changed.length, 0);
+});
+
+test('F2: a quote that does not name the item is kept for a person, and apply leaves the row', () => {
+  const page = html('<p>Botox $14 per unit</p><p>Dysport $12 per unit</p><div><h3>DEXA Body Composition Scan</h3><p>$129</p></div><div><h3>DEXA Bone Density Scan</h3><p>$99</p></div>');
+  const rows = [
+    row('c_1111111111', 'Botox', '$12/unit', 12, 12, U, 'Botox $12 per unit (old)', { unit: 'unit' }),
+    row('c_2222222222', 'DEXA Body Composition Scan', '$99', 99, 99, U, 'DEXA Body Composition Scan $99'),
+  ];
+  const { fx, res } = checked(rows, { [U]: page }, null, ([a, b]) => [
+    { factId: a, outcome: 'current', quote: 'Dysport $12 per unit' },
+    { factId: b, outcome: 'current', quote: 'DEXA Bone Density Scan $99' },
+  ]);
+  assert.equal(res.items.length, 2);
+  for (const it of res.items) assert.deepEqual(it.flags, ['item-words-missing', 'needs-human'], it.factId);
+  const before = fs.readFileSync(fx.store, 'utf8');
+  const { rep } = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: res, date: '2026-12-16', root: fx.root, dryRun: false });
+  assert.equal(fs.readFileSync(fx.store, 'utf8'), before);
+  assert.equal(rep.confirmed.length, 0);
+  assert.equal(rep.manual.length, 2);
+  // apply lists an item-words-missing item as manual even when the file drops needs-human
+  const hand = { runId: 'TESTRUN', items: res.items.map((i) => ({ ...i, flags: ['item-words-missing'] })), rejected: [] };
+  assert.equal(applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: hand, date: '2026-12-16', root: fx.root, dryRun: true }).rep.confirmed.length, 0);
+});
+
+test('F3: gone is kept for a person while the stored quote is hidden or the stored price is still on the page', () => {
+  const H1 = 'https://one.example/p';
+  const H2 = 'https://two.example/p';
+  const rows = [
+    row('c_1111111111', 'Botox', '$12/unit', 12, 12, H1, 'Botox $12 per unit'),
+    row('c_2222222222', 'Testosterone Replacement Therapy', '$199/month', 199, 199, H2, 'TRT program $199 monthly all-inclusive'),
+  ];
+  const { fx, res } = checked(rows, {
+    [H1]: html('<p>Our services</p><p>Facials and peels</p><div hidden>Botox $12 per unit</div>'),
+    [H2]: html('<h3>Testosterone</h3><p>Replacement therapy, monthly</p><p>$199</p>'),
+  }, [{ verdict: 'number-present', match: 'hidden' }, { verdict: 'number-present', match: 'elsewhere' }], ([a, b]) => [
+    { factId: a, outcome: 'gone' },
+    { factId: b, outcome: 'gone' },
+  ]);
+  const by = Object.fromEntries(res.items.map((i) => [i.factId, i.flags]));
+  assert.deepEqual(by[fx.facts.find((f) => f.row.clinicId === 'c_1111111111').id], ['stored-price-hidden', 'needs-human']);
+  assert.deepEqual(by[fx.facts.find((f) => f.row.clinicId === 'c_2222222222').id], ['stored-price-on-page', 'needs-human']);
+  const { rep } = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: res, date: '2026-12-16', root: fx.root, dryRun: true });
+  assert.equal(rep.removed.length, 0);
+  assert.equal(rep.manual.length, 2);
+});
+
+test('F4: gone on a moved page, and a move to another host or the home page, are kept for a person', () => {
+  const FROM = 'https://eterna.example.com/botox';
+  const OFF = 'https://other.example.org/botox';
+  const FROM2 = 'https://spa.example/services/filler';
+  const HOME = 'https://spa.example/';
+  const FROM3 = 'https://spa.example/services/peel';
+  const rows = [
+    row('c_1111111111', 'Botox', '$12/unit', 12, 12, FROM, 'Botox $12 per unit', { unit: 'unit' }),
+    row('c_2222222222', 'Lip Filler', '$650', 650, 650, FROM2, 'Lip Filler $650'),
+    row('c_3333333333', 'Chemical Peel', '$150', 150, 150, FROM3, 'Chemical Peel $150'),
+  ];
+  const { fx, res } = checked(rows, {
+    [OFF]: html('<p>Botox injections $12 per unit</p>'),
+    [HOME]: html('<h1>Welcome</h1><p>Lip Filler $650 per syringe</p>'),
+  }, [
+    { verdict: 'page-moved', finalUrl: OFF, page: OFF },
+    { verdict: 'page-moved', reason: 'moved-to-home', finalUrl: HOME, page: HOME },
+    { verdict: 'page-moved', reason: 'moved-to-home', finalUrl: HOME, page: HOME },
+  ], ([a, b, c]) => [
+    { factId: a, outcome: 'current', quote: 'Botox injections $12 per unit' },
+    { factId: b, outcome: 'current', quote: 'Lip Filler $650' },
+    { factId: c, outcome: 'gone' },
+  ]);
+  const by = Object.fromEntries(res.items.map((i) => [i.factId, i.flags]));
+  assert.deepEqual(by[fx.facts.find((f) => f.row.clinicId === 'c_1111111111').id], ['moved-off-site', 'needs-human']);
+  assert.ok(by[fx.facts.find((f) => f.row.clinicId === 'c_2222222222').id].includes('moved-to-home'));
+  assert.deepEqual(by[fx.facts.find((f) => f.row.clinicId === 'c_3333333333').id], ['page-moved', 'needs-human']);
+  const { rep } = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: res, date: '2026-12-16', root: fx.root, dryRun: true });
+  assert.equal(rep.moved.length, 0);
+  assert.equal(rep.removed.length, 0);
+  assert.equal(rep.manual.length, 3);
+});
+
+test('F5: an old price as a plain number, a "from" floor, another unit, a sibling price, range ends of two items, a member price, more than three lines', () => {
+  const page = html([
+    '<p>Dental crown $500 (was 450)</p>',
+    '<p>Dental crowns starting from $399</p>',
+    '<p>Juvederm $700 per half syringe</p>',
+    '<p>Dysport $12 per unit</p><p>Botox $14 per unit</p>',
+    '<p>Dental bridge $450</p><p>Dental implant $800</p>',
+    '<p>Facial $15 per visit</p><p>Facial $12 per visit for VIP members</p>',
+    '<h3>Microneedling</h3><p>Collagen</p><p>Induction</p><p>Therapy</p><p>$300</p>',
+  ].join(''));
+  const rows = [
+    row('c_1111111111', 'Dental crown', '$450', 450, 450, U, 'Dental crown $450'),
+    row('c_2222222222', 'Dental crown', '$450', 450, 450, U, 'Crown $450', { serviceKey: 'svc2' }),
+    row('c_3333333333', 'Juvederm', '$650/syringe', 650, 650, U, 'Juvederm $650 per syringe', { unit: 'syringe' }),
+    row('c_4444444444', 'Botox', '$10/unit', 10, 10, U, 'Botox $10 per unit', { unit: 'unit' }),
+    row('c_5555555555', 'Dental bridge', '$450 to $800', 450, 800, U, 'Dental bridge $450 to $800', { priceType: 'range' }),
+    row('c_6666666666', 'Facial', '$12', 12, 12, U, 'Facial $12'),
+    row('c_7777777777', 'Microneedling', '$250', 250, 250, U, 'Microneedling $250'),
+  ];
+  const { fx, res } = checked(rows, { [U]: page }, null, (ids) => [
+    { factId: ids[0], outcome: 'changed', quote: 'Dental crown $500 (was 450)', low: 500 },
+    { factId: ids[1], outcome: 'changed', quote: 'Dental crowns starting from $399', low: 399 },
+    { factId: ids[2], outcome: 'changed', quote: 'Juvederm $700 per half syringe', low: 700 },
+    { factId: ids[3], outcome: 'changed', quote: 'Dysport $12 per unit Botox $14 per unit', low: 12, high: 12 },
+    { factId: ids[4], outcome: 'current', quote: 'Dental bridge $450 Dental implant $800' },
+    { factId: ids[5], outcome: 'current', quote: 'Facial $12 per visit' },
+    { factId: ids[6], outcome: 'changed', quote: 'Microneedling Collagen Induction Therapy $300', low: 300 },
+  ]);
+  const of = (clinicId) => fx.facts.find((f) => f.row.clinicId === clinicId).id;
+  const why = (id) => res.rejected.find((r) => r.factId === id)?.why;
+  const fl = (id) => res.items.find((i) => i.factId === id)?.flags || [];
+  assert.match(why(of('c_1111111111')), /stored amount as a plain number/);
+  assert.ok(fl(of('c_2222222222')).includes('from-price'));
+  assert.ok(fl(of('c_3333333333')).includes('different-unit'));
+  assert.ok(fl(of('c_4444444444')).includes('several-prices'));
+  assert.ok(fl(of('c_5555555555')).includes('range-ends-apart'));
+  assert.ok(fl(of('c_6666666666')).includes('member-price'));
+  assert.match(why(of('c_7777777777')), /spans more than 3 adjacent lines/);
+  for (const it of res.items) assert.ok(it.flags.includes('needs-human'), it.factId);
+});
+
+test('F6: a quote must begin and end on whole words of the page', () => {
+  const page = html('<p>Botox $15 per unit</p><p>Juice Detox $12 per bottle</p>');
+  const rows = [row('c_1111111111', 'Botox', '$12/unit', 12, 12, U, 'Botox $12 per unit')];
+  const { res } = checked(rows, { [U]: page }, null, ([a]) => [{ factId: a, outcome: 'current', quote: 'tox $12 per bottle' }]);
+  assert.equal(res.items.length, 0);
+  assert.deepEqual(res.rejected.map((r) => r.why), ['the quote does not begin and end on whole words of the page']);
+});
+
+test('F7: the reader prompt has a rule for hidden-only, moved pages, intro, floor and member rows, and sale prices', () => {
+  const prompt = fs.readFileSync(path.join(ROOT, 'scripts/freshness/reader-prompt.md'), 'utf8');
+  assert.match(prompt, /number-present:hidden/);
+  assert.match(prompt, /page-moved/);
+  assert.match(prompt, /`intro`/);
+  assert.match(prompt, /`floor` row/);
+  assert.match(prompt, /`member` row/);
+  assert.match(prompt, /struck regular price[^\n]*\n?[^\n]*unclear/);
+});
+
+test('F8: apply checks the accepted file again and refuses items that fail', () => {
+  const fx = applyFixture();
+  const before = fs.readFileSync(fx.store, 'utf8');
+  const hand = {
+    runId: 'TESTRUN',
+    items: [
+      { factId: fx.id(3), action: 'change', quote: 'Crown $300', low: 300, high: 300, flags: [], note: '' },
+      { factId: fx.id(2), action: 'confirm', quote: 'Laser Hair Removal small area $55 per month', low: 50, high: 50, flags: [], note: '' },
+      { factId: fx.id(4), action: 'explode', quote: null, low: null, high: null, flags: [], note: '' },
+    ],
+    rejected: [],
+  };
+  const { rep, md } = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: hand, date: '2026-12-16', root: fx.root, dryRun: false });
+  assert.equal(rep.changed.length, 0);
+  assert.equal(rep.confirmed.length, 0);
+  assert.equal(rep.refused.length, 3);
+  assert.match(md, /Accepted items refused at apply/);
+  assert.match(md, /the quote is not on the page/);
+  const rows = Object.fromEntries(readStoreRows(fx.store).map((r) => [r.clinicId, r]));
+  assert.deepEqual([rows.c_4444444444.low, rows.c_4444444444.asOf], [175, '2026-07-12']);
+  assert.equal(rows.c_3333333333.asOf, '2026-07-12');
+  assert.notEqual(fs.readFileSync(fx.store, 'utf8'), before); // the code-confirmed dates still move
 });

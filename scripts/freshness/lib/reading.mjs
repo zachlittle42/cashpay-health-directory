@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { SnapshotCache, textFromRaw } from './fetcher.mjs';
+import { SnapshotCache, textFromRaw, landedOnHome } from './fetcher.mjs';
 import {
-  preparePage, wordsMatch, norm, extractAmounts, amountsIn, sameAmount, termList, termSet, itemTerms, UNIT_WORDS, STRUCK_OPEN, STRUCK_CLOSE,
+  preparePage, wordsMatch, norm, bare, extractAmounts, extractNumbers, amountsIn, sameAmount, termList, termSet, FILLER, UNIT_WORDS, STRUCK_OPEN, STRUCK_CLOSE,
 } from './text.mjs';
-import { ownAmounts, itemTermsOf } from './verify.mjs';
+import { ownAmounts, itemTermsOf, rowUnits } from './verify.mjs';
 
 /** Verdicts of a fact that was read but not confirmed: these go to a reader. */
 export const READ_VERDICTS = new Set(['number-present', 'number-gone', 'changed-candidate', 'needs-reading', 'page-moved']);
@@ -327,36 +327,171 @@ export function quotePlace(quote, page, text) {
   return 'the quote is not on the page';
 }
 
+/** Most adjacent lines (lines with live text) one quote may span. */
+export const QUOTE_LINES = 3;
+
+/** Whole words of a text under the verifier's normalisation (apostrophes dropped). */
+const tokensOf = (s) => norm(s).replace(/'/g, '').match(/[\p{L}\p{N}]+/gu) || [];
+const lineTokens = new WeakMap();
+function tokensOfLine(L) {
+  if (!lineTokens.has(L)) lineTokens.set(L, tokensOf(L.live));
+  return lineTokens.get(L);
+}
+/** Does hay hold needle as a contiguous run? */
+function holdsRun(hay, needle) {
+  outer: for (let i = 0; i + needle.length <= hay.length; i++) {
+    for (let k = 0; k < needle.length; k++) if (hay[i + k] !== needle[k]) continue outer;
+    return true;
+  }
+  return false;
+}
+const miniPage = (text) => { const n = norm(text); return { norm: n, squash: n.replace(/ /g, ''), bare: bare(text) }; };
+
+/**
+ * The places of a quote among the page's live lines: { windows: [{from, to}], within }.
+ * A window is one to QUOTE_LINES adjacent lines whose live text holds the quote under the
+ * verifier's match AND holds the quote's words whole and in order (so a quote begins and
+ * ends on word edges: "tox $12" is not in "Detox $12"). Only the smallest windows are kept.
+ * within: the verifier's match found the quote inside QUOTE_LINES lines at all.
+ */
+export function quoteWindows(quote, page) {
+  const qt = tokensOf(quote);
+  const found = [];
+  let within = false;
+  if (!qt.length) return { windows: found, within };
+  const lines = page.lines;
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].norm) continue;
+    const startsWord = tokensOfLine(lines[i]).includes(qt[0]);
+    if (!startsWord && !lines[i].norm.replace(/'/g, '').includes(qt[0])) continue;
+    let n = 0;
+    let text = '';
+    for (let j = i; j < lines.length; j++) {
+      text += (j > i ? '\n' : '') + lines[j].live;
+      if (!lines[j].norm) continue;
+      if (++n > QUOTE_LINES) break;
+      if (!wordsMatch(quote, miniPage(text), [quote])) continue;
+      within = true;
+      if (startsWord && holdsRun(tokensOf(text), qt)) found.push({ from: i, to: j });
+      break;
+    }
+  }
+  return { windows: found.filter((w) => !found.some((o) => o !== w && o.from >= w.from && o.to <= w.to)), within };
+}
+
+/**
+ * Check C2 of a quote, without the amount: { why } when it fails, else { touched }: every
+ * page line the quote stands on (all its places).
+ */
+export function locateQuote(quote, page, text) {
+  if (typeof quote !== 'string' || !quote.trim()) return { why: 'a quote is required' };
+  if (quote.length > QUOTE_MAX) return { why: `the quote is longer than ${QUOTE_MAX} characters` };
+  const where = quotePlace(quote, page, text);
+  if (where) return { why: where };
+  if (plainWords(quote).length < 2) return { why: 'the quote holds fewer than two words that are not amounts or units' };
+  const { windows, within } = quoteWindows(quote, page);
+  if (!windows.length) {
+    return { why: within ? 'the quote does not begin and end on whole words of the page' : `the quote spans more than ${QUOTE_LINES} adjacent lines` };
+  }
+  const idx = new Set();
+  for (const w of windows) for (let k = w.from; k <= w.to; k++) idx.add(k);
+  return { touched: [...idx].sort((a, b) => a - b).map((k) => page.lines[k]) };
+}
+
 /** Common checks of a quote (C2 without the amount): null or why it fails. */
 export function quoteProblem(quote, page, text) {
-  if (typeof quote !== 'string' || !quote.trim()) return 'a quote is required';
-  if (quote.length > QUOTE_MAX) return `the quote is longer than ${QUOTE_MAX} characters`;
-  const where = quotePlace(quote, page, text);
-  if (where) return where;
-  if (plainWords(quote).length < 2) return 'the quote holds fewer than two words that are not amounts or units';
-  return null;
+  return locateQuote(quote, page, text).why || null;
 }
 
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'string' && /^\d+(?:\.\d+)?$/.test(x.trim()) ? Number(x) : null);
 
+// What the lines a quote stands on say about the kind of price. A reading on such a line is
+// a person's call unless the row is that kind of price.
+const FROM_BEFORE = /(?:^|[^\p{L}])(?:from|starting|starts?|as low as|desde|a partir de)(?:[^\p{L}\p{N}]+(?:at|just|only|of|price|prices))*[^\p{L}\p{N}]*$/u;
+const MEMBER_RE = /\b(?:members?|membership|vip|subscribers?|subscription)\b/i;
+const INTRO_RE = /\b(?:first[- ]?(?:time|visit|session|treatment|appointment|month)|1st (?:visit|time|session|month)|new (?:patients?|clients?|customers?)|intro(?:ductory)?|trial)\b/i;
+const SALE_RE = /\b(?:sale|specials?|promo(?:tion|tional)?|limited[- ]time|holiday|discount(?:ed)?|black friday|clearance)\b|\d\s?% off\b/i;
+
+const UNIT_ALIAS = {
+  mo: 'month', mos: 'month', mth: 'month', monthly: 'month', wk: 'week', weekly: 'week', yr: 'year', yearly: 'year', annually: 'year',
+  annual: 'year', hr: 'hour', qtr: 'quarter', quarterly: 'quarter', daily: 'day', min: 'minute', mins: 'minute', tx: 'treatment',
+};
+const unitKey = (w) => {
+  let s = String(w).toLowerCase();
+  if (s.length > 3 && s.endsWith('s') && !s.endsWith('ss')) s = s.slice(0, -1);
+  return UNIT_ALIAS[s] || s;
+};
+const STATED_UNIT = /(?:\b(?:per|each|every)\s+|\d\s*(?:[a-z]{3}\s*)?\/\s*)([\p{L}][\p{L}-]*)/giu;
+const UNIT_AFTER = /^\s*(?:[a-z]{3}\s+)?(?:a\s+|an\s+)?(monthly|weekly|yearly|annually|daily|quarterly|months?|weeks?|years?|days?|units?|syringes?|vials?|sessions?|doses?|areas?)\b/i;
+
+/** Units a text states for its prices: the word after "per", "each", "every" or "$12/",
+ *  and a unit word right after an amount ("$199 monthly"). Unit keys. */
+export function statedUnits(text) {
+  const t = norm(text);
+  const out = new Set();
+  for (const m of t.matchAll(STATED_UNIT)) {
+    const w = m[1].split('-')[0];
+    if (!FILLER.has(w)) out.add(unitKey(w));
+  }
+  for (const a of extractAmounts(t)) {
+    const m = UNIT_AFTER.exec(t.slice(a.index + a.raw.length, a.index + a.raw.length + 24));
+    if (m) out.add(unitKey(m[1]));
+  }
+  return out;
+}
+
+/** Units the row may be priced per: its unit field, the words after "per" or "/" in its
+ *  label, display and stored quote (the verifier's rowUnits), and its item words. */
+function rowUnitKeys(fact) {
+  const out = new Set([...rowUnits(fact)].map(unitKey));
+  for (const w of termList(fact.row?.unit || '')) out.add(unitKey(w));
+  for (const w of itemTermsOf(fact).all) out.add(unitKey(w));
+  return out;
+}
+
+/** Do the two ends of a range stand together in a text, as one range ("$450 to $800",
+ *  "$11,000-13,000"), not as prices of two items? */
+function rangeTogether(text, lo, hi, currency) {
+  const t = norm(text);
+  const as = extractAmounts(t);
+  const is = (a, v) => sameAmount({ value: v, currency }, a);
+  if (as.some((a) => is(a, lo) && a.rangeEnd === hi)) return true;
+  for (let k = 0; k + 1 < as.length; k++) {
+    const between = t.slice(as[k].index + as[k].raw.length, as[k + 1].index);
+    if (is(as[k], lo) && is(as[k + 1], hi) && /^\s*(?:[a-z]{3}\s*)?(?:-|to|up to|a|hasta|and)\s*$/i.test(between)) return true;
+  }
+  return false;
+}
+
+/** Does a line hold one of the amounts, live or struck? */
+function holdsAmount(lines, own) {
+  return lines.some((L) => own.some((o) => L.amounts.some((a) => sameAmount(o, a)) || (L.struck || []).some((a) => sameAmount(o, a))));
+}
+
+const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
+
 /**
  * Check one reading against the page it was read from. fact: the run's fact (row inside);
- * page: prepared page; text: its stored text. Returns { ok: true, item } or { ok: false, why }.
+ * page: prepared page; text: its stored text; ctx: { v (the run's verdict), url, finalUrl }.
+ * Returns { ok: true, item } or { ok: false, why }. Anything code cannot settle is kept and
+ * flagged needs-human: apply leaves such a row as it is and lists it for a person.
  */
-export function checkReading(reading, fact, page, text) {
+export function checkReading(reading, fact, page, text, ctx = {}) {
   const outcome = reading.outcome;
   if (!OUTCOMES.includes(outcome)) return { ok: false, why: `outcome must be one of ${OUTCOMES.join(', ')}` };
   const row = fact.row;
   const own = ownAmounts(fact);
   const currency = own[0]?.currency || row.currency || 'USD';
+  const words = itemWordsOf(fact);
   const flags = [];
+  const flag = (...fs) => { for (const f of [...fs, 'needs-human']) if (!flags.includes(f)) flags.push(f); };
   const note = typeof reading.note === 'string' ? reading.note.slice(0, 500) : '';
-  const item = (extra) => ({ ok: true, item: { factId: fact.id, action: ACTION_OF[outcome], quote: null, low: null, high: null, flags, note, ...extra } });
-  const itemWordsMissing = (q) => {
-    const label = itemTerms(row.serviceLabel || row.display || '');
-    const qs = termSet(q);
-    return label.size > 0 && ![...label].some((w) => qs.has(w));
-  };
+  const item = (extra) => ({
+    ok: true,
+    item: { factId: fact.id, action: ACTION_OF[outcome], quote: null, low: null, high: null, flags: [...flags.filter((f) => f !== 'needs-human'), ...(flags.includes('needs-human') ? ['needs-human'] : [])], note, ...extra },
+  });
+  const v = ctx.v || {};
+  const moved = v.verdict === 'page-moved';
 
   if (outcome === 'unclear') return item({});
 
@@ -364,19 +499,61 @@ export function checkReading(reading, fact, page, text) {
     if (wordsMatch(fact.words, page)) return { ok: false, why: 'the stored quote is still on the page word for word' };
     // a page that still names the item (a plan selector whose prices scripts draw, a
     // renamed card) may still sell it: removing the row is a person's call
-    if (page.lines.some((L) => namesItem(L, itemWordsOf(fact)))) flags.push('item-still-named', 'needs-human');
+    if (page.lines.some((L) => namesItem(L, words))) flag('item-still-named');
+    // the stored price still on the page: in its visible lines (struck or not, anywhere: a
+    // card can name its item in a picture, or far above its price), in hidden text beside a
+    // word of the item (a closed tab, a menu) or in the page's embedded data
+    if (own.length && holdsAmount(page.lines, own)) flag('stored-price-on-page');
+    if (verdictKey(v) === 'number-present:hidden' || wordsMatch(fact.words, page.hidden) || (own.length && holdsAmount(page.hidden.lines, own) && (!words.length || page.hidden.lines.some((L) => words.some((w) => L.terms.has(w)))))) flag('stored-price-hidden');
+    if (own.length && page.data.lines.some((L) => L.amounts.some((a) => own.some((o) => sameAmount(o, a))) && (!words.length || words.some((w) => L.terms.has(w))))) flag('stored-price-in-data');
+    // the address landed elsewhere: the item has likely only moved to another page
+    if (moved) flag('page-moved');
     return item({});
   }
 
   const quote = reading.quote;
-  const prob = quoteProblem(quote, page, text);
-  if (prob) return { ok: false, why: prob };
-  if (itemWordsMissing(quote)) flags.push('item-words-missing');
+  const at = locateQuote(quote, page, text);
+  if (at.why) return { ok: false, why: at.why };
+  const touched = at.touched;
+  const lineText = touched.map((L) => L.live).join('\n');
 
+  // the quote must name the item: two of its item words (its only one, for a one-word item)
+  const qTerms = termSet(quote);
+  const need = Math.min(2, words.length);
+  if (!need || words.filter((w) => qTerms.has(w)).length < need) flag('item-words-missing');
+
+  // a struck price on a line the quote stands on: a sale beside a struck regular price
+  if (touched.some((L) => L.struck.length)) flag('struck-price');
+  const first = touched[0].i;
+  const last = touched[touched.length - 1].i;
+  if (page.lines.slice(Math.max(0, first - 1), last + 2).some((L) => L.struck.some((a) => own.some((o) => sameAmount(o, a))))) flag('stored-price-struck');
+
+  // the kind of price the lines speak of, against the row's kind
+  const rowText = [row.serviceLabel, row.display, row.serviceKey].filter(Boolean).join(' ');
+  const t = norm(lineText);
+  if (row.priceType !== 'floor' && !FROM_BEFORE.test(norm(row.display || '')) && extractAmounts(t).some((a) => FROM_BEFORE.test(t.slice(Math.max(0, a.index - 40), a.index)))) flag('from-price');
+  if (MEMBER_RE.test(lineText) && row.priceType !== 'member' && !MEMBER_RE.test(rowText)) flag('member-price');
+  if (INTRO_RE.test(lineText) && row.priceType !== 'intro' && !INTRO_RE.test(rowText)) flag('intro-price');
+  if (SALE_RE.test(lineText) && row.priceType !== 'intro' && !SALE_RE.test(rowText)) flag('sale-price');
+  const units = rowUnitKeys(fact);
+  const other = [...statedUnits(lineText)].filter((u) => !units.has(u));
+  if (other.length) flag('different-unit');
+
+  // a page that moved to another host or to the home page: the new address is a person's call
+  if (moved) {
+    const from = ctx.url || row.citation?.url;
+    const to = ctx.finalUrl;
+    if (to && hostOf(from) !== hostOf(to)) flag('moved-off-site');
+    else if (to && (v.reason === 'moved-to-home' || landedOnHome(from, to))) flag('moved-to-home');
+  }
+
+  const amountsOfQuote = amountsIn(quote);
   if (outcome === 'current') {
     if (!own.length) return { ok: false, why: 'the row has no stored amount to confirm' };
     const lack = own.filter((o) => !carries(quote, o));
     if (lack.length) return { ok: false, why: `the quote does not hold the stored amount ${lack.map((o) => `${o.currency} ${o.value}`).join(' and ')}` };
+    if (amountsOfQuote.some((a) => !own.some((o) => sameAmount(o, a)))) flag('several-prices');
+    if (own.length === 2 && !rangeTogether(quote, own[0].value, own[1].value, currency)) flag('range-ends-apart');
     return item({ quote, low: row.low ?? null, high: row.high ?? null });
   }
 
@@ -389,10 +566,16 @@ export function checkReading(reading, fact, page, text) {
   if (lack.length) return { ok: false, why: `the quote does not hold the new amount ${lack.map((a) => `${a.currency} ${a.value}`).join(' and ')}` };
   if (low === row.low && high === (row.high ?? row.low)) return { ok: false, why: 'the new price is the stored price' };
   // (a stored end that is also a new end, "$100–$150" becoming "$100–$180", does not count)
-  if (own.filter((o) => !fresh.some((a) => a.value === o.value)).some((o) => carries(quote, o))) return { ok: false, why: 'the quote also holds the stored amount, not struck' };
+  const oldOnly = own.filter((o) => !fresh.some((a) => a.value === o.value));
+  if (oldOnly.some((o) => carries(quote, o))) return { ok: false, why: 'the quote also holds the stored amount, not struck' };
+  // the stored amount written as a plain number ("$500 (was 450)")
+  const plain = extractNumbers(norm(quote), 1);
+  if (oldOnly.some((o) => plain.some((p) => p.value === o.value))) return { ok: false, why: 'the quote also holds the stored amount as a plain number' };
+  if (amountsOfQuote.some((a) => !fresh.some((f) => sameAmount(f, a)))) flag('several-prices');
+  if (fresh.length === 2 && !rangeTogether(quote, low, high, currency)) flag('range-ends-apart');
   const oldLow = row.low ?? own[0]?.value;
   const oldHigh = row.high ?? oldLow;
   const far = (n, o) => typeof o === 'number' && o > 0 && (n < o / 4 || n > o * 4);
-  if (far(low, oldLow) || far(high, oldHigh)) flags.push('needs-human');
+  if (far(low, oldLow) || far(high, oldHigh)) flag();
   return item({ quote, low, high });
 }
