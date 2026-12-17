@@ -15,7 +15,7 @@ npm run corrections -- reading-list   --run <run dir> --state <state dir> --out 
 npm run corrections -- show-page      --run <run dir> --state <state dir> --url <address>
 # a reader writes one reading per fact (scripts/freshness/reader-prompt.md)
 npm run corrections -- check-readings --run <run dir> --state <state dir> --readings <file or dir> [--supersede <file or dir>] --out <accepted.json>
-npm run corrections -- apply          --run <run dir> --state <state dir> --accepted <accepted.json> --date YYYY-MM-DD [--agreed <file>] [--root <repo root>] [--dry-run]
+npm run corrections -- apply          --run <run dir> --state <state dir> --accepted <accepted.json> --date YYYY-MM-DD [--agreed <file>] [--decisions <file>] [--root <repo root>] [--dry-run]
 npm run test:corrections
 ```
 
@@ -253,8 +253,22 @@ The flags are the check's own, plus any the file carries.
    is still manual). The report lists the rows applied this way under "Applied on two
    readers' agreement" (they are counted under their action too). A file that is not a JSON
    array of strings exits 2.
-6. `asOf` never moves backwards (a row dated after `--date` keeps its date).
-7. Each store that changed is written by `merge_to_ts.py` on its planned rows, with the
+6. With `--decisions <file>`, a person's decisions on rows: a JSON array of `{ factId,
+   decision, by, clinic, item, reason }`, where `decision` is `hold`, `release` or `remove`
+   and `by` and `reason` are required (`clinic` and `item` are for the reader of the file).
+   `hold`: the row is left exactly as it is, whatever the accepted file says (a reading's
+   change or removal is not applied). `release`: the fact's accepted item is applied even
+   though it carries `needs-human` or `item-words-missing`, whatever its other flags; it
+   must still pass apply's own check against the saved page, and every other step applies
+   (a display that cannot be rewritten is still manual). `remove`: the row is deleted; it
+   needs no reading. A file in another shape, two decisions for one fact, or a fact id that
+   is not in the stores as they are now exits 2, nothing written. The report lists every
+   decision with its by, its reason and what it did under "A person's decisions", and
+   counts them apart from the readings: a removal by decision is not in "Row removed"; a
+   released reading that was applied is counted under its action and again as "Applied on
+   a person's release".
+7. `asOf` never moves backwards (a row dated after `--date` keeps its date).
+8. Each store that changed is written by `merge_to_ts.py` on its planned rows, with the
    store's own `--out`, `--export-name` and `--batch-id` (the repository's rule: the
    script's `normalize()` step runs on every row). The header is the script's: its
    `// Rows:` count and `// As of:` (the latest row date) follow the rows; nothing else in
@@ -264,10 +278,10 @@ The flags are the check's own, plus any the file carries.
    `normalize()` itself re-filed (a recurring dexa-scan plan as a `membership` with its
    period as the unit, a members-only rate as `priceType: "member"`) is kept and listed in
    the report under "Changed by normalize". A store with no change is not written.
-8. Writes `apply-report.md` beside the accepted file: counts by action, a table of changed
+9. Writes `apply-report.md` beside the accepted file: counts by action, a table of changed
    prices (clinic, service, old, new, address), removed rows, moved addresses, readings
-   against a code confirmation, rows applied on two readers' agreement, rows changed by
-   normalize, rows left for a person, accepted
+   against a code confirmation, rows applied on two readers' agreement, a person's
+   decisions, rows changed by normalize, rows left for a person, accepted
    items refused at apply, rejected readings, and the code-confirmed rows left untouched.
    It is the text of the pull request. `--dry-run` runs every step, writing each changed
    store to a temporary file instead of the store, and writes the report only.
@@ -281,7 +295,7 @@ a copy.
 |---|---|
 | `0` | done |
 | `1` | unknown command, or an unexpected error |
-| `2` | refused, no store changed: an option is missing, an input does not exist or is not JSON, a store cannot be parsed or merge_to_ts.py does not reproduce it, the stores cannot be read as facts, the plan is stale, the accepted file is from another run, a store as written differs from the plan (every store restored), or a fact's lines do not fit in a pack |
+| `2` | refused, no store changed: an option is missing, an input does not exist or is not JSON, a decisions file is in another shape or names a fact that is not in the stores, a store cannot be parsed or merge_to_ts.py does not reproduce it, the stores cannot be read as facts, the plan is stale, the accepted file is from another run, a store as written differs from the plan (every store restored), or a fact's lines do not fit in a pack |
 
 ## Left to a person
 
@@ -293,6 +307,9 @@ a copy.
 - Every item refused at apply.
 - The `--agreed` file: code does not check that the second reading matched; whoever writes
   the file lists only facts whose second reader reached the same outcome.
+- The `--decisions` file: each decision is a person's, with its reason; code checks its
+  shape and that each fact is in the stores, not that the reason is right. Rows held there
+  keep their old price and date until someone re-sources them.
 - Every `unclear` reading and every rejected reading: the row stays as it is, whatever
   the verifier's verdict.
 - Every reading flagged `disagrees-with-code`: a second reader looks at it before the pull

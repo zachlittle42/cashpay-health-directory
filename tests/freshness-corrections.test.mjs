@@ -1047,3 +1047,85 @@ test('apply --agreed: a second reader\'s same outcome settles item-words-missing
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /JSON array of fact ids/);
 });
+
+test('apply --decisions: hold leaves a row as it is, release applies a flagged reading that passes the check, remove deletes a row with no reading', () => {
+  const fx = applyFixture();
+  const id = fx.id;
+  const accepted = { ...fx.accepted, items: [...fx.accepted.items, { factId: id(1), action: 'confirm', quote: 'Microneedling $999', low: 300, high: 300, flags: ['needs-human'], note: '' }] };
+  const by = 'operator';
+  const decisions = [
+    { factId: id(3), decision: 'hold', by, clinic: 'c_4444444444', item: 'Hydrafacial Signature', reason: 'hold the change for a re-read' },
+    { factId: id(4), decision: 'hold', by, reason: 'removal cited only to the home page' },
+    { factId: id(6), decision: 'release', by, reason: 'two readers read $4' },
+    { factId: id(7), decision: 'release', by, reason: 'display test' },
+    { factId: id(1), decision: 'release', by, reason: 'a reading that fails the check' },
+    { factId: id(8), decision: 'remove', by, reason: 'the site is no longer the clinic\'s' },
+  ];
+  const before = readStoreRows(fx.store);
+  const { rep, md } = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted, date: '2026-12-16', root: fx.root, dryRun: false, decisions });
+  const rows = Object.fromEntries(readStoreRows(fx.store).map((r) => [r.clinicId, r]));
+  const was = Object.fromEntries(before.map((r) => [r.clinicId, r]));
+  // hold: exactly as before, whatever the reading (a change, a removal)
+  assert.deepEqual(rows.c_4444444444, was.c_4444444444);
+  assert.deepEqual(rows.c_5555555555, was.c_5555555555);
+  // release: the needs-human change applied
+  assert.deepEqual([rows.c_7777777777.low, rows.c_7777777777.display, rows.c_7777777777.asOf], [4, '$4', '2026-12-16']);
+  // release does not bypass apply's own steps: a display that cannot be rewritten, a reading that fails the check
+  assert.deepEqual(rows.c_8888888888, was.c_8888888888);
+  assert.deepEqual(rows.c_2222222222, was.c_2222222222);
+  // remove: no reading needed
+  assert.equal(rows.c_9999999999, undefined);
+  // untouched by decisions: as without them
+  assert.equal(rows.c_3333333333.asOf, '2026-12-16');
+  // counted apart from readings
+  assert.equal(rep.removed.length, 0);
+  assert.equal(rep.changed.length, 1);
+  assert.equal(rep.released.length, 1);
+  assert.equal(rep.decided.length, 6);
+  assert.match(md, /\| Row removed \| 0 \|/);
+  assert.match(md, /\| A person's decision: held as it is \| 2 \|/);
+  assert.match(md, /\| A person's decision: release \| 3 \|/);
+  assert.match(md, /\| A person's decision: row removed \(no reading; not counted above\) \| 1 \|/);
+  assert.match(md, /\| Applied on a person's release \(counted above too\) \| 1 \|/);
+  const section = md.split("## A person's decisions")[1].split('\n## ')[0];
+  for (const d of decisions) assert.ok(section.includes(d.reason.replace(/\|/g, '\\|')), d.reason);
+  assert.match(section, /hold \|[^\n]*hold the change for a re-read \| left as it is; the accepted reading \(change to 199–199\) was not applied \|/);
+  assert.match(section, /two readers read \$4 \| applied: change to 4–4 \|/);
+  assert.match(section, /display test \| not applied: change to 90: the display/);
+  assert.match(section, /a reading that fails the check \| not applied: the reading failed apply's check/);
+  assert.match(section, /no longer the clinic's \| row removed \|/);
+  assert.match(md, /lower the `clinic-price` floor/);
+  assert.doesNotMatch(md.split('## Left for a person')[1].split('\n## ')[0], /c_4444444444|c_7777777777/);
+});
+
+test('apply --decisions: a file in another shape, or a fact id that is not in the stores, exits 2 and writes nothing', () => {
+  const fx = applyFixture();
+  const before = fs.readFileSync(fx.store, 'utf8');
+  const acc = path.join(fx.dir, 'accepted.json');
+  fs.writeFileSync(acc, JSON.stringify(fx.accepted));
+  const dec = path.join(fx.dir, 'decisions.json');
+  const run = () => spawnSync(process.execPath, [CLI, 'apply', '--run', fx.run, '--state', fx.state, '--accepted', acc, '--date', '2026-12-16', '--root', fx.root, '--decisions', dec], { encoding: 'utf8' });
+  const good = { factId: fx.id(8), decision: 'remove', by: 'operator', reason: 'gone' };
+  const cases = [
+    [{ decisions: [good] }, /JSON array/],
+    [[{ ...good, decision: 'drop' }], /decision must be one of hold, release, remove/],
+    [[{ ...good, reason: '' }], /needs a reason/],
+    [[{ factId: good.factId, decision: 'hold', reason: 'x' }], /needs a by/],
+    [[good, { ...good, decision: 'hold' }], /a second decision/],
+    [[{ ...good, factId: 'f_notastore0' }], /not in the stores/],
+  ];
+  for (const [data, msg] of cases) {
+    fs.writeFileSync(dec, JSON.stringify(data));
+    const r = run();
+    assert.equal(r.status, 2, JSON.stringify(data));
+    assert.match(r.stderr, msg);
+    assert.equal(fs.readFileSync(fx.store, 'utf8'), before);
+  }
+  fs.writeFileSync(dec, 'not json');
+  assert.equal(run().status, 2);
+  // a good file: done, the report has the section
+  fs.writeFileSync(dec, JSON.stringify([good]));
+  const r = run();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(fs.readFileSync(path.join(fx.dir, 'apply-report.md'), 'utf8'), /## A person's decisions[\s\S]*\| remove \|[^\n]*\| gone \| row removed \|/);
+});

@@ -4,11 +4,12 @@
 //   node scripts/freshness/corrections.mjs reading-list --run <run dir> --state <state dir> --out <dir> [--all]
 //   node scripts/freshness/corrections.mjs show-page --run <run dir> --state <state dir> --url <address>
 //   node scripts/freshness/corrections.mjs check-readings --run <run dir> --state <state dir> --readings <file or dir> [--supersede <file or dir>] --out <accepted.json>
-//   node scripts/freshness/corrections.mjs apply --run <run dir> --state <state dir> --accepted <file> --date YYYY-MM-DD [--agreed <file>] [--root <repo root>] [--dry-run]
+//   node scripts/freshness/corrections.mjs apply --run <run dir> --state <state dir> --accepted <file> --date YYYY-MM-DD [--agreed <file>] [--decisions <file>] [--root <repo root>] [--dry-run]
 //
 // Exit codes: 0 done; 1 usage or an unexpected error; 2 refused, no store changed (a store
 // that merge_to_ts.py does not reproduce, a written store that differs from the plan, a
-// stale plan, an accepted file from another run, an input that cannot be read).
+// stale plan, an accepted file from another run, an input that cannot be read, a decisions
+// file in another shape or with a fact id that is not in the stores).
 //
 // No network, no model. The run's state directory is only read. Nothing here is published:
 // apply changes files in a working tree, and its report is the text of a pull request.
@@ -251,8 +252,32 @@ export function settledByAgreement(it, agreed) {
   return !!settles && reasons.length > 0 && reasons.every((f) => settles.has(f));
 }
 
-export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agreed = [], script = scriptOf(root) }) {
+/** A person's decisions on rows (--decisions): hold leaves the row exactly as it is,
+ *  whatever the accepted file says; release applies the accepted reading of the fact though
+ *  it is flagged for a person (it still passes apply's own check); remove deletes the row,
+ *  with or without a reading. Each needs a by and a reason. Returns the list as given;
+ *  refuses a file in another shape, or two decisions for one fact. */
+export const DECISIONS = ['hold', 'release', 'remove'];
+export function parseDecisions(data) {
+  if (!Array.isArray(data)) throw new Refused('--decisions: must be a JSON array of { factId, decision, by, reason } objects');
+  const seen = new Set();
+  data.forEach((d, i) => {
+    const at = `--decisions item ${i + 1}`;
+    if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Refused(`${at}: not an object`);
+    if (typeof d.factId !== 'string' || !d.factId) throw new Refused(`${at}: no factId`);
+    if (!DECISIONS.includes(d.decision)) throw new Refused(`${at} (${d.factId}): decision must be one of ${DECISIONS.join(', ')}, not ${JSON.stringify(d.decision)}`);
+    for (const k of ['by', 'reason']) if (typeof d[k] !== 'string' || !d[k].trim()) throw new Refused(`${at} (${d.factId}): a decision needs a ${k}`);
+    for (const k of ['clinic', 'item']) if (d[k] !== undefined && typeof d[k] !== 'string') throw new Refused(`${at} (${d.factId}): ${k} must be text`);
+    if (seen.has(d.factId)) throw new Refused(`${at}: a second decision for ${d.factId}`);
+    seen.add(d.factId);
+  });
+  return data;
+}
+
+export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agreed = [], decisions = [], script = scriptOf(root) }) {
   const agreedIds = new Set(agreed);
+  parseDecisions(decisions);
+  const decisionOf = new Map(decisions.map((d) => [d.factId, d]));
   const stores = loadStores(root);
   const bad = stores.filter((s) => !s.parsed);
   if (bad.length) throw new Refused(`stores that cannot be read as merge_to_ts.py output (nothing written):\n${bad.map((s) => `- ${s.rel}: ${s.problem}`).join('\n')}`);
@@ -304,6 +329,8 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
   const planIds = readings.map((it) => it.factId);
   const stale = planIds.filter((id) => !rows.has(id));
   if (stale.length) throw new Refused(`the plan is stale: ${stale.length} of its ${planIds.length} fact ids are not in the stores as they are now (first: ${stale.slice(0, 5).join(', ')}). Run the verifier again.`);
+  const unknown = decisions.filter((d) => !rows.has(d.factId)).map((d) => d.factId);
+  if (unknown.length) throw new Refused(`--decisions: ${unknown.length} fact ids are not in the stores as they are now (first: ${unknown.slice(0, 5).join(', ')}); nothing written`);
 
   const names = new Map([...clinicNames(ROOT), ...clinicNames(root)]);
   const nameOf = (r) => names.get(r.clinicId) || r.clinicId;
@@ -311,14 +338,18 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
   const work = new Map(stores.map((s) => [s.rel, s.store.rows.map((r) => structuredClone(r))]));
   const touched = new Set(); // store rel
   const removed = new Set(); // "rel#index"
-  const rep = { untouchedConfirmed, confirmed: [], changed: [], removed: [], moved: [], manual: [], refused, refiled: [], disagree: [], agreed: [] };
+  const rep = { untouchedConfirmed, confirmed: [], changed: [], removed: [], moved: [], manual: [], refused, refiled: [], disagree: [], agreed: [], released: [], decided: [] };
   const later = (a, b) => (!a || b > a ? b : a); // asOf never moves backwards
 
   for (const it of readings) {
+    // a person's hold or remove overrides the reading (handled below); release lifts the flags
+    const decision = decisionOf.get(it.factId)?.decision;
+    if (decision === 'hold' || decision === 'remove') continue;
+    const released = decision === 'release';
     const { rel, index } = rows.get(it.factId);
     const row = work.get(rel)[index];
     const v = run.verdicts.get(it.factId);
-    const held = it.flags.includes('needs-human') || it.flags.includes('item-words-missing');
+    const held = !released && (it.flags.includes('needs-human') || it.flags.includes('item-words-missing'));
     const byAgreement = held && settledByAgreement(it, agreedIds);
     if (held && !byAgreement) { rep.manual.push({ row, factId: it.factId, why: `${it.action}: flagged ${(it.flags || []).join(', ')}${it.action === 'change' ? ` (new price ${it.low}–${it.high} against ${row.low}–${row.high})` : ''}${it.note ? `; reader's note: ${it.note}` : ''}` }); continue; }
     const moved = v?.verdict === 'page-moved' ? pageOf(run, snaps, it.factId).finalUrl : null;
@@ -350,8 +381,37 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
       continue;
     }
     if (byAgreement) rep.agreed.push({ row, factId: it.factId, action: it.action, flags: it.flags });
+    if (released) rep.released.push({ row, factId: it.factId, action: it.action, flags: it.flags });
     if (it.flags.includes('disagrees-with-code')) rep.disagree.push({ row, factId: it.factId, action: it.action, verdict: verdictKey(v) });
   }
+
+  // a person's decisions: what each did, in the order of the file
+  const checkedOf = new Map(checked.map((it) => [it.factId, it]));
+  for (const d of decisions) {
+    const { rel, index } = rows.get(d.factId);
+    const row = work.get(rel)[index];
+    const it = checkedOf.get(d.factId);
+    const reading = it && it.action !== 'none' ? `; the accepted reading (${it.action}${it.action === 'change' ? ` to ${it.low}–${it.high}` : ''}) was not applied` : '';
+    let outcome;
+    if (d.decision === 'hold') outcome = `left as it is${reading}`;
+    else if (d.decision === 'remove') {
+      removed.add(`${rel}#${index}`);
+      touched.add(rel);
+      outcome = 'row removed';
+    } else {
+      const done = ['confirmed', 'changed', 'removed'].find((k) => rep[k].some((x) => x.factId === d.factId));
+      const manual = rep.manual.find((m) => m.factId === d.factId);
+      const ref = refused.find((r) => r.factId === d.factId);
+      if (done) outcome = `applied: ${it.action}${it.action === 'change' ? ` to ${it.low}–${it.high}` : ''}`;
+      else if (manual) outcome = `not applied: ${manual.why}`;
+      else if (ref) outcome = `not applied: the reading failed apply's check (${ref.why})`;
+      else if (it) outcome = 'not applied: the accepted reading changes nothing';
+      else outcome = 'not applied: no accepted reading for this fact';
+    }
+    rep.decided.push({ ...d, row, outcome });
+  }
+  const decidedCount = (kind) => rep.decided.filter((d) => d.decision === kind).length;
+  const decidedRemoved = rep.decided.filter((d) => d.decision === 'remove');
 
   // each store that changed is written by merge_to_ts.py (its normalize() runs) with its
   // own --out, --export-name and --batch-id, then parsed again and compared with the plan,
@@ -403,6 +463,12 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
   md.push(`| Changed or removed by a reading against a code confirmation (\`disagrees-with-code\`) | ${rep.disagree.length} |`);
   md.push(`| Changed by normalize | ${rep.refiled.length} |`);
   md.push(`| Applied on two readers' agreement (counted above too) | ${rep.agreed.length} |`);
+  if (decisions.length) {
+    md.push(`| Applied on a person's release (counted above too) | ${rep.released.length} |`);
+    md.push(`| A person's decision: held as it is | ${decidedCount('hold')} |`);
+    md.push(`| A person's decision: release | ${decidedCount('release')} |`);
+    md.push(`| A person's decision: row removed (no reading; not counted above) | ${decidedCount('remove')} |`);
+  }
   md.push(`| Left for a person | ${rep.manual.length} |`);
   md.push(`| Confirmed by the verifier in code, no accepted reading: left untouched | ${rep.untouchedConfirmed} |`);
   md.push(`| Readings rejected | ${(accepted.rejected || []).length} |`);
@@ -419,9 +485,12 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
   if (rep.removed.length) {
     md.push('| Clinic | Service | Price | Address | Note |', '|---|---|---|---|---|');
     for (const r of rep.removed) md.push(`| ${cell(nameOf(r.row))} | ${cell(service(r.row))} | ${cell(priceText(r.row))} | ${cell(r.row.citation.url)} | ${cell(r.note)} |`);
+  } else md.push('None.');
+  if (decidedRemoved.length) md.push('', `${decidedRemoved.length} more rows were removed on a person's decision, with no reading: see "A person's decisions".`);
+  if (rep.removed.length || decidedRemoved.length) {
     const total = written.reduce((n, w) => n + w.rows, 0) + stores.filter((s) => !written.some((w) => w.rel === s.rel)).reduce((n, s) => n + s.store.rows.length, 0);
     md.push('', `Removing rows lowers the clinic-price count to ${total}: lower the \`clinic-price\` floor in \`scripts/freshness/export-floors.json\` in the same pull request, or the next export fails.`);
-  } else md.push('None.');
+  }
   md.push('', '## Moved addresses', '');
   if (rep.moved.length) {
     md.push('| Clinic | Service | Old address | New address |', '|---|---|---|---|');
@@ -439,6 +508,12 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
     md.push('| Clinic | Service | Fact | Action | Flags |', '|---|---|---|---|---|');
     for (const a of rep.agreed) md.push(`| ${cell(nameOf(a.row))} | ${cell(service(a.row))} | ${cell(a.factId)} | ${cell(a.action)} | ${cell(a.flags.join(', '))} |`);
   } else md.push('None.');
+  if (decisions.length) {
+    md.push('', "## A person's decisions", '');
+    md.push(`Decisions given with \`--decisions\` (${decisions.length}: ${decidedCount('hold')} hold, ${decidedCount('release')} release, ${decidedCount('remove')} remove). A held row is left exactly as it is, whatever its reading; a released reading is applied though it was flagged for a person, once it has passed apply's own check against the saved page; a removed row is deleted with or without a reading. They are counted apart from the readings above, except a released reading that was applied, which is counted under its action too.`, '');
+    md.push('| Decision | Clinic | Service | Price | Fact | By | Reason | Outcome |', '|---|---|---|---|---|---|---|---|');
+    for (const d of rep.decided) md.push(`| ${d.decision} | ${cell(nameOf(d.row))} | ${cell(service(d.row))} | ${cell(priceText(d.row))} | ${cell(d.factId)} | ${cell(d.by)} | ${cell(d.reason)} | ${cell(d.outcome)} |`);
+  }
   md.push('', '## Changed by normalize', '');
   if (rep.refiled.length) {
     md.push('merge_to_ts.py `normalize()` re-filed these rows as it wrote them (a recurring plan as a membership, a members-only rate as `member`).', '');
@@ -478,11 +553,17 @@ function cmdApply(o) {
     try { agreed = JSON.parse(fs.readFileSync(o.agreed, 'utf8')); } catch (e) { throw new Refused(`--agreed: not JSON (${e.message})`); }
     if (!Array.isArray(agreed) || !agreed.every((id) => typeof id === 'string')) throw new Refused('--agreed: must be a JSON array of fact ids');
   }
+  let decisions = [];
+  if (o.decisions !== undefined) {
+    if (typeof o.decisions !== 'string' || !fs.existsSync(o.decisions)) throw new Refused(`--decisions ${o.decisions === true ? '' : o.decisions} does not exist`);
+    try { decisions = JSON.parse(fs.readFileSync(o.decisions, 'utf8')); } catch (e) { throw new Refused(`--decisions: not JSON (${e.message})`); }
+    parseDecisions(decisions);
+  }
   const root = path.resolve(typeof o.root === 'string' ? o.root : ROOT);
-  const { md, rep, written } = applyPlan({ runDir: path.resolve(o.run), stateDir: path.resolve(o.state), accepted, date: o.date, root, dryRun: !!o['dry-run'], agreed });
+  const { md, rep, written } = applyPlan({ runDir: path.resolve(o.run), stateDir: path.resolve(o.state), accepted, date: o.date, root, dryRun: !!o['dry-run'], agreed, decisions });
   const reportFile = path.join(path.dirname(path.resolve(o.accepted)), 'apply-report.md');
   fs.writeFileSync(reportFile, md);
-  console.log(`${o['dry-run'] ? 'dry run: ' : ''}${rep.confirmed.length} confirmed, ${rep.changed.length} changed, ${rep.removed.length} removed, ${rep.moved.length} moved, ${rep.refiled.length} changed by normalize, ${rep.agreed.length} applied on two readers' agreement, ${rep.manual.length} for a person, ${rep.refused.length} refused at apply, ${rep.untouchedConfirmed} code-confirmed rows left untouched; ${written.length} stores ${o['dry-run'] ? 'would change' : 'written'}`);
+  console.log(`${o['dry-run'] ? 'dry run: ' : ''}${rep.confirmed.length} confirmed, ${rep.changed.length} changed, ${rep.removed.length} removed, ${rep.moved.length} moved, ${rep.refiled.length} changed by normalize, ${rep.agreed.length} applied on two readers' agreement, ${decisions.length ? `${rep.decided.length} decisions (${rep.decided.filter((d) => d.decision === 'hold').length} held, ${rep.released.length} released and applied, ${rep.decided.filter((d) => d.decision === 'remove').length} removed), ` : ''}${rep.manual.length} for a person, ${rep.refused.length} refused at apply, ${rep.untouchedConfirmed} code-confirmed rows left untouched; ${written.length} stores ${o['dry-run'] ? 'would change' : 'written'}`);
   console.log(`report: ${reportFile}`);
 }
 
@@ -494,7 +575,7 @@ if (isMain) {
   const o = args(process.argv.slice(2));
   const cmd = COMMANDS[o._[0]];
   if (!cmd) {
-    console.log('usage: corrections.mjs reading-list --run DIR --state DIR --out DIR [--all] | show-page --run DIR --state DIR --url ADDRESS | check-readings --run DIR --state DIR --readings FILE|DIR [--supersede FILE|DIR] --out FILE | apply --run DIR --state DIR --accepted FILE --date YYYY-MM-DD [--agreed FILE] [--root DIR] [--dry-run]');
+    console.log('usage: corrections.mjs reading-list --run DIR --state DIR --out DIR [--all] | show-page --run DIR --state DIR --url ADDRESS | check-readings --run DIR --state DIR --readings FILE|DIR [--supersede FILE|DIR] --out FILE | apply --run DIR --state DIR --accepted FILE --date YYYY-MM-DD [--agreed FILE] [--decisions FILE] [--root DIR] [--dry-run]');
     process.exit(o._[0] ? 1 : 0);
   }
   try { cmd(o); } catch (e) {
