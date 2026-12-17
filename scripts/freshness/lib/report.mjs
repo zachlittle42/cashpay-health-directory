@@ -1,5 +1,8 @@
 // Run report (JSON) and digest (markdown, at most 30 lines; about 20 today).
 import { PRICE_KINDS } from './due.mjs';
+import { textFromRaw } from './fetcher.mjs';
+import { priceFingerprint } from './text.mjs';
+import { goneConfirmed, LINK_KINDS, MULTI_SOURCE_KINDS } from './verify.mjs';
 
 const inc = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 const vkey = (v) => v.verdict + (v.match ? `:${v.match}` : '');
@@ -8,7 +11,7 @@ const vkey = (v) => v.verdict + (v.match ? `:${v.match}` : '');
  * checked: [{ fact, v, fetched }] for this run. sources: [{url, host, result}].
  * stateFacts: rows of the facts table after the run (for the oldest facts).
  */
-export function buildReport({ runId, mode, started, finished, checked, sources, stateFacts, changeQueue, priceFp, ledgers = { checked: false, dirs: [], facts: 0 }, retired = 0, network = null }) {
+export function buildReport({ runId, mode, started, finished, checked, sources, stateFacts, stateSources = [], changeQueue, priceFp, ledgers = { checked: false, dirs: [], facts: 0 }, retired = 0, network = null }) {
   const byKind = {}, byFamily = {}, reasons = {};
   const guideNumbers = {};
   const numbersToCheck = [];
@@ -97,11 +100,182 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
     ledgers,
     retiredFacts: retired,
     blockingDomains: blockers,
+    state: stateBlock(stateFacts, stateSources, finished),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Price fingerprints: one page against its last saved page, both read by this code
+// ---------------------------------------------------------------------------
+
+/** Most pages listed in priceFingerprint.changedPages, and most amounts per side. */
+export const CHANGED_PAGES_MAX = 100;
+export const AMOUNTS_MAX = 12;
+
+/** A new tally for report.priceFingerprint. */
+export const newPriceFpTally = () => ({ pages: 0, compared: 0, changed: 0, notComparable: 0, changedPages: [] });
+
+/**
+ * The prices of a page read online against the page saved at its last read, both
+ * fingerprinted by the code running now (a fingerprint stored by an older text extraction
+ * is never compared). prior: the source row before this run; result: this fetch; fp: the
+ * fingerprint of the page read now; cache: the SnapshotCache.
+ * Returns null (no earlier page to compare with), { same: true }, { notComparable: true }
+ * (the saved page cannot be loaded), or { same: false, amountsGone, amountsAdded } (amounts
+ * as "USD 123", at most AMOUNTS_MAX each; both empty when only the words before an amount
+ * changed).
+ */
+export function comparePriceFingerprint(prior, result, fp, cache) {
+  if (!prior?.content_hash) return null;
+  if (result.class === 'not-modified' || (result.hash && result.hash === prior.content_hash)) return { same: true };
+  let text = null;
+  try {
+    // decoded with the Content-Type it was served with, as an offline run does; bytes that
+    // cannot be decoded with certainty keep the text stored at fetch time
+    const raw = cache.raw(prior.content_hash);
+    if (raw) text = textFromRaw(raw, prior.content_type ?? null);
+    if (text == null) text = cache.text(prior.content_hash);
+  } catch { text = null; }
+  if (text == null) return { notComparable: true };
+  const before = priceFingerprint(text);
+  if (before.hash === fp.hash) return { same: true };
+  const amounts = (entries) => new Set(entries.map((e) => e.slice(e.lastIndexOf('|') + 1)));
+  const a = amounts(before.entries), b = amounts(fp.entries);
+  return {
+    same: false,
+    amountsGone: [...a].filter((x) => !b.has(x)).slice(0, AMOUNTS_MAX),
+    amountsAdded: [...b].filter((x) => !a.has(x)).slice(0, AMOUNTS_MAX),
+  };
+}
+
+/** Add one comparison to the tally. facts: the price facts stored for the page. */
+export function tallyPriceFp(t, cmp, url, facts) {
+  if (!cmp) return t;
+  if (cmp.notComparable) { t.notComparable++; return t; }
+  t.compared++;
+  if (cmp.same) return t;
+  t.changed++;
+  if (t.changedPages.length < CHANGED_PAGES_MAX) t.changedPages.push({ url, facts, amountsGone: cmp.amountsGone, amountsAdded: cmp.amountsAdded });
+  return t;
+}
+
+// ---------------------------------------------------------------------------
+// State: every fact not retired, after the run, whatever the run fetched
+// ---------------------------------------------------------------------------
+
+/** No-verdict reasons of a clinic price, by group. A reason not listed is counted under
+ *  otherNoVerdict with its name, never dropped. */
+export const NO_VERDICT_GROUPS = {
+  'not-found': 'notFound', 'dns-failure': 'notFound',
+  blocked: 'blocked',
+  'needs-browser': 'needsBrowser', 'prices-not-in-html': 'needsBrowser',
+  'network-error': 'failingToLoad', timeout: 'failingToLoad', 'server-error': 'failingToLoad',
+  'robots-unavailable': 'failingToLoad', deferred: 'failingToLoad',
+};
+const LINK_VERDICTS = { alive: 'alive', 'failing-once': 'failingOnce', dead: 'dead', 'moved-to-home': 'movedToHome', 'moved-off-site': 'movedOffSite', 'no-verdict': 'noVerdict' };
+
+const baseVerdict = (v) => (v ? String(v).split(':')[0] : 'none');
+/** { pages, rows } over fact rows (pages: distinct addresses). */
+const pagesRows = (rows) => ({ pages: new Set(rows.map((r) => r.url)).size, rows: rows.length });
+const hostOf = (u) => { try { return new URL(u).hostname; } catch { return u; } };
+
+/**
+ * The condition of every fact the state holds that is not retired. stateFacts: rows of the
+ * facts table (retired ones left out); stateSources: rows of the sources table; now: ms.
+ *   prices     clinic-price rows: byVerdict (the stored verdict without its sub-class),
+ *              noVerdictByReason, and pages and rows by condition: movedPages (page-moved),
+ *              notFoundPages (no verdict because the address answered 404/410 or its domain
+ *              does not exist), goneForGoodPages (of those, the ones whose address has failed
+ *              that way on two checks at least 20 hours apart: the change queue's page-gone),
+ *              blocked (the site refuses automated reading or its robots file disallows it;
+ *              also hosts), needsBrowser (needs-browser, prices-not-in-html), failingToLoad
+ *              (network errors, timeouts, 5xx, robots.txt unavailable, deferred after a 429
+ *              or 503), otherNoVerdict (any other reason, by name).
+ *   links      guide-link and dossier-source rows by verdict; other: a verdict not known here.
+ *   otherFacts every other kind (guide numbers, ledger rows): rows and byVerdict.
+ *   sources    the addresses those facts are checked against (a guide number's candidate
+ *              pages): byStatus (last fetch class), neverFetched.
+ */
+export function stateBlock(stateFacts, stateSources, now) {
+  const srcByUrl = new Map((stateSources || []).map((s) => [s.url, s]));
+  const prices = stateFacts.filter((f) => f.kind === 'clinic-price');
+  const byVerdict = {}, noVerdictByReason = {};
+  const groups = { notFound: [], blocked: [], needsBrowser: [], failingToLoad: [], other: [] };
+  for (const f of prices) {
+    const v = baseVerdict(f.last_verdict);
+    inc(byVerdict, v);
+    if (v !== 'no-verdict') continue;
+    const reason = f.last_reason || 'none';
+    inc(noVerdictByReason, reason);
+    groups[NO_VERDICT_GROUPS[reason] || 'other'].push(f);
+  }
+  const gone = groups.notFound.filter((f) => {
+    const s = srcByUrl.get(f.url);
+    return s && goneConfirmed({ class: s.last_status, failingSince: s.failing_since, checkedAt: s.last_fetch });
+  });
+  const otherReasons = {};
+  for (const f of groups.other) inc(otherReasons, f.last_reason || 'none');
+  const links = { total: 0, alive: 0, failingOnce: 0, dead: 0, movedToHome: 0, movedOffSite: 0, noVerdict: 0, other: 0 };
+  const otherFacts = {};
+  for (const f of stateFacts) {
+    if (LINK_KINDS.has(f.kind)) { links.total++; links[LINK_VERDICTS[baseVerdict(f.last_verdict)] || 'other']++; continue; }
+    if (f.kind === 'clinic-price') continue;
+    otherFacts[f.kind] ??= { rows: 0, byVerdict: {} };
+    otherFacts[f.kind].rows++;
+    inc(otherFacts[f.kind].byVerdict, baseVerdict(f.last_verdict));
+  }
+  const addresses = new Set();
+  for (const f of stateFacts) {
+    let urls = [f.url];
+    if (MULTI_SOURCE_KINDS.has(f.kind)) {
+      try { const s = JSON.parse(f.fact_json || '{}').sources; if (Array.isArray(s) && s.length) urls = s.map((x) => x.url); } catch { /* keep its url */ }
+    }
+    for (const u of urls) if (u) addresses.add(u);
+  }
+  const byStatus = {};
+  let neverFetched = 0;
+  for (const u of addresses) {
+    const s = srcByUrl.get(u);
+    if (s?.last_fetch) inc(byStatus, s.last_status || 'none'); else neverFetched++;
+  }
+  return {
+    asOf: new Date(now).toISOString(),
+    prices: {
+      rows: prices.length,
+      byVerdict,
+      noVerdictByReason,
+      movedPages: pagesRows(prices.filter((f) => baseVerdict(f.last_verdict) === 'page-moved')),
+      notFoundPages: pagesRows(groups.notFound),
+      goneForGoodPages: pagesRows(gone),
+      blocked: { hosts: new Set(groups.blocked.map((f) => hostOf(f.url))).size, ...pagesRows(groups.blocked) },
+      needsBrowser: pagesRows(groups.needsBrowser),
+      failingToLoad: pagesRows(groups.failingToLoad),
+      otherNoVerdict: { ...pagesRows(groups.other), reasons: otherReasons },
+    },
+    links,
+    otherFacts,
+    sources: { total: addresses.size, byStatus, neverFetched },
   };
 }
 
 function fmtCounts(o) {
   return Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
+}
+
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** The price-fingerprint counts in words. */
+export function fpSentence(p) {
+  if (!p) return 'Price fingerprints: not available.';
+  if (p.compared == null) return `Price fingerprints: ${p.pages} pages, ${p.changed} changed since last run (compared with stored fingerprints).`;
+  const ex = (p.changedPages || []).slice(0, 3).map((c) => `${c.url} (gone ${c.amountsGone.join(', ') || 'none'}; new ${c.amountsAdded.join(', ') || 'none'})`).join('; ');
+  return `Price fingerprints: ${plural(p.pages, 'page')} with prices read; ${p.compared} compared with their last saved page, both read by this code; ${p.changed} show different prices${ex ? ` (${ex})` : ''}; ${p.notComparable} could not be compared (last saved page missing). A different fingerprint is a reason to read the page, not a price change.`;
+}
+
+/** The state block in words. */
+export function stateSentence(s) {
+  const p = s.prices;
+  return `${plural(p.rows, 'clinic price')}: ${fmtCounts(p.byVerdict)}. Moved ${p.movedPages.pages} pages (${p.movedPages.rows} prices); not found ${p.notFoundPages.pages} (${p.notFoundPages.rows}), of them on two checks a day apart ${p.goneForGoodPages.pages}; blocked ${p.blocked.rows} prices on ${p.blocked.hosts} hosts; need a browser ${p.needsBrowser.pages} pages; failing to load ${p.failingToLoad.pages} pages; other no verdict ${p.otherNoVerdict.rows}. Links ${s.links.total}: alive ${s.links.alive}, failing once ${s.links.failingOnce}, dead ${s.links.dead}, no verdict ${s.links.noVerdict}. Addresses ${s.sources.total}, never fetched ${s.sources.neverFetched}.`;
 }
 
 export function digest(r) {
@@ -117,7 +291,8 @@ export function digest(r) {
   const nv = Object.entries(r.facts.noVerdictReasons).map(([k, c]) => `${k}: ${fmtCounts(c)}`).join('; ');
   if (nv) L.push(`- No verdict because: ${nv}`);
   const q = r.clinicPriceQuotes;
-  L.push(`- Clinic prices confirmed: ${fmtCounts(r.clinicPriceConfirmed) || 'none'}. Amount-only quotes: ${q.amountOnly} on pages read, ${q.amountOnlyNotTied} not tied to their item (${q.amountOnlyTiedToItem} tied by an item line). Read over 90 days ago: ${r.clinicPriceWindow.rowsReadOver90DaysAgo}, re-confirmed now: ${r.clinicPriceWindow.ofThoseReconfirmedNow}. Change queue ${r.changeQueue}: ${fmtCounts(r.changeQueueBy)}. Price fingerprints: ${r.priceFingerprint.pages} pages, ${r.priceFingerprint.changed} changed since last run.`);
+  L.push(`- Clinic prices confirmed: ${fmtCounts(r.clinicPriceConfirmed) || 'none'}. Amount-only quotes: ${q.amountOnly} on pages read, ${q.amountOnlyNotTied} not tied to their item (${q.amountOnlyTiedToItem} tied by an item line). Read over 90 days ago: ${r.clinicPriceWindow.rowsReadOver90DaysAgo}, re-confirmed now: ${r.clinicPriceWindow.ofThoseReconfirmedNow}. Change queue ${r.changeQueue}: ${fmtCounts(r.changeQueueBy)}.`);
+  L.push(`- ${fpSentence(r.priceFingerprint)}`);
   L.push('');
   L.push('## By store or guide family (supported / number present / changed candidate, needs reading, gone, moved or dead / no verdict)');
   // three families to a line, so the digest stays well under 30 lines as families are added
@@ -136,5 +311,6 @@ export function digest(r) {
   L.push(`**Numbers to check (typed in a guide, on none of its cited pages; may be derived):** ${r.numbersToCheck.length}. Most: ${g || 'none'}`);
   const b = r.blockingDomains.slice(0, 8).map((x) => `${x.host} (${x.facts} facts, ${x.detail})`).join(', ');
   L.push(`**Domains that block us (${r.blockingDomains.length}):** ${b || 'none'}`);
+  if (r.state) L.push(`**State after this run (every fact, not only this run's):** ${stateSentence(r.state)}`);
   return L.slice(0, 30).join('\n') + '\n';
 }

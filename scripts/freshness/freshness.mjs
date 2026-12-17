@@ -24,7 +24,7 @@ import { preparePage, priceFingerprint, priceLines, sha256 } from './lib/text.mj
 import { verdictFor, settlePage, candidateCheck, combineCandidates, goneConfirmed, pageKey, MULTI_SOURCE_KINDS } from './lib/verify.mjs';
 import { isDue, tierOf, PRICE_KINDS } from './lib/due.mjs';
 import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, logAttempts, retireFacts, acquireLock, LockHeld, nextFailingSince } from './lib/state.mjs';
-import { buildReport, digest } from './lib/report.mjs';
+import { buildReport, digest, newPriceFpTally, comparePriceFingerprint, tallyPriceFp } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -211,7 +211,7 @@ async function runLocked(o, started, all, facts) {
   const changeQueue = [];
   const attemptsOut = fs.createWriteStream(path.join(runDir, 'attempts.jsonl'));
   const verdictsOut = fs.createWriteStream(path.join(runDir, 'verdicts.jsonl'));
-  const priceFp = { pages: 0, changed: 0 };
+  const priceFp = newPriceFpTally();
   const candidateChecks = new Map(); // guide-number id -> [candidateCheck]
 
   await Promise.all(urls.map(async (url) => {
@@ -253,10 +253,13 @@ async function runLocked(o, started, all, facts) {
       if (text != null) page = preparePage(text);
     }
     let fp = null;
-    if (page && fl.some((f) => PRICE_KINDS.has(f.kind))) {
+    const priceFacts = fl.filter((f) => PRICE_KINDS.has(f.kind)).length;
+    if (page && priceFacts) {
       fp = priceFingerprint(text);
       priceFp.pages++;
-      if (prior.price_fp_hash && fp.hash !== prior.price_fp_hash && !o.offline) priceFp.changed++;
+      // against the page saved at the last read, fingerprinted again by this code: a stored
+      // fingerprint may come from an older text extraction. Offline runs compare nothing.
+      if (!o.offline) tallyPriceFp(priceFp, comparePriceFingerprint(prior, result, fp, cache), url, priceFacts);
     }
     if (!o.offline) saveSource(db, url, host, result, fp, now, { textHash: text != null ? `${TEXT_VERSION}:${sha256(text)}` : null });
     sources.push({ url, host, result, factCount: fl.length });
@@ -327,7 +330,7 @@ async function runLocked(o, started, all, facts) {
 
   const finished = Date.now();
   const network = { canaries: canaries?.results ?? null, addressesFetched: watch.seen, networkClassFailures: watch.failed };
-  const report = buildReport({ runId, mode, started, finished, checked, sources, stateFacts: allFacts(db), changeQueue, priceFp, ledgers, retired, network });
+  const report = buildReport({ runId, mode, started, finished, checked, sources, stateFacts: allFacts(db), stateSources: allSources(db), changeQueue, priceFp, ledgers, retired, network });
   db.prepare('UPDATE runs SET finished = ?, status = ?, counts_json = ? WHERE id = ?').run(finished, 'done', JSON.stringify({ sources: report.sources.byClass, facts: report.facts.byKind }), runId);
   db.exec('COMMIT');
   writeJsonl(path.join(runDir, 'change-queue.jsonl'), changeQueue);

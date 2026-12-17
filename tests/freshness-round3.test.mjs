@@ -7,6 +7,11 @@ import fs from 'node:fs';
 import * as txt from '../scripts/freshness/lib/text.mjs';
 import * as ver from '../scripts/freshness/lib/verify.mjs';
 import * as fet from '../scripts/freshness/lib/fetcher.mjs';
+import * as rep from '../scripts/freshness/lib/report.mjs';
+import * as st from '../scripts/freshness/lib/state.mjs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const OK = { class: 'ok' };
 const html = (body) => txt.preparePage(txt.htmlToText(`<html><body>${body}</body></html>`));
@@ -261,4 +266,146 @@ test('f_673549fa0ddf: a regular-price row on a page of specials is not confirmed
   const v = verdict(f, p);
   assert.deepEqual([v.verdict, v.reason], ['needs-reading', 'sale-page']);
   assert.equal(verdict({ ...f, url: 'https://medspa.example/services' }, p).verdict, 'confirmed');
+});
+
+// ---------------------------------------------------------------------------
+// Honest numbers (2026-12-17): a price fingerprint is compared only with one computed by
+// the same code, and the report describes every fact, not only this run's
+// ---------------------------------------------------------------------------
+
+const ROOT3 = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const fpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'vs-fp-'));
+const PAGE = (prices, nonce = 'a') => Buffer.from(`<html><body><!-- ${nonce} --><h2>DEXA scan body composition</h2><p>${prices}</p><p>Book now</p></body></html>`);
+/** A page saved at its last read: its bytes in the cache, and the source row pointing to it.
+ *  Its stored fingerprint comes from an older text extraction ("scanbody", glued words). */
+function savedPage(cache, buf) {
+  const hash = txt.sha256(buf);
+  cache.put(hash, buf, 'DEXA scanbody composition $179\nBook now');
+  return { content_hash: hash, content_type: 'text/html; charset=utf-8', price_fp_hash: txt.priceFingerprint('dexa scanbody composition $179').hash };
+}
+/** This run's read of a page: the fetch result and the fingerprint of its text. */
+function readNow(cache, buf, cls = 'ok') {
+  const hash = txt.sha256(buf);
+  const text = txt.htmlToText(buf.toString('utf8'));
+  cache.put(hash, buf, text);
+  return { result: { class: cls, hash }, fp: txt.priceFingerprint(text) };
+}
+
+test('fingerprint: a stored fingerprint of an older extraction, new bytes, same prices: compared, not changed', () => {
+  const cache = new fet.SnapshotCache(fpDir());
+  const prior = savedPage(cache, PAGE('$179'));
+  const { result, fp } = readNow(cache, PAGE('$179', 'nonce-2'));
+  assert.notEqual(result.hash, prior.content_hash);
+  assert.notEqual(fp.hash, prior.price_fp_hash, 'the stored fingerprint is of another format');
+  const t = rep.tallyPriceFp(rep.newPriceFpTally(), rep.comparePriceFingerprint(prior, result, fp, cache), 'https://dexa.example/', 1);
+  assert.deepEqual([t.compared, t.changed, t.notComparable, t.changedPages], [1, 0, 0, []]);
+  // the run compares through it, never with the stored fingerprint
+  const src = fs.readFileSync(new URL('../scripts/freshness/freshness.mjs', import.meta.url), 'utf8');
+  assert.match(src, /tallyPriceFp\(priceFp, comparePriceFingerprint\(prior, result, fp, cache\)/);
+  assert.doesNotMatch(src, /prior\.price_fp_hash/);
+});
+
+test('fingerprint: a real price change is counted with the amounts gone and added', () => {
+  const cache = new fet.SnapshotCache(fpDir());
+  const prior = savedPage(cache, PAGE('$179'));
+  const { result, fp } = readNow(cache, PAGE('$199'));
+  const t = rep.tallyPriceFp(rep.newPriceFpTally(), rep.comparePriceFingerprint(prior, result, fp, cache), 'https://dexa.example/', 2);
+  assert.deepEqual([t.compared, t.changed, t.notComparable], [1, 1, 0]);
+  assert.deepEqual(t.changedPages, [{ url: 'https://dexa.example/', facts: 2, amountsGone: ['USD 179'], amountsAdded: ['USD 199'] }]);
+  // at most 12 amounts a side, at most 100 pages
+  const many = Array.from({ length: 20 }, (_, i) => `<p>Item ${i} $${100 + i}</p>`).join('');
+  const big = readNow(cache, Buffer.from(`<html><body>${many}</body></html>`));
+  const c = rep.comparePriceFingerprint(prior, big.result, big.fp, cache);
+  assert.equal(c.amountsAdded.length, 12);
+  const full = rep.newPriceFpTally();
+  for (let i = 0; i < 105; i++) rep.tallyPriceFp(full, c, `https://p${i}.example/`, 1);
+  assert.deepEqual([full.changed, full.changedPages.length], [105, 100]);
+});
+
+test('fingerprint: a page whose saved page is missing is not comparable, never changed', () => {
+  const cache = new fet.SnapshotCache(fpDir());
+  const prior = { content_hash: 'ab'.repeat(32), content_type: 'text/html', price_fp_hash: 'oldoldoldoldoldo' };
+  const { result, fp } = readNow(cache, PAGE('$199'));
+  const t = rep.tallyPriceFp(rep.newPriceFpTally(), rep.comparePriceFingerprint(prior, result, fp, cache), 'https://dexa.example/', 1);
+  assert.deepEqual([t.compared, t.changed, t.notComparable], [0, 0, 1]);
+  // a page read for the first time is not compared at all
+  assert.equal(rep.comparePriceFingerprint({}, result, fp, cache), null);
+});
+
+test('fingerprint: the same bytes, or a 304, are unchanged prices', () => {
+  const cache = new fet.SnapshotCache(fpDir());
+  const prior = savedPage(cache, PAGE('$179'));
+  const same = readNow(cache, PAGE('$179'));
+  assert.equal(same.result.hash, prior.content_hash);
+  assert.deepEqual(rep.comparePriceFingerprint(prior, same.result, same.fp, cache), { same: true });
+  const t = rep.tallyPriceFp(rep.newPriceFpTally(), rep.comparePriceFingerprint({ ...prior, content_hash: 'cd'.repeat(32) }, { class: 'not-modified', hash: 'cd'.repeat(32) }, same.fp, cache), 'u', 1);
+  assert.deepEqual([t.compared, t.changed, t.notComparable], [1, 0, 0]);
+});
+
+test('state block: counts every fact not retired, equal to direct counts over the database, also after a run that fetches nothing', () => {
+  const dir = fpDir();
+  const file = path.join(dir, 'freshness.sqlite');
+  const db = st.openState(file);
+  const now = Date.now();
+  const H = 3600000;
+  const src = (url, cls, at) => st.saveSource(db, url, new URL(url).hostname, { class: cls, hash: null }, null, at);
+  src('https://a.example/p', 'ok', now);
+  src('https://b.example/old', 'moved', now);
+  src('https://c.example/gone', 'not-found', now - 30 * H); src('https://c.example/gone', 'not-found', now);
+  src('https://d.example/x', 'not-found', now);
+  for (const u of ['https://e.example/1', 'https://e.example/2', 'https://f.example/1', 'https://e.example/3']) src(u, 'blocked', now);
+  src('https://g.example/', 'ok', now); src('https://h.example/', 'timeout', now); src('https://i.example/a.pdf', 'unsupported-type', now);
+  src('https://x.example/', 'ok', now); src('https://l.example/dead', 'not-found', now);
+  const fact = (id, kind, url, verdict, reason, extra = {}) => st.saveFact(db, { id, kind, url, entity: 'e', ...extra }, { verdict, reason }, now);
+  const cpf = (id, url, verdict, reason) => fact(id, 'clinic-price', url, verdict, reason);
+  cpf('c1', 'https://a.example/p', 'confirmed'); cpf('c2', 'https://a.example/p', 'confirmed');
+  cpf('c3', 'https://b.example/old', 'page-moved'); cpf('c12', 'https://a.example/p', 'changed-candidate');
+  cpf('c4', 'https://c.example/gone', 'no-verdict', 'not-found'); cpf('c5', 'https://d.example/x', 'no-verdict', 'not-found');
+  cpf('c6', 'https://e.example/1', 'no-verdict', 'blocked'); cpf('c7', 'https://e.example/2', 'no-verdict', 'blocked'); cpf('c8', 'https://f.example/1', 'no-verdict', 'blocked');
+  cpf('c9', 'https://g.example/', 'no-verdict', 'prices-not-in-html'); cpf('c10', 'https://h.example/', 'no-verdict', 'timeout');
+  cpf('c11', 'https://i.example/a.pdf', 'no-verdict', 'unsupported-type');
+  cpf('r1', 'https://e.example/3', 'no-verdict', 'blocked');
+  db.prepare("UPDATE facts SET retired = ? WHERE id = 'r1'").run(now);
+  db.prepare("UPDATE facts SET last_verdict = 'confirmed:item-line' WHERE id = 'c2'").run();
+  fact('l1', 'guide-link', 'https://x.example/', 'alive', 'ok'); fact('l2', 'dossier-source', 'https://d.example/x', 'failing-once', 'not-found');
+  fact('l3', 'guide-link', 'https://l.example/dead', 'dead', 'not-found'); fact('l4', 'guide-link', 'https://e.example/1', 'no-verdict', 'blocked');
+  fact('g1', 'guide-number', 'https://x.example/', 'value-found', null, { sources: [{ url: 'https://x.example/', role: 'primary' }, { url: 'https://y.example/never', role: 'alternative' }] });
+  db.close();
+
+  // a run that fetches nothing: an offline run on a host no fact names
+  const r = spawnSync(process.execPath, [path.join(ROOT3, 'scripts/freshness/freshness.mjs'), 'run', '--offline', '--host', 'none.invalid'], { encoding: 'utf8', env: { ...process.env, VS_FRESHNESS_STATE: file, VS_FRESHNESS_CACHE: path.join(dir, 'snapshots') }, timeout: 120000 });
+  assert.equal(r.status, 0, r.stderr);
+  const runDir = fs.readFileSync(path.join(dir, 'latest-run.txt'), 'utf8').trim();
+  const report = JSON.parse(fs.readFileSync(path.join(runDir, 'report.json'), 'utf8'));
+  assert.equal(report.sources.total, 0, 'nothing fetched');
+  const s = report.state;
+  const q = st.openState(file);
+  const n = (sql, ...a) => q.prepare(sql).get(...a).n;
+  const live = "retired IS NULL AND kind = 'clinic-price'";
+  const nv = (reasons) => `${live} AND last_verdict = 'no-verdict' AND last_reason IN (${reasons.map((x) => `'${x}'`).join(',')})`;
+  assert.equal(s.prices.rows, n(`SELECT count(*) n FROM facts WHERE ${live}`));
+  assert.equal(s.prices.rows, 12, 'the retired fact is not counted');
+  assert.equal(s.prices.byVerdict.confirmed, n(`SELECT count(*) n FROM facts WHERE ${live} AND last_verdict LIKE 'confirmed%'`));
+  assert.equal(Object.values(s.prices.byVerdict).reduce((a, b) => a + b, 0), s.prices.rows);
+  assert.deepEqual(s.prices.movedPages, { pages: n(`SELECT count(DISTINCT url) n FROM facts WHERE ${live} AND last_verdict = 'page-moved'`), rows: n(`SELECT count(*) n FROM facts WHERE ${live} AND last_verdict = 'page-moved'`) });
+  assert.deepEqual(s.prices.notFoundPages, { pages: n(`SELECT count(DISTINCT url) n FROM facts WHERE ${nv(['not-found', 'dns-failure'])}`), rows: n(`SELECT count(*) n FROM facts WHERE ${nv(['not-found', 'dns-failure'])}`) });
+  assert.deepEqual(s.prices.goneForGoodPages, { pages: 1, rows: n(`SELECT count(*) n FROM facts f JOIN sources s ON s.url = f.url WHERE f.retired IS NULL AND f.kind = 'clinic-price' AND f.last_verdict = 'no-verdict' AND f.last_reason IN ('not-found', 'dns-failure') AND s.last_status IN ('not-found', 'dns-failure') AND s.last_fetch - s.failing_since >= ?`, 20 * H) });
+  assert.deepEqual(s.prices.blocked, { hosts: n(`SELECT count(DISTINCT s.host) n FROM facts f JOIN sources s ON s.url = f.url WHERE f.retired IS NULL AND f.kind = 'clinic-price' AND f.last_reason = 'blocked'`), pages: 3, rows: n(`SELECT count(*) n FROM facts WHERE ${nv(['blocked'])}`) });
+  assert.equal(s.prices.blocked.hosts, 2);
+  assert.equal(s.prices.needsBrowser.rows, n(`SELECT count(*) n FROM facts WHERE ${nv(['needs-browser', 'prices-not-in-html'])}`));
+  assert.equal(s.prices.failingToLoad.rows, n(`SELECT count(*) n FROM facts WHERE ${nv(['network-error', 'timeout', 'server-error', 'robots-unavailable', 'deferred'])}`));
+  assert.deepEqual(s.prices.otherNoVerdict, { pages: 1, rows: 1, reasons: { 'unsupported-type': 1 } }, 'a reason not placed is counted by name');
+  const lk = "retired IS NULL AND kind IN ('guide-link', 'dossier-source')";
+  assert.deepEqual([s.links.total, s.links.alive, s.links.failingOnce, s.links.dead, s.links.noVerdict, s.links.other],
+    [n(`SELECT count(*) n FROM facts WHERE ${lk}`), ...['alive', 'failing-once', 'dead', 'no-verdict'].map((v) => n(`SELECT count(*) n FROM facts WHERE ${lk} AND last_verdict = ?`, v)), 0]);
+  assert.deepEqual(s.otherFacts, { 'guide-number': { rows: 1, byVerdict: { 'value-found': 1 } } });
+  // addresses: each fact's, and a guide number's candidate pages; one was never fetched
+  const addr = `SELECT url FROM facts WHERE retired IS NULL AND kind != 'guide-number' UNION SELECT json_extract(j.value, '$.url') FROM facts, json_each(facts.fact_json, '$.sources') j WHERE retired IS NULL AND kind = 'guide-number'`;
+  assert.equal(s.sources.total, n(`SELECT count(*) n FROM (${addr})`));
+  assert.equal(s.sources.neverFetched, n(`SELECT count(*) n FROM (${addr}) a WHERE a.url NOT IN (SELECT url FROM sources WHERE last_fetch IS NOT NULL)`));
+  assert.equal(s.sources.neverFetched, 1);
+  assert.equal(Object.values(s.sources.byStatus).reduce((a, b) => a + b, 0) + s.sources.neverFetched, s.sources.total);
+  q.close();
+  // the digest says it in words
+  assert.match(fs.readFileSync(path.join(runDir, 'digest.md'), 'utf8'), /State after this run \(every fact, not only this run's\):\*\* 12 clinic prices/);
 });

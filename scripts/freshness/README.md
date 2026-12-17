@@ -344,9 +344,23 @@ not change.
 
 For every readable page that carries price facts the run stores a fingerprint: the
 sorted set of `few words before | CURRENCY amount` for each currency amount on it, and
-its hash. If a later run sees a new content hash but the same fingerprint, the page
-changed but its prices did not; a new fingerprint means prices moved. The digest counts
-fingerprints that changed since the previous run.
+its hash.
+
+A live run compares a page's prices with the page saved at its last read, both read by the
+code running now. When the new content hash equals the stored one, or the server answers
+304, the prices are unchanged. Otherwise the saved page (`content_hash` of the source row
+before this run) is fingerprinted again: its bytes decoded with the Content-Type they were
+served with, as an offline run does, else the text stored at fetch time. That fingerprint is
+compared with the new one. The stored `price_fp_hash` is never compared: it was computed by
+whatever extraction ran at that fetch (the first worker run on 2026-12-17 counted 79 changed
+pages; 72 of them were only an older extraction, such as `scanbody` for `scan body` or glued
+amounts). A page whose saved page cannot be loaded is "not comparable", never changed. A
+page read for the first time is not compared. Offline runs compare nothing.
+
+`report.json` `priceFingerprint`: `pages` (readable pages with price facts), `compared`,
+`changed`, `notComparable`, and `changedPages` (at most 100: `url`, `facts` = price facts
+stored for the page, `amountsGone` and `amountsAdded` as `USD 123`, at most 12 each; both
+empty when only the words before an amount changed). The digest says the same in words.
 
 ## Due selection (`run --due`)
 
@@ -411,6 +425,35 @@ candidate pages) and per guide (`numbersToCheckByGuide`); `deadLinks`, `failingL
 addresses fetched, network-class failures, also on the digest's second line).
 
 `report.json` has the same with full lists (`clinicPriceConfirmed`, `clinicPriceQuotes`).
+
+Everything above describes the facts this run checked. A `--due` run checks only the
+addresses due that day, so its counts do not describe the directory. `report.json` `state`
+does: the condition of every fact in the state that is not retired, after this run,
+whatever this run fetched (written by online and offline runs alike; the digest's last
+line says it in words):
+
+- `asOf`: when the run finished.
+- `prices` (clinic-price rows): `rows`; `byVerdict` (the stored verdict without its
+  sub-class: `confirmed:item-line` counts as `confirmed`); `noVerdictByReason`; and
+  `{ pages, rows }` (pages: distinct addresses) for `movedPages` (`page-moved`),
+  `notFoundPages` (no verdict because the address answered 404/410 or its domain does not
+  exist), `goneForGoodPages` (of those, the addresses that failed that way on two checks at
+  least 20 hours apart: the change queue's `page-gone`), `blocked` (also `hosts`: the site
+  refuses automated reading or its robots file disallows it), `needsBrowser`
+  (`needs-browser`, `prices-not-in-html`), `failingToLoad` (network errors, timeouts, 5xx,
+  robots.txt unavailable, `deferred` after a 429 or 503), and `otherNoVerdict` (any other
+  reason, with `reasons` by name: `http-error`, `unsupported-type`, `refused-address`,
+  `nothing-to-check`, `not-fetched`, or a name added later).
+- `links` (guide-link and dossier-source rows): `total`, `alive`, `failingOnce`, `dead`,
+  `movedToHome`, `movedOffSite`, `noVerdict`, `other` (a verdict not known here).
+- `otherFacts`: every other kind (guide numbers; ledger rows when ledgers are checked):
+  `rows` and `byVerdict`.
+- `sources`: the addresses those facts are checked against (a guide number's candidate
+  pages too): `total`, `byStatus` (last fetch class), `neverFetched`.
+
+The counts of `number-gone`, `changed-candidate` and `needs-reading` are triage verdicts:
+they do not know that a person or a model has since read the row. They say where to look,
+not how many prices are wrong.
 `change-queue.jsonl` has one row per fact to re-extract: the old row, the reason, the
 address it landed on, the snapshot hash, `nowReads` (the item's line, or for
 `quote-upgrade` the line to quote), `candidate` (for `changed-candidate`) and the lines of
@@ -516,6 +559,10 @@ Fetching and links:
   link primary.
 - A link is dead after two failing runs 20 hours apart, so a removed page is reported a day
   later than before; a page that is down for a day and back is never reported.
+- Price fingerprints flag rotating content: featured products on a home page, a sale that
+  ends, a specials page, an aggregator's listings. Measured on 2026-12-17: 7 of 199 pages
+  differed after one day, so a changed fingerprint is a reason to read the page, not a
+  price change.
 - A network outage shorter than the watch window can still leave a few dozen addresses with
   `failing-once` (no-such-domain answers from a failing resolver); they need a second
   failure a day later to become dead.
