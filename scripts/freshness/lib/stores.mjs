@@ -289,7 +289,7 @@ const TAIL = /^\s?(?:-|–|—|to)\s?\d[\d.,]*\d?/;
 
 /** A number written the way an old one was: its grouping (",") and its decimals. Null when
  *  the old one is written in a style this does not rewrite ("1.500" grouped with dots). */
-function likeOld(n, oldTok) {
+export function likeOld(n, oldTok) {
   if (/\d\.\d{3}(?!\d)/.test(oldTok) && !/,/.test(oldTok)) return null; // dot grouping
   if (/\d,\d{1,2}$/.test(oldTok)) return null; // decimal comma
   const dec = /\.(\d{1,2})$/.exec(oldTok);
