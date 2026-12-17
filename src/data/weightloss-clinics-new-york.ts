@@ -35,7 +35,7 @@ export const newYorkWeightLossClinics: WeightLossClinic[] = [
     stateSlug: "new-york",
     citySlug: "new-york-city",
     services: ["glp1", "semaglutide", "tirzepatide", "phentermine", "medical_supervision", "nutrition"],
-    priceRange: "$29.99-45/week plus program fee",
+    priceRange: "Self-pay from $59.99/week (semaglutide), $69.99/week (tirzepatide)",
     website: "https://nycmedicalweightloss.com/",
     phone: "(718) 946-5500",
     description: "Physician-supervised weight-loss clinic operating in Brooklyn since 2011, offering semaglutide, tirzepatide, phentermine, and oral options like Contrave and Qsymia. The practice accepts most insurance plans and also provides sleep medicine and IV nutrition therapy.",

@@ -231,8 +231,8 @@ export const LABS_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-07-12",
-    citation: { url: "https://marekhealth.com", quote: "$299" },
+    asOf: "2026-12-16",
+    citation: { url: "https://marekhealth.com", quote: "What exactly is included in the $299 intake assessment?" },
   },
   {
     clinicId: "c_1f7debd31b",
@@ -1351,8 +1351,8 @@ export const LABS_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-07-12",
-    citation: { url: "https://superpower.com", quote: "is now $199" },
+    asOf: "2026-12-16",
+    citation: { url: "https://superpower.com", quote: "How does the Superpower membership work? $199/year covers your annual 100+ biomarker test" },
   },
   {
     clinicId: "c_ffc34ae352",
