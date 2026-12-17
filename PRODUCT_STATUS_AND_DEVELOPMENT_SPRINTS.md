@@ -7,6 +7,12 @@
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
 
+### 2026-12-17 Price baseline: every clinic price put through a checked reading (pages saved 2026-12-16)
+
+- **What changed.** All 1,656 clinic price rows went through `scripts/freshness/corrections.mjs` against the pages saved on 2026-12-16. 724 rows are re-dated to 2026-12-16 with a quote that holds the item and its price; 62 prices changed; 36 rows are removed (26 where two readers found the item gone from its page, 10 on a recorded decision); 1,620 rows remain. 27 rows that cited only a site's home page are held for re-sourcing, not removed. The Houston Skin Treatment listing is removed: its site no longer belongs to the clinic.
+- **How it was checked.** Every change and removal needed a second, independent reader: they agreed with 58 of 58 changes, 56 of 71 removals and 156 of 157 confirmations that code had flagged; in a last pass two readers agreed on 6 of 8 rows. 2 of 80 sampled plain confirmations were wrong (a two-test pack stored as a price per scan); code now flags such rows and they were left out. A final reviewer who took no part rebuilt the stores from the plan (no unexplained row) and read 57 rows against their pages by hand (57 right).
+- **Not done.** 834 rows keep their older dates: 537 the readers could not settle (about 120 show a sale price beside a crossed-out price and wait on a decision about which to list), 185 on pages the check cannot read, 27 held, and 85 flagged or disputed. The lists are in pull request #79.
+
 ### 2026-12-17 The freshness check runs every day, and its report describes the whole directory
 
 - **Scheduled.** The verifier (`scripts/freshness`) runs daily at 11:00 UTC on the owner's worker: Hatchet workflow `vitalityscout-freshness` in the agent-os repo, state in `~/.vitalityscout` on the worker, and a clone of this repo that is reset to `origin/main` before each run. The daily `#vitalityscout` update (14:00 UTC) now starts with a "Listings" section built from that run's `report.json`, and warns when the check did not run. A watchdog outside the worker (GitHub Actions in agent-os) is merged but inactive until the owner adds a Slack permission and a repository secret.

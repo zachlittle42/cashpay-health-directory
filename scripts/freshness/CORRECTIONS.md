@@ -316,7 +316,7 @@ a copy.
   request is merged.
 - Every row "Changed by normalize": check that the re-filing is right.
 - Removing rows lowers the clinic-price count below the floor in
-  `scripts/freshness/export-floors.json` (1,656): lower it in the same pull request, or the
+  `scripts/freshness/export-floors.json`: lower it in the same pull request, or the
   next export fails. The report says so.
 - Prices restated by hand in prose (guides, hub pages; see `CLAUDE.md`, "Prices and
   verification") are not touched: grep them when a chain's price changes.
