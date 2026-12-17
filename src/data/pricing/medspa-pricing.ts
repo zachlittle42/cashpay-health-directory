@@ -2,7 +2,7 @@
 // Regenerate with scripts/ingest/pricing/merge_to_ts.py from a reviewed batch.
 // Batch: pricing-batch-medspa-tx+dfwsa
 // As of: 2026-12-16
-// Rows: 481
+// Rows: 480
 //
 // Verified per-clinic prices keyed by stable entity id (never slug).
 // Schema: wiki/centurion/gtm/vitalityscout-pricing-pipeline.md §2.
@@ -5349,21 +5349,6 @@ export const MEDSPA_PRICING: ClinicPrice[] = [
     confidence: 0.8,
     asOf: "2026-07-21",
     citation: { url: "https://ilovemylook.com", quote: "30% off everything, $99/mo" },
-  },
-  {
-    clinicId: "c_ace3aaabdf",
-    serviceKey: "other-aesthetic",
-    serviceLabel: "Sculptra - First-Time Client (per vial)",
-    display: "$722/vial",
-    low: 722,
-    high: 722,
-    unit: "vial",
-    currency: "USD",
-    priceType: "intro",
-    source: "clinic-site",
-    confidence: 0.8,
-    asOf: "2026-07-21",
-    citation: { url: "https://ilovemylook.com/treatments/sculptra", quote: "$722/vial" },
   },
   {
     clinicId: "c_ace3aaabdf",
