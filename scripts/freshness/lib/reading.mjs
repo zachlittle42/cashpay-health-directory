@@ -7,17 +7,21 @@ import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { SnapshotCache, textFromRaw, landedOnHome } from './fetcher.mjs';
 import {
-  preparePage, wordsMatch, norm, bare, extractAmounts, extractNumbers, amountsIn, sameAmount, termList, termSet, fragments, unstruck, FILLER, UNIT_WORDS, STRUCK_OPEN, STRUCK_CLOSE,
+  preparePage, wordsMatch, norm, bare, extractAmounts, extractNumbers, amountsIn, sameAmount, termList, termSet, fragments, unstruck, parseNum, FILLER, UNIT_WORDS, STRUCK_OPEN, STRUCK_CLOSE,
 } from './text.mjs';
 import { ownAmounts, itemTermsOf, rowUnits } from './verify.mjs';
+import {
+  FROM_BEFORE, MEMBER_RE, INTRO_RE, SALE_RE, PRICE_TYPES, REGULAR_KINDS, UNITS, unitOfWord, unitsAgree, ONE_VISIT_UNITS,
+} from './kinds.mjs';
+import { generateDisplay, parseDisplay, storeOf } from './display.mjs';
 
 /** Verdicts of a fact that was read but not confirmed: these go to a reader. */
 export const READ_VERDICTS = new Set(['number-present', 'number-gone', 'changed-candidate', 'needs-reading', 'page-moved']);
 /** Verdicts the run confirmed in code. A triage verdict only: such a row changes only
  *  through an accepted reading, like any other. reading-list --all lists them too. */
 export const CODE_CONFIRMED = new Set(['confirmed:exact', 'confirmed:punctuation', 'confirmed:item-line']);
-export const OUTCOMES = ['current', 'changed', 'gone', 'unclear'];
-export const ACTION_OF = { current: 'confirm', changed: 'change', gone: 'remove', unclear: 'none' };
+export const OUTCOMES = ['current', 'changed', 'gone', 'unclear', 'restate'];
+export const ACTION_OF = { current: 'confirm', changed: 'change', gone: 'remove', unclear: 'none', restate: 'restate' };
 
 /** A page whose reader view is at most this long goes in whole. */
 export const WHOLE_PAGE_MAX = 14000;
@@ -59,7 +63,7 @@ export function openSnapshots(stateDir) {
   const sources = new Map();
   if (fs.existsSync(dbFile)) {
     const db = new DatabaseSync(`${pathToFileURL(dbFile).href}?immutable=1`, { readOnly: true });
-    for (const r of db.prepare('SELECT url, last_fetch, final_url, content_hash, content_type FROM sources').all()) sources.set(r.url, { ...r });
+    for (const r of db.prepare('SELECT url, last_fetch, last_ok, final_url, content_hash, content_type FROM sources').all()) sources.set(r.url, { ...r });
     db.close();
   }
   const snapDir = path.join(stateDir, 'snapshots');
@@ -578,12 +582,9 @@ export function quoteProblem(quote, page, text) {
 
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'string' && /^\d+(?:\.\d+)?$/.test(x.trim()) ? Number(x) : null);
 
-// What the lines a quote stands on say about the kind of price. A reading on such a line is
-// a person's call unless the row is that kind of price.
-const FROM_BEFORE = /(?:^|[^\p{L}])(?:from|starting|starts?|as low as|desde|a partir de)(?:[^\p{L}\p{N}]+(?:at|just|only|of|price|prices))*[^\p{L}\p{N}]*$/u;
-const MEMBER_RE = /\b(?:members?|membership|vip|subscribers?|subscription)\b/i;
-const INTRO_RE = /\b(?:first[- ]?(?:time|visit|session|treatment|appointment|month)|1st (?:visit|time|session|month)|new (?:patients?|clients?|customers?)|intro(?:ductory)?|trial)\b/i;
-const SALE_RE = /\b(?:sale|specials?|promo(?:tion|tional)?|limited[- ]time|holiday|discount(?:ed)?|black friday|clearance)\b|\d\s?% off\b/i;
+// What the lines a quote stands on say about the kind of price (FROM_BEFORE, MEMBER_RE,
+// INTRO_RE, SALE_RE): lib/kinds.mjs. A reading on such a line is a person's call unless the
+// row is that kind of price.
 
 // A quote that names a bundle: a pack, package, bundle, combo, duo or trio, a series or set
 // of, "2 for", "x2", a number of sessions, tests, scans, visits or treatments sold together,
@@ -665,11 +666,213 @@ function holdsAmount(lines, own) {
 
 const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
 
+// ---------------------------------------------------------------------------
+// Version 2 readings: restate, a struck regular price, another page
+// ---------------------------------------------------------------------------
+
+/** Fields a version 2 reading may carry. null, false and "" mean absent: the readers'
+ *  judgments write restate, saleLow and saleHigh as null and regularStruck as false on every
+ *  line. A reading without any of them is a version 1 reading and is checked as before. */
+export const V2_FIELDS = ['regularStruck', 'saleLow', 'saleHigh', 'restate', 'sourceUrl', 'sourceSnapshot'];
+export function v2Of(reading) {
+  const x = {};
+  for (const k of V2_FIELDS) {
+    const v = reading?.[k];
+    if (v === undefined || v === null || v === false || v === '') continue;
+    x[k] = v;
+  }
+  return x;
+}
+
+/** A reading's restate object with high filled in and the qualifier trimmed, or null. */
+function restateKey(rs) {
+  if (!rs || typeof rs !== 'object' || Array.isArray(rs)) return rs ?? null;
+  const low = num(rs.low) ?? rs.low ?? null;
+  const high = rs.high == null || rs.high === '' ? low : num(rs.high) ?? rs.high;
+  const qualifier = typeof rs.qualifier === 'string' ? rs.qualifier.trim() : rs.qualifier ?? null;
+  return { priceType: rs.priceType ?? null, unit: rs.unit ?? null, low, high, qualifier };
+}
+
+/**
+ * What two readings of one fact must share to agree: the outcome and the quote; low and
+ * high for a changed reading (compared as version 1 did); and every version 2 field: a
+ * struck regular price and its sale amounts, the restate (kind, unit, amounts, qualifier;
+ * not its why) and the other page. The note, lines and why never count. For a version 1
+ * reading this is version 1's comparison, but for the low and high of a reading that is
+ * not changed (current, gone, unclear), which no check reads.
+ */
+export function readingKey(r) {
+  const key = { outcome: r?.outcome ?? null, quote: r?.quote ?? null };
+  if (key.outcome === 'changed') { key.low = Number(r.low ?? -1); key.high = Number(r.high ?? -1); }
+  if (key.outcome !== 'unclear') {
+    const x = v2Of(r);
+    if (x.regularStruck !== undefined) key.regularStruck = x.regularStruck;
+    if (x.saleLow !== undefined || x.saleHigh !== undefined) {
+      key.saleLow = num(x.saleLow) ?? x.saleLow ?? null;
+      key.saleHigh = num(x.saleHigh ?? x.saleLow) ?? x.saleHigh ?? null;
+    }
+    if (x.restate !== undefined) key.restate = restateKey(x.restate);
+    if (x.sourceUrl !== undefined) { key.sourceUrl = x.sourceUrl; key.sourceSnapshot = x.sourceSnapshot ?? null; }
+  }
+  return JSON.stringify(key);
+}
+
+/** Is an accepted item a version 2 one (a restate, a struck regular price, another page)? */
+export const isV2Item = (it) => !!it && (it.action === 'restate' || it.regularStruck === true || typeof it.sourceUrl === 'string');
+
+const reject = (code, sentence) => ({ ok: false, why: `${code}: ${sentence}` });
+
+/** The restate object checked for shape: { value } (normalised) or { why }. */
+function restateShape(rs, row) {
+  const bad = (s) => ({ why: `restate-field: ${s}` });
+  if (!rs || typeof rs !== 'object' || Array.isArray(rs)) return { why: 'bad-field: restate must be an object { priceType, unit, low, high, qualifier, why }' };
+  if (!PRICE_TYPES.includes(rs.priceType)) return bad(`priceType must be one of ${PRICE_TYPES.join(', ')}, not ${JSON.stringify(rs.priceType ?? null)}`);
+  if (!UNITS.includes(rs.unit)) return bad(`unit must be one of the stores' units (${UNITS.join(', ')}), not ${JSON.stringify(rs.unit ?? null)}`);
+  const low = num(rs.low);
+  const high = rs.high == null || rs.high === '' ? low : num(rs.high);
+  if (low === null || high === null || low <= 0 || high < low) return bad('low and high must be positive numbers, high at least low');
+  if (rs.priceType === 'range' && high === low) return bad('a range needs high above low');
+  let qualifier = null;
+  if (rs.qualifier != null) {
+    if (typeof rs.qualifier !== 'string') return bad('qualifier must be text, "" or null');
+    qualifier = rs.qualifier.trim();
+    if (qualifier.length > 40) return bad('qualifier: at most 40 characters');
+    if (qualifier.split(/\s+/).filter(Boolean).length > 6) return bad('qualifier: at most 6 words');
+    if (/[()~]/.test(qualifier)) return bad('qualifier: no parenthesis and no ~');
+    if (extractAmounts(qualifier).length) return bad('qualifier: no amount (the amount is low and high)');
+  }
+  if (typeof rs.why !== 'string' || !rs.why.trim() || rs.why.trim().length > 200) return bad('why: one sentence (1 to 200 characters) saying why the row is re-described');
+  if (rs.priceType === row.priceType && unitsAgree(rs.unit, row.unit ?? '')) {
+    return { why: `restate-changes-no-kind: the row is already a ${row.priceType} price per ${row.unit}${rs.unit !== row.unit ? ` (per ${rs.unit} is the same unit for one price)` : ''}; use current or changed` };
+  }
+  return { value: { priceType: rs.priceType, unit: rs.unit, low, high, qualifier, why: rs.why.trim() } };
+}
+
+/** The shape of a reading's version 2 fields: null, or why it is rejected. */
+function v2Shape(outcome, x, row) {
+  if (x.regularStruck !== undefined && x.regularStruck !== true) return 'bad-field: regularStruck must be true or false';
+  for (const k of ['saleLow', 'saleHigh']) if (x[k] !== undefined && !(num(x[k]) > 0)) return `bad-field: ${k} must be a positive number`;
+  if ((x.saleLow !== undefined || x.saleHigh !== undefined) && !x.regularStruck) return 'bad-field: saleLow and saleHigh go only with regularStruck';
+  if (x.restate !== undefined && outcome !== 'restate') return 'bad-field: restate goes only with the outcome restate';
+  if (outcome === 'restate' && x.restate === undefined) return 'bad-field: the outcome restate needs a restate object { priceType, unit, low, high, qualifier, why }';
+  if (x.regularStruck) {
+    if (outcome === 'restate') return 'restate-with-regularStruck: a restate re-describes a regular price; a struck regular price is a current or changed reading';
+    if (outcome !== 'current' && outcome !== 'changed') return 'struck-needs-current-or-changed: regularStruck goes only with current or changed';
+    if (x.saleLow === undefined) return 'bad-field: saleLow (the live sale price) is required with regularStruck';
+  }
+  if (x.sourceUrl !== undefined) {
+    let u = null;
+    try { u = new URL(String(x.sourceUrl)); } catch { /* below */ }
+    if (!u || !/^https?:$/.test(u.protocol)) return 'bad-field: sourceUrl must be an http(s) address';
+    if (outcome === 'gone') return 'source-with-gone: gone is read on the stored page; another page says nothing about it';
+  }
+  if (x.sourceSnapshot !== undefined && !/^[0-9a-f]{64}$/.test(String(x.sourceSnapshot))) return 'bad-field: sourceSnapshot must be 64 hex digits';
+  return null;
+}
+
+/** A quote's struck segments (~~...~~): [text], or null when its ~~ do not pair. */
+function struckParts(quote) {
+  const parts = String(quote).split('~~');
+  if (parts.length < 3 || parts.length % 2 === 0) return null;
+  const struck = parts.filter((_, i) => i % 2 === 1);
+  if (struck.some((s) => !s.trim() || s.includes('~'))) return null;
+  if (parts.filter((_, i) => i % 2 === 0).some((s) => s.includes('~'))) return null;
+  return struck;
+}
+/** Whole words of a text with ~~...~~ marks, each with its struck bit: [{ t, s }]. */
+function markedTokens(s) {
+  return String(s).split('~~').flatMap((part, i) => tokensOf(part).map((t) => ({ t, s: i % 2 === 1 })));
+}
+/** Do the quote's words, struck and live, stand on the lines in this order, each struck
+ *  where the page strikes it? */
+function struckRunOnPage(quote, lines) {
+  const hay = lines.flatMap((L) => markedTokens(L.raw));
+  const needle = markedTokens(quote);
+  outer: for (let i = 0; i + needle.length <= hay.length; i++) {
+    for (let k = 0; k < needle.length; k++) if (hay[i + k].t !== needle[k].t || hay[i + k].s !== needle[k].s) continue outer;
+    return true;
+  }
+  return false;
+}
+
+// A struck price is a sale beside a regular price only where the lines say so; a struck US,
+// average or retail price is a comparison, not this clinic's regular price.
+const SALE_WORDS = /\b(?:regular(?:ly)?|reg|was|now|save|savings?|offer|deals?|usually|normally|originally|today)\b/i;
+const COMPARISON_WORDS = /\b(?:average|national|elsewhere|retail|value|valued|compare|comparison|hospital|typical|market|other clinics)\b/i;
+const US_WORD = /(?:^|[^A-Za-z])(?:U\.S\.A?\.?|USA?)(?![A-Za-z$])/;
+/** The column headings of the table a line belongs to: the nearest line above with as many
+ *  cells and no amount. */
+function headerLine(lines, L) {
+  const cells = L.raw.split(' | ').length;
+  if (cells < 2) return null;
+  for (let i = L.i - 1; i >= Math.max(0, L.i - 40); i--) {
+    const H = lines[i];
+    if (H.raw.split(' | ').length === cells && !H.amounts.length && !H.struck.length) return H;
+  }
+  return null;
+}
+
+// A floor needs its word before the new low in the quote: "from", "starting at", "as low as"
+// (and Spanish), or "+" right after it ("$20+"). Not "down from", "reduced from", "up from",
+// "save ... from", a range's "ranges from" or "from $200 to $500", nor a payment plan's
+// "from $99/mo".
+const FLOOR_NOT = /\b(?:down|reduced|lowered|discounted|marked down|up|was|save\b.{0,40}?|ranges?|ranging|varies|vary|runs?|running)\s+from[^\p{L}\p{N}]*$/u;
+const RANGE_AFTER = /^\s?(?:-|–|—|to)\s?(?:over\s+|about\s+)?[$€£]?\s?\d/;
+const FINANCE = /\b(?:financ\w*|payments?|pay|installments?|apr|credit)\b/i;
+const PER_MONTH_AFTER = /^\s?(?:\/\s?mo\b|\/\s?month|per month|a month|monthly)/;
+export function floorWordOf(quote, value, currency, unit) {
+  const t = norm(quote);
+  for (const a of extractAmounts(t)) {
+    if (!sameAmount({ value, currency }, a)) continue;
+    const end = a.index + a.raw.length;
+    const after = t.slice(end);
+    if (/^\+(?!\s*[\p{L}\p{N}$€£])/u.test(after) || /^\+\s*(?:per|each|for|a|an)\b/.test(after)) return '+';
+    const before = t.slice(Math.max(0, a.index - 40), a.index);
+    const m = FROM_BEFORE.exec(before);
+    if (!m || FLOOR_NOT.test(before) || FINANCE.test(before)) continue;
+    if (/from[^\p{L}\p{N}]*$/u.test(before) && RANGE_AFTER.test(after)) continue;
+    if (unit !== 'month' && PER_MONTH_AFTER.test(after)) continue;
+    return /as low as/.test(m[0]) ? 'as low as' : /a partir de/.test(m[0]) ? 'a partir de' : /desde/.test(m[0]) ? 'desde' : /start/.test(m[0]) ? 'starting at' : 'from';
+  }
+  return null;
+}
+/** Does a line say "from" (a floor) before one of its amounts, or end in a floor word (a
+ *  heading such as "Starting at" over the prices)? */
+function floorWordOnLine(L) {
+  const t = L.norm;
+  if (/\b(?:starting at|starts at|starting from|as low as|prices? (?:start|from)|from)\s*:?$/.test(t)) return true;
+  return extractAmounts(t).some((a) => { const b = t.slice(Math.max(0, a.index - 40), a.index); return FROM_BEFORE.test(b) && !FLOOR_NOT.test(b) && !FINANCE.test(b); });
+}
+
+/** The store unit stated right after an amount of value in a text ("$125/scan", "$40.00 Per
+ *  Week", "$99 monthly", "$75-$129 per Injection"), or null. */
+export function unitAfter(text, value, currency) {
+  const t = norm(text);
+  for (const a of extractAmounts(t)) {
+    if (!(sameAmount({ value, currency }, a) || a.rangeEnd === value)) continue;
+    // past the other end of a range ("$75-129 per injection", "$75-$129 per injection")
+    const rest = t.slice(a.index + a.raw.length).replace(/^\s?(?:-|to)\s?[$€£]?\s?\d[\d.,]*/, '');
+    const m = /^\s?\+?\s*(?:[a-z]{3}\s*)?(?:\/\s*|per\s+|each\s+|every\s+|a\s+|an\s+)?(?:(?:one|1|single)\s+)?([\p{L}][\p{L}-]*)/u.exec(rest);
+    const u = m ? unitOfWord(m[1]) : null;
+    if (u) return u;
+  }
+  return null;
+}
+/** Store units a text states for its prices (statedUnits, as store units). */
+const storeUnitsOf = (text) => new Set([...statedUnits(text)].map((w) => unitOfWord(w)).filter(Boolean));
+const withoutPerWords = (s) => (s == null ? s : String(s).replace(/(?:\b(?:per|each|every)\s+|\/\s*)[\p{L}][\p{L}-]*/gu, ' ').replace(/\s+/g, ' ').trim());
+/** Plain numbers of a text, as values ("2-scan pack" -> [2]). */
+const numbersOf = (s) => (String(s).match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?/g) || []).map(parseNum).filter((n) => n !== null);
+const checkable = (s) => termList(s).filter((w) => !FILLER.has(w));
+
 /**
  * Check one reading against the page it was read from. fact: the run's fact (row inside);
- * page: prepared page; text: its stored text; ctx: { v (the run's verdict), url, finalUrl }.
+ * page: prepared page; text: its stored text; ctx: { v (the run's verdict), url, finalUrl,
+ * store (the store's name: "medspa"; default from fact.publishedIn) }.
  * Returns { ok: true, item } or { ok: false, why }. Anything code cannot settle is kept and
  * flagged needs-human: apply leaves such a row as it is and lists it for a person.
+ * A version 2 reading (restate, regularStruck, sourceUrl) gets the version 2 checks too;
+ * a version 1 reading takes the version 1 path unchanged.
  */
 export function checkReading(reading, fact, page, text, ctx = {}) {
   const outcome = reading.outcome;
@@ -693,6 +896,14 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
 
   if (outcome === 'unclear') return item({});
 
+  // version 2 fields: their shape first (an unclear reading drops them, above)
+  const x = v2Of(reading);
+  const shape = v2Shape(outcome, x, row);
+  if (shape) return { ok: false, why: shape };
+  // another page of the clinic's site: checkReadings resolves it and passes it in ctx.source
+  // (page and text are then that page's). Part A of version 2; refused until it is built.
+  if (x.sourceUrl !== undefined && !ctx.source) return reject('no-saved-page', 'this version of the tool does not read another page (sourceUrl) yet');
+
   if (outcome === 'gone') {
     if (wordsMatch(fact.words, page)) return { ok: false, why: 'the stored quote is still on the page word for word' };
     // a page that still names the item (a plan selector whose prices scripts draw, a
@@ -711,9 +922,52 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   }
 
   const quote = reading.quote;
-  const at = locateQuote(quote, page, text);
+  // a struck regular price: the quote holds it as show-page prints it (~~$700~~); the rest of
+  // the quote is located as any quote is
+  const struck = x.regularStruck === true;
+  let struckSegs = null;
+  if (struck) {
+    if (typeof quote !== 'string' || !quote.trim()) return { ok: false, why: 'a quote is required' };
+    if (quote.length > QUOTE_MAX) return { ok: false, why: `the quote is longer than ${QUOTE_MAX} characters` };
+    struckSegs = struckParts(quote);
+    if (!struckSegs) return reject('struck-quote-shape', 'with regularStruck the quote holds the struck price as ~~$550~~ (each ~~ paired, no empty ~~~~)');
+    if (struckSegs.some((s) => !amountsIn(s).length)) return reject('struck-without-amount', 'each ~~struck~~ part of the quote holds a price');
+  }
+  const live = struck ? unstruck(quote) : quote;
+  const at = locateQuote(live, page, text);
   if (at.why) return { ok: false, why: at.why };
   const touched = at.touched;
+  const first = touched[0].i;
+  const last = touched[touched.length - 1].i;
+  const near = page.lines.slice(Math.max(0, first - 1), last + 2);
+  if (struck && !struckRunOnPage(quote, near)) return reject('struck-not-on-page', 'the quote\'s ~~ text is not struck on the page there, word for word beside the rest of the quote');
+
+  // a restate: the row as it would be, its display written by code
+  let rs = null;
+  let rowAfter = row;
+  let display = null;
+  let displayWhy = null;
+  let floorWord = null;
+  const store = ctx.store ?? storeOf(fact.publishedIn);
+  if (outcome === 'restate') {
+    const shaped = restateShape(x.restate, row);
+    if (shaped.why) return { ok: false, why: shaped.why };
+    rs = shaped.value;
+    if (typeof quote !== 'string' || !quote.trim()) return { ok: false, why: 'a quote is required' };
+    if (rs.priceType === 'floor') {
+      floorWord = floorWordOf(quote, rs.low, currency, rs.unit);
+      if (!floorWord) return reject('floor-without-word', `a floor needs "from", "starting at" or "as low as" right before ${currency} ${rs.low} in the quote, or "+" right after it`);
+    }
+    const g = generateDisplay({ store, row, priceType: rs.priceType, unit: rs.unit, low: rs.low, high: rs.high, qualifier: rs.qualifier, floorWord });
+    display = g.display ?? null;
+    displayWhy = g.why ?? null;
+    rowAfter = { ...row, priceType: rs.priceType, unit: rs.unit, low: rs.low, high: rs.high, display: display ?? row.display };
+  }
+  // the fact as it would be: the new display, the new quote as its words, a label without its
+  // per-words (else the old unit would still count as the row's)
+  const factAfter = rs ? { ...fact, words: quote, row: { ...rowAfter, serviceLabel: withoutPerWords(row.serviceLabel), citation: { ...row.citation, quote } } } : fact;
+  const R = rowAfter;
+
   const lineText = touched.map((L) => L.live).join('\n');
 
   // the quote must name the item: two of its item words (its only one, for a one-word item)
@@ -721,24 +975,23 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   const need = Math.min(2, words.length);
   if (!need || words.filter((w) => qTerms.has(w)).length < need) flag('item-words-missing');
 
-  // a struck price on a line the quote stands on: a sale beside a struck regular price
-  if (touched.some((L) => L.struck.length)) flag('struck-price');
-  const first = touched[0].i;
-  const last = touched[touched.length - 1].i;
-  if (page.lines.slice(Math.max(0, first - 1), last + 2).some((L) => L.struck.some((a) => own.some((o) => sameAmount(o, a))))) flag('stored-price-struck');
+  // a struck price on a line the quote stands on: a sale beside a struck regular price (a
+  // reading that says so, regularStruck, is flagged on-sale instead)
+  if (!struck && touched.some((L) => L.struck.length)) flag('struck-price');
+  if (!(struck && outcome === 'current') && page.lines.slice(Math.max(0, first - 1), last + 2).some((L) => L.struck.some((a) => own.some((o) => sameAmount(o, a))))) flag('stored-price-struck');
 
-  // the kind of price the lines speak of, against the row's kind
-  const rowText = [row.serviceLabel, row.display, row.serviceKey].filter(Boolean).join(' ');
+  // the kind of price the lines speak of, against the row's kind (for a restate, the new one)
+  const rowText = [R.serviceLabel, R.display, R.serviceKey].filter(Boolean).join(' ');
   const t = norm(lineText);
-  if (row.priceType !== 'floor' && !FROM_BEFORE.test(norm(row.display || '')) && extractAmounts(t).some((a) => FROM_BEFORE.test(t.slice(Math.max(0, a.index - 40), a.index)))) flag('from-price');
-  if (MEMBER_RE.test(lineText) && row.priceType !== 'member' && !MEMBER_RE.test(rowText)) flag('member-price');
-  if (INTRO_RE.test(lineText) && row.priceType !== 'intro' && !INTRO_RE.test(rowText)) flag('intro-price');
-  if (SALE_RE.test(lineText) && row.priceType !== 'intro' && !SALE_RE.test(rowText)) flag('sale-price');
-  const units = rowUnitKeys(fact);
+  if (R.priceType !== 'floor' && !FROM_BEFORE.test(norm(R.display || '')) && extractAmounts(t).some((a) => FROM_BEFORE.test(t.slice(Math.max(0, a.index - 40), a.index)))) flag('from-price');
+  if (MEMBER_RE.test(lineText) && R.priceType !== 'member' && !MEMBER_RE.test(rowText)) flag('member-price');
+  if (INTRO_RE.test(lineText) && R.priceType !== 'intro' && !INTRO_RE.test(rowText)) flag('intro-price');
+  if (!struck && SALE_RE.test(lineText) && R.priceType !== 'intro' && !SALE_RE.test(rowText)) flag('sale-price');
+  const units = rowUnitKeys(factAfter);
   const other = [...statedUnits(lineText)].filter((u) => !units.has(u));
   if (other.length) flag('different-unit');
   // a bundle's price read against a row priced per single item
-  if (row.priceType !== 'package' && SINGLE_UNITS.has(String(row.unit || '').toLowerCase()) && namesBundle(quote)) flag('bundle-price');
+  if (R.priceType !== 'package' && SINGLE_UNITS.has(String(R.unit || '').toLowerCase()) && namesBundle(quote)) flag('bundle-price');
 
   // a page that moved to another host or to the home page: the new address is a person's call
   if (moved) {
@@ -748,9 +1001,40 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
     else if (to && (v.reason === 'moved-to-home' || landedOnHome(from, to))) flag('moved-to-home');
   }
 
+  // a struck regular price: the sale beside it, and words that say it is a sale (and not a
+  // US, average or retail price struck for comparison)
+  let sale = null;
+  if (struck) {
+    const liveQ = unstruck(quote);
+    const saleLow = num(x.saleLow);
+    const saleHigh = x.saleHigh === undefined ? saleLow : num(x.saleHigh);
+    sale = { saleLow, saleHigh };
+    const amounts = [...new Set([saleLow, saleHigh])].map((value) => ({ value, currency }));
+    if (amounts.some((a) => !carries(liveQ, a))) return reject('sale-not-in-quote', 'saleLow and saleHigh must be live (not struck) prices in the quote');
+    const ctxLines = page.lines.slice(Math.max(0, first - 3), last + 1);
+    const head = headerLine(page.lines, touched[0]);
+    const words2 = [...ctxLines, ...(head ? [head] : [])].map((L) => L.raw).join('\n');
+    if (!(SALE_RE.test(words2) || SALE_WORDS.test(words2))) flag('sale-unproven');
+    if (COMPARISON_WORDS.test(words2) || US_WORD.test(words2)) flag('struck-comparison');
+    flag('on-sale');
+  }
+  const struckAmounts = struck ? struckSegs.flatMap((s) => amountsIn(s)) : [];
+  const liveAmounts = struck ? amountsIn(unstruck(quote)) : null;
+  const isSale = (a) => !!sale && [sale.saleLow, sale.saleHigh].some((s) => sameAmount({ value: s, currency }, a) || a.value === s);
+  const sameSet = (as, bs) => as.every((a) => bs.some((b) => sameAmount(b, a))) && bs.every((b) => as.some((a) => sameAmount(b, a)));
+  const saleNotLower = (lo, hi) => sale && !(sale.saleLow <= sale.saleHigh && sale.saleLow < lo && sale.saleHigh < hi);
+
   const amountsOfQuote = amountsIn(quote);
   if (outcome === 'current') {
     if (!own.length) return { ok: false, why: 'the row has no stored amount to confirm' };
+    if (struck) {
+      if (!sameSet(struckAmounts, own)) return reject('struck-not-stored', 'the struck amount must be the stored regular price');
+      const lo = row.low ?? own[0].value;
+      if (saleNotLower(lo, row.high ?? lo)) return reject('sale-not-lower', 'the sale price must be below the regular price');
+      if (liveAmounts.some((a) => !isSale(a))) flag('several-prices');
+      if (own.length === 2 && !rangeTogether(struckSegs.join(' '), own[0].value, own[1].value, currency)) flag('range-ends-apart');
+      return item({ quote, low: row.low ?? null, high: row.high ?? null, regularStruck: true, saleLow: sale.saleLow, saleHigh: sale.saleHigh });
+    }
     const lack = own.filter((o) => !carries(quote, o));
     if (lack.length) return { ok: false, why: `the quote does not hold the stored amount ${lack.map((o) => `${o.currency} ${o.value}`).join(' and ')}` };
     if (amountsOfQuote.some((a) => !own.some((o) => sameAmount(o, a)))) flag('several-prices');
@@ -758,26 +1042,122 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
     return item({ quote, low: row.low ?? null, high: row.high ?? null });
   }
 
-  // changed
-  const low = num(reading.low);
-  const high = reading.high == null || reading.high === '' ? low : num(reading.high);
+  // changed, restate: the new amounts
+  const low = rs ? rs.low : num(reading.low);
+  const high = rs ? rs.high : reading.high == null || reading.high === '' ? low : num(reading.high);
   if (low === null || high === null || low <= 0 || high < low) return { ok: false, why: 'a changed reading needs low (and high, at least low) as positive numbers' };
   const fresh = [...new Set([low, high])].map((value) => ({ value, currency }));
+  if (struck && !sameSet(struckAmounts, fresh)) return reject('struck-not-new', 'the struck amount must be the new regular price (low and high)');
   const lack = fresh.filter((a) => !carries(quote, a));
   if (lack.length) return { ok: false, why: `the quote does not hold the new amount ${lack.map((a) => `${a.currency} ${a.value}`).join(' and ')}` };
-  if (low === row.low && high === (row.high ?? row.low)) return { ok: false, why: 'the new price is the stored price' };
-  // (a stored end that is also a new end, "$100–$150" becoming "$100–$180", does not count)
-  const oldOnly = own.filter((o) => !fresh.some((a) => a.value === o.value));
-  if (oldOnly.some((o) => carries(quote, o))) return { ok: false, why: 'the quote also holds the stored amount, not struck' };
+  if (!rs && low === row.low && high === (row.high ?? row.low)) return { ok: false, why: 'the new price is the stored price' };
+  // (a stored end that is also a new end, "$100–$150" becoming "$100–$180", does not count;
+  // nor, beside a struck regular price, a stored amount that is the sale price)
+  const oldOnly = own.filter((o) => !fresh.some((a) => a.value === o.value) && !(struck && isSale(o)));
+  const unstruckQuote = struck ? unstruck(quote) : quote;
+  if (oldOnly.some((o) => carries(unstruckQuote, o))) return { ok: false, why: 'the quote also holds the stored amount, not struck' };
   // the stored amount written as a plain number ("$500 (was 450)")
-  const plain = extractNumbers(norm(quote), 1);
+  const plain = extractNumbers(norm(unstruckQuote), 1);
   if (oldOnly.some((o) => plain.some((p) => p.value === o.value))) return { ok: false, why: 'the quote also holds the stored amount as a plain number' };
-  if (amountsOfQuote.some((a) => !fresh.some((f) => sameAmount(f, a)))) flag('several-prices');
-  if (fresh.length === 2 && !rangeTogether(quote, low, high, currency)) flag('range-ends-apart');
+  if (struck) {
+    if (saleNotLower(low, high)) return reject('sale-not-lower', 'the sale price must be below the regular price');
+    if (liveAmounts.some((a) => !isSale(a))) flag('several-prices');
+    if (fresh.length === 2 && !rangeTogether(struckSegs.join(' '), low, high, currency)) flag('range-ends-apart');
+  } else {
+    if (amountsOfQuote.some((a) => !fresh.some((f) => sameAmount(f, a)))) flag('several-prices');
+    if (fresh.length === 2 && !rangeTogether(quote, low, high, currency)) {
+      if (rs?.priceType === 'range') return reject('range-not-together', 'the two ends of a range must stand together as one range in the quote ("$450 to $800")');
+      flag('range-ends-apart');
+    }
+  }
   const oldLow = row.low ?? own[0]?.value;
   const oldHigh = row.high ?? oldLow;
   const far = (n, o) => typeof o === 'number' && o > 0 && (n < o / 4 || n > o * 4);
   if (far(low, oldLow) || far(high, oldHigh)) flag('price-ratio');
   disagrees();
-  return item({ quote, low, high });
+  if (!rs) return item({ quote, low, high, ...(struck ? { regularStruck: true, saleLow: sale.saleLow, saleHigh: sale.saleHigh } : {}) });
+
+  // ---- restate: the evidence of the new kind and unit, the qualifier, the display ----
+  const K = rs.priceType;
+  const above = page.lines.slice(Math.max(0, first - 3), last + 1); // the touched lines and the 3 above
+  const aboveText = above.map((L) => L.live).join('\n');
+  const memberItem = R.serviceKey === 'membership' || MEMBER_RE.test([row.serviceLabel, row.serviceKey].filter(Boolean).join(' '));
+  const introItem = INTRO_RE.test([row.serviceLabel, row.serviceKey].filter(Boolean).join(' '));
+
+  // the unit stated right after the new amount must be the new unit
+  for (const a of fresh) {
+    const u = unitAfter(quote, a.value, currency);
+    if (u && !unitsAgree(u, rs.unit)) return reject('unit-contradicted', `the quote states ${a.currency} ${a.value} per ${u}, not per ${rs.unit}`);
+  }
+  if (K === 'per-unit' && !fresh.every((a) => { const u = unitAfter(quote, a.value, currency); return u && unitsAgree(u, rs.unit); })) {
+    return reject('per-unit-without-unit', `a per-unit price states its unit right after the amount ("$12/unit", "$650 per syringe"): per ${rs.unit}`);
+  }
+  // another kind's words in the quote itself
+  if (K !== 'floor' && fresh.some((a) => floorWordOf(quote, a.value, currency, rs.unit))) return reject('kind-word-in-quote', 'the quote says "from", "starting at" or "+" at the price: a floor');
+  for (const [kind, re, isItem] of [['member', MEMBER_RE, memberItem], ['intro', INTRO_RE, introItem]]) {
+    if (K === kind || isItem || !re.test(quote)) continue;
+    if (REGULAR_KINDS.has(K)) return reject('kind-word-in-quote', `the quote says ${kind === 'member' ? 'members' : 'intro, first visit or new patients'}: not a ${K} price`);
+    flag('kind-word-beside');
+  }
+  // the evidence of the new kind: in the quote; beside it (its lines and the 3 above); or
+  // nowhere (the stored label is not evidence)
+  const evidence = { member: (s) => MEMBER_RE.test(s), intro: (s) => INTRO_RE.test(s) || SALE_RE.test(s), package: (s) => namesBundle(s) }[K];
+  if (evidence && !evidence(quote)) flag(evidence(aboveText) ? 'kind-beside' : 'kind-unproven');
+  // a new regular price (standard, per-unit, range, package) with a floor, member, intro or
+  // sale word beside it or in the label: a person's call
+  if (REGULAR_KINDS.has(K)) {
+    const label = [row.serviceLabel].filter(Boolean).join(' ');
+    const kindWord = (s) => (!memberItem && MEMBER_RE.test(s)) || (!introItem && INTRO_RE.test(s)) || SALE_RE.test(s);
+    if (above.some((L) => floorWordOnLine(L) || kindWord(L.live)) || kindWord(label) || /\b(?:from|starting|starts at|as low as)\b/i.test(label)) flag('kind-word-beside');
+  }
+  // a member, intro or floor price where the lines of the item also give another price: the
+  // regular price may be the one beside it
+  if (K === 'member' || K === 'intro' || K === 'floor') {
+    const itemLines = page.lines.slice(Math.max(0, first - 1), last + 2).filter((L) => need && words.filter((w) => L.terms.has(w)).length >= need);
+    if (itemLines.some((L) => L.amounts.some((a) => !fresh.some((f) => sameAmount(f, a))))) flag('regular-price-beside');
+  }
+  // a new unit must be stated
+  if (rs.unit !== row.unit) {
+    const stated = storeUnitsOf([quote, lineText].join('\n'));
+    const ok = [...stated].some((u) => unitsAgree(u, rs.unit))
+      || (rs.unit === 'package' && namesBundle(quote))
+      || (ONE_VISIT_UNITS.has(rs.unit) && !storeUnitsOf(quote).size);
+    if (!ok) flag('unit-unproven');
+  }
+  // the qualifier: what it says must be in the quote and its lines
+  const nearTerms = new Set([...termSet(near.map((L) => L.live).join(' ')), ...termSet(row.serviceLabel || '')]);
+  const quoteNumbers = new Set(numbersOf(norm(quote)));
+  const supports = (q) => numbersOf(q).every((n) => quoteNumbers.has(n));
+  if (rs.qualifier) {
+    const ws = checkable(rs.qualifier);
+    if (!ws.length) return reject('restate-field', 'qualifier: it needs a word that says what the price is for; kind words alone ("from", "special", "all-inclusive") are not, the kind is priceType: give null to keep the stored parenthetical, or "" for none');
+    if (!supports(rs.qualifier)) return reject('restate-field', 'qualifier: each number in it must be in the quote');
+    if (REGULAR_KINDS.has(K) && (MEMBER_RE.test(rs.qualifier) || INTRO_RE.test(rs.qualifier) || /\b(?:from|starting|starts)\b/i.test(rs.qualifier))) {
+      return reject('restate-field', `qualifier: it names another kind of price than ${K}`);
+    }
+    if (ws.some((w) => !nearTerms.has(w))) flag('qualifier-words-missing');
+  }
+  const paren = display ? /\(([^()]*)\)$/.exec(display)?.[1] ?? null : null;
+  const oldParen = parseDisplay(row.display, row.low, row.high ?? row.low)?.paren ?? null;
+  if (rs.qualifier === null && paren !== null && paren === oldParen) {
+    // the stored parenthetical is kept on a new kind or unit: it must still be true
+    const ws = checkable(paren);
+    if (!supports(paren) || ws.some((w) => !nearTerms.has(w))) {
+      return reject('restate-field', `qualifier: the stored "(${paren})" is not in the quote and its lines; give a qualifier, or "" to drop it`);
+    }
+  }
+  if (K === 'package' && !rs.qualifier && !namesBundle(row.serviceLabel || '') && !(display && namesBundle(display))) {
+    return reject('restate-field', 'qualifier: a package says what it holds ("2-scan pack"), unless its label does');
+  }
+  // where the site shows the display with no kind label (destination prices, the labs
+  // membership list), an intro or member price says so in its parenthetical
+  if ((store === 'destination' || (store === 'labs' && R.serviceKey === 'membership')) && (K === 'intro' || K === 'member')) {
+    const said = paren ?? '';
+    if (!(K === 'member' ? MEMBER_RE.test(said) : INTRO_RE.test(said) || SALE_RE.test(said))) {
+      return reject('restate-field', `qualifier: ${store === 'destination' ? 'a destination' : 'a labs membership'} price shows with no kind label, so the qualifier says ${K === 'member' ? 'members' : 'intro, first visit, new patients or special'}`);
+    }
+  }
+  if (!display) flag('display-by-hand');
+  flag('restate');
+  return item({ quote, low, high, restate: rs, display, ...(displayWhy ? { displayWhy } : {}) });
 }
