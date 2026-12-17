@@ -4012,19 +4012,6 @@
     ],
     "firstSeen": "2026-07-11"
   },
-  "c_38e71cba7e": {
-    "name": "Houston Skin Treatment",
-    "website": "http://www.houstonskintreatment.com/",
-    "occurrences": [
-      {
-        "file": "src/data/medspa-clinics-texas-independents.ts",
-        "slug": "houston-skin-treatment-houston",
-        "city": "Houston",
-        "state": "Texas"
-      }
-    ],
-    "firstSeen": "2026-07-21"
-  },
   "c_3909b25c8a": {
     "name": "SEV Laser",
     "website": "https://sevlaser.com/pages/locations",
