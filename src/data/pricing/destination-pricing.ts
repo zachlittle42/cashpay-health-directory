@@ -2,7 +2,7 @@
 // Regenerate with scripts/ingest/pricing/merge_to_ts.py from a reviewed batch.
 // Batch: pricing-batch-destination-international
 // As of: 2026-12-16
-// Rows: 291
+// Rows: 293
 //
 // Verified per-clinic prices keyed by stable entity id (never slug).
 // Schema: wiki/centurion/gtm/vitalityscout-pricing-pipeline.md §2.
@@ -2143,6 +2143,21 @@ export const DESTINATION_PRICING: ClinicPrice[] = [
   {
     clinicId: "c_a03fd59837",
     serviceKey: "hair-transplant-package",
+    serviceLabel: "OxyBoost Recovery Package (all-inclusive, hyperbaric oxygen therapy)",
+    display: "€3,500 OxyBoost Recovery package",
+    low: 3500,
+    high: 3500,
+    unit: "package",
+    currency: "EUR",
+    priceType: "package",
+    source: "clinic-site",
+    confidence: 0.7,
+    asOf: "2026-07-12",
+    citation: { url: "https://sule-hairtransplant.com", quote: "€3,500" },
+  },
+  {
+    clinicId: "c_a03fd59837",
+    serviceKey: "hair-transplant-package",
     serviceLabel: "Prime Stem Cell Package (all-inclusive, stem cell therapy)",
     display: "€3,990 Prime Stem Cell package",
     low: 3990,
@@ -2154,6 +2169,21 @@ export const DESTINATION_PRICING: ClinicPrice[] = [
     confidence: 0.7,
     asOf: "2026-07-12",
     citation: { url: "https://sule-hairtransplant.com/packages", quote: "€3,990" },
+  },
+  {
+    clinicId: "c_a03fd59837",
+    serviceKey: "hair-transplant-package",
+    serviceLabel: "ExoRegenerate Ultimate Package (all-inclusive, exosome therapy)",
+    display: "€4,500 ExoRegenerate Ultimate package",
+    low: 4500,
+    high: 4500,
+    unit: "package",
+    currency: "EUR",
+    priceType: "package",
+    source: "clinic-site",
+    confidence: 0.7,
+    asOf: "2026-07-12",
+    citation: { url: "https://sule-hairtransplant.com", quote: "€4,500" },
   },
   {
     clinicId: "c_a03fd59837",

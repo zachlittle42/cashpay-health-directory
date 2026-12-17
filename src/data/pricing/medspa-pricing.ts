@@ -2,7 +2,7 @@
 // Regenerate with scripts/ingest/pricing/merge_to_ts.py from a reviewed batch.
 // Batch: pricing-batch-medspa-tx+dfwsa
 // As of: 2026-12-16
-// Rows: 483
+// Rows: 481
 //
 // Verified per-clinic prices keyed by stable entity id (never slug).
 // Schema: wiki/centurion/gtm/vitalityscout-pricing-pipeline.md §2.
@@ -1809,36 +1809,6 @@ export const MEDSPA_PRICING: ClinicPrice[] = [
     confidence: 0.9,
     asOf: "2026-12-16",
     citation: { url: "http://www.freshfacebuda.com/?utm_source=GBP", quote: "Customized Facial (75 min) $229" },
-  },
-  {
-    clinicId: "c_38e71cba7e",
-    serviceKey: "chemical-peel",
-    serviceLabel: "Chemical Peels",
-    display: "$200 (from)",
-    low: 200,
-    high: 200,
-    unit: "treatment",
-    currency: "USD",
-    priceType: "floor",
-    source: "clinic-site",
-    confidence: 0.8,
-    asOf: "2026-07-21",
-    citation: { url: "http://www.houstonskintreatment.com", quote: "Starting at $200" },
-  },
-  {
-    clinicId: "c_38e71cba7e",
-    serviceKey: "other-aesthetic",
-    serviceLabel: "Facials",
-    display: "$140 (from)",
-    low: 140,
-    high: 140,
-    unit: "treatment",
-    currency: "USD",
-    priceType: "floor",
-    source: "clinic-site",
-    confidence: 0.8,
-    asOf: "2026-07-21",
-    citation: { url: "http://www.houstonskintreatment.com", quote: "Starting at $140" },
   },
   {
     clinicId: "c_3af8d36660",
