@@ -512,7 +512,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
     md.push('', "## A person's decisions", '');
     md.push(`Decisions given with \`--decisions\` (${decisions.length}: ${decidedCount('hold')} hold, ${decidedCount('release')} release, ${decidedCount('remove')} remove). A held row is left exactly as it is, whatever its reading; a released reading is applied though it was flagged for a person, once it has passed apply's own check against the saved page; a removed row is deleted with or without a reading. They are counted apart from the readings above, except a released reading that was applied, which is counted under its action too.`, '');
     md.push('| Decision | Clinic | Service | Price | Fact | By | Reason | Outcome |', '|---|---|---|---|---|---|---|---|');
-    for (const d of rep.decided) md.push(`| ${d.decision} | ${cell(nameOf(d.row))} | ${cell(service(d.row))} | ${cell(priceText(d.row))} | ${cell(d.factId)} | ${cell(d.by)} | ${cell(d.reason)} | ${cell(d.outcome)} |`);
+    for (const d of rep.decided) md.push(`| ${d.decision} | ${cell(names.get(d.row.clinicId) || d.clinic || d.row.clinicId)} | ${cell(service(d.row))} | ${cell(priceText(d.row))} | ${cell(d.factId)} | ${cell(d.by)} | ${cell(d.reason)} | ${cell(d.outcome)} |`);
   }
   md.push('', '## Changed by normalize', '');
   if (rep.refiled.length) {
