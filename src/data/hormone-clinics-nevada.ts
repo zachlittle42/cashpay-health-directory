@@ -177,7 +177,7 @@ export const nevadaHormoneClinics: HormoneClinic[] = [
     stateSlug: "nevada",
     citySlug: "las-vegas",
     services: ["trt", "hrt", "thyroid", "peptides"],
-    priceRange: "Free consultation; therapy priced at consultation",
+    priceRange: "Pricing not published; free consultation, therapy priced at consultation",
     website: "https://www.bhrcenter.com/location/summerlin-nv/testosterone-therapy/",
     phone: "725-525-6821",
     description: "Beverly Hills Rejuvenation Center's Summerlin location at Downtown Summerlin offers physician-monitored testosterone replacement via injections, cream, gel and pellets, with full-panel hormone management of thyroid, DHEA, cortisol and estrogen. Patients choosing injections can be trained by the nursing staff to self-administer at home.",
