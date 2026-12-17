@@ -369,7 +369,10 @@ const linkScore = (clause, l) => [...linkWords(l)].filter((w) => has(clause, w))
  *  semicolons) picks its primary links: those whose publisher, path or anchor words it
  *  holds most. A clause that credits another publisher the guide links elsewhere ("MDsave
  *  lists…") takes that publisher's link; one that points at a page the guide does not link
- *  ("Its NuvaRing page…") is marked unpaired, with the card's links as alternatives. */
+ *  ("Its NuvaRing page…") is marked unpaired, with the card's links as alternatives.
+ *  Every other currency amount of the visible text (in a unit with no outside link; metadata
+ *  and JSON-LD left out) is a guide-number too, after those: its candidates are the file's
+ *  outside links, role guide (guideFacts gives it every link of the guide). */
 export function guideFactsFromSource(slug, fileRel, src) {
   const sf = ts.createSourceFile(fileRel, src, ts.ScriptTarget.ES2020, true, ts.ScriptKind.TSX);
   const dm = /dateModified:\s*['"](\d{4}-\d{2}-\d{2})/.exec(src);
@@ -377,6 +380,7 @@ export function guideFactsFromSource(slug, fileRel, src) {
   const family = guideFamily(slug);
   const links = new Map(); // url -> fact
   const contexts = new Set();
+  const textContexts = new Set(); // units of text, with or without a link
   const visit = (n) => {
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
       const url = outsideUrl(n.text);
@@ -388,8 +392,8 @@ export function guideFactsFromSource(slug, fileRel, src) {
           });
         }
         contexts.add(contextNode(n));
-      }
-    }
+      } else textContexts.add(contextNode(n));
+    } else if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n) || ts.isJsxText(n)) textContexts.add(contextNode(n));
     ts.forEachChild(n, visit);
   };
   visit(sf);
@@ -463,8 +467,54 @@ export function guideFactsFromSource(slug, fileRel, src) {
       });
     }
   }
+  // every other amount of the visible text: in a unit that holds no outside link. Its
+  // candidates are the guide's outside links, role guide (guideFacts widens them to every
+  // file of the guide). Amounts in metadata and JSON-LD are left out.
+  const meta = metaRanges(sf);
+  const guideSources = [...links.keys()].map((url) => ({ url, role: 'guide' }));
+  for (const node of [...textContexts].filter((u) => !contexts.has(u)).sort((a, b) => (a.end - a.pos) - (b.end - b.pos) || a.pos - b.pos)) {
+    const { text, pieces } = unitOf(node);
+    if (!text) continue;
+    const spans = sentenceSpans(text);
+    const seenInSentence = new Map();
+    for (const a of extractAmounts(text)) {
+      const piece = pieces.filter((p) => p.at <= a.index).pop();
+      const key = piece ? piece.src + (a.index - piece.at) : a.index;
+      if (typed.has(key)) continue;
+      typed.add(key);
+      if (meta.some(([m0, m1]) => key >= m0 && key < m1)) continue;
+      const [s0, s1] = spans.find(([s, e]) => a.index >= s && a.index < e) || [0, text.length];
+      const sentence = text.slice(s0, s1);
+      const nth = (seenInSentence.get(`${s0}|${a.raw}`) || 0) + 1;
+      seenInSentence.set(`${s0}|${a.raw}`, nth);
+      numbers.push({
+        id: factId('guide-number', slug, fileRel, norm(sentence), a.raw, String(nth)),
+        kind: 'guide-number', entity: slug, publishedIn: fileRel, family,
+        url: guideSources[0]?.url || '', sources: guideSources,
+        words: null, value: a.raw, currency: a.currency, amounts: [a.values], readOn,
+        context: sentence.length > 240 ? sentence.slice(0, 240) + '…' : sentence,
+        near: text.slice(Math.max(s0, a.index - 120), Math.min(s1, a.index + a.raw.length + 120)),
+      });
+    }
+  }
   return [...links.values(), ...numbers];
 }
+
+/** Source ranges of a page's metadata and JSON-LD: `metadata`, a variable whose name holds
+ *  Schema, JsonLd or LD, and any object literal with an '@context'. */
+function metaRanges(sf) {
+  const ranges = [];
+  const v = (n) => {
+    if (ts.isVariableDeclaration(n) && /^(metadata|.*[Ss]chema.*|.*[Jj]son[Ll]d.*|.*LD)$/.test(n.name.getText())) ranges.push([n.pos, n.end]);
+    else if (ts.isObjectLiteralExpression(n) && n.properties.some((p) => ts.isPropertyAssignment(p) && /^['"]@context['"]$/.test(p.name.getText()))) ranges.push([n.pos, n.end]);
+    ts.forEachChild(n, v);
+  };
+  v(sf);
+  return ranges;
+}
+
+/** A guide number whose candidates are all of role guide (none of its own unit). */
+export const guideRoleOnly = (f) => f.kind === 'guide-number' && Array.isArray(f.sources) && f.sources.every((s) => s.role === 'guide');
 
 export function guideFacts(root) {
   const dir = path.join(root, 'src/app/guides');
@@ -473,14 +523,20 @@ export function guideFacts(root) {
   for (const slug of fs.readdirSync(dir).sort()) {
     const gdir = path.join(dir, slug);
     if (!fs.statSync(gdir).isDirectory()) continue;
+    const guideLinks = [];
+    const guideOnly = [];
     for (const f of fs.readdirSync(gdir).filter((x) => /\.(tsx?|jsx?)$/.test(x)).sort()) {
       const rel = path.relative(root, path.join(gdir, f));
       for (const fact of guideFactsFromSource(slug, rel, fs.readFileSync(path.join(gdir, f), 'utf8'))) {
         // one guide-link per guide and address, whichever file of the guide links it
-        if (fact.kind === 'guide-link') { if (linkIds.has(fact.id)) continue; linkIds.add(fact.id); }
+        if (fact.kind === 'guide-link') { if (linkIds.has(fact.id)) continue; linkIds.add(fact.id); guideLinks.push(fact.url); }
+        if (guideRoleOnly(fact)) guideOnly.push(fact);
         facts.push(fact);
       }
     }
+    // role guide: every outside link of the guide, whichever of its files holds it
+    const sources = guideLinks.map((url) => ({ url, role: 'guide' }));
+    for (const fact of guideOnly) { fact.sources = sources; fact.url = sources[0]?.url || ''; }
   }
   return facts;
 }

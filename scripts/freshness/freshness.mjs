@@ -18,11 +18,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exportAll, ExportError } from './lib/export.mjs';
+import { exportAll, ExportError, guideRoleOnly } from './lib/export.mjs';
 import { Fetcher, SnapshotCache, READABLE, textFromRaw, checkCanaries, NetWatch } from './lib/fetcher.mjs';
 import { preparePage, priceFingerprint, priceLines, sha256 } from './lib/text.mjs';
 import { verdictFor, settlePage, candidateCheck, combineCandidates, goneConfirmed, pageKey, MULTI_SOURCE_KINDS } from './lib/verify.mjs';
-import { isDue, tierOf, PRICE_KINDS } from './lib/due.mjs';
+import { isDue, tierOf, PRICE_KINDS, fetchUrls, groupForFetch, recentMissingByUrl } from './lib/due.mjs';
 import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, logAttempts, retireFacts, acquireLock, LockHeld, nextFailingSince } from './lib/state.mjs';
 import { buildReport, digest, newPriceFpTally, comparePriceFingerprint, tallyPriceFp } from './lib/report.mjs';
 
@@ -47,7 +47,7 @@ function ledgerDirs(o) {
   return String(o.ledgers || '').split(':').filter(Boolean).map((d) => path.resolve(d));
 }
 
-/** Addresses a fact is checked against: its candidate pages, or its one address. */
+/** Addresses a fact is checked against: its candidate pages (all roles), or its one address. */
 const factUrls = (f) => (MULTI_SOURCE_KINDS.has(f.kind) ? f.sources.map((s) => s.url) : [f.url]);
 
 /** { all, facts }: every exported fact, and those the options select. */
@@ -63,26 +63,17 @@ function writeJsonl(file, rows) {
   fs.writeFileSync(file, rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : ''));
 }
 
-/** address -> facts checked against it (a guide number is listed under each candidate). */
-function groupByUrl(facts) {
-  const m = new Map();
-  for (const f of facts) for (const u of new Set(factUrls(f))) { if (!m.has(u)) m.set(u, []); m.get(u).push(f); }
-  return m;
-}
-
-function dueInfo(db, byUrl, now) {
-  const factRows = new Map();
-  for (const r of allFacts(db)) {
-    const cur = factRows.get(r.url) || { recentMissing: null };
-    if (r.first_seen_missing) cur.recentMissing = Math.max(cur.recentMissing || 0, r.first_seen_missing);
-    factRows.set(r.url, cur);
-  }
+/** byUrl: address -> facts that make the run fetch it (groupForFetch: a guide number under
+ *  each of its own pages, never under a guide-role page). skipIds: guide numbers checked only
+ *  on guide-role pages, whose verdicts do not move a page to another tier. */
+function dueInfo(db, byUrl, now, skipIds = new Set()) {
+  const missing = recentMissingByUrl(allFacts(db), skipIds);
   const srcRows = new Map(allSources(db).map((s) => [s.url, s]));
   const out = [];
   for (const [url, facts] of byUrl) {
     const s = srcRows.get(url) || {};
     const src = { lastFetch: s.last_fetch, lastStatus: s.last_status, consecutiveFailures: s.consecutive_failures, lastChanged: s.last_changed, notBefore: s.not_before };
-    const fs_ = { priceFacts: facts.filter((f) => PRICE_KINDS.has(f.kind)).length, recentMissing: factRows.get(url)?.recentMissing ?? null };
+    const fs_ = { priceFacts: facts.filter((f) => PRICE_KINDS.has(f.kind)).length, recentMissing: missing.get(url) ?? null };
     out.push({ url, tier: tierOf(src, fs_, now), due: isDue(src, fs_, now) });
   }
   return out;
@@ -101,7 +92,8 @@ function cmdExport(o) {
 
 function cmdDue(o) {
   const db = openState();
-  const info = dueInfo(db, groupByUrl(loadFacts(o).facts), Date.now());
+  const { facts } = loadFacts(o);
+  const info = dueInfo(db, groupForFetch(facts), Date.now(), new Set(facts.filter(guideRoleOnly).map((f) => f.id)));
   const t = {};
   for (const i of info) { t[i.tier] ??= { total: 0, due: 0 }; t[i.tier].total++; if (i.due) t[i.tier].due++; }
   console.log(`state: ${statePath()}`);
@@ -120,6 +112,24 @@ const TEXT_VERSION = 't4';
 const PRUNE_AFTER_MS = 7 * 86400000;
 
 class NetworkDown extends Error {}
+
+/** The fetch result an address had at its last fetch (source row prior), as an offline run reads it. */
+function storedResult(url, prior) {
+  return { url, class: prior.last_status || 'not-fetched', status: prior.http_status, finalUrl: prior.final_url, hash: prior.content_hash, detail: prior.http_status ? `http ${prior.http_status}` : 'robots or challenge', failingSince: prior.failing_since ?? null, checkedAt: prior.last_fetch ?? null };
+}
+
+/** Text of a page read (null when it was not). rebuild: offline, or a page that did not change
+ *  (304): rebuild the text from the stored bytes, decoded with the Content-Type they were
+ *  served with, so text-extraction fixes apply to text cached by an older version. Bytes that
+ *  cannot be decoded with certainty (served before the Content-Type was recorded) keep the
+ *  text stored at fetch time. save: write the rebuilt text back to the cache. */
+function pageText(cache, result, prior, rebuild, save) {
+  if (!READABLE.has(result.class) || !result.hash) return null;
+  const raw = rebuild ? cache.raw(result.hash) : null;
+  const rebuilt = raw ? textFromRaw(raw, prior.content_type ?? null) : null;
+  if (rebuilt != null) { if (save) cache.put(result.hash, raw, rebuilt); return rebuilt; }
+  return cache.text(result.hash);
+}
 
 async function cmdRun(o) {
   const started = Date.now();
@@ -165,7 +175,12 @@ async function runLocked(o, started, all, facts) {
     }
   }
 
-  const byUrl = groupByUrl(facts);
+  const byUrl = groupForFetch(facts);
+  // guide numbers checked only on the guide's other links (role guide): those pages are fetched
+  // as guide-link addresses, never for these numbers. A page of theirs not fetched in this run
+  // is read from its last saved snapshot.
+  const guideOnly = facts.filter(guideRoleOnly);
+  const guideOnlyIds = new Set(guideOnly.map((f) => f.id));
   // the single-page facts of each page, its address variants together (decision L(a))
   const siblingsByPage = new Map();
   for (const [u, fl] of byUrl) {
@@ -175,14 +190,19 @@ async function runLocked(o, started, all, facts) {
   }
   let urls = [...byUrl.keys()];
   if (o.due) {
-    const due = new Set(dueInfo(db, byUrl, started).filter((i) => i.due).map((i) => i.url));
-    // a guide number due on one candidate page is checked against all of them
-    for (const u of [...due]) for (const f of byUrl.get(u)) if (MULTI_SOURCE_KINDS.has(f.kind)) for (const c of factUrls(f)) due.add(c);
+    const due = new Set(dueInfo(db, byUrl, started, guideOnlyIds).filter((i) => i.due).map((i) => i.url));
+    // a guide number due on one candidate page is checked against all of them (role guide aside)
+    for (const u of [...due]) for (const f of byUrl.get(u)) if (MULTI_SOURCE_KINDS.has(f.kind)) for (const c of fetchUrls(f)) due.add(c);
     urls = urls.filter((u) => due.has(u));
   }
   if (o.host) urls = urls.filter((u) => new URL(u).hostname === o.host);
   if (o.limit) urls = urls.slice(0, Number(o.limit));
-  const runFacts = [...new Set(urls.flatMap((u) => byUrl.get(u)))];
+  // guide-role numbers: every one, except in a --host or --limit run (only those with a page in it)
+  const inRun = new Set(urls);
+  const guideRun = o.host || o.limit ? guideOnly.filter((f) => f.sources.some((s) => inRun.has(s.url))) : guideOnly;
+  const guideByUrl = new Map();
+  for (const f of guideRun) for (const s of f.sources) { if (!guideByUrl.has(s.url)) guideByUrl.set(s.url, []); guideByUrl.get(s.url).push(f); }
+  const runFacts = [...new Set(urls.flatMap((u) => byUrl.get(u))), ...guideRun];
   fs.mkdirSync(runDir, { recursive: true });
   writeJsonl(path.join(runDir, 'facts.jsonl'), runFacts);
   db.prepare('INSERT INTO runs (id, started, mode, status) VALUES (?,?,?,?)').run(runId, started, mode, 'running');
@@ -222,7 +242,7 @@ async function runLocked(o, started, all, facts) {
     let fetched;
     try {
       fetched = o.offline
-        ? { result: { url, class: prior.last_status || 'not-fetched', status: prior.http_status, finalUrl: prior.final_url, hash: prior.content_hash, detail: prior.http_status ? `http ${prior.http_status}` : 'robots or challenge', failingSince: prior.failing_since ?? null, checkedAt: prior.last_fetch ?? null }, attempts: [] }
+        ? { result: storedResult(url, prior), attempts: [] }
         : await fetcher.fetch(url, { etag: prior.etag, lastModified: prior.last_modified, contentHash: prior.content_hash, lastStatus: prior.last_status });
     } catch (e) {
       if (e?.name === 'RunStopped') return;
@@ -239,19 +259,9 @@ async function runLocked(o, started, all, facts) {
       result.failingSince = nextFailingSince(prior, result.class, now);
     }
     logAttempts(db, runId, attempts, now);
-    const fl = byUrl.get(url);
-    let page = null;
-    let text = null;
-    if (READABLE.has(result.class) && result.hash) {
-      // offline, or a page that did not change (304): rebuild the text from the stored bytes,
-      // decoded with the Content-Type they were served with, so text-extraction fixes apply
-      // to text cached by an older version. Bytes that cannot be decoded with certainty
-      // (served before the Content-Type was recorded) keep the text stored at fetch time.
-      const raw = o.offline || result.class === 'not-modified' ? cache.raw(result.hash) : null;
-      const rebuilt = raw ? textFromRaw(raw, prior.content_type ?? null) : null;
-      if (rebuilt != null) { text = rebuilt; cache.put(result.hash, raw, text); } else text = cache.text(result.hash);
-      if (text != null) page = preparePage(text);
-    }
+    const fl = byUrl.get(url) || [];
+    const text = pageText(cache, result, prior, o.offline || result.class === 'not-modified', true);
+    const page = text != null ? preparePage(text) : null;
     let fp = null;
     const priceFacts = fl.filter((f) => PRICE_KINDS.has(f.kind)).length;
     if (page && priceFacts) {
@@ -266,6 +276,10 @@ async function runLocked(o, started, all, facts) {
     for (const fact of fl.filter((f) => MULTI_SOURCE_KINDS.has(f.kind))) {
       if (!candidateChecks.has(fact.id)) candidateChecks.set(fact.id, []);
       candidateChecks.get(fact.id).push(candidateCheck(fact, fact.sources.find((s) => s.url === url), result, page));
+    }
+    for (const fact of guideByUrl.get(url) || []) {
+      if (!candidateChecks.has(fact.id)) candidateChecks.set(fact.id, []);
+      candidateChecks.get(fact.id).push(candidateCheck(fact, { url, role: 'guide' }, result, page));
     }
     const single = fl.filter((f) => !MULTI_SOURCE_KINDS.has(f.kind));
     // the other stored rows of this page, under any variant of its address: a quote word they
@@ -318,13 +332,29 @@ async function runLocked(o, started, all, facts) {
   // guide numbers: one verdict from all their candidate pages; a candidate not fetched in
   // this run counts as unread. Not queued: their dead links are reported as guide-link facts.
   const finishedAt = Date.now();
+  // a guide-role page not fetched in this run: its last saved snapshot, as an offline run reads it
+  const stored = new Map();
+  const storedPage = (url) => {
+    if (!stored.has(url)) {
+      const prior = getSource(db, url);
+      const result = prior ? storedResult(url, prior) : { url, class: 'not-fetched' };
+      const text = prior ? pageText(cache, result, prior, true, false) : null;
+      stored.set(url, { result, page: text != null ? preparePage(text) : null });
+    }
+    return stored.get(url);
+  };
   for (const fact of runFacts.filter((f) => MULTI_SOURCE_KINDS.has(f.kind))) {
     const got = candidateChecks.get(fact.id) || [];
-    const checks = fact.sources.map((s) => got.find((c) => c.url === s.url) || { url: s.url, role: s.role, read: false, found: false, reason: 'not-fetched' });
+    const guideRole = guideOnlyIds.has(fact.id);
+    const checks = fact.sources.map((s) => got.find((c) => c.url === s.url)
+      || (s.role === 'guide' ? { ...candidateCheck(fact, s, storedPage(s.url).result, storedPage(s.url).page), stored: true } : null)
+      || { url: s.url, role: s.role, read: false, found: false, reason: 'not-fetched' });
     const v = combineCandidates(fact, checks);
     saveFact(db, fact, v, finishedAt);
     checked.push({ fact, v });
-    verdictsOut.write(JSON.stringify({ id: fact.id, kind: fact.kind, entity: fact.entity, url: fact.url, ...v, checks }) + '\n');
+    // guide-role numbers: only the pages that were read (a guide can link dozens), and a count of the rest
+    const shown = guideRole ? { checks: checks.filter((c) => c.read), unreadPages: checks.filter((c) => !c.read).length } : { checks };
+    verdictsOut.write(JSON.stringify({ id: fact.id, kind: fact.kind, entity: fact.entity, url: fact.url, ...v, ...shown }) + '\n');
   }
   verdictsOut.end();
 
