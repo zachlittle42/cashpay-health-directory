@@ -358,9 +358,12 @@ amounts). A page whose saved page cannot be loaded is "not comparable", never ch
 page read for the first time is not compared. Offline runs compare nothing.
 
 `report.json` `priceFingerprint`: `pages` (readable pages with price facts), `compared`,
-`changed`, `notComparable`, and `changedPages` (at most 100: `url`, `facts` = price facts
-stored for the page, `amountsGone` and `amountsAdded` as `USD 123`, at most 12 each; both
-empty when only the words before an amount changed). The digest says the same in words.
+`changed` (price lines differ: an amount, or the three words before one), `amountsChanged`
+(of those, pages where an amount is gone or new; the rest show the same amounts with other
+words beside them, such as a rotating product name), `notComparable`, and `changedPages` (at
+most 100: `url`, `facts` = price facts stored for the page, `amountsGone` and `amountsAdded`
+as `USD 123`, at most 12 each; both empty when only the words before an amount changed).
+The digest says the same in words.
 
 ## Due selection (`run --due`)
 
@@ -435,17 +438,24 @@ line says it in words):
 - `asOf`: when the run finished.
 - `prices` (clinic-price rows): `rows`; `byVerdict` (the stored verdict without its
   sub-class: `confirmed:item-line` counts as `confirmed`); `noVerdictByReason`; and
-  `{ pages, rows }` (pages: distinct addresses) for `movedPages` (`page-moved`),
-  `notFoundPages` (no verdict because the address answered 404/410 or its domain does not
+  `{ pages, rows }` (pages: distinct addresses) for `movedPages` (`page-moved` to another
+  page), `movedToHomePages` (`page-moved`, reason `moved-to-home`: the address now lands on
+  the site's home page, so the page asked for is most likely gone), `notFoundPages` (no verdict because the address answered 404/410 or its domain does not
   exist), `goneForGoodPages` (of those, the addresses that failed that way on two checks at
-  least 20 hours apart: the change queue's `page-gone`), `blocked` (also `hosts`: the site
-  refuses automated reading or its robots file disallows it), `needsBrowser`
-  (`needs-browser`, `prices-not-in-html`), `failingToLoad` (network errors, timeouts, 5xx,
+  least 20 hours apart: the change queue's `page-gone`), `blocked` (the site refuses
+  automated reading or its robots file disallows it; also `hosts`, with `www.` and the bare
+  name counted as one site, as the fetcher's politeness does), `needsBrowser`
+  (`needs-browser`: the page answered with no readable text without scripts),
+  `noPricesInHtml` (`prices-not-in-html`: the page was read but its HTML carries no amount
+  at all; prices drawn by scripts, or removed: a person or a browser decides),
+  `failingToLoad` (network errors, timeouts, 5xx,
   robots.txt unavailable, `deferred` after a 429 or 503), and `otherNoVerdict` (any other
   reason, with `reasons` by name: `http-error`, `unsupported-type`, `refused-address`,
   `nothing-to-check`, `not-fetched`, or a name added later).
 - `links` (guide-link and dossier-source rows): `total`, `alive`, `failingOnce`, `dead`,
-  `movedToHome`, `movedOffSite`, `noVerdict`, `other` (a verdict not known here).
+  `movedToHome` (lands on the site's home page), `movedOffSite` (lands on another site),
+  `noVerdict` (with `noVerdictByReason`: blocked, timeouts and the like never count toward
+  dead), `other` (a verdict not known here).
 - `otherFacts`: every other kind (guide numbers; ledger rows when ledgers are checked):
   `rows` and `byVerdict`.
 - `sources`: the addresses those facts are checked against (a guide number's candidate
@@ -561,8 +571,10 @@ Fetching and links:
   later than before; a page that is down for a day and back is never reported.
 - Price fingerprints flag rotating content: featured products on a home page, a sale that
   ends, a specials page, an aggregator's listings. Measured on 2026-12-17: 7 of 199 pages
-  differed after one day, so a changed fingerprint is a reason to read the page, not a
-  price change.
+  differed after one day (one of them, a membership page, only in the words beside the same
+  amounts), so a changed fingerprint is a reason to read the page, not a price change.
+- A link that redirects to its site's home page is `moved-to-home`, never `dead`: a removed
+  page that redirects home is not counted as dead.
 - A network outage shorter than the watch window can still leave a few dozen addresses with
   `failing-once` (no-such-domain answers from a failing resolver); they need a second
   failure a day later to become dead.

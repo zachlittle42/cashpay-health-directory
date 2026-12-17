@@ -1,6 +1,6 @@
 // Run report (JSON) and digest (markdown, at most 30 lines; about 20 today).
 import { PRICE_KINDS } from './due.mjs';
-import { textFromRaw } from './fetcher.mjs';
+import { hostKey, textFromRaw } from './fetcher.mjs';
 import { priceFingerprint } from './text.mjs';
 import { goneConfirmed, LINK_KINDS, MULTI_SOURCE_KINDS } from './verify.mjs';
 
@@ -112,8 +112,10 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
 export const CHANGED_PAGES_MAX = 100;
 export const AMOUNTS_MAX = 12;
 
-/** A new tally for report.priceFingerprint. */
-export const newPriceFpTally = () => ({ pages: 0, compared: 0, changed: 0, notComparable: 0, changedPages: [] });
+/** A new tally for report.priceFingerprint. changed: pages whose price lines differ (an amount,
+ *  or the words just before one); amountsChanged: of those, the pages where an amount is gone
+ *  or new (the others show the same amounts with other words beside them). */
+export const newPriceFpTally = () => ({ pages: 0, compared: 0, changed: 0, amountsChanged: 0, notComparable: 0, changedPages: [] });
 
 /**
  * The prices of a page read online against the page saved at its last read, both
@@ -155,6 +157,7 @@ export function tallyPriceFp(t, cmp, url, facts) {
   t.compared++;
   if (cmp.same) return t;
   t.changed++;
+  if (cmp.amountsGone.length || cmp.amountsAdded.length) t.amountsChanged++;
   if (t.changedPages.length < CHANGED_PAGES_MAX) t.changedPages.push({ url, facts, amountsGone: cmp.amountsGone, amountsAdded: cmp.amountsAdded });
   return t;
 }
@@ -168,7 +171,7 @@ export function tallyPriceFp(t, cmp, url, facts) {
 export const NO_VERDICT_GROUPS = {
   'not-found': 'notFound', 'dns-failure': 'notFound',
   blocked: 'blocked',
-  'needs-browser': 'needsBrowser', 'prices-not-in-html': 'needsBrowser',
+  'needs-browser': 'needsBrowser', 'prices-not-in-html': 'noPricesInHtml',
   'network-error': 'failingToLoad', timeout: 'failingToLoad', 'server-error': 'failingToLoad',
   'robots-unavailable': 'failingToLoad', deferred: 'failingToLoad',
 };
@@ -177,21 +180,28 @@ const LINK_VERDICTS = { alive: 'alive', 'failing-once': 'failingOnce', dead: 'de
 const baseVerdict = (v) => (v ? String(v).split(':')[0] : 'none');
 /** { pages, rows } over fact rows (pages: distinct addresses). */
 const pagesRows = (rows) => ({ pages: new Set(rows.map((r) => r.url)).size, rows: rows.length });
-const hostOf = (u) => { try { return new URL(u).hostname; } catch { return u; } };
+/** One site per server: "www." and the bare name are the same (the fetcher's hostKey). */
+const siteKey = (u) => { try { return hostKey(new URL(u).hostname); } catch { return u; } };
 
 /**
  * The condition of every fact the state holds that is not retired. stateFacts: rows of the
  * facts table (retired ones left out); stateSources: rows of the sources table; now: ms.
  *   prices     clinic-price rows: byVerdict (the stored verdict without its sub-class),
- *              noVerdictByReason, and pages and rows by condition: movedPages (page-moved),
- *              notFoundPages (no verdict because the address answered 404/410 or its domain
+ *              noVerdictByReason, and pages and rows by condition: movedPages (page-moved to
+ *              another page), movedToHomePages (page-moved because the address now lands on
+ *              the site's home page: the page asked for is most likely gone), notFoundPages (no verdict because the address answered 404/410 or its domain
  *              does not exist), goneForGoodPages (of those, the ones whose address has failed
  *              that way on two checks at least 20 hours apart: the change queue's page-gone),
  *              blocked (the site refuses automated reading or its robots file disallows it;
- *              also hosts), needsBrowser (needs-browser, prices-not-in-html), failingToLoad
+ *              also hosts, "www." and the bare name counted as one), needsBrowser (the page
+ *              answered with no readable text without scripts), noPricesInHtml (the page was
+ *              read but its HTML carries no amount at all: prices drawn by scripts, or
+ *              removed; a person or a browser decides), failingToLoad
  *              (network errors, timeouts, 5xx, robots.txt unavailable, deferred after a 429
  *              or 503), otherNoVerdict (any other reason, by name).
- *   links      guide-link and dossier-source rows by verdict; other: a verdict not known here.
+ *   links      guide-link and dossier-source rows by verdict (movedToHome: lands on the site's
+ *              home page; movedOffSite: lands on another site); noVerdictByReason; other: a
+ *              verdict not known here.
  *   otherFacts every other kind (guide numbers, ledger rows): rows and byVerdict.
  *   sources    the addresses those facts are checked against (a guide number's candidate
  *              pages): byStatus (last fetch class), neverFetched.
@@ -200,7 +210,7 @@ export function stateBlock(stateFacts, stateSources, now) {
   const srcByUrl = new Map((stateSources || []).map((s) => [s.url, s]));
   const prices = stateFacts.filter((f) => f.kind === 'clinic-price');
   const byVerdict = {}, noVerdictByReason = {};
-  const groups = { notFound: [], blocked: [], needsBrowser: [], failingToLoad: [], other: [] };
+  const groups = { notFound: [], blocked: [], needsBrowser: [], noPricesInHtml: [], failingToLoad: [], other: [] };
   for (const f of prices) {
     const v = baseVerdict(f.last_verdict);
     inc(byVerdict, v);
@@ -213,12 +223,18 @@ export function stateBlock(stateFacts, stateSources, now) {
     const s = srcByUrl.get(f.url);
     return s && goneConfirmed({ class: s.last_status, failingSince: s.failing_since, checkedAt: s.last_fetch });
   });
+  const moved = prices.filter((f) => baseVerdict(f.last_verdict) === 'page-moved');
   const otherReasons = {};
   for (const f of groups.other) inc(otherReasons, f.last_reason || 'none');
-  const links = { total: 0, alive: 0, failingOnce: 0, dead: 0, movedToHome: 0, movedOffSite: 0, noVerdict: 0, other: 0 };
+  const links = { total: 0, alive: 0, failingOnce: 0, dead: 0, movedToHome: 0, movedOffSite: 0, noVerdict: 0, other: 0, noVerdictByReason: {} };
   const otherFacts = {};
   for (const f of stateFacts) {
-    if (LINK_KINDS.has(f.kind)) { links.total++; links[LINK_VERDICTS[baseVerdict(f.last_verdict)] || 'other']++; continue; }
+    if (LINK_KINDS.has(f.kind)) {
+      const k = LINK_VERDICTS[baseVerdict(f.last_verdict)] || 'other';
+      links.total++; links[k]++;
+      if (k === 'noVerdict') inc(links.noVerdictByReason, f.last_reason || 'none');
+      continue;
+    }
     if (f.kind === 'clinic-price') continue;
     otherFacts[f.kind] ??= { rows: 0, byVerdict: {} };
     otherFacts[f.kind].rows++;
@@ -244,11 +260,13 @@ export function stateBlock(stateFacts, stateSources, now) {
       rows: prices.length,
       byVerdict,
       noVerdictByReason,
-      movedPages: pagesRows(prices.filter((f) => baseVerdict(f.last_verdict) === 'page-moved')),
+      movedPages: pagesRows(moved.filter((f) => f.last_reason !== 'moved-to-home')),
+      movedToHomePages: pagesRows(moved.filter((f) => f.last_reason === 'moved-to-home')),
       notFoundPages: pagesRows(groups.notFound),
       goneForGoodPages: pagesRows(gone),
-      blocked: { hosts: new Set(groups.blocked.map((f) => hostOf(f.url))).size, ...pagesRows(groups.blocked) },
+      blocked: { hosts: new Set(groups.blocked.map((f) => siteKey(f.url))).size, ...pagesRows(groups.blocked) },
       needsBrowser: pagesRows(groups.needsBrowser),
+      noPricesInHtml: pagesRows(groups.noPricesInHtml),
       failingToLoad: pagesRows(groups.failingToLoad),
       otherNoVerdict: { ...pagesRows(groups.other), reasons: otherReasons },
     },
@@ -269,13 +287,14 @@ export function fpSentence(p) {
   if (!p) return 'Price fingerprints: not available.';
   if (p.compared == null) return `Price fingerprints: ${p.pages} pages, ${p.changed} changed since last run (compared with stored fingerprints).`;
   const ex = (p.changedPages || []).slice(0, 3).map((c) => `${c.url} (gone ${c.amountsGone.join(', ') || 'none'}; new ${c.amountsAdded.join(', ') || 'none'})`).join('; ');
-  return `Price fingerprints: ${plural(p.pages, 'page')} with prices read; ${p.compared} compared with their last saved page, both read by this code; ${p.changed} show different prices${ex ? ` (${ex})` : ''}; ${p.notComparable} could not be compared (last saved page missing). A different fingerprint is a reason to read the page, not a price change.`;
+  const words = p.amountsChanged == null ? '' : `: ${p.amountsChanged} with an amount gone or new, ${p.changed - p.amountsChanged} with the same amounts and other words beside them`;
+  return `Price fingerprints: ${plural(p.pages, 'page')} with prices read; ${p.compared} compared with their last saved page, both read by this code; ${p.changed} show different price lines${words}${ex ? ` (${ex})` : ''}; ${p.notComparable} could not be compared (last saved page missing). A different fingerprint is a reason to read the page, not a price change.`;
 }
 
 /** The state block in words. */
 export function stateSentence(s) {
-  const p = s.prices;
-  return `${plural(p.rows, 'clinic price')}: ${fmtCounts(p.byVerdict)}. Moved ${p.movedPages.pages} pages (${p.movedPages.rows} prices); not found ${p.notFoundPages.pages} (${p.notFoundPages.rows}), of them on two checks a day apart ${p.goneForGoodPages.pages}; blocked ${p.blocked.rows} prices on ${p.blocked.hosts} hosts; need a browser ${p.needsBrowser.pages} pages; failing to load ${p.failingToLoad.pages} pages; other no verdict ${p.otherNoVerdict.rows}. Links ${s.links.total}: alive ${s.links.alive}, failing once ${s.links.failingOnce}, dead ${s.links.dead}, no verdict ${s.links.noVerdict}. Addresses ${s.sources.total}, never fetched ${s.sources.neverFetched}.`;
+  const p = s.prices, l = s.links;
+  return `${plural(p.rows, 'clinic price')}: ${fmtCounts(p.byVerdict)}. Moved to another page ${p.movedPages.pages} pages (${p.movedPages.rows} prices); to the site's home page ${p.movedToHomePages.pages} (${p.movedToHomePages.rows}); not found ${p.notFoundPages.pages} (${p.notFoundPages.rows}), of them on two checks a day apart ${p.goneForGoodPages.pages}; blocked ${p.blocked.rows} prices on ${p.blocked.hosts} sites; need a browser ${p.needsBrowser.pages} pages; no amount in the HTML ${p.noPricesInHtml.pages} pages; failing to load ${p.failingToLoad.pages} pages; other no verdict ${p.otherNoVerdict.rows}. Links ${l.total}: alive ${l.alive}, failing once ${l.failingOnce}, dead ${l.dead}, to a home page ${l.movedToHome}, to another site ${l.movedOffSite}, no verdict ${l.noVerdict}. Addresses ${s.sources.total}, never fetched ${s.sources.neverFetched}.`;
 }
 
 export function digest(r) {

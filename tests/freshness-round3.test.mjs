@@ -387,12 +387,14 @@ test('state block: counts every fact not retired, equal to direct counts over th
   assert.equal(s.prices.rows, 12, 'the retired fact is not counted');
   assert.equal(s.prices.byVerdict.confirmed, n(`SELECT count(*) n FROM facts WHERE ${live} AND last_verdict LIKE 'confirmed%'`));
   assert.equal(Object.values(s.prices.byVerdict).reduce((a, b) => a + b, 0), s.prices.rows);
-  assert.deepEqual(s.prices.movedPages, { pages: n(`SELECT count(DISTINCT url) n FROM facts WHERE ${live} AND last_verdict = 'page-moved'`), rows: n(`SELECT count(*) n FROM facts WHERE ${live} AND last_verdict = 'page-moved'`) });
+  const mv = `${live} AND last_verdict = 'page-moved' AND coalesce(last_reason, '') != 'moved-to-home'`;
+  assert.deepEqual(s.prices.movedPages, { pages: n(`SELECT count(DISTINCT url) n FROM facts WHERE ${mv}`), rows: n(`SELECT count(*) n FROM facts WHERE ${mv}`) });
   assert.deepEqual(s.prices.notFoundPages, { pages: n(`SELECT count(DISTINCT url) n FROM facts WHERE ${nv(['not-found', 'dns-failure'])}`), rows: n(`SELECT count(*) n FROM facts WHERE ${nv(['not-found', 'dns-failure'])}`) });
   assert.deepEqual(s.prices.goneForGoodPages, { pages: 1, rows: n(`SELECT count(*) n FROM facts f JOIN sources s ON s.url = f.url WHERE f.retired IS NULL AND f.kind = 'clinic-price' AND f.last_verdict = 'no-verdict' AND f.last_reason IN ('not-found', 'dns-failure') AND s.last_status IN ('not-found', 'dns-failure') AND s.last_fetch - s.failing_since >= ?`, 20 * H) });
   assert.deepEqual(s.prices.blocked, { hosts: n(`SELECT count(DISTINCT s.host) n FROM facts f JOIN sources s ON s.url = f.url WHERE f.retired IS NULL AND f.kind = 'clinic-price' AND f.last_reason = 'blocked'`), pages: 3, rows: n(`SELECT count(*) n FROM facts WHERE ${nv(['blocked'])}`) });
   assert.equal(s.prices.blocked.hosts, 2);
-  assert.equal(s.prices.needsBrowser.rows, n(`SELECT count(*) n FROM facts WHERE ${nv(['needs-browser', 'prices-not-in-html'])}`));
+  assert.equal(s.prices.needsBrowser.rows, n(`SELECT count(*) n FROM facts WHERE ${nv(['needs-browser'])}`));
+  assert.equal(s.prices.noPricesInHtml.rows, n(`SELECT count(*) n FROM facts WHERE ${nv(['prices-not-in-html'])}`));
   assert.equal(s.prices.failingToLoad.rows, n(`SELECT count(*) n FROM facts WHERE ${nv(['network-error', 'timeout', 'server-error', 'robots-unavailable', 'deferred'])}`));
   assert.deepEqual(s.prices.otherNoVerdict, { pages: 1, rows: 1, reasons: { 'unsupported-type': 1 } }, 'a reason not placed is counted by name');
   const lk = "retired IS NULL AND kind IN ('guide-link', 'dossier-source')";
@@ -408,4 +410,50 @@ test('state block: counts every fact not retired, equal to direct counts over th
   q.close();
   // the digest says it in words
   assert.match(fs.readFileSync(path.join(runDir, 'digest.md'), 'utf8'), /State after this run \(every fact, not only this run's\):\*\* 12 clinic prices/);
+});
+
+// ---------------------------------------------------------------------------
+// Review of the honest numbers (2026-12-17): each count means one plain thing
+// ---------------------------------------------------------------------------
+
+test('fingerprint: other words beside the same amounts are counted apart from a page whose amounts changed', () => {
+  const cache = new fet.SnapshotCache(fpDir());
+  const prior = savedPage(cache, PAGE('Featured: Vitamin D panel $49'));
+  const words = readNow(cache, PAGE('Featured: Lipid panel $49'));
+  const real = readNow(cache, PAGE('Featured: Vitamin D panel $59'));
+  const t = rep.newPriceFpTally();
+  rep.tallyPriceFp(t, rep.comparePriceFingerprint(prior, words.result, words.fp, cache), 'https://a.example/', 1);
+  rep.tallyPriceFp(t, rep.comparePriceFingerprint(prior, real.result, real.fp, cache), 'https://b.example/', 1);
+  assert.deepEqual([t.compared, t.changed, t.amountsChanged], [2, 2, 1]);
+  assert.deepEqual(t.changedPages.map((c) => [c.amountsGone, c.amountsAdded]), [[[], []], [['USD 49'], ['USD 59']]]);
+  assert.match(rep.fpSentence({ pages: 2, ...t }), /2 show different price lines: 1 with an amount gone or new, 1 with the same amounts and other words beside them/);
+});
+
+test('state block: one site for www and the bare name; moved home, no amount in the HTML and link reasons apart', () => {
+  const f = (id, kind, url, last_verdict, last_reason = null) => ({ id, kind, url, last_verdict, last_reason, fact_json: '{}' });
+  const facts = [
+    f('b1', 'clinic-price', 'https://clinic.example/a', 'no-verdict', 'blocked'),
+    f('b2', 'clinic-price', 'https://www.clinic.example/b', 'no-verdict', 'blocked'),
+    f('b3', 'clinic-price', 'https://WWW.Other.example/c', 'no-verdict', 'blocked'),
+    f('m1', 'clinic-price', 'https://m.example/old', 'page-moved'),
+    f('m2', 'clinic-price', 'https://m.example/old', 'page-moved'),
+    f('h1', 'clinic-price', 'https://h.example/prices', 'page-moved', 'moved-to-home'),
+    f('n1', 'clinic-price', 'https://n.example/', 'no-verdict', 'needs-browser'),
+    f('p1', 'clinic-price', 'https://p.example/menu', 'no-verdict', 'prices-not-in-html'),
+    f('p2', 'clinic-price', 'https://p.example/menu', 'no-verdict', 'prices-not-in-html'),
+    f('l1', 'guide-link', 'https://x.example/a', 'moved-to-home', 'moved'),
+    f('l2', 'dossier-source', 'https://x.example/b', 'moved-off-site', 'moved'),
+    f('l3', 'guide-link', 'https://x.example/c', 'no-verdict', 'blocked'),
+    f('l4', 'guide-link', 'https://x.example/d', 'no-verdict', 'timeout'),
+    f('l5', 'guide-link', 'https://x.example/e', 'alive', 'ok'),
+  ];
+  const s = rep.stateBlock(facts, [], Date.now());
+  assert.deepEqual(s.prices.blocked, { hosts: 2, pages: 3, rows: 3 });
+  assert.deepEqual(s.prices.movedPages, { pages: 1, rows: 2 });
+  assert.deepEqual(s.prices.movedToHomePages, { pages: 1, rows: 1 });
+  assert.deepEqual(s.prices.needsBrowser, { pages: 1, rows: 1 });
+  assert.deepEqual(s.prices.noPricesInHtml, { pages: 1, rows: 2 });
+  assert.deepEqual([s.links.total, s.links.alive, s.links.movedToHome, s.links.movedOffSite, s.links.noVerdict, s.links.noVerdictByReason],
+    [5, 1, 1, 1, 2, { blocked: 1, timeout: 1 }]);
+  assert.match(rep.stateSentence(s), /to the site's home page 1 \(1\).*blocked 3 prices on 2 sites; need a browser 1 pages; no amount in the HTML 1 pages/);
 });
