@@ -4246,7 +4246,7 @@ export const texasHormoneClinics: HormoneClinic[] = [
     stateSlug: "texas",
     citySlug: "shenandoah",
     services: ["bioidentical", "trt", "hrt", "peptides"],
-    priceRange: "$4,500/year concierge membership",
+    priceRange: "$625 initial consult; $4,500/year concierge membership",
     website: "https://internalhealingandwellnessmd.com",
     phone: "(281) 982-4130",
     description: "Internal Healing & Wellness MD is a functional and holistic medicine practice in Shenandoah led by an IFM Certified Practitioner, addressing hormonal imbalances including testosterone, the HPA axis, and PCOS. Alongside bioidentical hormone therapy, the clinic offers peptide therapy, IV treatments, ozone therapy, and red light therapy, with a concierge membership model.",
