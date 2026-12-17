@@ -74,7 +74,7 @@ export default function BestLongevityClinics() {
     dateModified: '2026-06-24',
     citation: [
       { '@type': 'CreativeWork', name: 'Fountain Life — Memberships (CORE, APEX, APEX Family)', url: 'https://www.fountainlife.com/membership' },
-      { '@type': 'CreativeWork', name: 'Human Longevity, Inc. — Executive Health ($8,000 assessment)', url: 'https://www.humanlongevity.com/executive-health/' },
+      { '@type': 'CreativeWork', name: 'Human Longevity, Inc. — Executive Health ($8,500 assessment)', url: 'https://www.humanlongevity.com/executive-health/' },
       { '@type': 'CreativeWork', name: 'Lifeforce — Get Started (Diamandis/Robbins longevity membership)', url: 'https://www.mylifeforce.com/landers/start-now' },
       { '@type': 'CreativeWork', name: 'Function Health — Pricing', url: 'https://www.functionhealth.com/pricing' },
       { '@type': 'CreativeWork', name: 'Hone Health — Membership overview (Basic, Plus, Premium)', url: 'https://help.honehealth.com/hc/en-us/articles/32991643445655-Hone-Health-Membership-Overview-Compare-Basic-Plus-Premium-Plans' },
@@ -279,7 +279,7 @@ export default function BestLongevityClinics() {
                   <tr className="bg-gray-50">
                     <td className="border border-gray-300 px-4 py-3 font-medium">Human Longevity, Inc.</td>
                     <td className="border border-gray-300 px-4 py-3">Premium diagnostics</td>
-                    <td className="border border-gray-300 px-4 py-3">Executive Health from ~$8,000; 100+ tiers to ~$25,000</td>
+                    <td className="border border-gray-300 px-4 py-3">Executive Health from ~$8,500; 100+ tiers to ~$25,000</td>
                     <td className="border border-gray-300 px-4 py-3">Whole-genome sequencing + MRI heritage (J.C. Venter founded)</td>
                   </tr>
                   <tr>
@@ -336,7 +336,7 @@ export default function BestLongevityClinics() {
               Founded out of the genomics work of J. Craig Venter, Human Longevity, Inc. runs
               executive-health and &quot;100+&quot; programs that pair whole-genome sequencing with MRI
               and a broad clinical workup. Its published Executive Health assessment starts around
-              $8,000, with higher 100+ tiers (adding continuous glucose monitoring, liquid-biopsy
+              $8,500, with higher 100+ tiers (adding continuous glucose monitoring, liquid-biopsy
               cancer screening, body-composition MRI, and concierge care) reported up to roughly
               $19,000, and Health Nucleus packages reaching $25,000 and beyond. As always, the
               company quotes individualized pricing — verify the current tier cost with them.
@@ -502,7 +502,7 @@ export default function BestLongevityClinics() {
             <h3 className="font-semibold text-gray-800 mb-4">Sources &amp; References</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li>• Fountain Life — fountainlife.com/membership (CORE, APEX, APEX Family tiers and included diagnostics)</li>
-              <li>• Human Longevity, Inc. — humanlongevity.com/executive-health (Executive Health assessment ~$8,000; 100+ / Health Nucleus tiers reported higher)</li>
+              <li>• Human Longevity, Inc. — humanlongevity.com/executive-health (Executive Health assessment ~$8,500; 100+ / Health Nucleus tiers reported higher)</li>
               <li>• Lifeforce — mylifeforce.com (membership model, founders Peter Diamandis &amp; Tony Robbins); pricing via independent provider review</li>
               <li>• Function Health — functionhealth.com/pricing (annual membership, lab counts, 2026 price change)</li>
               <li>• Hone Health — help.honehealth.com (Basic/Plus/Premium membership tiers, hormone assessment, medication pricing)</li>

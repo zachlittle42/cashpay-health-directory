@@ -35,7 +35,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does an Este (Estepera) hair transplant cost?',
     answer:
-      'Estepera (often searched as "Este") states that for 2026 an all-inclusive hair transplant package in Turkey averages about $1,800-$6,000, with the final figure depending on graft count and technique (FUE, Sapphire FUE or DHI). Its packages cover up to ~3,000-5,000 grafts in a session plus hotel, transfers, medical tests and aftercare, and it offers a broad technique menu including unshaven and afro/curly-hair work. The clinic publishes several overlapping per-technique tables that do not fully agree, so treat any single number as an advertised estimate and confirm the graft count, technique and inclusions in a written quote.',
+      'Estepera (often searched as "Este") states that for 2026 an all-inclusive hair transplant package in Turkey averages about €2,200-€2,800, with the final figure depending on graft count and technique (FUE, Sapphire FUE or DHI). Its packages cover up to ~3,000-5,000 grafts in a session plus hotel, transfers, medical tests and aftercare, and it offers a broad technique menu including unshaven and afro/curly-hair work. The clinic publishes several overlapping per-technique tables that do not fully agree, so treat any single number as an advertised estimate and confirm the graft count, technique and inclusions in a written quote.',
   },
   {
     question: 'Why are medical-tourism hair transplant prices in Turkey so much lower than the US?',
@@ -98,10 +98,10 @@ const CLINICS = [
     tier: 'Value / Mid',
     location: 'Istanbul',
     technique: 'FUE / Sapphire FUE / DHI / unshaven / afro',
-    price: '~$1,800-$6,000',
+    price: '~€2,200-€2,800',
     pricingModel: 'All-inclusive package',
     note:
-      'Value-to-mid Istanbul clinic with a broad technique menu including unshaven and afro/curly-hair work. Its 2026 cost page states an all-inclusive Turkey package averages ~$1,800-$6,000 depending on graft count and technique; packages cover up to ~3,000-5,000 grafts plus hotel, transfers, tests and aftercare. Confirm the technique and graft count in a written quote.',
+      'Value-to-mid Istanbul clinic with a broad technique menu including unshaven and afro/curly-hair work. Its 2026 cost page states an all-inclusive Turkey package averages ~€2,200-€2,800 depending on graft count and technique; packages cover up to ~3,000-5,000 grafts plus hotel, transfers, tests and aftercare. Confirm the technique and graft count in a written quote.',
     website: 'https://estepera.com',
   },
   {
@@ -171,7 +171,7 @@ export default function TurkeyHairTransplantClinics() {
     dateModified: '2026-06-24',
     citation: [
       { '@type': 'CreativeWork', name: 'Cosmedica — Turkey Hair Transplant Cost 2026 (packages, FUE Sapphire / DHI prices, Dr. Levent Acar)', url: 'https://cosmedica.com/price/' },
-      { '@type': 'CreativeWork', name: 'Estepera — Hair Transplant in Turkey Cost 2026 (all-inclusive ~$1,800-$6,000 package band, inclusions)', url: 'https://www.estepera.com/hair-transplant-in-turkey-cost/' },
+      { '@type': 'CreativeWork', name: 'Estepera — Hair Transplant in Turkey Cost 2026 (all-inclusive ~€2,200-€2,800 package band, inclusions)', url: 'https://www.estepera.com/hair-transplant-in-turkey-cost/' },
       { '@type': 'CreativeWork', name: 'Vera Clinic — Hair Transplant Turkey Cost 2026 (packages, OxyCure)', url: 'https://www.veraclinic.net/hair-transplant-turkey-cost/' },
       { '@type': 'CreativeWork', name: 'Vera Clinic — clinic profile, accreditations & OxyCure (Flymedi)', url: 'https://www.flymedi.com/vera-clinic/607' },
       { '@type': 'CreativeWork', name: 'Vinci Hair Clinic — 13 countries / 15 years / 100,000 customers (Medihair clinic profile)', url: 'https://medihair.com/en/clinic/vinci-hair-clinic-london/' },
@@ -234,7 +234,7 @@ export default function TurkeyHairTransplantClinics() {
               The most-searched Turkey hair transplant clinics in 2026 are{' '}
               <strong>Vera Clinic</strong> (~$2,900-$5,900, OxyCure),{' '}
               <strong>Cosmedica</strong> (from €2,550, Dr. Levent Acar),{' '}
-              <strong>Estepera / Este</strong> (~$1,800-$6,000),{' '}
+              <strong>Estepera / Este</strong> (~€2,200-€2,800),{' '}
               <strong>Smile Hair</strong> ($1,800-$2,500),{' '}
               <strong>Dr. Serkan Aygin</strong> and <strong>ASMED</strong>. Most sell all-inclusive
               FUE/DHI packages bundling hotel, transfers and aftercare; the per-graft chain Vinci
@@ -388,7 +388,7 @@ export default function TurkeyHairTransplantClinics() {
               Estepera — frequently searched simply as &quot;Este&quot; — sits in the value-to-mid tier
               with a broad technique menu including unshaven and afro/curly-hair work. Its own 2026 cost
               page states that an all-inclusive Turkey package averages{' '}
-              <strong>about $1,800-$6,000</strong>, with the final figure depending on graft count and
+              <strong>about €2,200-€2,800</strong>, with the final figure depending on graft count and
               technique (FUE, Sapphire FUE or DHI). The same page carries several overlapping
               per-technique tables that do not fully agree with each other, so the all-inclusive band is
               the figure to anchor on — then get the specific graft count and technique priced in
@@ -572,7 +572,7 @@ export default function TurkeyHairTransplantClinics() {
           <h3 className="text-lg font-bold text-gray-900 mb-4">Sources</h3>
           <ul className="text-sm text-gray-600 space-y-2">
             <li>• <a href="https://cosmedica.com/price/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Cosmedica — Turkey Hair Transplant Cost 2026 (FUE Sapphire / DHI package prices, Dr. Levent Acar)</a></li>
-            <li>• <a href="https://www.estepera.com/hair-transplant-in-turkey-cost/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Estepera — Hair Transplant in Turkey Cost 2026 (all-inclusive ~$1,800-$6,000 package band &amp; inclusions)</a></li>
+            <li>• <a href="https://www.estepera.com/hair-transplant-in-turkey-cost/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Estepera — Hair Transplant in Turkey Cost 2026 (all-inclusive ~€2,200-€2,800 package band &amp; inclusions)</a></li>
             <li>• <a href="https://www.veraclinic.net/hair-transplant-turkey-cost/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Vera Clinic — Hair Transplant Turkey Cost 2026 (packages, OxyCure)</a></li>
             <li>• <a href="https://www.flymedi.com/vera-clinic/607" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Vera Clinic — clinic profile, accreditations &amp; OxyCure (Flymedi)</a></li>
             <li>• <a href="https://medihair.com/en/clinic/vinci-hair-clinic-london/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Vinci Hair Clinic — 13 countries / 15 years / 100,000 customers (Medihair profile)</a></li>

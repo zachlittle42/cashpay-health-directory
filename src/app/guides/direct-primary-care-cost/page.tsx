@@ -447,7 +447,7 @@ export default function DirectPrimaryCareCostGuide() {
                   </tr>
                   <tr className="bg-gray-50">
                     <td className={`${td} font-medium`}>Birmingham Direct Primary Care (Birmingham, AL)</td>
-                    <td className={td}>Adult: $75</td>
+                    <td className={td}>Adult: $149</td>
                     <td className={td}><Src href="https://mapper.dpcfrontier.com/practice/onsuljstiwbu">Mapper listing</Src></td>
                   </tr>
                   <tr>

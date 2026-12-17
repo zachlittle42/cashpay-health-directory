@@ -17,14 +17,14 @@ export const metadata: Metadata = {
   title: { absolute: 'Sesame vs MDLive vs Teladoc Cost (2026): Cash Visits' },
   alternates: { canonical: PAGE_URL },
   description:
-    'Cash-pay telehealth visit costs (Sept 2026): Sesame from $34 (Plus visits from $37), MDLive urgent care up to $89, Teladoc self-pay $89. Official rates — verify.',
+    'Cash-pay telehealth visit costs (Sept 2026): Sesame from $39 (Plus visits from $37), MDLive urgent care up to $89, Teladoc self-pay $89. Official rates — verify.',
 };
 
 const FAQ_ITEMS = [
   {
     question: 'How much does a cash-pay visit cost at Sesame vs MDLive vs Teladoc in 2026?',
     answer:
-      `As of ${AS_OF}, Sesame’s homepage lists visits starting at $34; Sesame Plus advertises video visits as low as $37 with membership ($10.99/month or $99/year, $10 off visits). MDLive publishes urgent-care visits at $0–$89 (the cash/self-pay ceiling is $89; insured visits can be $0). Teladoc’s official no-insurance page lists 24/7 urgent care at $89/visit, dermatology $89/review, nutrition $89/visit, and mental health $119/visit. These are published cash/self-pay rates — confirm the live checkout price for your ZIP and visit type.`,
+      `As of ${AS_OF}, Sesame’s homepage lists visits starting at $39; Sesame Plus advertises video visits as low as $37 with membership ($10.99/month or $99/year, $10 off visits). MDLive publishes urgent-care visits at $0–$89 (the cash/self-pay ceiling is $89; insured visits can be $0). Teladoc’s official no-insurance page lists 24/7 urgent care at $89/visit, dermatology $89/review, nutrition $89/visit, and mental health $119/visit. These are published cash/self-pay rates — confirm the live checkout price for your ZIP and visit type.`,
   },
   {
     question: 'Is Sesame cheaper than Teladoc or MDLive without insurance?',
@@ -56,8 +56,8 @@ const FAQ_ITEMS = [
 const BRANDS = [
   {
     name: 'Sesame',
-    price: 'From $34/visit',
-    blurb: 'Cash-pay marketplace. Homepage lists visits from $34; Plus ($10.99/mo or $99/yr) takes $10 off and advertises visits from $37. No insurance billed. Verify the live listing.',
+    price: 'From $39/visit',
+    blurb: 'Cash-pay marketplace. Homepage lists visits from $39; Plus ($10.99/mo or $99/yr) takes $10 off and advertises visits from $37. No insurance billed. Verify the live listing.',
     siteUrl: 'https://sesamecare.com',
     profileHref: '/providers/sesame-primary-care',
   },
@@ -165,7 +165,7 @@ export default function SesameVsMdliveTeladocCostPage() {
             </p>
             <div className="rounded-lg border-l-4 border-blue-600 bg-blue-50 p-5">
               <p className="aeo-answer text-base text-gray-800">
-                As of {AS_OF}, <strong>Sesame</strong> lists visits from <strong>$34</strong>{' '}
+                As of {AS_OF}, <strong>Sesame</strong> lists visits from <strong>$39</strong>{' '}
                 (Plus advertises video visits from <strong>$37</strong> with a{' '}
                 <strong>$10.99/month or $99/year</strong> membership). <strong>MDLIVE</strong>{' '}
                 publishes urgent care at <strong>$0–$89</strong> (cash ceiling $89).{' '}
@@ -187,7 +187,7 @@ export default function SesameVsMdliveTeladocCostPage() {
               <div className="bg-white rounded-lg p-4 border border-gray-200">
                 <div className="font-bold text-blue-600 mb-2">Sesame</div>
                 <ul className="space-y-1 text-gray-700 mb-3">
-                  <li>• Visits from $34 (homepage)</li>
+                  <li>• Visits from $39 (homepage)</li>
                   <li>• Plus visits from $37; $10 off</li>
                   <li>• Plus: $10.99/mo or $99/yr</li>
                   <li>• Cash marketplace; no insurance</li>
@@ -281,7 +281,7 @@ export default function SesameVsMdliveTeladocCostPage() {
               What Sesame publishes
             </h2>
             <p className="text-gray-700 mb-4">
-              sesamecare.com as of {AS_OF} lists <strong>visits starting at $34</strong>.
+              sesamecare.com as of {AS_OF} lists <strong>visits starting at $39</strong>.
               It is a cash-pay marketplace: providers set posted rates, Sesame does not
               bill insurance, and you see the price before you book. Marketplace listings
               move by clinician and ZIP.
@@ -378,7 +378,7 @@ export default function SesameVsMdliveTeladocCostPage() {
               <tbody>
                 <tr>
                   <td className="border border-gray-300 px-4 py-3 font-medium">Acute / urgent video</td>
-                  <td className="border border-gray-300 px-4 py-3">From $34; Plus from $37</td>
+                  <td className="border border-gray-300 px-4 py-3">From $39; Plus from $37</td>
                   <td className="border border-gray-300 px-4 py-3">Up to $89 cash</td>
                   <td className="border border-gray-300 px-4 py-3">$89 self-pay</td>
                 </tr>
@@ -446,7 +446,7 @@ export default function SesameVsMdliveTeladocCostPage() {
               <h3 className="font-bold text-gray-900 mb-4 text-lg">Best for: lowest published cash visit</h3>
               <p className="text-gray-700">
                 <strong>Sesame</strong> if you are paying your own money. Start with the
-                $34+ marketplace listing; add Plus only if you will visit more than once
+                $39+ marketplace listing; add Plus only if you will visit more than once
                 or want the annual lab.
               </p>
             </div>
@@ -461,7 +461,7 @@ export default function SesameVsMdliveTeladocCostPage() {
             <div className="bg-green-50 rounded-lg p-6 my-8 not-prose">
               <h3 className="font-bold text-gray-900 mb-4 text-lg">Best for: you already have a plan that includes virtual care</h3>
               <p className="text-gray-700">
-                Use the insured MDLive or Teladoc benefit first. A $0 copay beats a $34
+                Use the insured MDLive or Teladoc benefit first. A $0 copay beats a $39
                 cash visit. Come back to Sesame when you are out of network or uninsured.
               </p>
             </div>
@@ -532,7 +532,7 @@ export default function SesameVsMdliveTeladocCostPage() {
           <div className="mt-8 border-t border-gray-200 pt-8">
             <h3 className="font-semibold text-gray-800 mb-4">Sources &amp; references</h3>
             <ul className="space-y-2 text-sm text-gray-600">
-              <li>• <a href="https://sesamecare.com" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Sesame — visits starting at $34</a></li>
+              <li>• <a href="https://sesamecare.com" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Sesame — visits starting at $39</a></li>
               <li>• <a href="https://sesamecare.com/join/membership" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Sesame Plus — $10.99/mo or $99/yr; visits from $37; $10 off</a></li>
               <li>• <a href="https://www.mdlive.com" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">MDLIVE — urgent care $0–$89; therapy, psychiatry, dermatology ranges</a></li>
               <li>• <a href="https://www.teladochealth.com/start/no-insurance" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Teladoc — self-pay urgent care $89; derm $89; nutrition $89; mental health $119</a></li>
@@ -547,7 +547,7 @@ export default function SesameVsMdliveTeladocCostPage() {
         <div className="mx-auto max-w-4xl px-4 py-8">
           <EmailCaptureCard
             title="Get the Cash Telehealth Visit Cheat Sheet"
-            description="Sesame vs MDLive vs Teladoc — when a $34 marketplace visit beats an $89 brand visit."
+            description="Sesame vs MDLive vs Teladoc — when a $39 marketplace visit beats an $89 brand visit."
             source="guide_sesame_vs_mdlive_teladoc_cost"
           />
         </div>

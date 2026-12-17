@@ -43,9 +43,9 @@ const PT_BRANDS: BrandCta[] = [
     name: 'Virtual Physical Therapists',
     providerId: 'virtual-physical-therapists',
     category: 'physical-therapy',
-    price: '$89/session',
+    price: '$99/session',
     blurb:
-      'Flat self-pay video sessions listed at $89, with no insurance or referral needed. It also works with employers and health plans. Ask about session length, HSA/FSA payment and whether it serves your state.',
+      'Flat self-pay video sessions listed at $99, with no insurance or referral needed. It also works with employers and health plans. Ask about session length, HSA/FSA payment and whether it serves your state.',
     siteUrl: 'https://www.virtualphysicaltherapists.com/',
   },
   {
@@ -98,7 +98,7 @@ const PACKAGES = [
 
 const VIRTUAL_RATES = [
   { option: 'Optimal Therapy telehealth', price: '$125 evaluation; $65 per 30-min follow-up', notes: 'Nevada clinic; virtual 6- to 12-visit bundles from $370' },
-  { option: 'Virtual Physical Therapists', price: '$89 per session', notes: 'No insurance or referral needed; ask about session length' },
+  { option: 'Virtual Physical Therapists', price: '$99 per session', notes: 'No insurance or referral needed; ask about session length' },
   { option: 'Agile Virtual PT', price: '$110 first visit; $90 follow-up', notes: 'Pricing-page rates; other Agile pages list $70-$80 follow-ups; also bills insurance' },
   { option: 'Virtual Mechanical PT', price: '$100 per visit', notes: 'New York patients only; no referral or insurance needed' },
   { option: 'Luna (in-home, not virtual)', price: '$135 per visit', notes: 'PT visits your home; a few older Luna pages show $125' },
@@ -165,7 +165,7 @@ const FAQ_ITEMS = [
   {
     question: 'Is virtual physical therapy cheaper than going to a clinic?',
     answer:
-      'Per visit, usually. Self-pay video visits we found cost $89 a session at Virtual Physical Therapists, $100 at Virtual Mechanical PT (New York patients only), and $110 for a first visit then $90 per follow-up on the Agile Virtual PT pricing page. Hinge Health and Sword Health can cost $0, but only if your employer or health plan sponsors them; Hinge says its program is not available for individual purchase. Whatever service you use, the therapist must be authorized to practice in the state where you are physically located.',
+      'Per visit, usually. Self-pay video visits we found cost $99 a session at Virtual Physical Therapists, $100 at Virtual Mechanical PT (New York patients only), and $110 for a first visit then $90 per follow-up on the Agile Virtual PT pricing page. Hinge Health and Sword Health can cost $0, but only if your employer or health plan sponsors them; Hinge says its program is not available for individual purchase. Whatever service you use, the therapist must be authorized to practice in the state where you are physically located.',
   },
   {
     question: 'Can I use an HSA or FSA to pay for physical therapy?',

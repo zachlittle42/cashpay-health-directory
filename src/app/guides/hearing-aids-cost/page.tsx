@@ -41,9 +41,9 @@ const HEARING_BRANDS: BrandCta[] = [
     name: 'Sennheiser All-Day Clear',
     providerId: 'sennheiser-all-day-clear',
     category: 'hearing-aids',
-    price: '$799.95/pair (sale)',
+    price: '$699.95/pair (sale)',
     blurb:
-      'Rechargeable self-fitting OTC pair. Sennheiser’s product page lists $799.95, marked down from $999.95, with a 1-year warranty and free shipping. Sale prices change; verify at checkout.',
+      'Rechargeable self-fitting OTC pair. Sennheiser’s product page lists $699.95, marked down from $899.95, with a 1-year warranty and free shipping. Sale prices change; verify at checkout.',
     siteUrl: 'https://us.sennheiser-hearing.com/products/sennheiser-all-day-clear',
   },
   {
@@ -510,7 +510,7 @@ export default function HearingAidsCostGuide() {
                     </tr>
                     <tr>
                       <td className={tdName}>Sennheiser All-Day Clear</td>
-                      <td className={td}>$799.95 sale (marked down from $999.95)</td>
+                      <td className={td}>$699.95 sale (marked down from $899.95)</td>
                       <td className={td}>OTC, rechargeable; 1-year warranty; free shipping</td>
                     </tr>
                     <tr className="bg-gray-50">
