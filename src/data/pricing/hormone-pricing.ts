@@ -22,8 +22,8 @@ export const HORMONE_PRICING: ClinicPrice[] = [
     medsIncluded: true,
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-16",
-    citation: { url: "https://harmonyaestheticsspa.com/memberships", quote: "membership includes: pelleting every three months discounts: 20% off supplements monthly cost: $120" },
+    asOf: "2026-07-21",
+    citation: { url: "https://harmonyaestheticsspa.com/memberships", quote: "**monthly cost:** $120" },
   },
   {
     clinicId: "c_013ec23f67",
@@ -37,8 +37,8 @@ export const HORMONE_PRICING: ClinicPrice[] = [
     medsIncluded: true,
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-16",
-    citation: { url: "https://harmonyaestheticsspa.com/memberships", quote: "membership includes: pelleting every five months discounts: 20% off supplements monthly cost: $150" },
+    asOf: "2026-07-21",
+    citation: { url: "https://harmonyaestheticsspa.com/memberships", quote: "**monthly cost:** $150" },
   },
   {
     clinicId: "c_06c5406367",
@@ -1554,8 +1554,8 @@ export const HORMONE_PRICING: ClinicPrice[] = [
     priceType: "floor",
     source: "clinic-site",
     confidence: 0.8,
-    asOf: "2026-12-16",
-    citation: { url: "https://www.ivlytes.com", quote: "Optimize energy, vitality & performance From $225/month" },
+    asOf: "2026-07-21",
+    citation: { url: "https://www.ivlytes.com", quote: "$225/month" },
   },
   {
     clinicId: "c_e3f3791f99",
