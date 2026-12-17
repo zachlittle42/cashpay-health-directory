@@ -7,6 +7,13 @@
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
 
+### 2026-12-17 Price pass 4: two readers on 416 rows the baseline left (pages saved 2026-12-16)
+
+- **What changed.** Two independent readers read, on the whole saved page, the 416 rows the baseline had left as unclear, flagged or disputed. They agreed on 369. 85 rows are applied: 73 re-dated to 2026-12-16, 9 prices changed, 3 rows removed. 1,617 rows remain and 1,004 of them carry a December 2026 date.
+- **How it was checked.** An independent reviewer rebuilt the stores from the plan (85 of 85 planned rows differ as planned, no other row differs) and read rows against their pages by hand: 9 of 9 changes right, 3 of 3 removals, 48 of 50 re-datings. Both wrong re-datings were released readings whose quote did not name the item (a price for a visit covered by insurance, read as the cash price). All 31 re-datings of that kind were withdrawn, and one more the readers doubted; the 34 sampled re-datings that stay applied were all right.
+- **Not done.** 331 of the 416 rows are unchanged: 64 need the row re-described (a "from", member, introductory or package price stored as the regular price), 16 show the regular price struck beside a sale price, 69 agree on the price but the page names no unit, 101 both readers left unclear, 47 they disagreed on, 32 were withdrawn, 2 other. The re-described and struck-price rows wait for version 2 of the corrections tool.
+
+
 ### 2026-12-17 Price baseline: every clinic price put through a checked reading (pages saved 2026-12-16)
 
 - **What changed.** All 1,656 clinic price rows went through `scripts/freshness/corrections.mjs` against the pages saved on 2026-12-16. 724 rows are re-dated to 2026-12-16 with a quote that holds the item and its price; 62 prices changed; 36 rows are removed (26 where two readers found the item gone from its page, 10 on a recorded decision); 1,620 rows remain. 27 rows that cited only a site's home page are held for re-sourcing, not removed. The Houston Skin Treatment listing is removed: its site no longer belongs to the clinic.
