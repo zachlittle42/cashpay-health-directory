@@ -34,7 +34,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a basic blood panel cost without insurance at Quest or Labcorp?',
     answer:
-      `As of ${AS_OF}, Labcorp OnDemand lists its Standard Health Test at $99 and its Comprehensive Health Test at $169 on wellness pages. Quest Health lists a Men's or Women's Basic Health Profile at $199, Comprehensive profiles at $329, and the Elite Health Profile at $399 plus a $6 Physician Service Fee. Buying CBC, CMP, and lipids as separate line items can be cheaper or more expensive than a bundle depending on sales. Confirm the exact price in the provider's cart.`,
+      `As of ${AS_OF}, Labcorp OnDemand lists its Standard Health Test at $99 and its Comprehensive Health Test at $189 on wellness pages. Quest Health lists a Men's or Women's Basic Health Profile at $199, Comprehensive profiles at $329, and the Elite Health Profile at $399 plus a $6 Physician Service Fee. Buying CBC, CMP, and lipids as separate line items can be cheaper or more expensive than a bundle depending on sales. Confirm the exact price in the provider's cart.`,
   },
   {
     question: 'Do Quest Health and Labcorp OnDemand accept HSA or FSA?',
@@ -188,7 +188,7 @@ export default function QuestVsLabcorpPricing() {
                 <div className="font-bold text-indigo-600 mb-2">Labcorp (OnDemand)</div>
                 <ul className="space-y-1 text-gray-700">
                   <li>• CBC $29; CMP $49</li>
-                  <li>• Standard Health Test $99; Comprehensive $169</li>
+                  <li>• Standard Health Test $99; Comprehensive $189</li>
                   <li>• Vitamin D $99 ($74.25 on a 25% sale); ferritin $59</li>
                   <li>• HSA/FSA accepted on most tests; does not bill insurance</li>
                   <li>• 2,000+ centers + 400+ Labcorp at Walgreens</li>
@@ -221,7 +221,7 @@ export default function QuestVsLabcorpPricing() {
                 <div className="font-semibold text-indigo-600 mb-1">Lean Labcorp if:</div>
                 <ul className="text-gray-700 space-y-1">
                   <li>• A Labcorp or Walgreens site is closest</li>
-                  <li>• You want the $99 Standard or $169 Comprehensive bundle</li>
+                  <li>• You want the $99 Standard or $189 Comprehensive bundle</li>
                   <li>• You want straightforward HSA/FSA checkout on most tests</li>
                 </ul>
               </div>
@@ -297,7 +297,7 @@ export default function QuestVsLabcorpPricing() {
               <div className="rounded-lg border-2 border-emerald-200 bg-emerald-50 p-5">
                 <h4 className="font-bold text-gray-900 mb-2">Shop Labcorp OnDemand</h4>
                 <p className="text-sm text-gray-700 mb-3">
-                  Published Standard ($99) and Comprehensive ($169) panels plus a-la-carte tests. HSA/FSA accepted on most.
+                  Published Standard ($99) and Comprehensive ($189) panels plus a-la-carte tests. HSA/FSA accepted on most.
                 </p>
                 <a
                   href="https://www.ondemand.labcorp.com/"
@@ -350,12 +350,12 @@ export default function QuestVsLabcorpPricing() {
                   <tr>
                     <td className="border border-gray-300 px-4 py-3 font-medium">Lipid / cholesterol panel</td>
                     <td className="border border-gray-300 px-4 py-3">$59</td>
-                    <td className="border border-gray-300 px-4 py-3">Included in $99 Standard / $169 Comprehensive; not listed as a standalone on the homepage that day</td>
+                    <td className="border border-gray-300 px-4 py-3">Included in $99 Standard / $189 Comprehensive; not listed as a standalone on the homepage that day</td>
                   </tr>
                   <tr className="bg-gray-50">
                     <td className="border border-gray-300 px-4 py-3 font-medium">Hemoglobin A1c</td>
                     <td className="border border-gray-300 px-4 py-3">$39 ($35.10 on a listed sale)</td>
-                    <td className="border border-gray-300 px-4 py-3">Included in the $169 Comprehensive Health Test</td>
+                    <td className="border border-gray-300 px-4 py-3">Included in the $189 Comprehensive Health Test</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 px-4 py-3 font-medium">Vitamin D</td>
@@ -380,7 +380,7 @@ export default function QuestVsLabcorpPricing() {
                   <tr>
                     <td className="border border-gray-300 px-4 py-3 font-medium">Broader wellness bundle</td>
                     <td className="border border-gray-300 px-4 py-3">Comprehensive $329; Elite $399 + $6 fee</td>
-                    <td className="border border-gray-300 px-4 py-3">Comprehensive Health Test $169; Advanced Health Panel $399</td>
+                    <td className="border border-gray-300 px-4 py-3">Comprehensive Health Test $189; Advanced Health Panel $399</td>
                   </tr>
                 </tbody>
               </table>
@@ -530,7 +530,7 @@ export default function QuestVsLabcorpPricing() {
               <h3 className="font-bold text-gray-900 mb-4 text-lg">Best for: Labcorp (OnDemand)</h3>
               <ul className="list-disc pl-6 space-y-2 text-gray-700">
                 <li>A Labcorp center or Labcorp at Walgreens is closest</li>
-                <li>You want the $99 Standard or $169 Comprehensive fixed panel</li>
+                <li>You want the $99 Standard or $189 Comprehensive fixed panel</li>
                 <li>You want straightforward HSA/FSA checkout on most tests</li>
               </ul>
               <a
@@ -648,7 +648,7 @@ export default function QuestVsLabcorpPricing() {
               <li>• <a href="https://www.questhealth.com/health-profiles.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Quest Health — Basic / Comprehensive / Elite health profiles</a></li>
               <li>• <a href="https://www.ondemand.labcorp.com/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Labcorp OnDemand homepage (featured tests, HSA/FSA, 2,000+ / 400+ Walgreens)</a></li>
               <li>• <a href="https://www.ondemand.labcorp.com/lab-tests/basic-wellness" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Labcorp OnDemand — Standard Health Test ($99)</a></li>
-              <li>• <a href="https://www.ondemand.labcorp.com/products/annual-wellness" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Labcorp OnDemand — annual wellness (CBC $29, CMP $49, Comprehensive $169)</a></li>
+              <li>• <a href="https://www.ondemand.labcorp.com/products/annual-wellness" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Labcorp OnDemand — annual wellness (CBC $29, CMP $49, Comprehensive $189)</a></li>
             </ul>
           </div>
         </article>

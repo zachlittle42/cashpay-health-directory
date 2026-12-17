@@ -38,7 +38,7 @@ export const californiaWeightLossClinics: WeightLossClinic[] = [
     stateSlug: "california",
     citySlug: "anaheim",
     services: ["semaglutide", "tirzepatide", "phentermine", "glp1", "medical_supervision"],
-    priceRange: "$100-325/month by medication (estimate; site lists per-drug tiers)",
+    priceRange: "$100-225/month by medication (regular prices; first-month offers from $85)",
     website: "http://www.mdweightlossca.com",
     phone: "(714) 974-6900",
     description: "An Anaheim Hills medical center with a second Chino Hills location that carries a broad GLP-1 menu including semaglutide, tirzepatide, and newer retatrutide, plus phentermine. Its program layers appetite suppressants with metabolic-support shots such as a weekly B-complex and lipotropic combo.",

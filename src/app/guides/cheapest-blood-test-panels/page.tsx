@@ -56,7 +56,7 @@ const FAQ_ITEMS = [
   {
     question: 'Is Ulta Lab Tests or Labcorp OnDemand cheaper?',
     answer:
-      `For an a-la-carte basic panel as of ${AS_OF}, Ulta Lab Tests lists a CMP and a lipid panel at $22.95 each ($45.95 combined) on its quick-order page, while Labcorp OnDemand lists a Standard Health Test at $99 and a Comprehensive Health Test at $169 on wellness pages. Ulta wins on published a-la-carte sticker price; Labcorp OnDemand wins on a simple fixed package. Compare current cart prices, since both run frequent promotions.`,
+      `For an a-la-carte basic panel as of ${AS_OF}, Ulta Lab Tests lists a CMP and a lipid panel at $22.95 each ($45.95 combined) on its quick-order page, while Labcorp OnDemand lists a Standard Health Test at $99 and a Comprehensive Health Test at $189 on wellness pages. Ulta wins on published a-la-carte sticker price; Labcorp OnDemand wins on a simple fixed package. Compare current cart prices, since both run frequent promotions.`,
   },
 ];
 
@@ -284,7 +284,7 @@ export default function CheapestBloodTestPanels() {
             reviews the request so no provider visit is required. As of {AS_OF}, its Standard Health
             Test (CBC, comprehensive metabolic panel, and urinalysis) is listed at <strong>$99</strong>,
             and wellness pages list the Comprehensive Health Test (adding lipids and A1c) at{' '}
-            <strong>$169</strong>. A dedicated screening URL has also displayed $189 — confirm the
+            <strong>$189</strong> — confirm the
             live cart. Simpler to choose than a-la-carte; slightly higher sticker than Ulta for the
             same handful of markers.
           </p>
@@ -428,7 +428,7 @@ export default function CheapestBloodTestPanels() {
               <tr className="bg-gray-50">
                 <td className="border border-gray-300 px-4 py-3 font-medium">Labcorp OnDemand</td>
                 <td className="border border-gray-300 px-4 py-3">Fixed panel</td>
-                <td className="border border-gray-300 px-4 py-3">$99 Standard; $169 Comprehensive (confirm cart)</td>
+                <td className="border border-gray-300 px-4 py-3">$99 Standard; $189 Comprehensive (confirm cart)</td>
                 <td className="border border-gray-300 px-4 py-3">Labcorp draw</td>
                 <td className="border border-gray-300 px-4 py-3">Simple fixed wellness panel</td>
               </tr>
@@ -613,7 +613,7 @@ export default function CheapestBloodTestPanels() {
           <ul className="space-y-2 text-sm text-gray-600">
             <li>• <a href="https://www.ultalabtests.com/testing/quick-order" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Ulta Lab Tests — Quick Order (CMP $22.95, lipid $22.95, combo $45.95)</a></li>
             <li>• <a href="https://www.ondemand.labcorp.com/lab-tests/basic-wellness" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Labcorp OnDemand — Standard Health Test ($99)</a></li>
-            <li>• <a href="https://www.ondemand.labcorp.com/products/annual-wellness" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Labcorp OnDemand — annual wellness (CBC $29, CMP $49, Comprehensive $169)</a></li>
+            <li>• <a href="https://www.ondemand.labcorp.com/products/annual-wellness" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Labcorp OnDemand — annual wellness (CBC $29, CMP $49, Comprehensive $189)</a></li>
             <li>• <a href="https://www.questhealth.com/health-profiles.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Quest Health — Basic / Comprehensive / Elite health profiles</a></li>
             <li>• <a href="https://www.questhealth.com/product/elite-health-profile/18386M.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Quest Health — Elite Health Profile ($399 + $6 Physician Service Fee)</a></li>
             <li>• <a href="https://superpower.com/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Superpower — $349/year membership (150+ tests, two draws)</a></li>

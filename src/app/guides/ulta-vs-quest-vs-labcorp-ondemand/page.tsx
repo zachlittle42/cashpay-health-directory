@@ -228,7 +228,7 @@ export default function UltaVsQuestVsLabcorpPage() {
                   <li>• CBC $29; CMP $49; lipid $59</li>
                   <li>• A1c $39</li>
                   <li>• Standard Health Test $99</li>
-                  <li>• Comprehensive Health Test $169</li>
+                  <li>• Comprehensive Health Test $189</li>
                 </ul>
                 <a
                   href="https://www.ondemand.labcorp.com/"
@@ -343,7 +343,7 @@ export default function UltaVsQuestVsLabcorpPage() {
               <li><strong>Cholesterol and lipid panel</strong> — <strong>$59</strong> ($44.25 at 25% off on the day we checked).</li>
               <li><strong>Diabetes Risk (HbA1c)</strong> — <strong>$39</strong>.</li>
               <li><strong>Standard Health Test</strong> — <strong>$99</strong> (CBC + CMP + urinalysis).</li>
-              <li><strong>Comprehensive Health Test</strong> — <strong>$169</strong>. Advanced Health Panel $399.</li>
+              <li><strong>Comprehensive Health Test</strong> — <strong>$189</strong>. Advanced Health Panel $399.</li>
               <li>HSA/FSA accepted on most tests. Does not bill insurance. 2,000+ centers plus 400+ Labcorp at Walgreens. Most results in 1–2 days after the sample arrives.</li>
             </ul>
             <a
@@ -411,7 +411,7 @@ export default function UltaVsQuestVsLabcorpPage() {
                   <td className="border border-gray-300 px-4 py-3 font-medium">Broader panel</td>
                   <td className="border border-gray-300 px-4 py-3">Named Ulta panels (varies)</td>
                   <td className="border border-gray-300 px-4 py-3">Comprehensive $329; Elite $399</td>
-                  <td className="border border-gray-300 px-4 py-3">Comprehensive $169; Advanced $399</td>
+                  <td className="border border-gray-300 px-4 py-3">Comprehensive $189; Advanced $399</td>
                 </tr>
                 <tr className="bg-gray-50">
                   <td className="border border-gray-300 px-4 py-3 font-medium">Draw network</td>

@@ -1533,7 +1533,7 @@ export const texasHormoneClinics: HormoneClinic[] = [
     stateSlug: "texas",
     citySlug: "houston",
     services: ["trt", "bioidentical", "peptides"],
-    priceRange: "$150-400/month",
+    priceRange: "Hormone labs assessment $299; women's hormone pellets $399",
     website: "https://neumed.com/locations/washington-ave/",
     phone: "(832) 734-9100",
     description: "NeuMed is an independent Washington Corridor clinic on Durham Drive that combines urgent care and IV therapy with a wellness menu including testosterone therapy, HCG, enclomiphene, and bioidentical hormone pellet therapy. It offers transparent self-pay pricing and telemedicine in addition to in-person visits.",

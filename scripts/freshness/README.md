@@ -126,7 +126,7 @@ The export fails (exit code 2, nothing fetched, nothing written to state) when:
   yields no sources;
 - a price row lacks `clinicId`, `serviceKey`, `display`, `priceType`, `citation.url` (an
   http address) or `citation.quote`, or a dossier source lacks `id` or `url`;
-- a kind falls below its floor in `scripts/freshness/export-floors.json` (today 1,656
+- a kind falls below its floor in `scripts/freshness/export-floors.json` (today 1,620
   clinic prices and 972 dossier sources). When rows are removed on purpose, lower the floor
   in the same commit;
 - a `--ledgers` directory is missing or holds no `<slug>/ledger.json`, a ledger is not
