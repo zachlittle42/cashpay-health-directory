@@ -758,7 +758,7 @@ export const californiaWeightLossClinics: WeightLossClinic[] = [
     stateSlug: "california",
     citySlug: "laguna-hills",
     services: ["glp1", "semaglutide", "tirzepatide", "medical_supervision"],
-    priceRange: "$99-349/month",
+    priceRange: "$99/month Wegovy or Zepbound program (medication extra); compounded GLP-1 from $159/month",
     website: "http://zappyhealth.com",
     phone: "(866) 719-2779",
     description: "Online GLP-1 weight loss clinic offering compounded semaglutide and tirzepatide as well as branded Wegovy and Zepbound, prescribed by licensed providers after a clinical evaluation. Medications are shipped directly to patients with transparent, membership-free pricing, though new enrollments are temporarily paused during a technology update.",
