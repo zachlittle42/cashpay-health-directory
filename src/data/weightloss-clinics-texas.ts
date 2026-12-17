@@ -3304,7 +3304,7 @@ export const texasWeightLossClinics: WeightLossClinic[] = [
     stateSlug: "texas",
     citySlug: "sugar-land",
     services: ["semaglutide", "tirzepatide", "phentermine", "glp1", "medical_supervision"],
-    priceRange: "Quick Start from $95; Expedited program $115 for a one-month supply",
+    priceRange: "Quick Start from $85; Expedited program $115 for a one-month supply",
     website: "https://www.loseweightez.com",
     phone: "(281) 565-1200",
     description: "A Houston-area medical weight-loss group with a Sugar Land clinic offering Semaglutide, Tirzepatide, and Phentermine programs plus B12 injections. Consultations and medication supplies are bundled into tiered Quick Start and Expedited pricing options.",

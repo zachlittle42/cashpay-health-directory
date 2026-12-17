@@ -77,7 +77,7 @@ export const washingtonWeightLossClinics: WeightLossClinic[] = [
     stateSlug: "washington",
     citySlug: "seattle",
     services: ["glp1", "semaglutide", "tirzepatide", "medical_supervision", "nutrition", "body_composition"],
-    priceRange: "$249-499/month",
+    priceRange: "$224-499/month",
     website: "https://flowwellness.com/flow-wellness-seattle-landing-page/",
     phone: "(206) 737-1922",
     description: "Flow Wellness operates a South Lake Union clinic offering clinician-guided GLP-1 microdosing programs using compounded or brand-name semaglutide and tirzepatide, including an oral tirzepatide option. The program bundles monthly clinician follow-ups, unlimited provider messaging, a nutritionist consultation, and body-composition scans that track fat, muscle, and visceral fat beyond scale weight.",
