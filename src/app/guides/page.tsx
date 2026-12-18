@@ -213,7 +213,7 @@ const guides = [
     slug: 'sesame-vs-mdlive-teladoc-cost',
     title: 'Sesame vs MDLive vs Teladoc Cost (2026): Cash Visits',
     description:
-      'Cash-pay telehealth visit costs in 2026 — Sesame from $34 (Plus from $37), MDLive urgent care up to $89, Teladoc self-pay $89. Official rates as of September 2026.',
+      'Cash-pay telehealth visit costs in 2026 — Sesame from $39 (Plus from $37), MDLive urgent care up to $89, Teladoc self-pay $89. Official rates as of September 2026.',
     category: 'Comparison',
     readTime: '10 min',
     icon: '💻',
@@ -898,7 +898,7 @@ const guides = [
     slug: 'turkey-hair-transplant-clinics',
     title: 'Turkey Hair Transplant Clinics Compared (2026): Prices',
     description:
-      'The most-searched Turkey hair transplant clinics compared in 2026 — Vera Clinic (~$2,900-$5,900), Cosmedica (from €2,550), Estepera/Este (~$1,800-$6,000), Smile Hair, Dr. Serkan Aygin, ASMED and Vinci — techniques, package pricing, what is included, and how to vet a clinic.',
+      'The most-searched Turkey hair transplant clinics compared in 2026 — Vera Clinic (~$2,900-$5,900), Cosmedica (from €2,550), Estepera/Este (~€2,200-€2,800), Smile Hair, Dr. Serkan Aygin, ASMED and Vinci — techniques, package pricing, what is included, and how to vet a clinic.',
     category: 'Medical Tourism',
     readTime: '12 min',
     icon: '💇',

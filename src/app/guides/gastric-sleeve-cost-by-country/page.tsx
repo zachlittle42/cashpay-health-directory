@@ -22,12 +22,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much is a gastric sleeve abroad vs the US?',
     answer:
-      'A self-pay gastric sleeve (sleeve gastrectomy) averages about $19,000 in the US (commonly $15,000-$25,000). All-inclusive packages abroad are far lower: roughly $3,795-$7,500 in Mexico (Tijuana), $2,800-$6,000 in Turkey (Istanbul), and $4,950-$6,000 in India. That is typically 60-80% savings, with the overseas figure usually bundling surgeon and hospital fees, a 2-3 night stay, transfers, and aftercare. These are estimates that vary by clinic and exchange rate — get a written, itemized quote from the provider before you travel.',
+      'A self-pay gastric sleeve (sleeve gastrectomy) averages about $19,000 in the US (commonly $15,000-$25,000). All-inclusive packages abroad are far lower: roughly $3,795-$7,500 in Mexico (Tijuana), $2,800-$6,000 in Turkey (Istanbul), and $5,000-$6,000 in India. That is typically 60-80% savings, with the overseas figure usually bundling surgeon and hospital fees, a 2-3 night stay, transfers, and aftercare. These are estimates that vary by clinic and exchange rate — get a written, itemized quote from the provider before you travel.',
   },
   {
     question: 'Which country is cheapest for a gastric sleeve?',
     answer:
-      'On the published package comparisons we reviewed, Turkey (Istanbul) tends to post the lowest all-inclusive sticker price, commonly estimated around $2,800-$6,000, with Mexico (~$3,795-$7,500) and India (~$4,950-$6,000) close behind — all well under the ~$19,000 US average. But cheapest on paper is not cheapest all-in: Mexico is a short flight or drive for most US patients, while Turkey and India add a long-haul flight and 7-12 days on the ground. Compare the itemized quote plus your real travel cost, not just the headline price.',
+      'On the published package comparisons we reviewed, Turkey (Istanbul) tends to post the lowest all-inclusive sticker price, commonly estimated around $2,800-$6,000, with Mexico (~$3,795-$7,500) and India (~$5,000-$6,000) close behind — all well under the ~$19,000 US average. But cheapest on paper is not cheapest all-in: Mexico is a short flight or drive for most US patients, while Turkey and India add a long-haul flight and 7-12 days on the ground. Compare the itemized quote plus your real travel cost, not just the headline price.',
   },
   {
     question: 'Is a gastric sleeve abroad safe?',
@@ -133,7 +133,7 @@ export default function GastricSleeveCostByCountry() {
               A self-pay gastric sleeve averages about <strong>$19,000</strong> in the US
               ($15,000-$25,000). All-inclusive packages abroad run roughly{' '}
               <strong>$3,795-$7,500</strong> in Mexico, <strong>$2,800-$6,000</strong> in Turkey, and{' '}
-              <strong>$4,950-$6,000</strong> in India — about 60-80% savings. Turkey usually posts the
+              <strong>$5,000-$6,000</strong> in India — about 60-80% savings. Turkey usually posts the
               lowest sticker price; Mexico wins on travel for most US patients. Cheapest is not
               automatically best: weigh accreditation, the surgeon, and your all-in travel cost, and
               verify every quote with the clinic. This is information, not medical advice.
@@ -222,7 +222,7 @@ export default function GastricSleeveCostByCountry() {
               </tr>
               <tr className="bg-gray-50">
                 <td className="border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700">India</td>
-                <td className="border border-gray-200 px-4 py-3 text-sm font-semibold text-green-600">$4,950 - $6,000</td>
+                <td className="border border-gray-200 px-4 py-3 text-sm font-semibold text-green-600">$5,000 - $6,000</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-600">Surgery, 2-3 nights hospital, pre-op tests, meds, airport transfers</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm font-semibold text-green-600">~65-75%</td>
                 <td className="border border-gray-200 px-4 py-3 text-sm text-gray-600">JCI + NABH-accredited hospitals (e.g. Apollo, Fortis, Max)</td>
@@ -290,7 +290,7 @@ export default function GastricSleeveCostByCountry() {
               </div>
               <p className="text-sm text-gray-600 mb-0">
                 India is the value-and-infrastructure option, with sleeve gastrectomy commonly estimated
-                from about $4,950, performed at large hospital groups — Apollo, Fortis, Max, and others —
+                from about $5,000, performed at large hospital groups — Apollo, Fortis, Max, and others —
                 many of which hold JCI and NABH (National Accreditation Board for Hospitals) accreditation.
                 English is widely spoken in the major hospitals, which eases communication. The package
                 usually covers the surgery, a 2-3 night stay, pre-op tests, medication, and airport
@@ -608,7 +608,7 @@ export default function GastricSleeveCostByCountry() {
             <li>• <a href="https://lighterdream.com/bariatric-surgery-cost-mexico-guide/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Bariatric Surgery Cost Mexico 2026 — package pricing (Lighter Dream)</a></li>
             <li>• <a href="https://us-uk.bookimed.com/clinics/country=turkey/procedure=sleeve-resection/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Gastric Sleeve in Turkey — costs &amp; packages 2026 (Bookimed)</a></li>
             <li>• <a href="https://turkeyluxuryclinics.com/en/blog/gastric-sleeve-cost-in-turkey" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Gastric Sleeve Cost in Turkey 2026 — prices &amp; packages (Turkey Luxury Clinics)</a></li>
-            <li>• <a href="https://www.indicure.com/gastric-sleeve-surgery-cost-india/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Gastric Sleeve Surgery Cost in India — from ~$4,950 (IndiCure)</a></li>
+            <li>• <a href="https://www.indicure.com/gastric-sleeve-surgery-cost-india/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Gastric Sleeve Surgery Cost in India — from ~$5,000 (IndiCure)</a></li>
             <li>• <a href="https://asmbs.org/resources/studies-weigh-in-on-safety-and-effectiveness-of-newer-bariatric-and-metabolic-surgery-procedure/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Sleeve gastrectomy 30-day mortality &amp; complication rates (ASMBS)</a></li>
           </ul>
         </div>
