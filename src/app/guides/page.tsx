@@ -589,7 +589,7 @@ const guides = [
     slug: 'mexico-dental-implant-prices',
     title: 'Mexico Dental Implant Prices (2026): Verified Cancun & Los Algodones Costs',
     description:
-      'Verified All-on-4 arches across destination clinics run a median of $10,800 (n=18); single implants in Cancun and Los Algodones run ~$1,000 vs a $4,259 US all-in implant. Per-clinic prices quoted verbatim and dated.',
+      'Verified All-on-4 arches across destination clinics run a median of $10,800 (n=18); single implants in Cancun and Los Algodones run ~$1,200 vs a $4,259 US all-in implant. Per-clinic prices quoted verbatim and dated.',
     category: 'Dental Tourism',
     readTime: '11 min',
     icon: '🦷',

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: { absolute: 'Mexico Dental Implant Prices (2026): Verified Cancun & Los Algodones Costs' },
   alternates: { canonical: URL },
   description:
-    'Verified All-on-4 arches across destination clinics run a median of $10,800 (n=18); single implants in Cancun and Los Algodones run ~$1,000 vs a $4,259 US all-in implant. Per-clinic prices quoted verbatim and dated.',
+    'Verified All-on-4 arches across destination clinics run a median of $10,800 (n=18); single implants in Cancun and Los Algodones run ~$1,200 vs a $4,259 US all-in implant. Per-clinic prices quoted verbatim and dated.',
 };
 
 const US_ANCHORS = [
@@ -38,7 +38,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much is a single dental implant in Cancun or Los Algodones?',
     answer:
-      'Single implants at the Cancun and Los Algodones clinics we verified run a median of about $1,000, versus a US implant-fixture benchmark of $2,143 (CareCredit ASQ360° 2023–24) and a US all-in implant figure of $4,259 (Aspen Dental provider-published 2026). What a single-implant quote includes varies by clinic, so check the per-clinic detail and confirm before booking.',
+      'Single implants at the Cancun and Los Algodones clinics we verified run a median of about $1,200, versus a US implant-fixture benchmark of $2,143 (CareCredit ASQ360° 2023–24) and a US all-in implant figure of $4,259 (Aspen Dental provider-published 2026). What a single-implant quote includes varies by clinic, so check the per-clinic detail and confirm before booking.',
   },
   {
     question: 'Are these Mexico dental prices verified or advertised?',
