@@ -436,7 +436,7 @@ export default function UltaVsQuestVsLabcorpPage() {
               or Labcorp before Quest&apos;s physician fee. If you only need a yearly
               snapshot, Labcorp&apos;s <strong>$99 Standard</strong> can beat three
               separate Quest/Labcorp stickers. Membership platforms that bundle 100+
-              markers — Superpower $349/year, Function $365/year — are a different
+              markers — Superpower $199/year, Function $365/year — are a different
               product; see{' '}
               <Link href="/guides/function-vs-superpower-cost" className="text-blue-600 hover:underline">
                 Function vs Superpower cost
@@ -445,7 +445,7 @@ export default function UltaVsQuestVsLabcorpPage() {
               <Link href="/guides/cheapest-blood-test-panels" className="text-blue-600 hover:underline">
                 cheapest blood test panels
               </Link>
-              .
+              . Superpower&apos;s homepage was re-read on December 16, 2026.
             </p>
 
             <h2 id="verdict" className="text-2xl font-bold text-gray-900 mt-12 mb-6">Which to choose</h2>
