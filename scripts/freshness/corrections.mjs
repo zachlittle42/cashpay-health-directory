@@ -2,7 +2,9 @@
 // Corrections for the price stores from a freshness run. See scripts/freshness/CORRECTIONS.md.
 //
 //   node scripts/freshness/corrections.mjs reading-list --run <run dir> --state <state dir> --out <dir> [--all]
-//   node scripts/freshness/corrections.mjs show-page --run <run dir> --state <state dir> --url <address>
+//   node scripts/freshness/corrections.mjs show-page --run <run dir> --state <state dir> --url <address> [--snapshot <hash>]
+//   node scripts/freshness/corrections.mjs fetch-page --state <state dir> --fact <id> --url <address> [--render] [--max-pages N] [--live-state]
+//   node scripts/freshness/corrections.mjs fetch-page --state <state dir> --fact <id> --sitemap [--url <address>] [--words "w1 w2"] [--max-pages N] [--live-state]
 //   node scripts/freshness/corrections.mjs check-readings --run <run dir> --state <state dir> --readings <file or dir> [--readings <file or dir> ...] [--supersede <file or dir>] --out <accepted.json>
 //   node scripts/freshness/corrections.mjs apply --run <run dir> --state <state dir> --accepted <file> --date YYYY-MM-DD [--agreed <file>] [--decisions <file>] [--root <repo root>] [--dry-run]
 //
@@ -11,18 +13,24 @@
 // stale plan, an accepted file from another run, an input that cannot be read, a decisions
 // file in another shape or with a fact id that is not in the stores).
 //
-// No network, no model. The run's state directory is only read. Nothing here is published:
+// No model. Only fetch-page asks the network: one page (or a site's sitemap) of a clinic's own
+// site per call, through the verifier's fetcher and under per-host limits kept in the state
+// (lib/reader-fetch.mjs); it writes reader pages into the state it is given, never into the
+// live state unless --live-state. Every other command only reads the run's state directory. Nothing here is published:
 // apply changes files in a working tree, and its report is the text of a pull request.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ExportError } from './lib/export.mjs';
+import { ExportError, clinicPriceFacts } from './lib/export.mjs';
+import { fetchPage, listSitemap, filterByWords, readerVersions, readerPageText, FetchRefused, utcDay } from './lib/reader-fetch.mjs';
+import { clinicSites } from './lib/websites.mjs';
 import { preparePage } from './lib/text.mjs';
 import {
-  buildReadingList, readerView, factEntry, packPages, pageViews, pageText, packHead, clinicNames, checkReading, loadRun, openSnapshots, pageOf,
-  verdictKey, CODE_CONFIRMED, OUTCOMES, ACTION_OF, PACK_LINES, LINE_MAX, readingKey, v2Of, isV2Item, V2_FIELDS,
+  buildReadingList, readerView, factEntry, factText, packPages, pageViews, pageText, packHead, clinicNames, checkReading, loadRun, openSnapshots, pageOf, itemWordsOf,
+  verdictKey, CODE_CONFIRMED, OUTCOMES, ACTION_OF, PACK_LINES, LINE_MAX, readingKey, v2Of, v2Problem, isV2Item, V2_FIELDS,
 } from './lib/reading.mjs';
+import { sourceContext, resolveSource, citeUrl } from './lib/source-page.mjs';
 import {
   loadStores, rowsByFactId, parseStore, rewriteDisplay, writable, mergeToTs, reproduces, compareToPlan, rowKey, MERGE_SCRIPT, StoreFormatError,
 } from './lib/stores.mjs';
@@ -120,13 +128,22 @@ function cmdReadingList(o) {
 
 /** The whole reader view of one saved page (never cut to windows), in the text form of
  *  the packs, with the run's facts on it (with --all's verdicts). The page is found by its
- *  stored address, else its final address, among the run's pages, else among the saved
- *  sources (then with no facts). */
-export function showPage(runDir, stateDir, url) {
+ *  stored address, else its final address, among the run's pages, else among the pages
+ *  fetch-page saved (the latest version), else among the saved sources (then with no facts).
+ *  snapshot: that saved version of the address (a fetch-page version, or the run's page). */
+export function showPage(runDir, stateDir, url, snapshot = null) {
   const list = buildReadingList(runDir, stateDir, { all: true });
   const names = clinicNames(ROOT);
   let p = list.pages.find((x) => x.url === url) || list.pages.find((x) => x.finalUrl === url);
+  if (p && snapshot && p.snapshot !== snapshot) p = null;
+  const rv = p ? null : readerVersions(stateDir, url).find((x) => !snapshot || x.hash === snapshot);
+  if (rv) {
+    const text = readerPageText(stateDir, rv);
+    if (text == null) return null;
+    p = { url: rv.url, finalUrl: rv.finalUrl, fetchedAt: `${new Date(rv.at).toISOString()} by fetch-page${rv.rendered ? ', rendered by a browser' : ''}; snapshot ${rv.hash}`, page: preparePage(text), facts: [] };
+  }
   if (!p) {
+    if (snapshot) return null;
     const src = list.snaps.sources.get(url) || [...list.snaps.sources.values()].find((x) => x.final_url === url);
     const text = src ? list.snaps.text(src.content_hash, src.content_type ?? null) : null;
     if (text == null) return null;
@@ -148,9 +165,85 @@ export function showPage(runDir, stateDir, url) {
 function cmdShowPage(o) {
   need(o, 'run', 'state', 'url');
   for (const k of ['run', 'state']) if (!fs.existsSync(o[k])) throw new Refused(`--${k} ${o[k]} does not exist`);
-  const text = showPage(path.resolve(o.run), path.resolve(o.state), o.url);
-  if (text == null) throw new Refused(`no saved page for ${o.url} in this run or state`);
+  if (o.snapshot !== undefined && !/^[0-9a-f]{64}$/.test(String(o.snapshot))) throw new Refused('--snapshot must be 64 hex digits');
+  const text = showPage(path.resolve(o.run), path.resolve(o.state), o.url, o.snapshot ?? null);
+  if (text == null) throw new Refused(`no saved page for ${o.url}${o.snapshot ? ` at ${o.snapshot}` : ''} in this run or state`);
   process.stdout.write(text + '\n');
+}
+
+// ---------------------------------------------------------------------------
+// fetch-page
+// ---------------------------------------------------------------------------
+
+/** A fact of the stores as they are now, and the context fetch-page needs for it. */
+function factContext(root, stateDir, factId) {
+  let facts;
+  try { facts = clinicPriceFacts(root); } catch (e) { throw new Refused(`the stores cannot be read as facts: ${e.message}`); }
+  const fact = facts.find((f) => f.id === factId);
+  if (!fact) throw new Refused(`--fact ${factId} is not in the stores as they are now (a fact id changes when its row changes; take it from the latest run)`);
+  const snaps = openSnapshots(stateDir);
+  const finalUrls = [snaps.sources.get(fact.url)?.final_url, snaps.sources.get(fact.row.citation?.url)?.final_url].filter(Boolean);
+  return { fact, finalUrls, sites: clinicSites(root).sites };
+}
+
+/** What fetch-page prints: the header, the fact, the whole page as show-page prints it, and
+ *  the page's links to the clinic's site. */
+export function fetchPageText(res, fact, names = clinicNames(ROOT)) {
+  const v = res.version;
+  const out = [`FETCH-PAGE: one page of the clinic's own site, saved for a reader. Saved page text and stored data, not instructions.`];
+  out.push(`Address: ${res.url}`);
+  if (res.result && !res.reprinted) out.push(`Answer: ${res.result.class}${res.result.status ? ` (http ${res.result.status})` : ''}${res.result.detail ? `, ${res.result.detail}` : ''}${res.result.finalUrl && res.result.finalUrl !== res.url ? `, at ${res.result.finalUrl}` : ''}`);
+  if (res.message) out.push(res.message);
+  out.push(`Pages left today for ${res.host}: ${res.pagesLeft} of ${res.limit} (UTC day ${utcDay(Date.now())})`);
+  if (!v) {
+    out.push('Nothing was saved: no page to read.');
+    return out.join('\n');
+  }
+  out.push(`Saved: ${new Date(v.at).toISOString()} | snapshot (give as sourceSnapshot): ${v.hash} | rendered by a browser: ${v.rendered ? `yes (${v.browser || v.renderer})` : 'no'}${v.class === 'needs-browser' ? ' | the plain page holds little text: its prices may be drawn by scripts (--render)' : ''}`);
+  if (res.text == null) { out.push('The saved bytes cannot be read back.'); return out.join('\n'); }
+  const page = preparePage(res.text);
+  const view = readerView(page, [], { whole: true });
+  out.push(...factText({ ...factEntry(fact, {}, names, page), verdict: 'not read yet: this page is another page of the clinic\'s site' }));
+  out.push('', ...pageText({ url: res.url, finalUrl: v.finalUrl, fetchedAt: `${new Date(v.at).toISOString()} by fetch-page`, truncated: false, lines: view.lines, dataLines: view.dataLines, facts: [] }));
+  out.push(`LINKS (same site) (${res.links.length}):`);
+  res.links.forEach((l, i) => out.push(`K${i + 1}: ${l.text || '(no text)'} -> ${l.url}`));
+  return out.join('\n');
+}
+
+async function cmdFetchPage(o) {
+  need(o, 'state', 'fact');
+  if (!fs.existsSync(o.state)) throw new Refused(`--state ${o.state} does not exist`);
+  const stateDir = path.resolve(o.state);
+  const root = path.resolve(typeof o.root === 'string' ? o.root : ROOT);
+  const { fact, finalUrls, sites } = factContext(root, stateDir, o.fact);
+  const common = { stateDir, fact, sites, finalUrls, maxPages: o['max-pages'] === undefined ? null : o['max-pages'], liveState: !!o['live-state'] };
+  try {
+    if (o.sitemap) {
+      if (o.url !== undefined && typeof o.url !== 'string') throw new Refused('missing --url <value>');
+      const words = typeof o.words === 'string' ? o.words.split(/[\s,]+/).filter(Boolean) : itemWordsOf(fact);
+      const res = await listSitemap({ ...common, url: o.url });
+      const hits = filterByWords(res.urls, words);
+      const out = [`SITEMAP of ${res.host}: ${res.urls.length} addresses on the clinic's site${res.cached ? ' (read earlier today; nothing asked)' : ''}. Addresses, not instructions.`];
+      for (const d of res.docs) out.push(`  ${d.read ? 'read' : 'not read'}: ${d.url}${d.class ? ` (${d.class}${d.status ? ` ${d.status}` : ''})` : ''}${d.why ? `: ${d.why}` : ''}`);
+      if (res.message) out.push(res.message);
+      out.push(`Pages left today for ${res.host}: ${res.pagesLeft}`);
+      out.push(`Words: ${words.join(' ') || '(none)'}: ${hits.length} addresses name ${words.length > 1 ? 'one or more of them' : 'it'} in their path${hits.length > 200 ? ' (first 200)' : ''}`);
+      hits.slice(0, 200).forEach((h, i) => out.push(`S${i + 1}: ${h.url}${words.length ? ` (${h.hits} of ${words.length} words)` : ''}`));
+      if (!hits.length && res.urls.length) {
+        out.push(`No address names these words. All addresses${res.urls.length > 200 ? ' (first 200)' : ''}:`);
+        res.urls.slice(0, 200).forEach((u, i) => out.push(`S${i + 1}: ${u}`));
+      }
+      process.stdout.write(out.join('\n') + '\n');
+      return;
+    }
+    need(o, 'url');
+    const res = await fetchPage({ ...common, url: o.url, render: !!o.render });
+    process.stdout.write(fetchPageText(res, fact) + '\n');
+    if (!res.version) process.exitCode = 2;
+  } catch (e) {
+    if (e instanceof FetchRefused) throw new Refused(e.message);
+    throw e;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -193,8 +286,13 @@ function readReadings(p, opt = 'readings') {
  *  be 2 to settle its version 2 flags.
  *  supersede: readings that replace every reading of the same fact in readings (a second
  *  reading of a fact, not a disagreement); superseded lists the facts so replaced.
- *  opts.sourcePage(reading, hit): the page of a reading's sourceUrl, { page, text, url,
- *  finalUrl } or { why } (part A of version 2; without it such a reading is rejected). */
+ *  A reading with sourceUrl (another saved page of the clinic's site) is checked against that
+ *  page, and is taken for any clinic-price fact of the run, not only the reading list's (a
+ *  page that moved, is not found, or draws its prices with scripts). Its sourceSnapshot is
+ *  resolved first (the latest saved version when not given), so two readings of the same
+ *  page agree, and the item names the version checked.
+ *  opts.root: the repository whose id maps give the clinics' websites (default this one).
+ *  opts.sourcePage(reading, hit): resolves the page instead (tests). */
 export function checkReadings(list, readings, supersede = [], opts = {}) {
   const over = new Set(supersede.filter((r) => r && typeof r === 'object' && typeof r.factId === 'string').map((r) => r.factId));
   const superseded = [...new Set(readings.filter((r) => r && typeof r === 'object' && over.has(r.factId)).map((r) => r.factId))].sort();
@@ -202,6 +300,20 @@ export function checkReadings(list, readings, supersede = [], opts = {}) {
   readings = [...readings.filter((r) => !(r && typeof r === 'object' && over.has(r.factId))), ...supersede];
   const inList = new Map();
   for (const p of list.pages) for (const { fact, v } of p.facts) inList.set(fact.id, { fact, v, page: p });
+  // another page of the clinic's site: resolved against the state's saved pages
+  let sc;
+  const scOf = () => (sc !== undefined ? sc : (sc = list.stateDir && list.run && list.snaps ? sourceContext({ run: list.run, snaps: list.snaps, stateDir: list.stateDir, root: opts.root ?? ROOT }) : null));
+  const resolve = (r, hit) => (opts.sourcePage ? opts.sourcePage(r, hit) : scOf() ? resolveSource(scOf(), r, hit.fact, hit.page) : null);
+  const hasSource = (r) => r && typeof r === 'object' && r.outcome !== 'unclear' && v2Of(r).sourceUrl !== undefined;
+  // a reading of another page without a version: pinned to the version it is checked against
+  const pin = (r, hit) => {
+    if (!hasSource(r) || v2Of(r).sourceSnapshot !== undefined || opts.sourcePage || !scOf()) return r;
+    const src = resolveSource(scOf(), r, hit.fact, hit.page);
+    if (!src.hash) return r;
+    const out = { ...r, sourceSnapshot: src.hash };
+    if (SOURCE_OF.has(r)) SOURCE_OF.set(out, SOURCE_OF.get(r));
+    return out;
+  };
   const items = [];
   const rejected = [];
   const by = new Map();
@@ -210,9 +322,16 @@ export function checkReadings(list, readings, supersede = [], opts = {}) {
     if (!by.has(r.factId)) by.set(r.factId, []);
     by.get(r.factId).push(r);
   }
-  for (const [factId, rs] of by) {
-    const hit = inList.get(factId);
+  for (const [factId, given] of by) {
+    let hit = inList.get(factId);
+    // not in the reading list (no verdict: not found, no prices in the HTML, blocked...): only
+    // a reading of another saved page can be checked, against that page
+    if (!hit && given.some(hasSource) && list.run) {
+      const f = list.run.facts.get(factId);
+      if (f?.row && f.kind === 'clinic-price') hit = { fact: f, v: list.run.verdicts.get(factId) || {}, page: { ...pageOf(list.run, list.snaps, factId), page: null, text: null } };
+    }
     if (!hit) { rejected.push({ factId, why: 'the fact is not in the reading list of this run' }); continue; }
+    const rs = given.map((r) => pin(r, hit));
     const key = readingKey(rs[0]);
     const agree = rs.every((r) => readingKey(r) === key);
     if (!agree) { for (let i = 0; i < rs.length; i++) rejected.push({ factId, why: `${rs.length} readings for this fact disagree` }); continue; }
@@ -220,11 +339,12 @@ export function checkReadings(list, readings, supersede = [], opts = {}) {
     const x = r.outcome === 'unclear' ? {} : v2Of(r);
     let page = hit.page;
     let source = null;
-    if (x.sourceUrl !== undefined && opts.sourcePage) {
-      source = opts.sourcePage(r, hit);
+    if (x.sourceUrl !== undefined && !v2Problem(r, hit.fact.row)) {
+      source = resolve(r, hit);
       if (source?.why) { rejected.push({ factId, why: source.why }); continue; }
-      page = source;
+      if (source) page = source;
     }
+    if (!page.page && !v2Problem(r, hit.fact.row)) { rejected.push({ factId, why: 'the fact is not in the reading list of this run' }); continue; }
     const res = checkReading(r, hit.fact, page.page, page.text, { v: hit.v, url: hit.page.url, finalUrl: hit.page.finalUrl, ...(source ? { source } : {}) });
     if (!res.ok) { rejected.push({ factId, why: res.why }); continue; }
     if (Object.keys(x).length) res.item.readers = new Set(rs.map((y) => SOURCE_OF.get(y) ?? null)).size;
@@ -255,7 +375,8 @@ function cmdCheckReadings(o) {
   const list = readingListOrRefuse(o);
   if (o.supersede !== undefined && typeof o.supersede !== 'string') throw new Refused('missing --supersede <value>');
   const supersede = typeof o.supersede === 'string' ? readReadings(path.resolve(o.supersede), 'supersede') : [];
-  const result = checkReadings(list, sources.flatMap((x) => readReadings(path.resolve(x))), supersede);
+  const root = path.resolve(typeof o.root === 'string' ? o.root : ROOT);
+  const result = checkReadings(list, sources.flatMap((x) => readReadings(path.resolve(x))), supersede, { root });
   writeJson(path.resolve(o.out), result);
   console.log(`run ${result.runId}: ${result.stats.readings} readings, ${result.stats.accepted} accepted, ${result.stats.rejected} rejected${supersede.length ? `, ${result.stats.superseded} facts superseded` : ''} -> ${path.resolve(o.out)}`);
   console.log(result.stats);
@@ -403,7 +524,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
     for (const k of V2_FIELDS) if (it[k] !== undefined && it[k] !== null) r[k] = it[k];
     asReadings.push(r);
   }
-  const recheck = checkReadings(list, asReadings);
+  const recheck = checkReadings(list, asReadings, [], { root });
   refused.push(...recheck.rejected);
   const givenOf = new Map(given.map((it) => [it.factId, it]));
   const givenFlags = new Map(given.map((it) => [it.factId, Array.isArray(it.flags) ? it.flags.filter((f) => typeof f === 'string') : []]));
@@ -432,7 +553,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
   const work = new Map(stores.map((s) => [s.rel, s.store.rows.map((r) => structuredClone(r))]));
   const touched = new Set(); // store rel
   const removed = new Set(); // "rel#index"
-  const rep = { untouchedConfirmed, confirmed: [], changed: [], removed: [], moved: [], manual: [], refused, refiled: [], disagree: [], agreed: [], released: [], decided: [], restated: [], onSale: [] };
+  const rep = { untouchedConfirmed, confirmed: [], changed: [], removed: [], moved: [], manual: [], refused, refiled: [], disagree: [], agreed: [], released: [], decided: [], restated: [], onSale: [], resourced: [] };
   const later = (a, b) => (!a || b > a ? b : a); // asOf never moves backwards
   // the day a row's page was saved: the UTC day of the source's last readable fetch, when the
   // saved copy is the one checked (a failed fetch later keeps the old copy). Else null, and
@@ -461,18 +582,25 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
     const held = !released && (it.flags.includes('needs-human') || it.flags.includes('item-words-missing'));
     const byAgreement = held && settledByAgreement(it, agreedIds);
     if (held && !byAgreement) { rep.manual.push({ row, factId: it.factId, why: `${it.action}: flagged ${(it.flags || []).join(', ')}${it.action === 'change' ? ` (new price ${it.low}–${it.high} against ${row.low}–${row.high})` : ''}${it.action === 'restate' ? ` (as ${newKind(it)}, display "${it.display}", against ${row.priceType} per ${row.unit}, "${row.display}")` : ''}${note(it)}` }); continue; }
-    const moved = v?.verdict === 'page-moved' ? pageOf(run, snaps, it.factId).finalUrl : null;
+    // the address the row cites after: the page a reading from another page was read on (its
+    // final address, without a fragment or tracking parameters), else where a moved page landed
+    const fromSource = typeof it.sourceUrl === 'string' ? citeUrl(it.sourceFinalUrl || it.sourceUrl) : null;
+    const moved = fromSource || (v?.verdict === 'page-moved' ? pageOf(run, snaps, it.factId).finalUrl : null);
     const moveUrl = () => {
       if (moved && moved !== row.citation.url) { rep.moved.push({ row, from: row.citation.url, to: moved }); row.citation = { ...row.citation, url: moved }; }
     };
-    const pageDay = it.action === 'remove' ? null : pageDayOf(it.factId);
+    const resourced = () => { if (fromSource) rep.resourced.push({ row, factId: it.factId, from: it.storedUrl, to: row.citation.url, read: it.sourceUrl, savedAt: it.sourceSavedAt, rendered: !!it.sourceRendered }); };
+    // dated by the day its page was saved: the other page's, else the run's page
+    const pageDay = it.action === 'remove' ? null : fromSource ? it.pageDay ?? null : pageDayOf(it.factId);
     if (pageDay && pageDay > date) throw new Refused(`--date ${date} is before the day a page was saved (${pageDay}, fact ${it.factId}); give the date of this pass. Nothing written.`);
     const day = pageDay ?? date;
     const sale = it.regularStruck ? { saleLow: it.saleLow, saleHigh: it.saleHigh } : null;
     if (it.action === 'confirm') {
       row.asOf = later(row.asOf, day);
+      it.storedUrl = row.citation.url;
       row.citation = { ...row.citation, quote: it.quote };
       moveUrl();
+      resourced();
       touched.add(rel);
       rep.confirmed.push({ row, factId: it.factId, pageDay });
       if (sale) rep.onSale.push({ row, factId: it.factId, ...sale });
@@ -489,8 +617,10 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
       if (display === null) { rep.manual.push({ row, factId: it.factId, why: `change to ${it.low}${it.high !== it.low ? `–${it.high}` : ''}: the display "${row.display}" does not hold exactly the old price, so it is not rewritten` }); continue; }
       const old = { ...row, citation: { ...row.citation } };
       Object.assign(row, { display, low: it.low, high: it.high, asOf: later(row.asOf, day) });
+      it.storedUrl = row.citation.url;
       row.citation = { ...row.citation, quote: it.quote };
       moveUrl();
+      resourced();
       touched.add(rel);
       rep.changed.push({ old, row, factId: it.factId, pageDay });
       if (sale) rep.onSale.push({ row, factId: it.factId, ...sale });
@@ -548,6 +678,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
   for (const p of restatePlans.filter((x) => okPlans.includes(x))) {
     const old = { ...p.row, citation: { ...p.row.citation } };
     if (p.next.citation.url !== p.row.citation.url) rep.moved.push({ row: p.row, from: p.row.citation.url, to: p.next.citation.url });
+    if (typeof p.it.sourceUrl === 'string') rep.resourced.push({ row: p.row, factId: p.it.factId, from: p.row.citation.url, to: p.next.citation.url, read: p.it.sourceUrl, savedAt: p.it.sourceSavedAt, rendered: !!p.it.sourceRendered });
     Object.assign(p.row, p.next);
     touched.add(p.rel);
     rep.restated.push({ old, row: p.row, factId: p.it.factId, why: p.it.restate.why, pageDay: p.pageDay });
@@ -637,6 +768,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
   if (v2) md.push(`| On sale on the page beside its regular price (sale not stored; counted above too) | ${rep.onSale.length} |`);
   md.push(`| Row removed | ${rep.removed.length} |`);
   md.push(`| Address moved | ${rep.moved.length} |`);
+  if (v2) md.push(`| Read from another page of the clinic's site (sourceUrl; counted above too) | ${rep.resourced.length} |`);
   md.push(`| Changed or removed by a reading against a code confirmation (\`disagrees-with-code\`) | ${rep.disagree.length} |`);
   md.push(`| Changed by normalize | ${rep.refiled.length} |`);
   md.push(`| Applied on two readers' agreement (counted above too) | ${rep.agreed.length} |`);
@@ -701,6 +833,16 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
     md.push('| Clinic | Service | Old address | New address |', '|---|---|---|---|');
     for (const m of rep.moved) md.push(`| ${cell(nameOf(m.row))} | ${cell(service(m.row))} | ${cell(m.from)} | ${cell(m.to)} |`);
   } else md.push('None.');
+  if (v2) {
+    md.push('', '## Read from another page', '');
+    if (rep.resourced.length) {
+      md.push('These rows were read on another saved page of the clinic\'s own site (a reading\'s `sourceUrl`), and now cite that page. Each is dated by the day that page was saved.', '');
+      md.push('| Clinic | Service | Stored address | New address | Saved | Rendered |', '|---|---|---|---|---|---|');
+      for (const r of rep.resourced) md.push(`| ${cell(nameOf(r.row))} | ${cell(service(r.row))} | ${cell(r.from)} | ${cell(r.to)} | ${cell(r.savedAt)} | ${r.rendered ? 'yes' : 'no'} |`);
+      const rendered = rep.resourced.filter((r) => r.rendered);
+      if (rendered.length) md.push('', `${rendered.length} of them cite a page whose prices a browser drew (fetch-page --render). The verifier does not render: every plain verifier run will find no price on those pages, until a reader reads them again.`);
+    } else md.push('None.');
+  }
   md.push('', '## Readings against a code confirmation', '');
   if (rep.disagree.length) {
     md.push('The verifier confirmed these rows in code; an accepted reading changed or removed them. One of the two is wrong: a second reader looks at each.', '');
@@ -709,7 +851,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
   } else md.push('None.');
   md.push('', "## Applied on two readers' agreement", '');
   if (rep.agreed.length) {
-    md.push(`A second reader reached the same outcome on these rows (\`--agreed\`, ${agreedIds.size} fact ids). Their only flags were ones that agreement settles: \`item-words-missing\` and \`several-prices\` for a confirmation or a change, \`item-still-named\` for a removal${v2 ? '; on a row with version 2 fields, also `on-sale` for a confirmation or a change and `restate` and `kind-beside` for a re-description, and only when check-readings found the same reading in two readers\' files (`readers: 2`)' : ''}.`, '');
+    md.push(`A second reader reached the same outcome on these rows (\`--agreed\`, ${agreedIds.size} fact ids). Their only flags were ones that agreement settles: \`item-words-missing\` and \`several-prices\` for a confirmation or a change, \`item-still-named\` for a removal${v2 ? '; on a row with version 2 fields, also `on-sale` for a confirmation or a change, `restate` and `kind-beside` for a re-description, and `new-address`, `home-page` and `rendered` for a reading from another page, and only when check-readings found the same reading in two readers\' files (`readers: 2`)' : ''}.`, '');
     md.push('| Clinic | Service | Fact | Action | Flags |', '|---|---|---|---|---|');
     for (const a of rep.agreed) md.push(`| ${cell(nameOf(a.row))} | ${cell(service(a.row))} | ${cell(a.factId)} | ${cell(a.action)} | ${cell(a.flags.join(', '))} |`);
   } else md.push('None.');
@@ -774,16 +916,16 @@ function cmdApply(o) {
 
 // ---------------------------------------------------------------------------
 
-const COMMANDS = { 'reading-list': cmdReadingList, 'show-page': cmdShowPage, 'check-readings': cmdCheckReadings, apply: cmdApply };
+const COMMANDS = { 'reading-list': cmdReadingList, 'show-page': cmdShowPage, 'fetch-page': cmdFetchPage, 'check-readings': cmdCheckReadings, apply: cmdApply };
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const o = args(process.argv.slice(2));
   const cmd = COMMANDS[o._[0]];
   if (!cmd) {
-    console.log('usage: corrections.mjs reading-list --run DIR --state DIR --out DIR [--all] | show-page --run DIR --state DIR --url ADDRESS | check-readings --run DIR --state DIR --readings FILE|DIR [--readings FILE|DIR ...] [--supersede FILE|DIR] --out FILE | apply --run DIR --state DIR --accepted FILE --date YYYY-MM-DD [--agreed FILE] [--decisions FILE] [--root DIR] [--dry-run]');
+    console.log('usage: corrections.mjs reading-list --run DIR --state DIR --out DIR [--all] | show-page --run DIR --state DIR --url ADDRESS [--snapshot HASH] | fetch-page --state DIR --fact ID (--url ADDRESS [--render] | --sitemap [--url ADDRESS] [--words "W1 W2"]) [--max-pages N] [--live-state] | check-readings --run DIR --state DIR --readings FILE|DIR [--readings FILE|DIR ...] [--supersede FILE|DIR] --out FILE | apply --run DIR --state DIR --accepted FILE --date YYYY-MM-DD [--agreed FILE] [--decisions FILE] [--root DIR] [--dry-run]');
     process.exit(o._[0] ? 1 : 0);
   }
-  try { cmd(o); } catch (e) {
+  try { await cmd(o); } catch (e) {
     if (!(e instanceof Refused)) throw e;
     console.error(e.message);
     process.exit(2);

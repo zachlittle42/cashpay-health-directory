@@ -139,7 +139,7 @@ export function buildReadingList(runDir, stateDir, { all = false } = {}) {
     byUrl.get(p.url).facts.push({ fact, v });
   }
   const pages = [...byUrl.values()].sort((a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
-  return { runId: run.runId, run, snaps, pages, missing };
+  return { runId: run.runId, run, snaps, pages, missing, stateDir };
 }
 
 // ---------------------------------------------------------------------------
@@ -670,6 +670,13 @@ const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/
 // Version 2 readings: restate, a struck regular price, another page
 // ---------------------------------------------------------------------------
 
+/** The fields an accepted item carries for a reading from another page: the address read,
+ *  the version checked (so apply checks the same one), where it landed, when it was saved. */
+function sourceFields(src) {
+  if (!src) return {};
+  return { sourceUrl: src.url, sourceSnapshot: src.hash ?? null, sourceFinalUrl: src.finalUrl ?? src.url, sourceSavedAt: src.savedAt ?? null, sourceRendered: !!src.rendered, pageDay: src.pageDay ?? null };
+}
+
 /** Fields a version 2 reading may carry. null, false and "" mean absent: the readers'
  *  judgments write restate, saleLow and saleHigh as null and regularStruck as false on every
  *  line. A reading without any of them is a version 1 reading and is checked as before. */
@@ -768,6 +775,12 @@ function v2Shape(outcome, x, row) {
   }
   if (x.sourceSnapshot !== undefined && !/^[0-9a-f]{64}$/.test(String(x.sourceSnapshot))) return 'bad-field: sourceSnapshot must be 64 hex digits';
   return null;
+}
+
+/** Why a reading's version 2 fields are malformed (before any page is read), or null. */
+export function v2Problem(reading, row) {
+  if (!OUTCOMES.includes(reading?.outcome) || reading.outcome === 'unclear') return null;
+  return v2Shape(reading.outcome, v2Of(reading), row);
 }
 
 /** A quote's struck segments (~~...~~): [text], or null when its ~~ do not pair. */
@@ -909,7 +922,7 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   const note = typeof reading.note === 'string' ? reading.note.slice(0, 500) : '';
   const item = (extra) => ({
     ok: true,
-    item: { factId: fact.id, action: ACTION_OF[outcome], quote: null, low: null, high: null, flags: [...flags.filter((f) => f !== 'needs-human'), ...(flags.includes('needs-human') ? ['needs-human'] : [])], note, ...extra },
+    item: { factId: fact.id, action: ACTION_OF[outcome], quote: null, low: null, high: null, flags: [...flags.filter((f) => f !== 'needs-human'), ...(flags.includes('needs-human') ? ['needs-human'] : [])], note, ...extra, ...(outcome !== 'unclear' ? sourceFields(ctx.source) : {}) },
   });
   const v = ctx.v || {};
   const moved = v.verdict === 'page-moved';
@@ -1031,8 +1044,12 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   // a bundle's price read against a row priced per single item
   if (R.priceType !== 'package' && SINGLE_UNITS.has(String(R.unit || '').toLowerCase()) && namesBundle(quote)) flag('bundle-price');
 
+  // the quote is from another saved page of the clinic's site (sourceUrl): always flagged
+  // new-address, and home-page, rendered, off-site-host or shared-host as resolved
+  if (ctx.source) flag('new-address', ...(ctx.source.flags || []));
   // a page that moved to another host or to the home page: the new address is a person's call
-  if (moved) {
+  // (with a sourceUrl, the row is re-addressed to that page instead, and its flags say so)
+  if (moved && !ctx.source) {
     const from = ctx.url || row.citation?.url;
     const to = ctx.finalUrl;
     if (to && hostOf(from) !== hostOf(to)) flag('moved-off-site');
