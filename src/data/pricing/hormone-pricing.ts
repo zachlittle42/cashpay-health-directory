@@ -829,8 +829,8 @@ export const HORMONE_PRICING: ClinicPrice[] = [
     medsIncluded: true,
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-07-21",
-    citation: { url: "https://www.drvigor.com", quote: "$210/month for implanted pellets, which last up to six months per placement" },
+    asOf: "2026-12-16",
+    citation: { url: "https://www.drvigor.com", quote: "Pellets: $210/month, implanted in clinic" },
   },
   {
     clinicId: "c_7527c34dab",
@@ -1327,8 +1327,8 @@ export const HORMONE_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-07-21",
-    citation: { url: "https://cunninghamclinic.com/functional-wellness-membership", quote: "your $350 getting-started lab draw" },
+    asOf: "2026-12-16",
+    citation: { url: "https://cunninghamclinic.com/functional-wellness-membership", quote: "schedule your $350 getting-started lab draw" },
   },
   {
     clinicId: "c_cab9e6dd5a",
@@ -1441,8 +1441,8 @@ export const HORMONE_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-07-21",
-    citation: { url: "https://herdownthere.com/pricing-insurance", quote: "New Patient (In office or virtual) $175" },
+    asOf: "2026-12-16",
+    citation: { url: "https://herdownthere.com/pricing-insurance", quote: "New patient Office visit $175" },
   },
   {
     clinicId: "c_d331924a63",
@@ -1469,8 +1469,8 @@ export const HORMONE_PRICING: ClinicPrice[] = [
     priceType: "package",
     source: "clinic-site",
     confidence: 0.85,
-    asOf: "2026-07-21",
-    citation: { url: "https://herdownthere.com/membership", quote: "$499/initial then*" },
+    asOf: "2026-12-16",
+    citation: { url: "https://herdownthere.com/membership", quote: "What is the initial hormone and fertility charge? The listed initial charge is $499" },
   },
   {
     clinicId: "c_d331924a63",

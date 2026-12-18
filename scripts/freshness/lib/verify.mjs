@@ -815,6 +815,49 @@ function contextTerms(fact) {
 const akin = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)));
 const lineCtx = (L) => plainWords(L.live);
 
+/** Words that never tie an amount on a guide-role page to the guide's clause: stop words
+ *  (CONTEXT_STOP), filler and price words (FILLER: price, cost, from, per, fee, total…), units
+ *  (UNIT_WORDS: month, year, session, dose…), service nouns found on every price page (GENERIC:
+ *  scan, test, visit, treatment, consultation…), and these money, comparison, page and calendar
+ *  words. A guide-role page was not cited for the number, so only a word that names what the
+ *  number is about (an item, a drug, a place, a publisher) counts. */
+export const GUIDE_STOP = new Set(('cost price per month year week day usd dollar fee cash pay plan plus one two three first ' +
+  'cheap cheaper cheapest expensive afford affordable budget saving savings spend spent charge charged bill billed billing ' +
+  'insurance insured uninsured coverage covered estimate estimated list listed lists published quote quoted usual usually ' +
+  'often typical common commonly without patient people option free full extra additional add minimum maximum high higher ' +
+  'highest lower national nationwide online member membership page site website click read intro introductory ' +
+  'january february march april june july august september october november december').split(' '));
+const guideWord = (w) => w.length >= 3 && ![CONTEXT_STOP, FILLER, UNIT_WORDS, GENERIC, GUIDE_STOP].some((set) => set.has(w));
+/** Meaningful words of a text, for guide-role pages: plainWords without GUIDE_STOP and the
+ *  word lists above (checked before and after the plural "s" is dropped). */
+export function guideWords(t) {
+  return (String(t).toLowerCase().match(/\p{L}[\p{L}\d]*/gu) || []).filter((w) => guideWord(w)).map(ctxWord).filter((w) => guideWord(w));
+}
+/** How far either side of the amount, in characters of its sentence (fact.near, fact.at),
+ *  the guide-role rule reads the number's clause. The whole ±120 of near reaches the other
+ *  countries and items of a long comparison sentence ("$2,000-$5,500 in Thailand" tied by
+ *  "Turkey" at its start). */
+export const GUIDE_CLAUSE_CHARS = 80;
+/** Meaningful words of a guide-role number's own clause. */
+export function guideClauseWords(fact) {
+  const n = String(fact.near || fact.context || '');
+  const at = Number.isInteger(fact.at) && fact.near ? fact.at : null;
+  const span = at == null ? n : n.slice(Math.max(0, at - GUIDE_CLAUSE_CHARS), at + String(fact.value || '').length + GUIDE_CLAUSE_CHARS);
+  return [...new Set(guideWords(span))];
+}
+const guideLineWords = new WeakMap();
+const guideLineCtx = (L) => { if (!guideLineWords.has(L)) guideLineWords.set(L, guideWords(L.live)); return guideLineWords.get(L); };
+/** page -> Map(value -> indices of the visible lines carrying an amount of that value). */
+const amountIndex = new WeakMap();
+function linesWithAmount(page, amt) {
+  if (!amountIndex.has(page)) {
+    const m = new Map();
+    page.lines.forEach((L, i) => { for (const a of L.amounts) { if (!m.has(a.value)) m.set(a.value, new Set()); m.get(a.value).add(i); } });
+    amountIndex.set(page, m);
+  }
+  return [...(amountIndex.get(page).get(round2(amt.value)) || [])].filter((i) => page.lines[i].amounts.some((a) => sameAmount(amt, a)));
+}
+
 /** One candidate page's answer for a multi-source fact (a guide number).
  *  source: { url, role }. Returns { url, role, read, found, layer?, reason?, weak?, hidden? }.
  *  found: the page carries the exact amount in the same currency, in its visible text on or
@@ -830,7 +873,21 @@ export function candidateCheck(fact, source, fetched, page) {
   if (movedHome({ url: source.url }, fetched)) return { ...base, read: false, found: false, reason: 'moved-to-home' };
   if (!READABLE.has(cls) || !page) return { ...base, read: false, found: false, reason: cls };
   const amt = numberAmount(fact);
-  if (amt) {
+  if (amt && source.role === 'guide') {
+    // a page the number's own unit does not cite: the amount must stand beside a meaningful
+    // word of its clause, in the same window as above; the amount alone is weak
+    const hits = linesWithAmount(page, amt);
+    if (hits.length) {
+      const ctx = guideClauseWords(fact);
+      for (const i of hits) {
+        for (const L of page.lines.slice(Math.max(0, i - 4), i + 3)) {
+          const word = guideLineCtx(L).find((x) => ctx.some((w) => akin(w, x)));
+          if (word) return { ...base, read: true, found: true, layer: 'text', word, line: page.lines[i].live.slice(0, 200) };
+        }
+      }
+      return { ...base, read: true, found: false, weak: true };
+    }
+  } else if (amt) {
     const hits = page.lines.map((L, i) => (L.amounts.some((a) => sameAmount(amt, a)) ? i : -1)).filter((i) => i >= 0);
     if (hits.length) {
       const ctx = contextTerms(fact);
@@ -838,6 +895,8 @@ export function candidateCheck(fact, source, fetched, page) {
       const near = !ctx.length || hits.some((i) => page.lines.slice(Math.max(0, i - 4), i + 3).some((L) => lineCtx(L).some((x) => ctx.some((w) => akin(w, x)))));
       return near ? { ...base, read: true, found: true, layer: 'text' } : { ...base, read: true, found: false, weak: true };
     }
+  }
+  if (amt) {
     if (page.data.amounts.some((a) => sameAmount(amt, a))) return { ...base, read: true, found: true, layer: 'structured-data' };
     if (page.hidden.amounts.some((a) => sameAmount(amt, a))) return { ...base, read: true, found: false, hidden: true };
   }
@@ -863,7 +922,8 @@ export function candidateCheck(fact, source, fetched, page) {
  *                   there; else some candidate could not be read (reason: their class when
  *                   they share one, else candidate-unread; not fetched in this run counts).
  */
-export function combineCandidates(fact, checks) {
+export function combineCandidates(fact, checks, memory = {}) {
+  if (fact.sources?.every((s) => s.role === 'guide')) return combineGuideRole(fact, checks, memory);
   const hasPrimary = checks.some((c) => c.role === 'primary');
   const text = checks.filter((c) => c.found && c.layer === 'text');
   const hit = text.find((c) => c.role === 'primary') || (!hasPrimary ? text[0] : null);
@@ -886,6 +946,46 @@ export function combineCandidates(fact, checks) {
   }
   if (fact.unpaired) return { verdict: 'no-verdict', reason: 'source-not-linked' };
   return { verdict: 'not-found' };
+}
+
+/**
+ * Verdict of a guide number whose unit holds no outside link: its candidates are the guide's
+ * other outside links (role guide). Stricter than its own links, since a number alone on a
+ * page the guide cites for something else can be a coincidence.
+ *   value-found     match guide: a page that was read carries the amount in its visible text
+ *                   with a meaningful word of the number's clause (guideWords) in the window
+ *                   around it; via: that page, word: the word.
+ *   number-present  match guide: the amount is in a page's visible text, with no such word
+ *                   (via); match structured-data, role guide: only in a page's embedded data.
+ *   not-found       at least one page was read, and none carries the amount. pagesRead and
+ *                   pagesUnread say how many of its pages were read.
+ *   no-verdict      reason guide-links-no-page: the guide links no outside page;
+ *                   no-linked-page-readable: none of its linked pages could be read (blocked,
+ *                   failing, never fetched, moved home, or no amount in their HTML);
+ *                   found-page-unread: the page it was last found on (memory.foundOn) is still
+ *                   a candidate and could not be read in this run (a timeout, a block, a
+ *                   server error), so its absence elsewhere says nothing (via: that page);
+ *                   only-in-hidden-text.
+ * memory: { foundOn, confirmed } of the fact's state row (factMemory). A number confirmed on
+ * an earlier run whose page is unknown counts as found on any page not read now.
+ */
+export function combineGuideRole(fact, checks, memory = {}) {
+  if (!fact.sources.length) return { verdict: 'no-verdict', reason: 'guide-links-no-page' };
+  const hit = checks.find((c) => c.found && c.layer === 'text');
+  if (hit) return { verdict: 'value-found', match: 'guide', via: hit.url, word: hit.word };
+  const weak = checks.find((c) => c.weak);
+  if (weak) return { verdict: 'number-present', match: 'guide', via: weak.url };
+  const data = checks.find((c) => c.found);
+  if (data) return { verdict: 'number-present', match: 'structured-data', role: 'guide', via: data.url };
+  if (!fact.amounts?.length) return { verdict: 'no-verdict', reason: 'nothing-to-check' };
+  const hid = checks.find((c) => c.hidden);
+  if (hid) return { verdict: 'no-verdict', reason: 'only-in-hidden-text', via: hid.url };
+  const read = checks.filter((c) => c.read).length;
+  if (!read) return { verdict: 'no-verdict', reason: 'no-linked-page-readable' };
+  const lost = memory.foundOn ? checks.find((c) => !c.read && c.url === memory.foundOn)
+    : memory.confirmed ? checks.find((c) => !c.read) : null;
+  if (lost) return { verdict: 'no-verdict', reason: 'found-page-unread', via: lost.url };
+  return { verdict: 'not-found', pagesRead: read, pagesUnread: checks.length - read };
 }
 
 /**

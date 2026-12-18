@@ -80,7 +80,7 @@ oldest list and the due selection, and come back if the export yields them again
 | `clinic-price` | `src/data/pricing/*-pricing.ts` | `citation.quote` | words, then amounts |
 | `dossier-source` | `src/lib/destinations/dossiers/*.ts`, `sources[]` | none | reachability only |
 | `guide-ledger` | guide ledgers (`claim`, `value`, `sourceUrl`, `evidence`, and `quotes` or `evidenceVerbatim`) | verbatim spans only | words, then numbers |
-| `guide-number` | `src/app/guides/*/*.tsx`: each currency amount typed in a paragraph, list item, table row or object literal that holds an outside link, once | none | is the number on one of its candidate pages |
+| `guide-number` | `src/app/guides/*/*.tsx`: each currency amount typed in the guide's visible text, once (metadata and JSON-LD left out, unless their object holds an outside link) | none | is the number on one of its candidate pages |
 | `guide-link` | every outside link in a guide | none | alive or dead |
 
 A guide number's candidate pages (`sources`, each with a `role`): the links of its own
@@ -96,6 +96,14 @@ primary. A clause that points at a page of the card's site the guide does not li
 NuvaRing page shows a separate $26") is `unpaired: true`: the card's links are only
 alternatives. `url` is the first candidate. Each number also carries `context` (its
 sentence) and `near` (the words around it in that sentence).
+
+An amount in a unit with no outside link of its own (most of them: 9,594 of 10,639 on
+2026-12-17) has only candidates of role `guide`: every outside link of the guide, in any of
+its files. A guide that links no outside page gives its amounts no candidate (529). The
+amounts of units that hold a link (1,045) keep their own candidates, as above, and get no
+`guide` ones. A `guide`-role number also carries `at`: where the amount starts in `near`. Amounts in `metadata`, in a variable named like `jsonLd` or `faqSchema`, and in
+an object with an `@context` are not exported, unless that object holds an outside link
+(44 such, as before).
 
 A ledger row is matched only through verbatim spans: `quotes` (an array of spans copied
 word for word from the page) or `evidence` with `evidenceVerbatim: true`. Free `evidence`
@@ -126,9 +134,13 @@ The export fails (exit code 2, nothing fetched, nothing written to state) when:
   yields no sources;
 - a price row lacks `clinicId`, `serviceKey`, `display`, `priceType`, `citation.url` (an
   http address) or `citation.quote`, or a dossier source lacks `id` or `url`;
-- a kind falls below its floor in `scripts/freshness/export-floors.json` (today 1,620
-  clinic prices and 972 dossier sources). When rows are removed on purpose, lower the floor
-  in the same commit;
+- a kind falls below its floor in `scripts/freshness/export-floors.json` (today 1,617
+  clinic prices, 972 dossier sources and 10,000 guide numbers). When rows are removed on
+  purpose, lower the floor in the same commit. The guide-number floor sits below the count
+  (10,639 on 2026-12-17) on purpose: guides are prose that other pull requests edit, and an
+  edit that drops a few typed amounts must not stop the daily run. It still stops an export
+  that lost the amounts of units with no link (1,045 left) or most of a file. When guides
+  lose more than 639 amounts on purpose, lower it in the same commit;
 - a `--ledgers` directory is missing or holds no `<slug>/ledger.json`, a ledger is not
   JSON or has no rows, or a ledger row has no `sourceUrl`.
 
@@ -250,9 +262,47 @@ Guide numbers get one verdict from all their candidate pages:
 | `not-found` | every candidate page was read and none carries the amount. A **number to check**: often a converted, summed or rounded figure, which code cannot tell from a missing one. |
 | `no-verdict` | reason `only-on-alternative`: the number's own links lack it (or could not be read) and another link of its paragraph or row carries it (`via`), which may be another figure; `amount-out-of-context`: a page carries the exact amount only far from any word of the clause (a $50 film-copy fee is not a $50 add-on; `via`); `only-in-hidden-text`; `source-not-linked`: an `unpaired` number its card's pages do not carry; `prices-not-in-html`: a candidate page carries no currency amount at all in its text or data (prices drawn by scripts), so it was not read for prices; `moved-to-home`: the link landed on the site's home page; else some candidate could not be read (reason: their fetch class when they share one, else `candidate-unread`). `not-fetched`: the number's candidate page was not fetched in this run (`--due`, `--host` or `--limit` left it out, or, offline, it has never been fetched): no answer, not a number to check. |
 
-`run --due` fetches every candidate page of a guide number that is due on any of them.
-Guide numbers do not go to the change queue; their dead links are reported as
-`guide-link` facts.
+Guide numbers with candidates of role `guide` (a unit with no outside link) are judged on
+stricter terms, because a number alone on a page the guide cites for something else can be
+a coincidence:
+
+| Verdict | Meaning |
+|---|---|
+| `value-found` | `match: guide`: a page that was read carries the exact amount in the same currency in its visible text, and a line in the same window (four above, two below) holds a **meaningful word** of the number's clause: the 80 characters either side of the amount in its sentence (`near` from `at`, where the amount starts in it). `via` is the page, `word` the word. |
+| `number-present` | `match: guide`: the amount is in a page's visible text with no meaningful word of the clause in the window (`via`). `match: structured-data`, `role: guide`: only in a page's embedded data. |
+| `not-found` | at least one page was read and none carries the amount (`pagesRead`, `pagesUnread`). A number to check. |
+| `no-verdict` | reason `guide-links-no-page`: the guide links no outside page; `no-linked-page-readable`: none of the guide's linked pages could be read (blocked, failing, never fetched, moved to a home page, or no amount at all in their HTML); `found-page-unread`: the page the number was last found on (`last_found_on` in the state) is still one of its pages and could not be read in this run (a timeout, a block, a server error), so its absence from the others says nothing (`via`: that page); `only-in-hidden-text`. |
+
+A `not-found` needs every page of the guide read for a number of a linked unit, but only one
+for a `guide`-role number, since a guide can link dozens of pages and some never read. What
+keeps a failed fetch from reporting a number as gone is the memory of where it was found: a
+number that was never found anywhere can be `not-found` while some of its pages are unread,
+and the digest says "on none of its pages that could be read". A number confirmed before
+the state remembered the page counts as found on any page not read now.
+
+A meaningful word is a word of three letters or more (plural `s` dropped) that is none
+of: the stop words of the primary rule (`the`, `and`, `from`,
+`about`…), `FILLER` (price, cost, fee, total, per, from, save, sale, cash, pay, range…),
+`UNIT_WORDS` (month, year, week, day, session, dose, unit, vial…), `GENERIC` (scan, test,
+visit, treatment, procedure, consultation, care, health, medical, clinic…), and
+`GUIDE_STOP` in `lib/verify.mjs`: money and comparison words (cheap, cheapest, expensive,
+affordable, budget, savings, charge, bill, insurance, uninsured, coverage, estimate, list,
+quote, usually, typical, common, without, patient, people, option, free, full, extra,
+additional, minimum, maximum, high, lower, national, online, member, membership), page
+words (page, site, website, click, read), counts (one, two, three, first) and the names of
+the months, and `intro` and `introductory` (`special`, `promo`, `offer` and `discount` are in
+`FILLER`). What is left names what the number is about: an item, a drug, a body part, a
+place, a publisher (`Solis`, `toric`, `Wegovy`, `vasectomy`). `month`, which counts on a
+number's own link (`$10.99/mo` and `per month`), does not count here.
+
+`run --due` fetches every candidate page of role primary or alternative of a guide number
+that is due on any of them; a `guide` page is never added for a guide number. A number
+with only `guide` candidates is checked in every run (in a `--host` or `--limit` run, only
+when one of its pages is in the run), against the page read in this run, else the page as
+last saved (an offline read of the snapshot; `stored: true` in its check). Guide numbers do
+not go to the change queue; their dead links are reported as `guide-link` facts.
+`verdicts.jsonl` lists, for a `guide` number, the checks of the pages that were read and
+`unreadPages`.
 
 Links (dossier sources, guide links):
 
@@ -340,6 +390,17 @@ label, 270 through another priced line, 157 through both): 183 still confirm thr
 item's own line, 116 lost their confirmation. Guide numbers, links and dossier sources did
 not change.
 
+The amounts of units with no outside link (2026-12-17, offline, same snapshots, new code,
+clause of 80 characters either side): of 10,639 guide numbers, 4,794 value-found (529 on a
+link of their own sentence, 29 on another link of their paragraph, 4,236 on another link of
+the guide), 1,404 number-present (1,165 the amount alone on a `guide` page, 239 only in
+embedded data), 2,668 not-found, 1,773 no verdict (529 `guide-links-no-page`, 904
+`no-linked-page-readable`). The 1,045 amounts of units with a link, and every other fact, got
+the same verdicts as the code before. The run took 28 s against 25 s. A second run on that
+state with three pages marked as timed out (MDsave vasectomy, Noom Med pricing, HealthCare.gov
+preventive care) held 56 numbers as `found-page-unread` and reported none as went missing;
+before the fix the same test reported 62.
+
 ## Price fingerprint
 
 For every readable page that carries price facts the run stores a fingerprint: the
@@ -372,6 +433,10 @@ The digest says the same in words.
 | daily | last fetch failed (timeout, 5xx, network, DNS, 404, robots-unavailable, deferred); or a fact went missing, or the page's text changed, in the last 14 days | 1 day |
 | weekly | carries price facts (clinic price, ledger, guide number); or failed 5 times in a row | 7 days |
 | monthly | link only (dossier sources, guide links without numbers); blocked; needs a browser; refused address | 30 days |
+
+A guide number counts here only on its pages of role primary or alternative. A page that is
+a guide number's candidate only in the role `guide` keeps the tier it has as a link: the
+number neither makes it weekly nor, when it goes missing, daily.
 
 Never-fetched addresses are always due. There is two hours of slack so a daily job that
 drifts a few minutes still runs (and a 404 checked again the next day is 22 hours or more
@@ -420,8 +485,10 @@ and how many of those this run re-confirmed, one line per store or guide family
 verdict), whether guide
 ledgers were checked (and how many facts state retired), the oldest supported facts, the
 **numbers to check** (guide numbers on none of their candidate pages) with the guides that
-have most, and the hosts that block us. Per guide, `numbersToCheckByGuide` counts numbers
-found, only in embedded data (`onlyInData`), not found, and with no verdict.
+have most, the hosts that block us, and a paragraph on the guide amounts in the state (the
+numbers of `state.otherFacts["guide-number"]` below). Per guide, `numbersToCheckByGuide`
+counts numbers found, only in embedded data (`onlyInData`), not found, with no verdict, and
+`numberOnly` (only on guides that have one: the amount alone on a `guide` page).
 
 `report.json` also lists every number to check (`numbersToCheck`: guide, value, sentence,
 candidate pages) and per guide (`numbersToCheckByGuide`); `deadLinks`, `failingLinks`
@@ -458,7 +525,13 @@ line says it in words):
   `noVerdict` (with `noVerdictByReason`: blocked, timeouts and the like never count toward
   dead), `other` (a verdict not known here).
 - `otherFacts`: every other kind (guide numbers; ledger rows when ledgers are checked):
-  `rows` and `byVerdict`.
+  `rows` and `byVerdict`. `guide-number` also has `foundOn` (`value-found` by where:
+  `primary`, `alternative`, `guide`), `noSource` (`guideLinksNoPage`,
+  `noLinkedPageReadable`: the two no-verdict reasons for want of a page; `foundPageUnread`:
+  held because the page it was found on could not be read) and `wentMissing`:
+  the numbers that were `value-found` on an earlier run and are `not-found` now, `count` and
+  at most 50 `examples` (`guide`, `amount`, `clause`, `since`: the date first seen missing),
+  the most recent first.
 - `sources`: the addresses those facts are checked against (a guide number's candidate
   pages too): `total`, `byStatus` (last fetch class), `neverFetched`.
 
@@ -501,6 +574,22 @@ above):
    not that the page confirms the sentence: 4 of 45 sampled were coincidences. About half
    of the "numbers to check" are real problems; the rest are converted, summed or rounded
    figures.
+   A `value-found` on a `guide` page says less: the figure is still published on a page
+   the guide cites, near a word of its clause, not that this page is where the figure came
+   from. A review on 2026-12-17 (30 drawn with a fixed seed, when the clause was the whole
+   ±120 characters of `near`) found 19 of 30 real (63%): the guide's figure for the same
+   thing on that page. The 11 others were the same amount for something else: a neighbouring
+   row of a price table inside the window (6), another country named in the same
+   multi-country sentence (2), a brand matched by prefix (`Alpha-Dent` for `dental`), another
+   tier of the same publisher, a generic range bound. The clause is now the 80 characters
+   either side of the amount, and `intro` no longer counts: of the same 30, 27 stay
+   `value-found` and all 19 real ones are among them (19 of 27, 70%). A fresh sample of 30
+   from the run with the new rule (seed 20261218, the 30 above left out) found 25 real (83%);
+   the 5 others were another row or item at the same amount. Together 44 of 57 (77%).
+   Neighbouring table rows remain the main cause: the window is the verifier's own and is
+   not narrowed for `guide` pages. `number-present:guide` is weaker still, and a number of a unit with
+   a link is never looked for on the guide's other links: when its own links lack it, it
+   stays a number to check.
 3. `number-present:elsewhere` and `number-present:hidden` err on the cautious side: 3 of 10
    and 5 of 10 sampled were really the item's own visible price (measured before this
    round's attribute fix, which moved the hidden ones it could).
@@ -576,6 +665,10 @@ Fetching and links:
   amounts), so a changed fingerprint is a reason to read the page, not a price change.
 - A link that redirects to its site's home page is `moved-to-home`, never `dead`: a removed
   page that redirects home is not counted as dead.
+- Every typed amount is a fact, so a run writes more: on the frozen state of 2026-12-16,
+  `facts.jsonl` 17.5 MB (2.9 MB before), `verdicts.jsonl` 11.5 MB (1.3 MB), `report.json`
+  4.5 MB (0.16 MB; `numbersToCheck` lists every candidate page of 2,668 numbers) and the
+  state 31 MB (10 MB). Run folders are not pruned.
 - A network outage shorter than the watch window can still leave a few dozen addresses with
   `failing-once` (no-such-domain answers from a failing resolver); they need a second
   failure a day later to become dead.

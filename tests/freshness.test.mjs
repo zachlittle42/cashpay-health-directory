@@ -336,8 +336,8 @@ test('fetch-and-run-logic-6: the export fails loudly instead of exporting less',
   // a dossier source without its address
   assert.throws(() => exp.dossierSourceFacts(fakeRoot({ dossiers: { mx: { sources: [{ id: 's1' }] } } })), /dossier mx sources\[0\]: missing url/);
   // totals under the floor recorded beside the code
-  assert.deepEqual(exp.FLOORS, { 'clinic-price': 1620, 'dossier-source': 972 });
-  assert.throws(() => exp.exportAll(fakeRoot({ stores: { x: store([row()]) } })), /clinic-price: 1 facts, below the floor of 1620/);
+  assert.deepEqual(exp.FLOORS, { 'clinic-price': 1617, 'dossier-source': 972, 'guide-number': 10000 });
+  assert.throws(() => exp.exportAll(fakeRoot({ stores: { x: store([row()]) } })), /clinic-price: 1 facts, below the floor of 1617/);
   // a ledger directory that is missing, or holds no ledger
   assert.throws(() => exp.ledgerFacts([path.join(tmp(), 'missing')]), /ledger directory not found/);
   assert.throws(() => exp.ledgerFacts([tmp()]), /no <slug>\/ledger\.json/);

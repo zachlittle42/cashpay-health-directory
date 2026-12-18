@@ -59,8 +59,8 @@ const MAMMOGRAM_OPTIONS = [
     name: 'MDsave',
     providerId: 'mdsave',
     category: 'imaging',
-    price: '3D screening $191-$559',
-    blurb: 'Prepaid marketplace. Its national 3D screening mammogram listings run $191 to $559 as bundled prices, and MDsave says it refunds you if you do not receive the care. Check the named facility and whether a marketplace fee is added.',
+    price: '3D screening $99-$559',
+    blurb: 'Prepaid marketplace. Its national 3D screening mammogram listings run $99 to $559 as bundled prices, and MDsave says it refunds you if you do not receive the care. Check the named facility and whether a marketplace fee is added.',
     siteUrl: 'https://www.mdsave.com/procedures/3d-mammogram-screening/d784fbc5',
     siteLabel: 'See listings →',
   },
@@ -154,7 +154,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a mammogram cost without insurance?',
     answer:
-      'The published self-pay screening prices we found on October 18, 2026 ran from $99 to $559. Memorial Healthcare System in South Florida lists a 3D screening mammogram at $99 self-pay, Green Imaging lists mammograms from $125, RadiologyAssist says Phoenix mammograms start at around $140, and MDsave\'s national 3D screening listings run $191 to $559. A diagnostic mammogram costs more, such as $235 at Memorial or $239 to $475 for a 3D exam of both breasts on MDsave in the metros we sampled. Prices vary by facility and change over time, so get a written Good Faith Estimate before you book. First check the free routes: the CDC\'s National Breast and Cervical Cancer Early Detection Program serves eligible women aged 40-64 with income at or below 250% of the federal poverty level, and Medicare covers a yearly screening mammogram from age 40 at no cost when the provider accepts assignment.',
+      'The published self-pay screening prices we found on October 18, 2026 ran from $99 to $559. Memorial Healthcare System in South Florida lists a 3D screening mammogram at $99 self-pay, Green Imaging lists mammograms from $125, RadiologyAssist says Phoenix mammograms start at around $140, and on December 16, 2026 MDsave\'s national 3D screening listings ran $99 to $559. A diagnostic mammogram costs more, such as $235 at Memorial or $239 to $475 for a 3D exam of both breasts on MDsave in the metros we sampled. Prices vary by facility and change over time, so get a written Good Faith Estimate before you book. First check the free routes: the CDC\'s National Breast and Cervical Cancer Early Detection Program serves eligible women aged 40-64 with income at or below 250% of the federal poverty level, and Medicare covers a yearly screening mammogram from age 40 at no cost when the provider accepts assignment.',
   },
   {
     question: 'Can I get a free mammogram if I don\'t have insurance?',
@@ -301,7 +301,7 @@ export default function MammogramCostGuide() {
                 the provider accepts assignment). Paying cash, the published self-pay screening
                 prices we found ran <strong>$99 to $559</strong>: $99 for a 3D screening at South
                 Florida&apos;s Memorial Healthcare System, from $125 at Green Imaging, from about $140
-                through RadiologyAssist, and $191 to $559 across MDsave&apos;s national 3D listings. A{' '}
+                through RadiologyAssist, and $99 to $559 across MDsave&apos;s national 3D listings. A{' '}
                 <strong>diagnostic mammogram</strong> costs more ($235 at Memorial; $239 to $475 for a
                 3D exam of both breasts on MDsave in the metros we sampled), and a{' '}
                 <strong>breast ultrasound</strong> ran $160 at Memorial and $93 to $444 per breast on
@@ -312,7 +312,7 @@ export default function MammogramCostGuide() {
             </div>
 
             <p className="mt-4 text-sm font-medium text-gray-700">
-              Prices checked {UPDATED_LABEL} &mdash; confirm with the provider
+              Prices checked {UPDATED_LABEL} &mdash; confirm with the provider. MDsave&apos;s 3D screening range and average and its Loganville, Georgia 2D range were re-read on December 16, 2026.
             </p>
             <p className="mt-1 text-sm text-gray-500">By VitalityScout research &bull; 12 min read</p>
           </div>
@@ -355,7 +355,7 @@ export default function MammogramCostGuide() {
                   <tr>
                     <td className={`${td} font-medium`}>Cash-pay network or marketplace</td>
                     <td className={td}>No coverage and not eligible for a program</td>
-                    <td className={td}>From $125 (Green Imaging), from about $140 (RadiologyAssist), $191-$559 for 3D (MDsave)</td>
+                    <td className={td}>From $125 (Green Imaging), from about $140 (RadiologyAssist), $99-$559 for 3D (MDsave)</td>
                   </tr>
                   <tr className="bg-gray-50">
                     <td className={`${td} font-medium`}>Diagnostic mammogram</td>
@@ -469,12 +469,12 @@ export default function MammogramCostGuide() {
                 <tbody>
                   <tr>
                     <td className={`${td} font-medium`}>Screening, 2D (77067)</td>
-                    <td className={td}>$172-$262 in Loganville, Georgia; $187-$358 across Florida listings</td>
+                    <td className={td}>$175-$275 in Loganville, Georgia; $187-$358 across Florida listings</td>
                     <td className={td}><Src href="https://www.mdsave.com/procedures/2d-mammogram-screening/d786fcc5/georgia/atlanta-ga/30052">MDsave GA</Src>, <Src href="https://www.mdsave.com/procedures/2d-mammogram-screening/d786fcc5/florida">MDsave FL</Src></td>
                   </tr>
                   <tr className="bg-gray-50">
                     <td className={`${td} font-medium`}>Screening, 3D (77067 + 77063)</td>
-                    <td className={td}>$99 at Memorial Healthcare System; $191-$559 across MDsave national listings (MDsave average $320); $254 and $296 on two MDsave pages for a Solis center in Granbury, Texas</td>
+                    <td className={td}>$99 at Memorial Healthcare System; $99-$559 across MDsave national listings (MDsave average $319); $254 and $296 on two MDsave pages for a Solis center in Granbury, Texas</td>
                     <td className={td}><Src href="https://www.mhs.net/services/womens-services/womens-imaging/mammogram">Memorial</Src>, <Src href="https://www.mdsave.com/procedures/3d-mammogram-screening/d784fbc5">MDsave</Src>, <Src href="https://www.mdsave.com/p/solis-mammography-imaging-and-radiology-center">MDsave (Solis)</Src>, <Src href="https://www.mdsave.com/procedures/3d-mammogram-screening-tomosynthesis/d784fbc5/texas/mineral-wells-tx">MDsave TX</Src></td>
                   </tr>
                   <tr>
@@ -537,8 +537,8 @@ export default function MammogramCostGuide() {
               and adds a tomosynthesis code on top, so a self-pay quote for 3D may be higher than one
               for 2D at the same facility. In the published prices we found, though, 3D was not
               always the expensive option: Memorial Healthcare System lists its self-pay screening as
-              a 3D exam at $99, while MDsave&apos;s 3D listings ran $191 to $559 nationally and its 2D
-              listings ran $172 to $358 in the Georgia and Florida markets we sampled. Those ranges
+              a 3D exam at $99, while MDsave&apos;s 3D listings ran $99 to $559 nationally and its 2D
+              listings ran $175 to $358 in the Georgia and Florida markets we sampled. Those ranges
               come from different facilities, so they do not tell you what 3D adds at any one
               center. Ask the facility for both numbers.
             </p>
@@ -719,7 +719,7 @@ export default function MammogramCostGuide() {
                   <tr className="bg-gray-50">
                     <td className={`${td} font-medium`}>MDsave</td>
                     <td className={td}>Prepaid marketplace</td>
-                    <td className={td}>3D screening $191-$559 nationally; 2D $172-$358 in sampled markets</td>
+                    <td className={td}>3D screening $99-$559 nationally; 2D $175-$358 in sampled markets</td>
                     <td className={td}>Check the named facility, any marketplace fee, and the refund terms</td>
                   </tr>
                   <tr>

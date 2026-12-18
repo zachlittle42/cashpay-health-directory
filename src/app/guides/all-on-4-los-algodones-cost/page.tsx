@@ -38,7 +38,7 @@ const FAQ_ITEMS = [
   {
     question: 'Why do some All-on-4 quotes look much cheaper than $8,000?',
     answer:
-      'A sub-$7,000 “All-on-4” is often first-stage only (implants plus a temporary), a different implant brand, acrylic instead of zirconia, or priced per jaw without the final bridge. Dental Solutions separately lists a final All-on-4 denture at $3,999 (acrylic) to $5,999 (zirconia) on top of the $9,900 implant-and-acrylic-bridge line. Compare material, implant system, and trip count — not just the headline.',
+      'A sub-$7,000 “All-on-4” is often first-stage only (implants plus a temporary), a different implant brand, acrylic instead of zirconia, or priced per jaw without the final bridge. Dental Solutions separately lists a final All-on-4 denture at $4,500 (acrylic) to $7,500 (zirconia) on top of the $9,900 implant-and-acrylic-bridge line. Compare material, implant system, and trip count — not just the headline.',
   },
   {
     question: 'Is All-on-4 in Los Algodones safe, and should I get a quote through VitalityScout?',
@@ -66,7 +66,7 @@ const BRANDS = [
   {
     name: 'Dental Solutions Los Algodones',
     price: 'Nobel All-on-4 $9,900',
-    blurb: 'Nobel Biocare implants + acrylic bridge $9,900. Final denture listed separately ($3,999 acrylic / $5,999 zirconia). Hotel partner ~$60/night.',
+    blurb: 'Nobel Biocare implants + acrylic bridge $9,900. Final denture listed separately ($4,500 acrylic / $7,500 zirconia). Hotel partner ~$60/night.',
     siteUrl: 'https://dentalsolutionsalgodones.com/price-list',
     siteLabel: 'Visit Dental Solutions list →',
   },
@@ -182,7 +182,7 @@ export default function AllOn4LosAlgodonesCostPage() {
               </p>
             </div>
             <p className="mt-4 text-sm text-gray-500">
-              Last reviewed: September 2026 • Prices read from clinic and Aspen pages on {AS_OF} • 11 min read
+              Last reviewed: September 2026 • Prices read from clinic and Aspen pages on {AS_OF}. Dental Solutions&apos; final denture prices were re-read on December 16, 2026. • 11 min read
             </p>
           </div>
         </section>
@@ -254,7 +254,7 @@ export default function AllOn4LosAlgodonesCostPage() {
                   </tr>
                   <tr>
                     <td className="border border-gray-300 px-4 py-3 font-medium">Dental Solutions Los Algodones</td>
-                    <td className="border border-gray-300 px-4 py-3">$9,900 Nobel + acrylic bridge; final denture $3,999–$5,999 extra</td>
+                    <td className="border border-gray-300 px-4 py-3">$9,900 Nobel + acrylic bridge; final denture $4,500–$7,500 extra</td>
                     <td className="border border-gray-300 px-4 py-3">Two-line product: implants/temp vs final prosthesis</td>
                   </tr>
                   <tr className="bg-gray-50">
