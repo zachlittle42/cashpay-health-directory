@@ -273,14 +273,22 @@ saved page with every rule, as if it were the fact's page.
   neither id map can be read, or the clinic is in neither, only the stored and final hosts
   count (the reason says so).
 - `no-saved-page`: the address (or the `sourceSnapshot` given) is not saved. A page counts
-  when `fetch-page` saved it and its host's ledger lists that address and hash; its raw
-  bytes must hash to it, and its text is rebuilt from them (the stored `.txt.gz` is never
-  read), so a page written into the state by hand is not a page. Else a page the verifier
-  saved (`sources`, by address or final address) counts. Readers reach the state only
-  through `fetch-page`.
-- The version is pinned: a reading without `sourceSnapshot` takes the latest saved version,
-  and the accepted item names it (`sourceSnapshot`), so apply checks that same version. Two
-  readings agree when they name the same version, given or resolved.
+  when `fetch-page` saved it: its host's ledger lists that address and hash in a row signed
+  (HMAC-SHA256) with this machine's reader key, which lives outside the state (see
+  "fetch-page", "The key"); its raw bytes must hash to it, and its text is rebuilt from
+  them (the stored `.txt.gz` is never read). So a page, or a ledger row, written into the
+  state by hand or by any other program is not a page, and neither is a page fetched on
+  another machine. Else a page the verifier saved (`sources`, by address or final address)
+  counts. A reader that can read the key file could still sign a page: run readers with
+  the state copy only, never with the key.
+- The version is pinned: a reading without `sourceSnapshot` takes the newest saved copy of
+  the address (a page `fetch-page` saved or the verifier's copy, whichever was saved
+  last), and the accepted item names it (`sourceSnapshot`), so apply checks that same
+  version. Two readings agree when they name the same version, given or resolved.
+- `stale-copy`: the reading names a copy of the address, and a newer saved copy differs
+  from it. The newer copy may show another price, so an older copy never confirms or
+  changes a row: read the newest copy. This holds at apply too: a page fetched again
+  between check-readings and apply makes the accepted item stale.
 - The item carries `sourceUrl`, `sourceSnapshot`, `sourceFinalUrl`, `sourceSavedAt`,
   `sourceRendered` and `pageDay` (the UTC day that version was saved).
 - Flags: `new-address` (always, even when `sourceUrl` is the stored address: a newer save);
@@ -308,15 +316,23 @@ saved page with every rule, as if it were the fact's page.
   three lines above or the heading line of their table; `struck-comparison` when US,
   U.S., average, national, elsewhere, retail, value, compare, hospital, typical or market
   stand there (a struck US or average price is a comparison, not the clinic's regular
-  price); `several-prices` for a live amount other than the sale.
+  price); `several-prices` for a live amount other than the sale; `struck-not-item` when
+  the struck price or the sale does not stand on the item's lines: a line that names the
+  item (two of its words, or its only one), or a line up to six lines under such a line
+  with no other price between them (a card's name, its description, then its prices).
+  "Dysport ~~$6~~ $4/unit" under "Holiday sale on injectables", with "Botox $12/unit"
+  next, is Dysport's sale, not Botox's, however the quote runs on into the next line.
 
 **A restate.**
 - `restate-field`: `priceType` one of the seven; `unit` one of the 27 store units
   (`lib/kinds.mjs`; `side` is not one); `low` and `high` positive, `high` at least `low`,
   above it for a `range`; `why` 1 to 200 characters; `qualifier` null, `""` or text of at
   most 40 characters and 6 words, with no amount, bracket or `~`, a word that says what the
-  price is for (kind words alone are not), only numbers the quote holds, and for a
-  standard, per-unit, range or package price no member, intro or "from" word. A qualifier
+  price is for (kind words alone are not), only numbers the quote holds, and no word of a
+  kind other than the new one: no members' word ("members", "VIP", "membership rate"; "plus
+  membership", a fee beside the price, is not one) unless the new kind is member, no intro
+  or sale word unless it is intro, no "from" or "starting" unless it is a floor. A kept
+  bracket (qualifier null) is held to the same rule. A qualifier
   of kind words that name the new kind only (`"from"` or `"starting at"` on a floor,
   `"special"` on an intro price, `"members"` on a member price) is taken as null and the
   item carries `qualifierKindOnly: true`: the display says the kind already. A stored
@@ -328,12 +344,21 @@ saved page with every rule, as if it were the fact's page.
   qualifier says members.
 - `restate-changes-no-kind`: the same kind and unit (or one visit, treatment, session or
   procedure for another, or a crown for a tooth): a `current` or `changed` reading.
+- `unit-outside-service`: a restate keeps the row's `serviceKey`, and the site pools rows
+  by it, so the unit stays the one the service is compared in. A `-per-<unit>` service
+  (`botox-per-unit`, `dysport-per-unit`, `filler-per-syringe`, `veneer-per-tooth`) keeps
+  that unit for every kind; a standard `dexa-scan` row stays per scan (the site's "one
+  DEXA scan" headline), or per month, quarter or year, which `merge_to_ts.py` files as a
+  membership. A price per `package` is never `standard` or `per-unit`: the site shows those
+  as the price of one visit. A price of another service or unit is a person's edit.
 - The quote holds the new amounts and no stored amount that is not a new one (as for
   `changed`); `price-ratio` as for `changed`.
 - `floor-without-word`: a floor needs "from", "starting at", "as low as" (or Spanish)
   right before the new low in the quote, or "+", "and up" or "starting" right after it
-  ("$699 starting", not "$699 starting in January"); not "down from", "reduced from", "up
-  from", "save ... from", "ranges from", "from $X to $Y" (or "run from $X to $Y"), a
+  ("$699 starting", not "$699 starting in January", "starting Monday", "starting 1/15",
+  "starting 5pm" or "starting soon"); not "down from", "reduced from", "up from", "save ...
+  from", "ranges from", "choose from", "results from", "from $X to $Y" (or "run from $X to
+  $Y"), a
   payment plan's "from $99/mo" (for a unit that is not a month) or financing words. Else
   the heading of the price's own column, when the quote is a table row (`Dental Treatment
   | Starting Cost` over `All On 4 Implants | $11,000 USD Per Arch`), may say "starting",
@@ -348,7 +373,13 @@ saved page with every rule, as if it were the fact's page.
   word in the quote is flagged `kind-word-beside` instead.
 - Flags: `restate` (always); `kind-beside` (member, intro or package words beside the
   quote, on its lines or the three above, but not in it) or `kind-unproven` (nowhere on the
-  page; the stored label is not evidence); `kind-word-beside` for a new standard, per-unit,
+  page; the stored label is not evidence). For an intro price, an intro word (first visit,
+  new patients, intro, trial) is evidence; a sale word (sale, special, promo, holiday,
+  discount) is evidence only where no word beside it says the price is regular or the word
+  is about something else (regular, never, not, no, non, hours, codes, excluded, closed,
+  open): "our regular price, never on sale", "Holiday hours" and "promo codes not accepted"
+  are `kind-unproven`; `bundle-price` for a new standard, per-unit or range price (not per
+  package) whose quote names a bundle; `kind-word-beside` for a new standard, per-unit,
   range or package price with a floor, member, intro or sale word on its lines, the three
   above, the heading line of its table or the label (M6); `unit-unproven` (a new unit the quote and its lines do not
   state; a package passes on its bundle words, one visit when no unit is stated);
@@ -380,7 +411,7 @@ instead (`display-unparsed`, `number-style`, `floor-word`, `suffix-words`,
 | `new-address`, `home-page`, `rendered` | confirm, change, restate, with `readers` 2 | applies |
 | `off-site-host`, `shared-host` | never | applies |
 | `item-words-missing`, `several-prices` | confirm, change, restate (with `readers` 2 on a version 2 item) | applies |
-| `sale-unproven`, `struck-comparison`, `kind-unproven`, `kind-word-beside`, `unit-unproven`, `regular-price-beside`, `qualifier-words-missing` | never | applies |
+| `sale-unproven`, `struck-comparison`, `struck-not-item`, `kind-unproven`, `kind-word-beside`, `unit-unproven`, `regular-price-beside`, `qualifier-words-missing`, `bundle-price` | never | applies |
 | `display-by-hand` | never | never: the row goes to a person |
 
 ## apply
@@ -433,7 +464,12 @@ The flags are the check's own, plus any the file carries.
    standard back into `member`, a dexa-scan standard row with period wording becomes a
    monthly membership). A restate that normalize only re-keys (a dexa-scan standard per
    month becomes `serviceKey: "membership"`) is written and listed under "Changed by
-   normalize".
+   normalize". A version 2 `confirm` or `change` (read on another page, or beside a struck
+   regular price) goes to a person the same way when `merge_to_ts.py`, given the row with
+   its new quote, files it under another `serviceKey`, `unit` or `priceType`
+   (`normalize-would-refile`: "DEXA Scan $99, plans paid monthly" turns a scan's price into a
+   monthly membership), whatever its flags or a decision say. A version 1 reading is written
+   as before, and such a row is listed under "Changed by normalize".
 5. Rows flagged `needs-human` or `item-words-missing` are not changed; they are listed as
    manual. With `--agreed <file>`, a JSON array of fact ids on which a second reader reached
    the same outcome, such a row is applied when its fact is listed and every other flag on
@@ -496,8 +532,8 @@ The flags are the check's own, plus any the file carries.
    It is the text of the pull request. `--dry-run` runs every step, writing each changed
    store to a temporary file instead of the store, and writes the report only.
 
-`--root` points at another repository root (one holding `src/data/pricing`), for a trial on
-a copy.
+`--root` points `check-readings` and `apply` at another repository root (one holding
+`src/data/pricing`), for a trial on a copy. `fetch-page` takes no `--root`.
 
 ## fetch-page
 
@@ -510,10 +546,13 @@ node scripts/freshness/corrections.mjs fetch-page --state <state copy> --fact <i
 node scripts/freshness/corrections.mjs fetch-page --state <state copy> --fact <id> --sitemap [--url <address>] [--words "w1 w2"] [--max-pages N] [--live-state]
 ```
 
-- `--fact`: a fact of the stores as they are now (`--root` for another repository root).
-  Only the fact's hosts may be asked, as in `other-site` above: its stored host, its
-  clinic's website, and where its stored address lands. Any other host is refused before
-  any request.
+- `--fact`: a fact of this repository's stores as they are now. `fetch-page` takes no
+  `--root`: the fact and its hosts come from this repository's stores and id maps only (a
+  made-up store elsewhere could name any host as the clinic's). Only the fact's hosts may
+  be asked, as in `other-site` above: its stored host, its clinic's website, and where its
+  stored address lands. Any other host is refused before any request. An address with a
+  user name or password is refused (and never written down); links and sitemap entries
+  with them, or with control characters, are not printed.
 - The request goes through the verifier's own `Fetcher`: its user agent
   (`VitalityScoutBot/1.0`), robots.txt (Crawl-delay up to 10 s), its address guard, size
   cap and challenge detection. A redirect is followed only within the host: a hop to
@@ -521,8 +560,9 @@ node scripts/freshness/corrections.mjs fetch-page --state <state copy> --fact <i
   on that address; its own host's rules apply). robots.txt is read once per origin per UTC
   day, by any reader.
 - Printed: the address, the answer, the pages left for the host today, the saved
-  version's hash (give it as `sourceSnapshot`), the fact, the whole page as `show-page`
-  prints it, then `LINKS (same site)`: `K1: <link text> -> <address>`, the page's links to
+  version's hash (give it as `sourceSnapshot`), whether the page was cut at the size limit
+  (6 MB: `CUT at the size limit`, and its `Truncated:` line says so, in `show-page` too: an
+  item past the cut is not in it), the fact, the whole page as `show-page` prints it, then `LINKS (same site)`: `K1: <link text> -> <address>`, the page's links to
   the fact's hosts (no fragments, mail, phone, images, styles, scripts or documents; each
   address once; at most 300). A page with no saved version exits 2.
 - `--sitemap` lists the site's addresses: the robots.txt `Sitemap:` lines on the same
@@ -534,17 +574,34 @@ node scripts/freshness/corrections.mjs fetch-page --state <state copy> --fact <i
 - `--render`, for a page whose prices scripts draw: the installed Chrome or Chromium
   (`VS_CHROME`, else `/Applications/Google Chrome.app`, `/Applications/Chromium.app`, the
   same under `~/Applications`, else `google-chrome`, `google-chrome-stable`, `chromium` or
-  `chromium-browser` on `PATH`; none: a clear refusal) runs headless with `--dump-dom`, a
-  10 s virtual time budget, the verifier's user agent, a fresh temporary profile (removed
-  afterwards), images off, and `--host-resolver-rules` that let it resolve only the page's
-  host and its www form: every other host name fails, so a page that draws its prices from
-  another host renders without them. The process is killed after 40 s. It needs a plain
-  fetch of the address the same day (done first when there is none; the render reads the
-  address it landed on, which robots.txt must allow). It is refused when that plain fetch
-  was blocked, when the plain page carries a bot challenge anywhere in it, and when the host
-  is blocked; a rendered page that is a challenge blocks the host and saves nothing; one
-  that names its address (canonical link, `og:url`) on another site is not saved. The DOM is
-  saved as the address's snapshot, marked rendered (`rendered`, `renderer`, `browser`).
+  `chromium-browser` on `PATH`; none: a clear refusal) runs headless, driven over its
+  DevTools pipe (`--remote-debugging-pipe`), with the verifier's user agent, a fresh profile
+  under the state (`reader-fetch/render-profiles/`, removed afterwards; one a killed reader
+  left behind is removed by the next render), images off, and `--host-resolver-rules` that
+  let it resolve only the page's host and its www form.
+  - Every request the page makes (the page itself, its scripts, styles, data, frames and
+    workers) is paused by Chrome and goes out only when `fetch-page` allows it: on the
+    page's host only, `http(s)` only, allowed by that origin's robots.txt, at the host's
+    delay (2 s, or its Crawl-delay) after the request before, one at a time, at most 25 per
+    render. Each one is written to the ledger (`requests`, `render = 1`); a refused one
+    fails in the browser, and the command says how many were refused and why: a price the
+    page loads from a refused address is not on the saved page. WebSocket, WebTransport
+    and peer connections, which cannot be paused, are taken away before the page's scripts
+    run. If the reader is killed, Chrome exits when its pipe closes, and a paused request
+    never goes out.
+  - The page may not move the browser: a script's `location.replace`, a redirect, or
+    `history.pushState` to another address refuses the render, nothing saved (the page it
+    moved to may be fetched itself). A page is saved only under the address it was read at.
+  - The DOM is taken once the load event has fired and no request has been made for 2.5 s,
+    or after 60 s (the call says when the page was still loading); Chrome is stopped after
+    150 s at most.
+  - It needs a plain fetch of the address the same day (done first when there is none; the
+    render reads the address it landed on, which robots.txt must allow). It is refused when
+    that plain fetch was blocked, when the plain page carries a challenge or block page
+    anywhere in it (the host is then marked blocked), and when the host is blocked; a
+    rendered page that is a challenge blocks the host and saves nothing; one that names its
+    address (canonical link, `og:url`) on another site is not saved. The DOM is saved as
+    the address's snapshot, marked rendered (`rendered`, `renderer`, `browser`).
 
 **Limits**, kept in the state folder and shared by every process that uses it:
 - one call at a time per host: a lock (`reader-fetch/hosts/<host>/lock.sqlite`, a write
@@ -554,19 +611,25 @@ node scripts/freshness/corrections.mjs fetch-page --state <state copy> --fact <i
   and processes, kept per host, not per day;
 - 12 pages per host per UTC day. A state may set another limit up to 25 in
   `reader-fetch/limits.json` (`{ "pagesPerHostPerDay": 20 }`); `--max-pages` may only lower
-  it. A render counts as 3 pages, at most 2 renders per host per day. HTTP requests
-  (robots.txt, retries and redirects included) are capped at 3 per page of the limit.
+  it. A render counts as 3 pages, at most 2 renders per host per day, each with at most 25
+  requests of its own. Other HTTP requests (robots.txt, retries and redirects included) are
+  capped at 3 per page of the limit.
 - nothing an address robots.txt disallows (that address only);
-- a block: a 401, 403, 429 or 451, a challenge (`cf-mitigated`, a challenge page) or a
-  robots.txt answering 401, 403 or 429 marks the host blocked for 24 h (past the next UTC
-  day): no retry, no other identity, no render, by any reader; the command says so. A host
+- a block: a 401, 403, 429 or 451, a challenge (`cf-mitigated`, a challenge page of any
+  size: a page of any length whose title is "Just a moment", "Access Denied", "Please
+  wait", "Attention Required" and the like, or that carries a captcha script, is not saved)
+  or a robots.txt answering 401, 403 or 429 marks the host blocked for 24 h (past the next
+  UTC day): no retry, no other identity, no render, by any reader; the command says so. A host
   the verifier's last fetch was refused by (not by robots.txt) is not asked. A 503, a
   robots.txt that cannot be read, or a Retry-After leaves the host alone until the next
   UTC day (or the Retry-After, if later).
 
 **The state.** `fetch-page` refuses the live state (`~/.vitalityscout`, the folder of
-`VS_FRESHNESS_STATE`, or a folder in them or a link to them) unless `--live-state`. Passes
-work on a copy, and `check-readings` and `apply` take the same `--state`:
+`VS_FRESHNESS_STATE`, or a folder in them, by any spelling: the folders are compared by
+device and inode, so another letter case, a firmlink or a link is the same folder) unless
+`--live-state`. A copy whose `snapshots/` or `reader-fetch/` is a link into the live state
+is refused too. Passes work on a copy, and `check-readings` and `apply` take the same
+`--state`:
 
 ```bash
 mkdir -p ~/.vitalityscout-work/pass/state
@@ -576,10 +639,18 @@ cp -cR ~/.vitalityscout/snapshots ~/.vitalityscout-work/pass/state/
 
 Under the state, `fetch-page` writes `snapshots/` (as the verifier saves pages) and
 `reader-fetch/hosts/<host>/ledger.sqlite`: each call (pages counted per UTC day), each HTTP
-request, each saved version (address, final address, hash, rendered), the day's robots.txt
-and sitemap listing, and per host the last request, a block and a not-before time. It never
-writes the verifier's `sources` table. The verifier's pruning keeps every hash a ledger
-lists.
+request (a render's own too), each saved version (address, final address, hash, rendered,
+cut short, its signature), the day's robots.txt and sitemap listing, and per host the last
+request, a block and a not-before time. It never writes the verifier's `sources` table. The
+verifier's pruning keeps every hash a ledger lists. A ledger a killed call left with a hot
+journal is rolled back by the next reader of it (check-readings, show-page, the verifier's
+pruning), not only by the next `fetch-page`.
+
+**The key.** Each saved version's ledger row is signed with a key kept outside every state
+folder: `VS_READER_KEY_FILE`, else `~/.config/vitalityscout/reader-fetch.key` (32 random
+bytes, made by the first `fetch-page`, mode 0600). `check-readings`, `show-page` and `apply`
+read a page only when its row's signature matches, so pages fetched on another machine, or
+under another key, are not pages there. Keep the key from readers.
 
 ## Exit codes
 

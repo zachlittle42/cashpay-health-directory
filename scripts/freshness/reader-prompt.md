@@ -146,13 +146,19 @@ first line; each part shows the lines around its own facts.
    - Only when a page names the item but shows no price, and the command says its prices
      may be drawn by scripts (or the verdict says no prices in the HTML, or needs a
      browser), add `--render` once for that page: a browser draws it. If it still shows no
-     price, write unclear (`script-prices:`).
+     price, write unclear (`script-prices:`). If the command says the page moved the
+     browser to another address, that page was not saved: you may fetch the address it
+     names, once, as any page. If it says some of the browser's requests were refused, a
+     price the page loads from them is not on the saved page: never guess it.
+   - If the page is marked `CUT at the size limit`, an item you do not find in it may stand
+     past the cut: write unclear (`not-shown:`), never gone.
 4. Never read the item's price from another site (an aggregator, a marketplace, another
    clinic, a booking platform), from a page of the clinic you did not fetch, or from
    memory. `fetch-page` refuses another site's address.
 5. A reading from such a page gives `sourceUrl`, the address printed after `Address:`,
-   and `sourceSnapshot`, the hash printed after `snapshot (give as sourceSnapshot):`. The
-   quote follows every rule above, on that page's lines. Every rule of the row's kind
+   and `sourceSnapshot`, the hash printed after `snapshot (give as sourceSnapshot):`. Read
+   the newest copy: a reading of an older copy, when the page was saved again since and
+   differs, is refused. The quote follows every rule above, on that page's lines. Every rule of the row's kind
    holds there too: a price on a specials or membership page is not a regular price. A
    person checks every reading from another page before it is used. `gone` is never read
    from another page: write gone only from the stored page.
@@ -223,7 +229,10 @@ and a person or a second reader looks at every restate before it is applied.
   at most 40 characters and 6 words, no amount, no brackets (`"2-test pack"`, `"new
   patients"`). It needs a word that says what the price is for: kind words alone
   (`"from"`, `"special"`, `"all-inclusive"`) say nothing the display does not: give null.
-  Kind words of the new kind alone are taken as null; others are refused.
+  Kind words of the new kind alone are taken as null. Words of another kind are refused:
+  no members' word unless the new kind is `member`, no intro or sale word unless it is
+  `intro`, no "from" or "starting" unless it is `floor` (and the same for a stored bracket
+  you keep with null). "plus membership", a fee beside the price, is not a members' word.
   Every number in it must be in the quote. `null` keeps the stored bracket (refused when the
   quote no longer supports it), `""` removes it. A package says what it holds unless the
   item's name does. On a medical-tourism (destination) row, an `intro` qualifier says
@@ -231,13 +240,25 @@ and a person or a second reader looks at every restate before it is applied.
 - `why`: one sentence, why the stored kind or unit is wrong.
 
 The quote must show the new kind and unit itself: a floor's "from", "starting at" or "as low
-as" right before the price (or "+", "and up" or "starting" right after it; not "down from",
-"save ... from", "ranges from $X to $Y" or a payment plan's "from $99/mo"), or, for a table
+as" right before the price (or "+", "and up" or "starting" right after it, but not
+"starting Monday", "starting 1/15" or "starting soon": that is a new price from a date; not
+"down from", "save ... from", "choose from", "ranges from $X to $Y" or a payment plan's
+"from $99/mo"), or, for a table
 row quoted whole, the heading of the price's own column ("Starting Cost"); a per-unit price's unit right after the
 amount (`$12/unit`, `$650 per syringe`); both ends of a range together (`$450 to $800`); and
 for a member, intro or package price, its words (members, new patients, 2-pack) in the quote
 if the line has them. A unit the line states at the price must be the new unit. The quote
-must not hold the stored amount beside the new one.
+must not hold the stored amount beside the new one. An intro price needs an intro word
+(first visit, new patients, intro) or a sale word that is about this price ("Holiday
+special"; not "our regular price, never on sale" or "Holiday hours").
+
+The unit stays the one the service is compared in: a Botox or Dysport per-unit row stays
+per unit, a filler per-syringe row per syringe, a veneer per tooth, a DEXA scan's regular
+price per scan (or per month, quarter or year for a plan). A pack's price is
+`priceType: "package"` with `unit: "package"`, never a standard price: "DEXA 2-Scan Pack
+$199" stored per scan is a package, not a standard price per package. A price of another
+service (a Botox lip flip per treatment on a per-unit row) is not a restate: write unclear
+(`unit:`).
 
 Not a restate:
 - when the kind and the unit stay the row's: that is current or changed;
@@ -258,7 +279,9 @@ struck price is the stored price. changed: the struck price is the new regular p
 `low` and `high`. The sale price is never stored; it is listed for a person. Only when the
 lines or the table's heading say it is a sale (sale, special, promo, regular, was, now,
 save, % off). A struck US, average, national, retail, "value" or hospital price is a
-comparison, not the clinic's regular price: unclear.
+comparison, not the clinic's regular price: unclear. The struck price and the sale must be
+this item's: on its line, or under its name before any other item's price. Another item's
+sale on the line above or below is not this item's, however the quote runs.
 
 > Stored: Lip Filler, $700 per syringe. Line: `L41: Holiday special: Lip Filler 1 syringe
 > ~~$700~~ $550`. Reading: current, quote `Lip Filler 1 syringe ~~$700~~ $550`,

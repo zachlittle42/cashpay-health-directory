@@ -590,6 +590,15 @@ Pages a reader fetched (`corrections.mjs fetch-page`, see `CORRECTIONS.md`):
   draws its prices from another host (a booking platform, a CDN, an API on a subdomain)
   renders without them, and a page whose scripts live on another host renders almost
   empty.
+- `--render` lets each request the browser makes go out only after the same checks as a
+  plain fetch: robots.txt of its origin, 2 s (or the Crawl-delay) after the request
+  before, one at a time, at most 25 per render. A page that needs more, or loads its prices
+  from a disallowed address, renders without them; a page that moves the browser to
+  another address (a script, a redirect, `history.pushState`) is not saved. WebSockets are
+  taken away. A render of a page with 25 requests takes about a minute.
+- Reader pages are signed with a key outside the state (`~/.config/vitalityscout/
+  reader-fetch.key`, or `VS_READER_KEY_FILE`). A state copied to another machine carries
+  its reader pages, but they count there only with the same key.
 - The verifier does not render. A plain run finds no price on a page a reader rendered,
   so the rows cited to it are not confirmed until a reader reads the page again.
 - Pruning keeps every snapshot a reader's ledger lists, however old. Reader pages are
