@@ -86,3 +86,13 @@ export function isAllowed(group, pathAndQuery) {
   }
   return verdict;
 }
+
+/** The Sitemap: addresses of a robots.txt, as written (absolute addresses only). */
+export function sitemapsOf(text) {
+  const out = [];
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const m = /^\s*sitemap\s*:\s*(\S+)/i.exec(raw.replace(/#.*$/, ''));
+    if (m && /^https?:\/\//i.test(m[1]) && !out.includes(m[1])) out.push(m[1]);
+  }
+  return out;
+}
