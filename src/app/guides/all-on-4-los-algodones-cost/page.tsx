@@ -182,7 +182,7 @@ export default function AllOn4LosAlgodonesCostPage() {
               </p>
             </div>
             <p className="mt-4 text-sm text-gray-500">
-              Last reviewed: September 2026 • Prices read from clinic and Aspen pages on {AS_OF} • 11 min read
+              Last reviewed: September 2026 • Prices read from clinic and Aspen pages on {AS_OF}. Dental Solutions&apos; final denture prices were re-read on December 16, 2026. • 11 min read
             </p>
           </div>
         </section>

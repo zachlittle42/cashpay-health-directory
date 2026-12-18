@@ -291,7 +291,7 @@ export default function DirectPrimaryCareCostGuide() {
             </div>
 
             <p className="mt-4 text-sm font-medium text-gray-700">
-              Prices checked {PRICES_CHECKED} &mdash; confirm with the provider
+              Prices checked {PRICES_CHECKED} &mdash; confirm with the provider. Birmingham Direct Primary Care&apos;s adult fee was re-read on December 16, 2026.
             </p>
             <p className="mt-1 text-sm text-gray-500">By VitalityScout research &bull; 12 min read</p>
           </div>

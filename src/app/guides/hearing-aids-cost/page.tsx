@@ -276,7 +276,7 @@ export default function HearingAidsCostGuide() {
               </div>
 
               <p className="mt-4 text-sm font-medium text-gray-700">
-                Prices checked {PRICES_CHECKED} &mdash; confirm with the provider
+                Prices checked {PRICES_CHECKED} &mdash; confirm with the provider. Sennheiser&apos;s All-Day Clear prices were re-read on December 16, 2026.
               </p>
               <p className="mt-1 text-sm text-gray-500">By VitalityScout research • 12 min read</p>
             </div>

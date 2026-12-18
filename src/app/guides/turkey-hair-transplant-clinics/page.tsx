@@ -35,7 +35,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does an Este (Estepera) hair transplant cost?',
     answer:
-      'Estepera (often searched as "Este") states that for 2026 its hair transplant treatment in Turkey falls within a general price range of €2,200-€2,800, a published range rather than a final quotation. Its packages cover up to ~3,000-5,000 grafts in a session plus hotel, transfers, medical tests and aftercare, and it offers a broad technique menu including unshaven and afro/curly-hair work. International flights and personal expenses are budgeted separately, so treat the range as an advertised estimate and confirm the graft count, technique and inclusions in a written quote.',
+      'Estepera (often searched as "Este") states that for 2026 its hair transplant treatment in Turkey falls within a general price range of €2,200-€2,800, a published range rather than a final quotation. Its page says a comprehensive package can cover hotel, transfers, medical examinations and aftercare, and Estepera offers a broad technique menu including unshaven and afro/curly-hair work. International flights and personal expenses are budgeted separately, so treat the range as an advertised estimate and confirm the graft count, technique and inclusions in a written quote.',
   },
   {
     question: 'Why are medical-tourism hair transplant prices in Turkey so much lower than the US?',
@@ -99,9 +99,9 @@ const CLINICS = [
     location: 'Istanbul',
     technique: 'FUE / Sapphire FUE / DHI / unshaven / afro',
     price: '~€2,200-€2,800',
-    pricingModel: 'All-inclusive package',
+    pricingModel: 'Package (published range)',
     note:
-      'Value-to-mid Istanbul clinic with a broad technique menu including unshaven and afro/curly-hair work. Its 2026 cost page gives a general treatment range of ~€2,200-€2,800; packages cover up to ~3,000-5,000 grafts plus hotel, transfers, tests and aftercare. Confirm the technique and graft count in a written quote.',
+      'Value-to-mid Istanbul clinic with a broad technique menu including unshaven and afro/curly-hair work. Its 2026 cost page gives a general treatment range of ~€2,200-€2,800; a comprehensive package can cover hotel, transfers, medical examinations and aftercare. Confirm the technique and graft count in a written quote.',
     website: 'https://estepera.com',
   },
   {
@@ -283,7 +283,7 @@ export default function TurkeyHairTransplantClinics() {
         <p className="text-sm text-gray-600 mt-4">
           Prices are advertised package or per-graft estimates checked in June 2026; they move with
           currency, graft count and current promotions. They are not quotes — confirm a written,
-          all-in figure with each clinic. For the underlying technique and per-graft economics, see
+          all-in figure with each clinic. Estepera&apos;s price range was re-read on December 16, 2026. For the underlying technique and per-graft economics, see
           our{' '}
           <Link href="/guides/hair-transplant-turkey-cost" className="text-blue-600 hover:underline">
             Turkey hair transplant cost guide
@@ -391,8 +391,8 @@ export default function TurkeyHairTransplantClinics() {
               <strong>about €2,200-€2,800</strong> and calls it a published range, not a final
               quotation. International flights and personal expenses are budgeted separately, so
               anchor on the range — then get the specific graft count and technique priced in
-              writing. Packages cover up to ~3,000-5,000 grafts in a session plus hotel, transfers,
-              medical tests and aftercare. Note Estepera should not be confused with the separately
+              writing. A comprehensive package can cover hotel, transfers, medical examinations and
+              aftercare. Note Estepera should not be confused with the separately
               branded &quot;Este Medical Group&quot; — confirm which entity any quote is from.
             </p>
 

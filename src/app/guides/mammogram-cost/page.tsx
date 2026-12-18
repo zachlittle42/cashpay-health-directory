@@ -154,7 +154,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a mammogram cost without insurance?',
     answer:
-      'The published self-pay screening prices we found on October 18, 2026 ran from $99 to $559. Memorial Healthcare System in South Florida lists a 3D screening mammogram at $99 self-pay, Green Imaging lists mammograms from $125, RadiologyAssist says Phoenix mammograms start at around $140, and MDsave\'s national 3D screening listings run $99 to $559. A diagnostic mammogram costs more, such as $235 at Memorial or $239 to $475 for a 3D exam of both breasts on MDsave in the metros we sampled. Prices vary by facility and change over time, so get a written Good Faith Estimate before you book. First check the free routes: the CDC\'s National Breast and Cervical Cancer Early Detection Program serves eligible women aged 40-64 with income at or below 250% of the federal poverty level, and Medicare covers a yearly screening mammogram from age 40 at no cost when the provider accepts assignment.',
+      'The published self-pay screening prices we found on October 18, 2026 ran from $99 to $559. Memorial Healthcare System in South Florida lists a 3D screening mammogram at $99 self-pay, Green Imaging lists mammograms from $125, RadiologyAssist says Phoenix mammograms start at around $140, and on December 16, 2026 MDsave\'s national 3D screening listings ran $99 to $559. A diagnostic mammogram costs more, such as $235 at Memorial or $239 to $475 for a 3D exam of both breasts on MDsave in the metros we sampled. Prices vary by facility and change over time, so get a written Good Faith Estimate before you book. First check the free routes: the CDC\'s National Breast and Cervical Cancer Early Detection Program serves eligible women aged 40-64 with income at or below 250% of the federal poverty level, and Medicare covers a yearly screening mammogram from age 40 at no cost when the provider accepts assignment.',
   },
   {
     question: 'Can I get a free mammogram if I don\'t have insurance?',
@@ -312,7 +312,7 @@ export default function MammogramCostGuide() {
             </div>
 
             <p className="mt-4 text-sm font-medium text-gray-700">
-              Prices checked {UPDATED_LABEL} &mdash; confirm with the provider
+              Prices checked {UPDATED_LABEL} &mdash; confirm with the provider. MDsave&apos;s 3D screening range and average and its Loganville, Georgia 2D range were re-read on December 16, 2026.
             </p>
             <p className="mt-1 text-sm text-gray-500">By VitalityScout research &bull; 12 min read</p>
           </div>

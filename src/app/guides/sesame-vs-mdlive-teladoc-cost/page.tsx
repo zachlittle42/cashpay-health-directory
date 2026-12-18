@@ -24,7 +24,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a cash-pay visit cost at Sesame vs MDLive vs Teladoc in 2026?',
     answer:
-      `As of ${AS_OF}, Sesame’s homepage lists visits starting at $39; Sesame Plus advertises video visits as low as $37 with membership ($10.99/month or $99/year, $10 off visits). MDLive publishes urgent-care visits at $0–$89 (the cash/self-pay ceiling is $89; insured visits can be $0). Teladoc’s official no-insurance page lists 24/7 urgent care at $89/visit, dermatology $89/review, nutrition $89/visit, and mental health $119/visit. These are published cash/self-pay rates — confirm the live checkout price for your ZIP and visit type.`,
+      `As of December 16, 2026, Sesame’s homepage lists visits starting at $39. As of ${AS_OF}, Sesame Plus advertises video visits as low as $37 with membership ($10.99/month or $99/year, $10 off visits). MDLive publishes urgent-care visits at $0–$89 (the cash/self-pay ceiling is $89; insured visits can be $0). Teladoc’s official no-insurance page lists 24/7 urgent care at $89/visit, dermatology $89/review, nutrition $89/visit, and mental health $119/visit. These are published cash/self-pay rates — confirm the live checkout price for your ZIP and visit type.`,
   },
   {
     question: 'Is Sesame cheaper than Teladoc or MDLive without insurance?',
@@ -165,9 +165,9 @@ export default function SesameVsMdliveTeladocCostPage() {
             </p>
             <div className="rounded-lg border-l-4 border-blue-600 bg-blue-50 p-5">
               <p className="aeo-answer text-base text-gray-800">
-                As of {AS_OF}, <strong>Sesame</strong> lists visits from <strong>$39</strong>{' '}
-                (Plus advertises video visits from <strong>$37</strong> with a{' '}
-                <strong>$10.99/month or $99/year</strong> membership). <strong>MDLIVE</strong>{' '}
+                As of December 16, 2026, <strong>Sesame</strong> lists visits from <strong>$39</strong>.{' '}
+                As of {AS_OF}, Plus advertises video visits from <strong>$37</strong> with a{' '}
+                <strong>$10.99/month or $99/year</strong> membership. <strong>MDLIVE</strong>{' '}
                 publishes urgent care at <strong>$0–$89</strong> (cash ceiling $89).{' '}
                 <strong>Teladoc</strong> lists self-pay urgent care at <strong>$89/visit</strong>.
                 Prescriptions and labs are extra. Confirm the live price. This is information,
@@ -175,7 +175,7 @@ export default function SesameVsMdliveTeladocCostPage() {
               </p>
             </div>
             <p className="mt-4 text-sm text-gray-500">
-              Prices read from sesamecare.com, mdlive.com, and teladochealth.com on {AS_OF} • 10 min read
+              Prices read from sesamecare.com, mdlive.com, and teladochealth.com on {AS_OF}. Sesame&apos;s starting price was re-read on December 16, 2026. • 10 min read
             </p>
           </div>
         </section>
