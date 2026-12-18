@@ -1,4 +1,5 @@
 // Which sources to check on a `--due` run. Pure; tested.
+import { MULTI_SOURCE_KINDS } from './verify.mjs';
 
 export const DAY = 86400000;
 export const INTERVAL = { daily: 1 * DAY, weekly: 7 * DAY, monthly: 30 * DAY };
@@ -28,4 +29,28 @@ export function isDue(src, facts, now) {
   if (!src.lastFetch) return true;
   const tier = tierOf(src, facts, now);
   return now - src.lastFetch >= INTERVAL[tier] - 2 * 3600000;
+}
+
+/** Addresses a fact makes the run fetch: its candidate pages of role primary or alternative,
+ *  or its one address. A guide-role page is never fetched for a guide number: it is a
+ *  guide-link of the same guide, fetched (and tiered) as that link. */
+export const fetchUrls = (f) => (MULTI_SOURCE_KINDS.has(f.kind) ? f.sources.filter((s) => s.role !== 'guide').map((s) => s.url) : [f.url]);
+
+/** address -> facts that make the run fetch it (a guide number under each of its own pages). */
+export function groupForFetch(facts) {
+  const m = new Map();
+  for (const f of facts) for (const u of new Set(fetchUrls(f))) { if (!m.has(u)) m.set(u, []); m.get(u).push(f); }
+  return m;
+}
+
+/** address -> latest first-seen-missing (ms) of the state's facts stored under it. Facts in
+ *  skipIds (guide numbers checked only on guide-role pages) are left out: a number of the
+ *  guide gone from one of its links does not make that link a daily address. */
+export function recentMissingByUrl(stateRows, skipIds = new Set()) {
+  const m = new Map();
+  for (const r of stateRows) {
+    if (!r.first_seen_missing || skipIds.has(r.id)) continue;
+    m.set(r.url, Math.max(m.get(r.url) || 0, r.first_seen_missing));
+  }
+  return m;
 }

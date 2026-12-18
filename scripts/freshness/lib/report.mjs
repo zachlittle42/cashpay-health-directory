@@ -23,8 +23,10 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
     if (fact.kind === 'guide-number') {
       guideNumbers[fact.entity] ??= { found: 0, onlyInData: 0, notFound: 0, noVerdict: 0 };
       const g = guideNumbers[fact.entity];
-      // a number only in a page's embedded data is neither found nor not found (decision D)
-      if (v.verdict === 'value-found') g.found++; else if (v.verdict === 'number-present') g.onlyInData++; else if (v.verdict === 'not-found') g.notFound++; else g.noVerdict++;
+      // a number only in a page's embedded data is neither found nor not found (decision D);
+      // numberOnly (only on guides that have one): the amount alone on a guide-role page,
+      // with no word of its clause
+      if (v.verdict === 'value-found') g.found++; else if (v.verdict === 'number-present' && v.match === 'guide') inc(g, 'numberOnly'); else if (v.verdict === 'number-present') g.onlyInData++; else if (v.verdict === 'not-found') g.notFound++; else g.noVerdict++;
       if (v.verdict === 'not-found') numbersToCheck.push({ id: fact.id, guide: fact.entity, value: fact.value, sentence: fact.context, sources: fact.sources });
     }
   }
@@ -240,6 +242,7 @@ export function stateBlock(stateFacts, stateSources, now) {
     otherFacts[f.kind].rows++;
     inc(otherFacts[f.kind].byVerdict, baseVerdict(f.last_verdict));
   }
+  if (otherFacts['guide-number']) Object.assign(otherFacts['guide-number'], guideNumberState(stateFacts.filter((f) => f.kind === 'guide-number')));
   const addresses = new Set();
   for (const f of stateFacts) {
     let urls = [f.url];
@@ -274,6 +277,48 @@ export function stateBlock(stateFacts, stateSources, now) {
     otherFacts,
     sources: { total: addresses.size, byStatus, neverFetched },
   };
+}
+
+/** Most examples listed under otherFacts["guide-number"].wentMissing. */
+export const WENT_MISSING_MAX = 50;
+
+/**
+ * Guide numbers in the state, beyond byVerdict:
+ *   foundOn       value-found by where: primary (a link of its own sentence or row),
+ *                 alternative (another link of its paragraph), guide (another link of the guide)
+ *   noSource      no verdict for want of a page: guideLinksNoPage (the guide links no outside
+ *                 page), noLinkedPageReadable (none of the guide's linked pages could be read),
+ *                 foundPageUnread (the page it was found on before could not be read this run)
+ *   wentMissing   value-found on an earlier run and not-found now: count, and the most recent
+ *                 (at most WENT_MISSING_MAX) as { guide, amount, clause, since } (since: the
+ *                 date it was first seen missing)
+ */
+export function guideNumberState(rows) {
+  const foundOn = { primary: 0, alternative: 0, guide: 0 };
+  for (const f of rows) {
+    const [v, m] = String(f.last_verdict || '').split(':');
+    if (v === 'value-found') inc(foundOn, m || 'unknown');
+  }
+  const nv = (reason) => rows.filter((f) => baseVerdict(f.last_verdict) === 'no-verdict' && f.last_reason === reason).length;
+  const gone = rows.filter((f) => baseVerdict(f.last_verdict) === 'not-found' && f.last_confirmed && f.first_seen_missing)
+    .sort((a, b) => b.first_seen_missing - a.first_seen_missing || String(a.id).localeCompare(String(b.id)));
+  const examples = gone.slice(0, WENT_MISSING_MAX).map((f) => {
+    let fact = {};
+    try { fact = JSON.parse(f.fact_json || '{}'); } catch { /* keep the row's own fields */ }
+    return { guide: f.entity, amount: fact.value ?? null, clause: fact.context ?? null, since: new Date(f.first_seen_missing).toISOString().slice(0, 10) };
+  });
+  return {
+    foundOn,
+    noSource: { guideLinksNoPage: nv('guide-links-no-page'), noLinkedPageReadable: nv('no-linked-page-readable'), foundPageUnread: nv('found-page-unread') },
+    wentMissing: { count: gone.length, examples },
+  };
+}
+
+/** The guide-number state in words. */
+export function guideNumberSentence(g) {
+  const b = g.byVerdict || {};
+  const ex = g.wentMissing.examples.slice(0, 3).map((e) => `${e.guide} ${e.amount} (since ${e.since})`).join('; ');
+  return `${plural(g.rows, 'amount')} typed in the guides: value found ${b['value-found'] || 0} (on a link of its own sentence ${g.foundOn.primary}, of its paragraph ${g.foundOn.alternative}, on another link of the guide ${g.foundOn.guide}); number only ${b['number-present'] || 0}; on none of its pages that could be read ${b['not-found'] || 0}; no verdict ${b['no-verdict'] || 0}, of them ${g.noSource.guideLinksNoPage} in guides that link no outside page, ${g.noSource.noLinkedPageReadable} whose linked pages could not be read and ${g.noSource.foundPageUnread} whose page of an earlier find could not be read. Went missing since an earlier run: ${g.wentMissing.count}${ex ? ` (${ex})` : ''}.`;
 }
 
 function fmtCounts(o) {
@@ -326,10 +371,12 @@ export function digest(r) {
   L.push('');
   const old = r.oldest.slice(0, 3).map((o) => `${o.entity} ${o.value} (${o.lastSupported}, ${o.lastVerdict})`).join('; ');
   L.push(`**Oldest facts (by last support):** ${old || 'none'}`);
-  const g = r.numbersToCheckByGuide.filter((x) => x.notFound).slice(0, 5).map((x) => `${x.slug} ${x.notFound}/${x.found + x.onlyInData + x.notFound + x.noVerdict}`).join(', ');
+  const g = r.numbersToCheckByGuide.filter((x) => x.notFound).slice(0, 5).map((x) => `${x.slug} ${x.notFound}/${x.found + x.onlyInData + (x.numberOnly || 0) + x.notFound + x.noVerdict}`).join(', ');
   L.push(`**Numbers to check (typed in a guide, on none of its cited pages; may be derived):** ${r.numbersToCheck.length}. Most: ${g || 'none'}`);
   const b = r.blockingDomains.slice(0, 8).map((x) => `${x.host} (${x.facts} facts, ${x.detail})`).join(', ');
   L.push(`**Domains that block us (${r.blockingDomains.length}):** ${b || 'none'}`);
   if (r.state) L.push(`**State after this run (every fact, not only this run's):** ${stateSentence(r.state)}`);
+  const gs = r.state?.otherFacts?.['guide-number'];
+  if (gs?.foundOn) L.push(`**Guide amounts (state):** ${guideNumberSentence(gs)}`);
   return L.slice(0, 30).join('\n') + '\n';
 }
