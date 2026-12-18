@@ -1155,8 +1155,8 @@ export const LABS_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-16",
-    citation: { url: "https://www.questhealth.com", quote: "Evaluate markers related to overall health and function of your liver. Age eligibility: 18-100 $119.00" },
+    asOf: "2026-07-12",
+    citation: { url: "https://www.questhealth.com", quote: "Liver Function Test Panel **$95.20** ~~$119.00~~" },
   },
   {
     clinicId: "c_e0c28f409a",
@@ -1337,8 +1337,8 @@ export const LABS_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-16",
-    citation: { url: "https://www.questhealth.com", quote: "Measure prostate-specific antigen (PSA) in your blood to help assess your risk of certain prostate conditions. Age eligibility: 18-100 $69.00" },
+    asOf: "2026-07-12",
+    citation: { url: "https://www.questhealth.com", quote: "Prostate Screening (PSA) **$62.10** ~~$69.00~~" },
   },
   {
     clinicId: "c_f0a8feda45",
