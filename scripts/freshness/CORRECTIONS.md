@@ -14,7 +14,7 @@ its report is the text of a pull request that the owner merges or not.
 npm run corrections -- reading-list   --run <run dir> --state <state dir> --out <dir> [--all]
 npm run corrections -- show-page      --run <run dir> --state <state dir> --url <address>
 # a reader writes one reading per fact (scripts/freshness/reader-prompt.md)
-npm run corrections -- check-readings --run <run dir> --state <state dir> --readings <file or dir> [--supersede <file or dir>] --out <accepted.json>
+npm run corrections -- check-readings --run <run dir> --state <state dir> --readings <file or dir> [--readings <file or dir> ...] [--supersede <file or dir>] --out <accepted.json>
 npm run corrections -- apply          --run <run dir> --state <state dir> --accepted <accepted.json> --date YYYY-MM-DD [--agreed <file>] [--decisions <file>] [--root <repo root>] [--dry-run]
 npm run test:corrections
 ```
@@ -114,9 +114,30 @@ One JSON object per fact, written by a reader given `reader-prompt.md` and one p
 | `changed` | this same item at a different regular price (`low`, `high`) | `change` |
 | `gone` | the item or its price is no longer on the page | `remove` |
 | `unclear` | anything else: a sale price beside a struck regular price, a member or first-visit price for a standard row, another unit, several possible prices, an excerpt that does not show the item | `none` |
+| `restate` | this same item, at a price of another kind or in another unit than the row's (version 2) | `restate` |
 
 `--readings` takes a JSON array, one JSON object, JSON lines, or a directory of `.json` /
-`.jsonl` files.
+`.jsonl` files (not its subdirectories). It may be given more than once: each reader's file
+once. Every reading is tagged with the file it came from (see `readers` below).
+
+### Version 2 fields
+
+| Field | With | Meaning |
+|---|---|---|
+| `restate` | `restate` | `{ priceType, unit, low, high, qualifier, why }`: the row as the page gives it |
+| `regularStruck` | `current`, `changed` | the page strikes the regular price (quoted with its `~~`) and sells below it |
+| `saleLow`, `saleHigh` | `regularStruck` | the live sale price in the quote (`saleHigh` defaults to `saleLow`) |
+| `sourceUrl`, `sourceSnapshot` | | another page of the clinic's site (part A of version 2: refused until it is built) |
+
+`null`, `false` and `""` count as absent: the readers' judgments write `restate: null`,
+`saleLow: null` and `regularStruck: false` on every line, and such a line is a version 1
+reading. `lines`, `kindOnPage`, `unitOnPage`, `sameUnit` and any other field are ignored. An
+`unclear` reading drops the version 2 fields.
+
+```json
+{"factId":"f_...","outcome":"restate","quote":"Chemical peels from $150","restate":{"priceType":"floor","unit":"treatment","low":150,"high":null,"qualifier":null,"why":"the page gives a starting price"}}
+{"factId":"f_...","outcome":"current","quote":"Lip Filler 1 syringe ~~$700~~ $550","regularStruck":true,"saleLow":550}
+```
 
 ## check-readings: every check
 
@@ -126,13 +147,20 @@ edited to pass.
 
 1. The fact id is in the run's reading list, taken with `--all`'s facts (a reading of a
    fact confirmed in code is checked like any other). Two readings of one fact that
-   disagree (in outcome, quote, low or high) are all rejected; identical copies count once.
+   disagree are all rejected; identical copies count once. They disagree when their
+   outcome or quote differ; their `low` or `high` for a `changed` reading (not for the
+   others: the judgments write the stored amounts on `current` lines); `regularStruck`,
+   `saleLow` or `saleHigh` (absent `saleHigh` is `saleLow`); or their `restate` but for its
+   `why` (absent `high` is `low`; the qualifier is compared as written, trimmed). `note` and
+   `lines` never count. An item with version 2 fields carries `readers`: the number of
+   files its identical readings came from (readings passed in code, not from a file, count
+   as one file).
    `--supersede <file or dir>` (same formats as `--readings`) holds later readings, such as
    a second pass's: a reading there replaces every reading of the same fact from
    `--readings` instead of disagreeing with it, and is checked like any other. The output
    lists the facts so replaced in `superseded` (and counts them in `stats.superseded`);
    readings there that disagree among themselves are rejected as usual.
-2. `outcome` is one of the four.
+2. `outcome` is one of the five.
 3. `current`: a quote is required. It must
    - be at most 300 characters, and hold no `~~` and no `L12:` or `L12 cont.:` prefix;
    - stand in the page's live visible text, contiguous and in order, under the verifier's
@@ -202,9 +230,116 @@ edited to pass.
    `disagrees-with-code`: one of the two is wrong. It is a note for the second reader, not
    `needs-human`: apply applies it like any other, and its report lists it under
    "Readings against a code confirmation".
+8. Version 2 fields: their shape first, then the checks below (section "Version 2
+   checks"). Rules 3 to 7 apply to these readings too, with the row as the reading
+   re-describes it for a restate.
 
 Output: `{ runId, items: [ { factId, action, quote, low, high, flags, note } ], rejected:
-[ { factId, why } ], superseded: [ factId ], stats }`. A rejected reading changes nothing.
+[ { factId, why } ], superseded: [ factId ], stats }`. An item with version 2 fields also
+carries `readers`, and `regularStruck`, `saleLow` and `saleHigh`, or `restate` (`high`
+filled in, `why` trimmed), `display` (the display code wrote, or null) and `displayWhy`.
+`stats.rejectedByReason` counts the rejections by code (or by sentence, for the version 1
+ones). A rejected reading changes nothing.
+
+## Version 2 checks
+
+A rejection's `why` begins with its code and a colon.
+
+**Shape.** `bad-field`: `regularStruck` not true or false; `saleLow` or `saleHigh` not a
+positive number, or given without `regularStruck`; `saleLow` missing with it; `restate`
+with another outcome, or missing with `restate`; `sourceUrl` not http(s);
+`sourceSnapshot` not 64 hex digits. `struck-needs-current-or-changed`: `regularStruck`
+with `gone`. `restate-with-regularStruck`: both (a restate re-describes a regular price).
+`source-with-gone`: `sourceUrl` with `gone`. `no-saved-page`: any `sourceUrl`, until part
+A gives `checkReadings` its `sourcePage` hook.
+
+**A struck regular price** (`regularStruck`).
+- The quote's `~~` pair up and each struck part holds an amount (`struck-quote-shape`,
+  `struck-without-amount`). The quote without its struck parts is located as any quote is
+  (rule 3), and the struck parts must be struck on the page there, word for word in their
+  places beside the rest (`struck-not-on-page`).
+- `current`: the struck amounts are the stored price (`struck-not-stored`). `changed`: they
+  are the new `low` and `high` (`struck-not-new`); a stored amount equal to the sale price
+  may stand live in the quote. The sale amounts stand live in the quote
+  (`sale-not-in-quote`) and below the regular price (`sale-not-lower`).
+- Flags: `on-sale` (always; it replaces `struck-price` and `sale-price`, and a `current`
+  reading drops `stored-price-struck`); `sale-unproven` when no sale word (sale, special,
+  promo, regular, reg., was, now, save, % off, deal, today) stands on the quote's lines, the
+  three lines above or the heading line of their table; `struck-comparison` when US,
+  U.S., average, national, elsewhere, retail, value, compare, hospital, typical or market
+  stand there (a struck US or average price is a comparison, not the clinic's regular
+  price); `several-prices` for a live amount other than the sale.
+
+**A restate.**
+- `restate-field`: `priceType` one of the seven; `unit` one of the 27 store units
+  (`lib/kinds.mjs`; `side` is not one); `low` and `high` positive, `high` at least `low`,
+  above it for a `range`; `why` 1 to 200 characters; `qualifier` null, `""` or text of at
+  most 40 characters and 6 words, with no amount, bracket or `~`, a word that says what the
+  price is for (kind words alone are not), only numbers the quote holds, and for a
+  standard, per-unit, range or package price no member, intro or "from" word. A qualifier
+  of kind words that name the new kind only (`"from"` or `"starting at"` on a floor,
+  `"special"` on an intro price, `"members"` on a member price) is taken as null and the
+  item carries `qualifierKindOnly: true`: the display says the kind already. A stored
+  bracket kept (qualifier null) on a new kind or unit must still be supported: its numbers
+  in the quote and its words on the quote's lines or in the label. A package needs a
+  qualifier unless its label or kept bracket names the bundle. In the destination store,
+  and for labs `membership` rows, where the site shows the display with no kind label, an
+  `intro` qualifier says intro, first visit, new patients or a sale word, and a `member`
+  qualifier says members.
+- `restate-changes-no-kind`: the same kind and unit (or one visit, treatment, session or
+  procedure for another, or a crown for a tooth): a `current` or `changed` reading.
+- The quote holds the new amounts and no stored amount that is not a new one (as for
+  `changed`); `price-ratio` as for `changed`.
+- `floor-without-word`: a floor needs "from", "starting at", "as low as" (or Spanish)
+  right before the new low in the quote, or "+", "and up" or "starting" right after it
+  ("$699 starting", not "$699 starting in January"); not "down from", "reduced from", "up
+  from", "save ... from", "ranges from", "from $X to $Y" (or "run from $X to $Y"), a
+  payment plan's "from $99/mo" (for a unit that is not a month) or financing words. Else
+  the heading of the price's own column, when the quote is a table row (`Dental Treatment
+  | Starting Cost` over `All On 4 Implants | $11,000 USD Per Arch`), may say "starting",
+  "from" or "as low as": the floor is then accepted and flagged `kind-beside`. A floor word
+  over another column does not count.
+- `per-unit-without-unit`: a per-unit price states its unit right after each new amount.
+  `range-not-together`: a range's ends stand together as one range in the quote.
+  `unit-contradicted`: a unit stated right after a new amount is not the new unit.
+- `kind-word-in-quote`: for a standard, per-unit, range or package price, a floor word at
+  the new amount, or a member or intro word, in the quote (a floor word at the amount is
+  refused for every kind but floor). For a member, intro or floor price, another kind's
+  word in the quote is flagged `kind-word-beside` instead.
+- Flags: `restate` (always); `kind-beside` (member, intro or package words beside the
+  quote, on its lines or the three above, but not in it) or `kind-unproven` (nowhere on the
+  page; the stored label is not evidence); `kind-word-beside` for a new standard, per-unit,
+  range or package price with a floor, member, intro or sale word on its lines, the three
+  above, the heading line of its table or the label (M6); `unit-unproven` (a new unit the quote and its lines do not
+  state; a package passes on its bundle words, one visit when no unit is stated);
+  `regular-price-beside` (a new member, intro or floor price on item lines that give
+  another live price: the quote's lines and the lines next to them that name the item; a
+  table row next to it counts only when its first cell names nothing but the item and
+  kinds of price, so "All On 4 Zirconia + Implants" beside "All On 4 Implants" does not); `qualifier-words-missing` (a qualifier word not on the quote's
+  lines or in the label); `display-by-hand` (code cannot write the display).
+- The v1 flags of rule 6 are computed for the row as re-described: its new kind, unit and
+  display, the new quote as its words and the label without its per-words.
+
+**The display.** `lib/display.mjs` writes it: the old amount style (symbol, code,
+grouping, decimals; a new range with an en dash); a floor's page word as the prefix
+(`from`, `starting at`, `as low as`) or `+`, none in the dexa store (the badge writes
+"Starting at") and none for other kinds (the site writes their labels); the old suffix if
+the unit stays, else the store's form for the new unit (`SUFFIX`); the qualifier in
+brackets, or the old bracket (null) unless it held only kind words. With the same kind and
+unit it writes what `rewriteDisplay` writes, on every real row it parses. It gives a reason
+instead (`display-unparsed`, `number-style`, `floor-word`, `suffix-words`,
+`paren-kind-words`, `display-check`) when it cannot; the row is then flagged
+`display-by-hand`.
+
+**Who settles a flag.**
+
+| Flag | `--agreed` settles it for | A `release` decision |
+|---|---|---|
+| `on-sale` | confirm, change, with `readers` 2 | applies |
+| `restate`, `kind-beside` | restate, with `readers` 2 | applies |
+| `item-words-missing`, `several-prices` | confirm, change, restate (with `readers` 2 on a version 2 item) | applies |
+| `sale-unproven`, `struck-comparison`, `kind-unproven`, `kind-word-beside`, `unit-unproven`, `regular-price-beside`, `qualifier-words-missing` | never | applies |
+| `display-by-hand` | never | never: the row goes to a person |
 
 ## apply
 
@@ -231,7 +366,8 @@ The flags are the check's own, plus any the file carries.
 3. **A verdict alone changes nothing.** A row the verifier confirmed in code keeps its
    date and quote unless an accepted reading changes it; the report counts the
    code-confirmed rows that had no accepted reading and were left untouched.
-4. Accepted readings: `confirm` sets `asOf` and `citation.quote`. `change` sets `low` and
+4. Accepted readings: `confirm` sets `asOf` and `citation.quote` (a struck regular price
+   keeps its `~~` there; the sale is listed under "On sale on the page (not stored)"). `change` sets `low` and
    `high` and rewrites `display` by replacing the old number(s) with the new, in the same
    style (`$199/crown` to `$300/crown`, `$11,000-13,000` to `$12,000-14,500`), only when the
    display holds exactly the old low (and high) and no other amount, and a single price stays
@@ -239,12 +375,29 @@ The flags are the check's own, plus any the file carries.
    number `fmt_num` cannot write exactly (`12345.67`) is manual too. `change` also sets
    `asOf` and `citation.quote`. `remove` deletes the row. For a `page-moved` fact, `confirm`
    and `change` set `citation.url` to the final address.
+   `restate` sets `priceType`, `unit`, `low`, `high`, `display`, `citation.quote` and `asOf`
+   (and the final address of a `page-moved` fact); `serviceKey`, `serviceLabel`, `places`,
+   `currency`, `confidence` and `source` never change. The display is written again by code
+   at apply and must be the accepted file's `display`; a restate with no display
+   (`display-by-hand`), or another one, goes to a person, whatever its flags or a decision
+   say. Before any store is written, a restate goes to a person when its row would be alike
+   another row of its store in every field a fact id is made of (`duplicate-row`), or when
+   `merge_to_ts.py` (run once per store on the planned restated rows) files it as another
+   `priceType` or `unit` (`normalize-would-refile`: a "member rate" label turns a restate to
+   standard back into `member`, a dexa-scan standard row with period wording becomes a
+   monthly membership). A restate that normalize only re-keys (a dexa-scan standard per
+   month becomes `serviceKey: "membership"`) is written and listed under "Changed by
+   normalize".
 5. Rows flagged `needs-human` or `item-words-missing` are not changed; they are listed as
    manual. With `--agreed <file>`, a JSON array of fact ids on which a second reader reached
    the same outcome, such a row is applied when its fact is listed and every other flag on
    it is one that agreement settles: `item-words-missing` and `several-prices` for `confirm`
    and `change`, `item-still-named` for `remove` (`disagrees-with-code` is a note for the
-   second reader, not a reason, and does not count). Any other flag (`bundle-price`,
+   second reader, not a reason, and does not count). On an item with version 2 fields,
+   agreement also settles `on-sale` (confirm, change) and `restate` and `kind-beside`
+   (restate), and settles nothing unless the item's `readers` is 2 or more: check-readings
+   found the same reading, qualifier, sale and all, in two readers' files. apply takes
+   `readers` from the accepted file, as it takes `--agreed`: both are the operator's. Any other flag (`bundle-price`,
    `different-unit`, `from-price`, `sale-price`, `intro-price`, `member-price`,
    `struck-price`, `stored-price-struck`, `stored-price-on-page`, `stored-price-hidden`,
    `stored-price-in-data`, `range-ends-apart`, `page-moved`, `moved-off-site`,
@@ -267,7 +420,13 @@ The flags are the check's own, plus any the file carries.
    counts them apart from the readings: a removal by decision is not in "Row removed"; a
    released reading that was applied is counted under its action and again as "Applied on
    a person's release".
-7. `asOf` never moves backwards (a row dated after `--date` keeps its date).
+7. The date. A row is dated by the UTC day its page was saved: the `sources` row of the
+   page's address gives `last_ok` (the last fetch that read the page; a failed fetch does
+   not set it), used only when that row's `content_hash` is the snapshot checked. Else
+   (no such row, another hash, no `last_ok`) the row is dated by `--date`, which now means
+   the day of this pass: the latest date any row may get. A page saved after `--date`
+   refuses (exit 2), nothing written. `asOf` never moves backwards (a row dated after the
+   new date keeps its date). The report counts the rows dated each way.
 8. Each store that changed is written by `merge_to_ts.py` on its planned rows, with the
    store's own `--out`, `--export-name` and `--batch-id` (the repository's rule: the
    script's `normalize()` step runs on every row). The header is the script's: its
@@ -278,9 +437,12 @@ The flags are the check's own, plus any the file carries.
    `normalize()` itself re-filed (a recurring dexa-scan plan as a `membership` with its
    period as the unit, a members-only rate as `priceType: "member"`) is kept and listed in
    the report under "Changed by normalize". A store with no change is not written.
-9. Writes `apply-report.md` beside the accepted file: counts by action, a table of changed
-   prices (clinic, service, old, new, address), removed rows, moved addresses, readings
-   against a code confirmation, rows applied on two readers' agreement, a person's
+9. Writes `apply-report.md` beside the accepted file: counts by action and by date, a
+   table of changed prices (clinic, service, old, new, address), re-described rows and
+   sales on the page (when the accepted file has version 2 items), prose to check (the
+   lines of the guides, hub and regional pages and clinic-data files that name a changed or
+   re-described row's clinic and hold its old price), removed rows, moved addresses,
+   readings against a code confirmation, rows applied on two readers' agreement, a person's
    decisions, rows changed by normalize, rows left for a person, accepted
    items refused at apply, rejected readings, and the code-confirmed rows left untouched.
    It is the text of the pull request. `--dry-run` runs every step, writing each changed
@@ -295,7 +457,7 @@ a copy.
 |---|---|
 | `0` | done |
 | `1` | unknown command, or an unexpected error |
-| `2` | refused, no store changed: an option is missing, an input does not exist or is not JSON, a decisions file is in another shape or names a fact that is not in the stores, a store cannot be parsed or merge_to_ts.py does not reproduce it, the stores cannot be read as facts, the plan is stale, the accepted file is from another run, a store as written differs from the plan (every store restored), or a fact's lines do not fit in a pack |
+| `2` | refused, no store changed: an option is missing, an input does not exist or is not JSON, a decisions file is in another shape or names a fact that is not in the stores, a store cannot be parsed or merge_to_ts.py does not reproduce it, the stores cannot be read as facts, the plan is stale, the accepted file is from another run, a page was saved after `--date`, a store as written differs from the plan (every store restored), or a fact's lines do not fit in a pack |
 
 ## Left to a person
 
@@ -319,8 +481,47 @@ a copy.
   `scripts/freshness/export-floors.json`: lower it in the same pull request, or the
   next export fails. The report says so.
 - Prices restated by hand in prose (guides, hub pages; see `CLAUDE.md`, "Prices and
-  verification") are not touched: grep them when a chain's price changes.
+  verification") are not touched. The report's "Prose to check" lists the lines that name
+  the clinic and hold an old price of a changed or re-described row; a price written
+  another way ("1.5k", a range built on it, a "cheapest" claim) is not found: grep them
+  when a chain's price changes.
+- Every "Re-described row": check that the new kind, unit and display are what the page
+  says. Every row "On sale on the page": the store keeps the regular price; prose may name
+  the sale beside it.
+- A struck regular price whose unit is also wrong (`~~$699~~ $329/mo` on a row stored per
+  package) cannot be given in one reading: a restate cannot carry `regularStruck`.
+- `readers`: apply trusts the accepted file's count, as it trusts `--agreed`.
 - The batches under `merge_to_ts.py` are not in this repository: a corrected store is
   regenerated from its own rows, so a later regeneration from an old batch would undo the
   corrections. Regenerate from the store's rows (`CLAUDE.md`, "Prices and verification").
 - Merging the pull request. Nothing is published before that.
+
+## What the site shows after a restate
+
+Read from `src/lib/pricing.ts`, `src/lib/destination-pricing.ts`, `src/lib/find/listings.ts`
+and the price components. Check the "Re-described rows" against it before merging.
+
+- **DEXA.** `PriceBadge` leads with the cheapest `standard` dexa-scan row; `intro` and
+  `floor` rows show under it ("First visit", "Starting at"), and only beside a standard row.
+  A clinic whose only standard row becomes a floor, intro, member or package row loses its
+  badge (the card shows its estimate), leaves the city and national statistics, and may
+  take a city below the three-clinic line. Member and package rows show only on the
+  provider page and the map's "more" list. A dexa-scan standard row per month or quarter is
+  filed by `normalize()` as a membership ("Membership from ...").
+- **Hormones and GLP-1.** The badge and the monthly comparison read `standard` rows per
+  month; other rows show beside one ("intro offer", "starting price"). A clinic whose only
+  standard monthly row becomes another kind or unit (per week, say) loses its badge and
+  leaves the comparison.
+- **Med spa.** `standard` and `per-unit` rows are the steady prices; `member` rows show as
+  "Member prices" under them. With no steady row left, `MedspaPriceBadge` renders nothing.
+  On the map a row is ranked within its item and unit: a new unit moves it to another
+  group.
+- **Labs.** The panel comparisons read `standard` rows only. The membership list shows
+  "(intro offer)" for an intro membership row, and a member membership row with no label.
+- **Destinations.** `cheapestPrice` may pick a floor, intro or member row and shows its
+  display with no kind label: the display carries the floor word, and an intro or member
+  row its qualifier (checked above). Statistics use standard and package rows only.
+- **Not shown anywhere:** a sale beside a regular price (the store has no field for it);
+  package contents beyond the display; a qualified price for a clinic with no headline
+  row on the DEXA, hormone, GLP-1 and med spa cards; a map unit label outside month,
+  quarter, unit and syringe. The map's "more" list shows at most 5 rows per clinic.

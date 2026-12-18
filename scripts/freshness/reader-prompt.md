@@ -68,14 +68,20 @@ first line; each part shows the lines around its own facts.
    it.
 3. Copy the quote exactly as the lines show it: the item's name and its price together, from
    at most three adjacent lines. Begin and end on whole words. Leave out the `L12:`
-   prefixes. Leave out `~~struck~~` text entirely. Join lines with a space. Keep the words
-   and the price as written (`$1,200`, not `1200`). At most 300 characters.
+   prefixes. Leave out `~~struck~~` text entirely, except a struck regular price given with
+   `regularStruck` (below), which you copy with its `~~` exactly where the line has it.
+   Join lines with a space. Keep the words and the price as written (`$1,200`, not
+   `1200`). At most 300 characters. Quote a table row whole from the item to its price,
+   with every cell between them (`Zirconia Crown & Abutment | $3,500 | ~~$1,500~~ | $990`):
+   a quote that skips a cell is not on the page.
 4. A **wrong "current" is the worst error**: it tells the site a price is verified when it
    is not. **"unclear" is always acceptable.** When in doubt, write unclear.
 5. Give one reading for every fact in the pack, and only for those facts.
 6. A struck price on the item's line means the price shown beside it is a sale price.
    Leaving the struck text out of the quote does not make the sale price the regular
-   price: when a line of the item shows a struck regular price, write unclear.
+   price: when a line of the item shows a struck regular price, write unclear,
+   unless the struck price is the clinic's regular price and a lower live price stands
+   beside it: then use `regularStruck` (below).
 
 ## Kinds of rows
 
@@ -97,6 +103,8 @@ first line; each part shows the lines around its own facts.
   promotions, is not the regular price: unclear.
 - **Unit.** The unit must match the row's: a price per syringe is not a price per unit,
   and two tests for one price is not a price per test. Another unit: unclear.
+- When the page gives this same item only at another kind of price or in another unit,
+  and the quote itself shows which, you may write `restate` instead (below).
 - When in doubt about the kind of price, write unclear.
 
 ## Pages the check could not read fully
@@ -110,7 +118,17 @@ first line; each part shows the lines around its own facts.
   read it as usual: a person checks the new address. If it does not show the item, write
   unclear, not gone: the item has probably only moved to an address we do not have.
 
-## The four outcomes
+## Finding the item's page
+
+1. Read the pack's lines for the item. If the pack shows only windows of the page
+   (`Truncated: yes`), read the whole saved page: `npm run corrections -- show-page --run
+   <run dir> --state <state dir> --url <stored address>`.
+2. Judge only from that saved page. If it does not show the item with a price, write
+   unclear with `not-shown:`. A reading from another page (`sourceUrl`) is refused by this
+   version of the tool; never read the item's price from another site (an aggregator, a
+   marketplace, another clinic) or from memory.
+
+## The five outcomes
 
 **current**: the page shows this same item at the stored regular price. Give the quote.
 
@@ -158,6 +176,64 @@ words and a colon, then says what you saw:
 > Stored: Bone Graft, $550. Line: `L59: Bone Graft | $1,200 | ~~$550~~ | $450`.
 > Reading: unclear, note `sale-price: stored $550 is struck; $450 beside it is a sale price`.
 
+**restate**: the page shows this same item, and its price is of another kind or in another
+unit than the row says: a "from" price stored as a regular one, a two-test pack stored as a
+price per test, a members' price stored as everyone's, a weekly price stored as a monthly
+one. Give the quote and a `restate` object. Code checks it, writes the new display itself,
+and a person or a second reader looks at every restate before it is applied.
+
+- `priceType`: one of `standard`, `intro`, `floor`, `package`, `per-unit`, `range`,
+  `member` (the kinds above).
+- `unit`: one of the stores' units: package, month, treatment, visit, panel, unit, scan,
+  arch, test, implant, tooth, procedure, syringe, dose, quarter, area, week, crown, year,
+  pellet-insertion, vial, session, graft, day, denture, refill, registration. Any other
+  (`side`, `half syringe`) is refused: write unclear with `unit:` then.
+- `low`, `high`: the price in the quote, plain numbers (`high` null for a single price).
+- `qualifier`: what the price is for, as the site will show it in brackets after the price:
+  at most 40 characters and 6 words, no amount, no brackets (`"2-test pack"`, `"new
+  patients"`). It needs a word that says what the price is for: kind words alone
+  (`"from"`, `"special"`, `"all-inclusive"`) say nothing the display does not: give null.
+  Kind words of the new kind alone are taken as null; others are refused.
+  Every number in it must be in the quote. `null` keeps the stored bracket (refused when the
+  quote no longer supports it), `""` removes it. A package says what it holds unless the
+  item's name does. On a medical-tourism (destination) row, an `intro` qualifier says
+  intro, first visit, new patients or special, and a `member` qualifier says members.
+- `why`: one sentence, why the stored kind or unit is wrong.
+
+The quote must show the new kind and unit itself: a floor's "from", "starting at" or "as low
+as" right before the price (or "+", "and up" or "starting" right after it; not "down from",
+"save ... from", "ranges from $X to $Y" or a payment plan's "from $99/mo"), or, for a table
+row quoted whole, the heading of the price's own column ("Starting Cost"); a per-unit price's unit right after the
+amount (`$12/unit`, `$650 per syringe`); both ends of a range together (`$450 to $800`); and
+for a member, intro or package price, its words (members, new patients, 2-pack) in the quote
+if the line has them. A unit the line states at the price must be the new unit. The quote
+must not hold the stored amount beside the new one.
+
+Not a restate:
+- when the kind and the unit stay the row's: that is current or changed;
+- when the page also gives the item's regular price: the row is current or changed by that
+  price, and the member, intro or "from" price beside it is not a restate of it;
+- for a struck price: see `regularStruck`.
+
+> Stored: Chemical peel, $150, standard. Line: `L40: Chemical peels from $150`.
+> Reading: restate, quote `Chemical peels from $150`, restate `{"priceType": "floor",
+> "unit": "treatment", "low": 150, "high": null, "qualifier": null, "why": "the page gives a
+> starting price"}`.
+
+**A struck regular price (`regularStruck`).** With current or changed only. When the line
+strikes the clinic's own regular price and shows a lower live price beside it, quote both
+as the line shows them, the struck one with its `~~`, and give `regularStruck: true` and
+the live sale price as `saleLow` (and `saleHigh` for a range; null otherwise). current: the
+struck price is the stored price. changed: the struck price is the new regular price, in
+`low` and `high`. The sale price is never stored; it is listed for a person. Only when the
+lines or the table's heading say it is a sale (sale, special, promo, regular, was, now,
+save, % off). A struck US, average, national, retail, "value" or hospital price is a
+comparison, not the clinic's regular price: unclear.
+
+> Stored: Lip Filler, $700 per syringe. Line: `L41: Holiday special: Lip Filler 1 syringe
+> ~~$700~~ $550`. Reading: current, quote `Lip Filler 1 syringe ~~$700~~ $550`,
+> regularStruck true, saleLow 550.
+
 ## Output
 
 One JSON object per line, one line per fact, nothing else:
@@ -169,11 +245,17 @@ One JSON object per line, one line per fact, nothing else:
 {"factId": "f_1123456789ab", "outcome": "current", "quote": "Zirconia Crown $500", "low": null, "high": null, "note": "L95-L96"}
 {"factId": "f_2123456789ab", "outcome": "unclear", "quote": null, "low": null, "high": null, "note": "sale-price: stored $600 is struck; $480 beside it"}
 {"factId": "f_3123456789ab", "outcome": "gone", "quote": null, "low": null, "high": null, "note": "no line names the item"}
+{"factId": "f_4123456789ab", "outcome": "restate", "quote": "Chemical peels from $150", "restate": {"priceType": "floor", "unit": "treatment", "low": 150, "high": null, "qualifier": null, "why": "the page gives a starting price"}, "note": "L40"}
+{"factId": "f_5123456789ab", "outcome": "current", "quote": "Lip Filler 1 syringe ~~$700~~ $550", "regularStruck": true, "saleLow": 550, "saleHigh": null, "note": "L41"}
 ```
 
 - `factId`: copied from the pack.
-- `outcome`: `current`, `changed`, `gone` or `unclear`.
-- `quote`: required for current and changed; `null` otherwise.
-- `low`, `high`: required for changed; `null` otherwise.
+- `outcome`: `current`, `changed`, `gone`, `unclear` or `restate`.
+- `quote`: required for current, changed and restate; `null` otherwise.
+- `low`, `high`: required for changed; `null` otherwise (a restate's amounts go in
+  `restate`).
+- `restate`: with restate only; `null` otherwise.
+- `regularStruck`, `saleLow`, `saleHigh`: with a struck regular price only; `false`, `null`
+  and `null` otherwise.
 - `note`: one short sentence: the lines you read, or why it is unclear (for unclear,
   beginning with one of the eight words above and a colon).
