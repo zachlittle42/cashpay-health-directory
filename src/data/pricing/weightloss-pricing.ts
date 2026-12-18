@@ -1,7 +1,7 @@
 // GENERATED — DO NOT HAND-EDIT.
 // Regenerate with scripts/ingest/pricing/merge_to_ts.py from a reviewed batch.
 // Batch: pricing-batch-weightloss-national
-// As of: 2026-12-16
+// As of: 2026-12-18
 // Rows: 322
 //
 // Verified per-clinic prices keyed by stable entity id (never slug).
@@ -881,8 +881,8 @@ export const WEIGHTLOSS_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-07-12",
-    citation: { url: "https://www.skyhealthnv.com", quote: "$99" },
+    asOf: "2026-12-18",
+    citation: { url: "https://www.skyhealthnv.com/pricing-chart", quote: "Weight Loss Treatment Visit | $99" },
   },
   {
     clinicId: "c_4d375963e2",
@@ -909,8 +909,8 @@ export const WEIGHTLOSS_PRICING: ClinicPrice[] = [
     priceType: "standard",
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-07-12",
-    citation: { url: "https://www.skyhealthnv.com", quote: "$99" },
+    asOf: "2026-12-18",
+    citation: { url: "https://www.skyhealthnv.com/pricing-chart", quote: "Metformin Weight Loss Treatment | $99" },
   },
   {
     clinicId: "c_4d375963e2",
