@@ -29,7 +29,7 @@ const FAQ_ITEMS = [
   {
     question: 'Did Superpower raise its price?',
     answer:
-      `Not on the page we re-read. Superpower previously advertised about $199/year (about $17/month billed annually) for one comprehensive 100+ biomarker panel. On December 16, 2026, superpower.com still listed $199/year for 100+ biomarkers from one blood draw, with a Black Friday sale at $179 that day. Function did lower its price: it previously listed $499/year and now lists $365/year. Always verify the current number on each site before you join.`,
+      `The superpower.com page we re-read shows no price history, so it does not answer this. On December 16, 2026, superpower.com listed $199/year for 100+ biomarkers from one blood draw, with a Black Friday sale at $179 that day. Function lowered its price: it previously listed $499/year and now lists $365/year. Always verify the current number on each site before you join.`,
   },
   {
     question: 'What is included in a Function or Superpower membership?',
@@ -153,8 +153,8 @@ export default function FunctionVsSuperpowerCostPage() {
             </h1>
             <p className="text-xl text-gray-600 mb-6">
               Two annual lab memberships, two published prices. Here is what
-              functionhealth.com and superpower.com listed on {AS_OF}.
-              Superpower&apos;s homepage was re-read on December 16, 2026.
+              functionhealth.com listed on {AS_OF} and what superpower.com listed on
+              December 16, 2026.
             </p>
             <div className="rounded-lg border-l-4 border-blue-600 bg-blue-50 p-5">
               <p className="aeo-answer text-base text-gray-800">
@@ -228,9 +228,9 @@ export default function FunctionVsSuperpowerCostPage() {
             <p className="text-sm text-amber-800">
               Superpower previously published about <strong>$199/year</strong> (billed
               annually, about $17/month) for one 100+ biomarker panel, with extra tests
-              around $179. The homepage re-read on December 16, 2026 still lists{' '}
-              <strong>$199/year</strong> for <strong>100+ biomarkers from one blood draw</strong>.
-              Function did change: <strong>$499 → $365</strong>. Older reviews that still
+              around $179. The homepage re-read on December 16, 2026 lists{' '}
+              <strong>$199/year</strong> for <strong>100+ biomarkers from one blood draw</strong>{' '}
+              and shows no price history. Function&apos;s price changed: <strong>$499 → $365</strong>. Older reviews that still
               quote $499 Function are stale — verify on the official sites.
             </p>
           </div>
@@ -309,8 +309,8 @@ export default function FunctionVsSuperpowerCostPage() {
             <p className="text-gray-700 mb-4">
               <strong>Price history:</strong> VitalityScout previously recorded Superpower
               at about <strong>$199/year</strong> for one annual 100+ panel (additional tests
-              about $179). The homepage re-read on December 16, 2026 still lists $199/year for
-              one annual 100+ panel.
+              about $179). The homepage re-read on December 16, 2026 lists $199/year for
+              one annual 100+ panel and shows no price history.
             </p>
             <a
               href="https://superpower.com"
@@ -344,7 +344,7 @@ export default function FunctionVsSuperpowerCostPage() {
                 <tr className="bg-gray-50">
                   <td className="border border-gray-300 px-4 py-3 font-medium">Prior published price</td>
                   <td className="border border-gray-300 px-4 py-3">$499/year</td>
-                  <td className="border border-gray-300 px-4 py-3">~$199/year (one annual panel)</td>
+                  <td className="border border-gray-300 px-4 py-3">None shown on the page</td>
                 </tr>
                 <tr>
                   <td className="border border-gray-300 px-4 py-3 font-medium">Tests included</td>
@@ -436,7 +436,7 @@ export default function FunctionVsSuperpowerCostPage() {
               <h3 className="font-bold text-gray-900 mb-4 text-lg">Best for: more markers + clinician-written review</h3>
               <p className="text-gray-700">
                 <strong>Function at $365</strong> if you want the 160+ menu and a flagged
-                clinician summary. The extra $166 pays for more markers, a second draw and the review model.
+                clinician summary.
               </p>
             </div>
             <div className="bg-green-50 rounded-lg p-6 my-8 not-prose">
