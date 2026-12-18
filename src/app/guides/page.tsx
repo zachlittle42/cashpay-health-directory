@@ -1323,7 +1323,7 @@ const guides = [
   {
     slug: 'cheapest-blood-test-panels',
     title: 'Cheapest Blood Test Panels (2026): Ulta From $23',
-    description: 'The cheapest blood test panels you can buy without a doctor — Ulta from $22.95, Labcorp OnDemand $29–$169, Quest Health $29–$399, Superpower $199/yr, Function $365/yr. Official prices as of September 2026.',
+    description: 'The cheapest blood test panels you can buy without a doctor — Ulta from $22.95, Labcorp OnDemand $29–$169, Quest Health $29–$399, Superpower $349/yr, Function $365/yr. Official prices as of September 2026.',
     category: 'Comparison',
     readTime: '10 min',
     icon: '💉',

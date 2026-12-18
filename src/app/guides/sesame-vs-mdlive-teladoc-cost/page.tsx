@@ -29,7 +29,7 @@ const FAQ_ITEMS = [
   {
     question: 'Is Sesame cheaper than Teladoc or MDLive without insurance?',
     answer:
-      `Usually, for a one-off acute or primary-care video visit. Sesame is a cash-pay marketplace: you pick a provider and pay the posted price, often in the mid-$30s on the pages we checked. Teladoc self-pay urgent care is a flat $89. MDLive cash urgent care is listed up to $89. If your employer or health plan already includes MDLive or Teladoc at $0, that insured visit beats any cash marketplace. This guide prices the self-pay / cash path only.`,
+      `Usually, for a one-off acute or primary-care video visit. Sesame is a cash-pay marketplace: you pick a provider and pay the posted price, listed from $39 on its homepage. Teladoc self-pay urgent care is a flat $89. MDLive cash urgent care is listed up to $89. If your employer or health plan already includes MDLive or Teladoc at $0, that insured visit beats any cash marketplace. This guide prices the self-pay / cash path only.`,
   },
   {
     question: 'Do I need a membership to use Sesame, MDLive, or Teladoc?',
@@ -281,7 +281,7 @@ export default function SesameVsMdliveTeladocCostPage() {
               What Sesame publishes
             </h2>
             <p className="text-gray-700 mb-4">
-              sesamecare.com as of {AS_OF} lists <strong>visits starting at $39</strong>.
+              sesamecare.com as of December 16, 2026 lists <strong>visits starting at $39</strong>.
               It is a cash-pay marketplace: providers set posted rates, Sesame does not
               bill insurance, and you see the price before you book. Marketplace listings
               move by clinician and ZIP.

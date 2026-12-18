@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { absolute: 'Cheapest Blood Test Panels (2026): Ulta From $23' },
   alternates: { canonical: PAGE_URL },
   description:
-    'Compare 2026 cash-pay blood panel prices: Ulta CMP $22.95, Labcorp Standard $99, Quest Basic $199, Superpower $199/yr, Function $365/yr. Confirm before you order.',
+    'Compare 2026 cash-pay blood panel prices: Ulta CMP $22.95, Labcorp Standard $99, Quest Basic $199, Superpower $349/yr, Function $365/yr. Confirm before you order.',
   keywords: [
     'cheapest blood test panels',
     'cheap blood test',
@@ -51,7 +51,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a basic blood panel cost out of pocket?',
     answer:
-      `As of ${AS_OF}, a basic cash-pay panel can land near Ulta's $22.95 CMP plus $22.95 lipid (or $45.95 combined), Labcorp OnDemand's $99 Standard Health Test, or Quest Health's $199 Basic Health Profile. Membership platforms that bundle 100+ biomarkers — Superpower lists $199/year for 150+ tests across two draws, Function Health lists $365/year for 160+ tests twice a year — can be cheaper per-marker if you want a wide annual panel. Prices change frequently — verify before buying.`,
+      `As of ${AS_OF}, a basic cash-pay panel can land near Ulta's $22.95 CMP plus $22.95 lipid (or $45.95 combined), Labcorp OnDemand's $99 Standard Health Test, or Quest Health's $199 Basic Health Profile. Membership platforms that bundle 100+ biomarkers — Superpower lists $349/year for 150+ tests across two draws, Function Health lists $365/year for 160+ tests twice a year — can be cheaper per-marker if you want a wide annual panel. Prices change frequently — verify before buying.`,
   },
   {
     question: 'Is Ulta Lab Tests or Labcorp OnDemand cheaper?',
@@ -152,7 +152,7 @@ export default function CheapestBloodTestPanels() {
               <strong>$22.95</strong>, combined <strong>$45.95</strong>). Labcorp OnDemand lists a
               Standard Health Test at <strong>$99</strong>. Quest Health lists a Basic Health Profile
               at <strong>$199</strong>. For a wide annual panel, Superpower lists{' '}
-              <strong>$199/year</strong> and Function Health lists <strong>$365/year</strong>. These
+              <strong>$349/year</strong> and Function Health lists <strong>$365/year</strong>. These
               are published storefront prices — confirm in the provider&apos;s cart. This is
               information, not medical advice.
             </p>
@@ -198,7 +198,7 @@ export default function CheapestBloodTestPanels() {
             <div className="bg-white rounded-lg p-4 border border-gray-200">
               <div className="font-bold text-indigo-600 mb-2">Lowest per-marker (annual membership)</div>
               <ul className="space-y-1 text-gray-700">
-                <li>• Superpower — $199/yr, 150+ markers, two draws</li>
+                <li>• Superpower — $349/yr, 150+ markers, two draws</li>
                 <li>• Function Health — $365/yr, 160+ markers, two draws</li>
                 <li>• Best if you want a wide annual panel</li>
                 <li>• HSA/FSA eligible</li>
@@ -340,7 +340,7 @@ export default function CheapestBloodTestPanels() {
           <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-6">
             <li>
               <strong>Superpower</strong> — as of {AS_OF}, the homepage lists{' '}
-              <strong>$199/year</strong> for 150+ lab tests across two blood draws (a Labor Day $50-off
+              <strong>$349/year</strong> for 150+ lab tests across two blood draws (a Labor Day $50-off
               promo was also advertised that day). HSA/FSA eligible. Drawn at 2,000+ Quest locations
               or at home for an extra fee. Confirm the live membership price before you join.
             </li>
@@ -442,7 +442,7 @@ export default function CheapestBloodTestPanels() {
               <tr className="bg-gray-50">
                 <td className="border border-gray-300 px-4 py-3 font-medium">Superpower</td>
                 <td className="border border-gray-300 px-4 py-3">Membership</td>
-                <td className="border border-gray-300 px-4 py-3">$199/year (150+ markers, 2 draws)</td>
+                <td className="border border-gray-300 px-4 py-3">$349/year (150+ markers, 2 draws)</td>
                 <td className="border border-gray-300 px-4 py-3">Quest draw</td>
                 <td className="border border-gray-300 px-4 py-3">Wide annual panel, lowest per-marker</td>
               </tr>
@@ -493,7 +493,7 @@ export default function CheapestBloodTestPanels() {
           <div className="bg-green-50 rounded-lg p-6">
             <h3 className="font-bold text-gray-900 mb-3 text-lg">You want 100+ markers once a year</h3>
             <p className="text-sm text-gray-700">
-              Superpower ($199/year, two draws) and Function Health ($365/year, two draws) are the
+              Superpower ($349/year, two draws) and Function Health ($365/year, two draws) are the
               published memberships we checked for a wide annual panel. Confirm which biomarkers and
               review notes you actually get before you join.
             </p>
@@ -521,7 +521,7 @@ export default function CheapestBloodTestPanels() {
           <p className="text-gray-700 mb-4">
             For a handful of markers, an a-la-carte marketplace like Ulta Lab Tests is almost always the
             cheapest published path, with Labcorp OnDemand ($99 Standard) and Quest Health ($199 Basic)
-            close behind for fixed panels. For a wide annual picture, Superpower ($199/year) or Function
+            close behind for fixed panels. For a wide annual picture, Superpower ($349/year) or Function
             Health ($365/year) wins on cost-per-result if you use both draws. At-home kits cost more per
             marker but buy convenience. Whichever you pick, the panel is a screening and tracking tool —
             abnormal results belong in a conversation with a licensed clinician.
@@ -616,7 +616,7 @@ export default function CheapestBloodTestPanels() {
             <li>• <a href="https://www.ondemand.labcorp.com/products/annual-wellness" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Labcorp OnDemand — annual wellness (CBC $29, CMP $49, Comprehensive $189)</a></li>
             <li>• <a href="https://www.questhealth.com/health-profiles.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Quest Health — Basic / Comprehensive / Elite health profiles</a></li>
             <li>• <a href="https://www.questhealth.com/product/elite-health-profile/18386M.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Quest Health — Elite Health Profile ($399 + $6 Physician Service Fee)</a></li>
-            <li>• <a href="https://superpower.com/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Superpower — $199/year membership (150+ tests, two draws)</a></li>
+            <li>• <a href="https://superpower.com/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Superpower — $349/year membership (150+ tests, two draws)</a></li>
             <li>• <a href="https://www.functionhealth.com/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Function Health — $365/year membership (160+ tests)</a></li>
           </ul>
         </div>

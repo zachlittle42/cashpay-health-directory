@@ -474,7 +474,7 @@ export default function MammogramCostGuide() {
                   </tr>
                   <tr className="bg-gray-50">
                     <td className={`${td} font-medium`}>Screening, 3D (77067 + 77063)</td>
-                    <td className={td}>$99 at Memorial Healthcare System; $99-$559 across MDsave national listings (MDsave average $320); $254 and $296 on two MDsave pages for a Solis center in Granbury, Texas</td>
+                    <td className={td}>$99 at Memorial Healthcare System; $99-$559 across MDsave national listings (MDsave average $319); $254 and $296 on two MDsave pages for a Solis center in Granbury, Texas</td>
                     <td className={td}><Src href="https://www.mhs.net/services/womens-services/womens-imaging/mammogram">Memorial</Src>, <Src href="https://www.mdsave.com/procedures/3d-mammogram-screening/d784fbc5">MDsave</Src>, <Src href="https://www.mdsave.com/p/solis-mammography-imaging-and-radiology-center">MDsave (Solis)</Src>, <Src href="https://www.mdsave.com/procedures/3d-mammogram-screening-tomosynthesis/d784fbc5/texas/mineral-wells-tx">MDsave TX</Src></td>
                   </tr>
                   <tr>
