@@ -2462,7 +2462,7 @@ export const californiaWeightLossClinics: WeightLossClinic[] = [
     stateSlug: "california",
     citySlug: "san-francisco",
     services: ["glp1", "semaglutide", "tirzepatide", "medical_supervision", "nutrition"],
-    priceRange: "$79/month membership + medication ($99-199/month)",
+    priceRange: "$79/month membership + medication (compounded semaglutide from $60, compounded tirzepatide from $90)",
     website: "https://joinmochi.com/?utm_source=google&utm_campaign=google_biz",
     phone: "(619) 648-1247",
     description: "Mochi Health is a telehealth weight-management service that pairs members with board-certified obesity medicine providers and registered dietitians for ongoing care. It prescribes compounded injectable semaglutide and tirzepatide and bundles nutrition coaching with unlimited provider messaging under a monthly membership.",

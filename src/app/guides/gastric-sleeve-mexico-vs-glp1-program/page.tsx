@@ -28,7 +28,7 @@ const FAQ_ITEMS = [
   {
     question: 'Is a gastric sleeve in Mexico cheaper than a GLP-1 program?',
     answer:
-      'It depends on your time horizon. A gastric sleeve in Mexico is a one-time cost with a verified median of $4,900 (n=12 all-inclusive packages) plus travel. A GLP-1 program is a recurring verified median of $262.50/month, or $3,150 a year. The cumulative medication cost passes the surgery’s one-time cost during the second year if you stay on treatment continuously and the surgery price holds. Decide with a licensed clinician; this is information, not medical advice.',
+      'It depends on your time horizon. A gastric sleeve in Mexico is a one-time cost with a verified median of $4,900 (n=11 all-inclusive packages) plus travel. A GLP-1 program is a recurring verified median of $262.50/month, or $3,150 a year. The cumulative medication cost passes the surgery’s one-time cost during the second year if you stay on treatment continuously and the surgery price holds. Decide with a licensed clinician; this is information, not medical advice.',
   },
   {
     question: 'How much more weight does surgery lose than a GLP-1?',
@@ -94,7 +94,7 @@ export default function GastricSleeveVsGlp1Page() {
             {/* Direct answer — hardened with the verified $4,900 sleeve median */}
             <p className="text-lg text-gray-700">
               <strong>Direct answer.</strong> A gastric sleeve in Mexico is a one-time surgical cost —
-              a verified median of {sleeve ? fmtUsd(sleeve.median) : '$4,900'} (n={sleeve?.n ?? 12}{' '}
+              a verified median of {sleeve ? fmtUsd(sleeve.median) : '$4,900'} (n={sleeve?.n ?? 11}{' '}
               all-inclusive packages) plus travel — and produces roughly 25–30% total body weight loss
               in year one. A GLP-1 program is a recurring cost — a verified median of $262.50/month —
               producing about 15% (semaglutide) to 22% (tirzepatide) while you stay on it, with
@@ -145,7 +145,7 @@ export default function GastricSleeveVsGlp1Page() {
                 <tr className="border-b border-gray-100">
                   <td className="px-3 py-2 font-medium text-gray-800">Price</td>
                   <td className="px-3 py-2 text-gray-700">
-                    <strong>$4,900 verified median (n=12 all-inclusive packages)¹</strong> + travel/lodging
+                    <strong>$4,900 verified median (n=11 all-inclusive packages)¹</strong> + travel/lodging
                   </td>
                   <td className="px-3 py-2 text-gray-700"><strong>$262.50/mo median (verified, n=58)²</strong></td>
                 </tr>
@@ -183,7 +183,7 @@ export default function GastricSleeveVsGlp1Page() {
             </table>
           </div>
           <ol className="mt-3 space-y-1 text-xs text-gray-500">
-            <li>¹ VitalityScout verified pricing, 2026-07; median across n=12 all-inclusive Mexican gastric-sleeve packages (range $4,100–$8,900). Inclusions vary; airfare excluded.</li>
+            <li>¹ VitalityScout verified pricing, 2026-07; median across n=11 all-inclusive Mexican gastric-sleeve packages (range $4,100–$8,000). Inclusions vary; airfare excluded.</li>
             <li>² VitalityScout verified pricing, 2026-07; median across n=58 GLP-1 programs.</li>
             <li>³ American Society for Metabolic and Bariatric Surgery, GLP-1 vs bariatric-surgery evidence review.</li>
             <li>⁴ ASMBS/IFSO clinical guidance on bariatric eligibility.</li>
@@ -194,7 +194,7 @@ export default function GastricSleeveVsGlp1Page() {
           <p className="mb-4 text-gray-700">
             We hold both numbers to the same verified standard, and we say so. The{' '}
             <strong>$262.50/month GLP-1 median (n=58)</strong> and the{' '}
-            <strong>$4,900 gastric-sleeve median (n=12 all-inclusive packages)</strong> are both
+            <strong>$4,900 gastric-sleeve median (n=11 all-inclusive packages)</strong> are both
             extracted from published prices, sourced per row, and dated in our pricing dataset. Two
             honest caveats remain on the surgery side: &quot;all-inclusive&quot; means different things
             at different clinics (several bundle hospital and hotel nights; airfare is excluded), and
@@ -357,7 +357,7 @@ export default function GastricSleeveVsGlp1Page() {
               </li>
               <li>FDA-approved indications for chronic weight-management GLP-1 medications (BMI ≥ 30, or ≥ 27 with a weight-related comorbidity).</li>
               <li>ASMBS/IFSO 2022 guidelines on metabolic and bariatric surgery indications (BMI thresholds).</li>
-              <li><strong>VitalityScout verified pricing dataset, 2026-07</strong> — gastric-sleeve median $4,900 (n=12 all-inclusive packages); GLP-1 program median $262.50/month (n=58). Methodology-stated, dated.</li>
+              <li><strong>VitalityScout verified pricing dataset, 2026-07</strong> — gastric-sleeve median $4,900 (n=11 all-inclusive packages); GLP-1 program median $262.50/month (n=58). Methodology-stated, dated.</li>
             </ul>
             <p className="mt-4 text-sm italic text-gray-500">
               Clinical figures are population averages from published reviews and do not predict any
