@@ -589,7 +589,7 @@ const guides = [
     slug: 'mexico-dental-implant-prices',
     title: 'Mexico Dental Implant Prices (2026): Verified Cancun & Los Algodones Costs',
     description:
-      'Verified All-on-4 arches across destination clinics run a median of $10,900 (n=22); single implants in Cancun and Los Algodones run ~$1,000 vs a $4,259 US all-in implant. Per-clinic prices quoted verbatim and dated.',
+      'Verified All-on-4 arches across destination clinics run a median of $10,800 (n=18); single implants in Cancun and Los Algodones run ~$1,000 vs a $4,259 US all-in implant. Per-clinic prices quoted verbatim and dated.',
     category: 'Dental Tourism',
     readTime: '11 min',
     icon: '🦷',
@@ -644,7 +644,7 @@ const guides = [
     slug: 'mexico-bariatric-surgery-prices',
     title: 'Mexico Bariatric Surgery Prices (2026): Verified Gastric Sleeve & Bypass Costs',
     description:
-      'Verified gastric-sleeve packages in Mexico run a median of $4,900 (n=12 all-inclusive); gastric bypass a median of $5,900. Per-clinic Tijuana prices quoted verbatim from clinic sites, dated, inclusions caveated.',
+      'Verified gastric-sleeve packages in Mexico run a median of $4,900 (n=11 all-inclusive); gastric bypass a median of $5,900. Per-clinic Tijuana prices quoted verbatim from clinic sites, dated, inclusions caveated.',
     category: 'Medical Tourism',
     readTime: '11 min',
     icon: '🇲🇽',

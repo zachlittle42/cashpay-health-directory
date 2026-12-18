@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: { absolute: 'Mexico Dental Implant Prices (2026): Verified Cancun & Los Algodones Costs' },
   alternates: { canonical: URL },
   description:
-    'Verified All-on-4 arches across destination clinics run a median of $10,900 (n=22); single implants in Cancun and Los Algodones run ~$1,000 vs a $4,259 US all-in implant. Per-clinic prices quoted verbatim and dated.',
+    'Verified All-on-4 arches across destination clinics run a median of $10,800 (n=18); single implants in Cancun and Los Algodones run ~$1,000 vs a $4,259 US all-in implant. Per-clinic prices quoted verbatim and dated.',
 };
 
 const US_ANCHORS = [
@@ -33,7 +33,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much do All-on-4 dental implants cost in Mexico?',
     answer:
-      'Across the verified destination clinics we track, the median All-on-4 arch price is $10,900, with a range of $6,500 to $13,500 (n=22). The $6,500 low reflects first-stage-only pricing — implants placed, with the final fixed bridge quoted separately — so most full-arch quotes fall in the roughly $8,110–$13,500 band. Compare that to a US aggregator-triangulated estimate near $24,000 per arch. Confirm the current price and exactly what the package includes with the clinic.',
+      'Across the verified destination clinics we track, the median All-on-4 arch price is $10,800, with a range of $6,500 to $12,450 (n=18). The $6,500 low reflects first-stage-only pricing — implants placed, with the final fixed bridge quoted separately — so most full-arch quotes fall in the roughly $8,110–$12,450 band. Compare that to a US aggregator-triangulated estimate near $24,000 per arch. Confirm the current price and exactly what the package includes with the clinic.',
   },
   {
     question: 'How much is a single dental implant in Cancun or Los Algodones?',
@@ -112,9 +112,9 @@ export default function MexicoDentalImplantPricesPage() {
             {/* Direct-answer lead — ≤80 words, leads with the median stat */}
             <p className="text-lg text-gray-700">
               Across our verified destination clinics, the median <strong>All-on-4 arch price is
-              $10,900</strong> (range $6,500–$13,500, n=22); the $6,500 low reflects first-stage-only
+              $10,800</strong> (range $6,500–$12,450, n=18); the $6,500 low reflects first-stage-only
               pricing. Single implants at Cancun and Los Algodones clinics run a{' '}
-              <strong>median of $1,000</strong>, against a US all-in implant of $4,259 (Aspen Dental
+              <strong>median of $1,200</strong>, against a US all-in implant of $4,259 (Aspen Dental
               provider-published 2026). Every price below is quoted verbatim from the clinic&apos;s
               website and dated — confirm current pricing and inclusions with the clinic before
               booking.

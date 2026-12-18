@@ -26,7 +26,7 @@ const FAQ_ITEMS = [
   {
     question: 'How does Istanbul dental pricing compare with Los Algodones?',
     answer:
-      'Istanbul usually wins the headline All-on-4 and veneer numbers; Los Algodones wins the drive-across logistics. Verified Mexico single-implant medians at Cancun and Los Algodones clinics we track run about $1,000, and the verified destination All-on-4 median is $10,900 per arch (range $6,500–$13,500, n=22) — higher than Turkey’s commonly cited $3,000–$6,000 All-on-4 band, but a same-day or weekend trip from Arizona/California instead of a long-haul flight and a likely second visit. Compare implant brand and prosthetic material, not just the country name.',
+      'Istanbul usually wins the headline All-on-4 and veneer numbers; Los Algodones wins the drive-across logistics. Verified Mexico single-implant medians at Cancun and Los Algodones clinics we track run about $1,000, and the verified destination All-on-4 median is $10,800 per arch (range $6,500–$12,450, n=18) — higher than Turkey’s commonly cited $3,000–$6,000 All-on-4 band, but a same-day or weekend trip from Arizona/California instead of a long-haul flight and a likely second visit. Compare implant brand and prosthetic material, not just the country name.',
   },
   {
     question: 'Why are some Turkey All-on-4 quotes under $2,500?',
@@ -200,7 +200,7 @@ export default function TurkeyDentalCostGuide() {
                     <td className="border border-gray-300 px-4 py-3 font-medium">All-on-4 (per arch)</td>
                     <td className="border border-gray-300 px-4 py-3">~$3,000–$6,000 (packages common)</td>
                     <td className="border border-gray-300 px-4 py-3">$18,000–$35,000+; ~$24,000 aggregator estimate (flagged, not a median)</td>
-                    <td className="border border-gray-300 px-4 py-3">Verified destination median $10,900 (n=22; $6,500–$13,500). Low end is often first-stage only.</td>
+                    <td className="border border-gray-300 px-4 py-3">Verified destination median $10,800 (n=18; $6,500–$12,450). Low end is often first-stage only.</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 px-4 py-3 font-medium">Porcelain veneer (per tooth)</td>
@@ -219,7 +219,7 @@ export default function TurkeyDentalCostGuide() {
               Yuma for many Southwest patients — our{' '}
               <Link href="/guides/mexico-dental-implant-prices" className="text-blue-600 hover:underline">Mexico dental implant prices</Link>{' '}
               guide is the verified per-clinic list. A $4,000 Istanbul All-on-4 that
-              is acrylic and needs a 2027 return visit can lose to a $10,900 Mexico
+              is acrylic and needs a 2027 return visit can lose to a $10,800 Mexico
               arch you can retreat without another intercontinental ticket.
             </p>
 
@@ -334,7 +334,7 @@ export default function TurkeyDentalCostGuide() {
             <h3 className="font-semibold text-gray-800 mb-4">Sources &amp; References</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li>• VitalityScout — Dental implants abroad cost comparison (Turkey single $400–$1,200; All-on-4 $3,000–$6,000; US $3,000–$6,000 / $18,000–$35,000+)</li>
-              <li>• VitalityScout — Mexico dental implant prices (verified ~$1,000 single; $10,900 All-on-4 median; Aspen $4,259; CareCredit fixture $2,143; ~$24,000 US All-on-4 flagged as aggregator estimate)</li>
+              <li>• VitalityScout — Mexico dental implant prices (verified ~$1,000 single; $10,800 All-on-4 median; Aspen $4,259; CareCredit fixture $2,143; ~$24,000 US All-on-4 flagged as aggregator estimate)</li>
               <li>• VitalityScout — Veneers cost by country (Turkey porcelain ~$250–$450; US ~$1,000–$2,500 / $1,765 CareCredit average)</li>
               <li>• VitalityScout — Full-mouth dental implants cost by country (All-on-4 vs All-on-6; two-trip vs immediate-load)</li>
             </ul>

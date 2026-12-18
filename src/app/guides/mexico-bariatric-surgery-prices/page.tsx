@@ -18,19 +18,19 @@ export const metadata: Metadata = {
   title: { absolute: 'Mexico Bariatric Surgery Prices (2026): Verified Gastric Sleeve & Bypass Costs' },
   alternates: { canonical: URL },
   description:
-    'Verified gastric-sleeve packages in Mexico run a median of $4,900 (n=12 all-inclusive); gastric bypass a median of $5,900. Per-clinic Tijuana prices quoted verbatim from clinic sites, dated, inclusions caveated.',
+    'Verified gastric-sleeve packages in Mexico run a median of $4,900 (n=11 all-inclusive); gastric bypass a median of $5,900. Per-clinic Tijuana prices quoted verbatim from clinic sites, dated, inclusions caveated.',
 };
 
 const FAQ_ITEMS = [
   {
     question: 'How much does a gastric sleeve cost in Mexico?',
     answer:
-      'Across 12 all-inclusive packages we verified, gastric sleeve in Mexico runs a median of $4,900, with a range of $4,100 to $8,900. Inclusions vary by clinic — several bundle hospital and hotel nights, but airfare is excluded, and what counts as “all-inclusive” differs. These are the clinics’ own published package prices, quoted verbatim and dated; confirm the current price and exactly what it includes with the clinic before committing.',
+      'Across 11 all-inclusive packages we verified, gastric sleeve in Mexico runs a median of $4,900, with a range of $4,100 to $8,000. Inclusions vary by clinic — several bundle hospital and hotel nights, but airfare is excluded, and what counts as “all-inclusive” differs. These are the clinics’ own published package prices, quoted verbatim and dated; confirm the current price and exactly what it includes with the clinic before committing.',
   },
   {
     question: 'How much does gastric bypass cost in Mexico?',
     answer:
-      'The verified gastric bypass median is $5,900 (range $5,295 to $6,600, n=12) across the Tijuana-area clinics we track. As with the sleeve, package inclusions vary and airfare is not included. Prices are extracted from each clinic’s own website with the source quote and date recorded. Reconfirm directly with the clinic — prices change and this is information, not medical advice.',
+      'The verified gastric bypass median is $5,900 (range $4,795 to $6,600, n=12) across the Tijuana-area clinics we track. As with the sleeve, package inclusions vary and airfare is not included. Prices are extracted from each clinic’s own website with the source quote and date recorded. Reconfirm directly with the clinic — prices change and this is information, not medical advice.',
   },
   {
     question: 'What do the "all-inclusive" bariatric packages include?',
@@ -103,7 +103,7 @@ export default function MexicoBariatricSurgeryPricesPage() {
             {/* Direct-answer lead — ≤80 words, leads with the median stat */}
             <p className="text-lg text-gray-700">
               Verified gastric-sleeve packages at Mexican bariatric centers run a{' '}
-              <strong>median of $4,900</strong> (range $4,100–$8,900, n=12 all-inclusive packages);
+              <strong>median of $4,900</strong> (range $4,100–$8,000, n=11 all-inclusive packages);
               gastric bypass runs a <strong>median of $5,900</strong> (n=12). Inclusions vary by
               clinic — several bundle hospital and hotel nights; airfare is excluded. Every price below
               is quoted verbatim from the clinic&apos;s own website and dated. Confirm the current

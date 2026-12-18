@@ -428,7 +428,7 @@ export default function CashPayHealthcareMapGuide() {
               <li>• Surgery Center of Oklahoma — posted total knee arthroplasty cash price $17,679 (surgerycenterok.com/pricing/total-knee-arthroplasty-knee-replacement/)</li>
               <li>• Surgery Center of Oklahoma — surgery-prices index and pricing disclaimer (bundled facility + surgeon + anesthesia + uncomplicated follow-up; consult often extra)</li>
               <li>• WeightWise (Edmond, OK) — published cash-pay gastric sleeve from $9,995 (Tier 1 surgery-only bundle)</li>
-              <li>• VitalityScout verified Mexico bariatric cluster — gastric-sleeve package median ~$4,900 (n=12 all-inclusive; confirm current clinic quote)</li>
+              <li>• VitalityScout verified Mexico bariatric cluster — gastric-sleeve package median ~$4,900 (n=11 all-inclusive; confirm current clinic quote)</li>
               <li>• VitalityScout knee-replacement and cash-pay surgery guides — hospital/uninsured ranges used only as context against named cash bundles</li>
             </ul>
           </div>
