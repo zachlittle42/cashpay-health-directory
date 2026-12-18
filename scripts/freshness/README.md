@@ -472,6 +472,7 @@ the text extraction changes, so a new extraction is not counted as every page ch
   crashes never commits. Either way no verdict changes.
 - After a completed live run, snapshots that no source points to and no change queue of the
   last 30 days names are deleted once they are a week old (`snapshotsPruned` in the report).
+  Pages a reader fetched (`reader-fetch/hosts/*/ledger.sqlite`) are kept.
 
 ## Reading the report
 
@@ -671,3 +672,32 @@ Fetching and links:
 - A network outage shorter than the watch window can still leave a few dozen addresses with
   `failing-once` (no-such-domain answers from a failing resolver); they need a second
   failure a day later to become dead.
+
+Pages a reader fetched (`corrections.mjs fetch-page`, see `CORRECTIONS.md`):
+
+- The limits (one call per host at a time, 2 s between requests, 12 pages per host per UTC
+  day, a block for 24 h) are kept in the state folder. Every process that uses the same
+  folder shares them; two copies of the state, or two machines, do not. A host's limit is
+  keyed by host name with `www.` removed, as above.
+- `--render` resolves only the page's own host (with and without `www.`). A page that
+  draws its prices from another host (a booking platform, a CDN, an API on a subdomain)
+  renders without them, and a page whose scripts live on another host renders almost
+  empty.
+- `--render` lets each request the browser makes go out only after the same checks as a
+  plain fetch: robots.txt of its origin, 2 s (or the Crawl-delay) after the request
+  before, one at a time, at most 25 per render. A page that needs more, or loads its prices
+  from a disallowed address, renders without them; a page that moves the browser to
+  another address (a script, a redirect, `history.pushState`) is not saved. WebSockets are
+  taken away. A render of a page with 25 requests takes about a minute.
+- Reader pages are signed with a key outside the state (`~/.config/vitalityscout/
+  reader-fetch.key`, or `VS_READER_KEY_FILE`). A state copied to another machine carries
+  its reader pages, but they count there only with the same key.
+- The verifier does not render. A plain run finds no price on a page a reader rendered,
+  so the rows cited to it are not confirmed until a reader reads the page again.
+- Pruning keeps every snapshot a reader's ledger lists, however old. Reader pages are
+  never pruned until their ledger is removed.
+- Sitemaps: a gzipped sitemap, or one served with another content type, is not read; an
+  index is followed to 3 child sitemaps, so on a large site the item's address may not be
+  listed. The reader then works from the pages' links.
+- A redirect to another host ends the call (`moved-off-host`): the reader must ask for
+  that address itself, and it is fetched only if that host is one of the clinic's.

@@ -12,7 +12,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import dns from 'node:dns';
 import net from 'node:net';
-import { parseRobots, groupFor, isAllowed } from './robots.mjs';
+import { parseRobots, groupFor, isAllowed, sitemapsOf } from './robots.mjs';
 import { htmlToText, looksScriptRendered, sha256 } from './text.mjs';
 
 export const USER_AGENT = 'Mozilla/5.0 (compatible; VitalityScoutBot/1.0; +https://vitalityscout.com)';
@@ -35,6 +35,7 @@ export const CLASSES = {
   'robots-unavailable': 'robots.txt answered 5xx or timed out: the host is not fetched in this run',
   deferred: 'not requested: the host answered 429 or 503 earlier in this run',
   'refused-address': 'not http(s), or the host resolves to a loopback, link-local, private or carrier-grade NAT address',
+  'moved-off-host': 'redirected to an address the caller does not allow (allowHop); not requested (fetch-page: another host)',
 };
 
 export const READABLE = new Set(['ok', 'not-modified', 'moved']);
@@ -199,7 +200,7 @@ export function textFromRaw(buf, contentType = null) {
 /** A body worth downloading: HTML, XML, plain text, or no type given (sniffed). */
 const isTextType = (ctype) => !ctype || /html|xml/.test(ctype) || /^text\/plain/.test(ctype);
 
-const CHALLENGE_RE = /<title>\s*(just a moment|attention required|access denied|security check|ddos-guard|please wait|verifying you are human|are you a robot|pardon our interruption)|cf-browser-verification|challenge-platform|_incapsula_resource|px-captcha|captcha-delivery/i;
+export const CHALLENGE_RE = /<title>\s*(just a moment|attention required|access denied|security check|ddos-guard|please wait|verifying you are human|are you a robot|pardon our interruption)|cf-browser-verification|challenge-platform|_incapsula_resource|px-captcha|captcha-delivery/i;
 
 async function readBody(res, maxBytes) {
   const reader = res.body?.getReader();
@@ -230,9 +231,12 @@ const MAX_RETRY_AFTER = 7 * 86400000;
 
 export class Fetcher {
   /** lookup(host) -> [{address}] resolves a host name (default: the system resolver).
-   *  allowLoopback lets tests reach a server on 127.0.0.1; nothing else may set it. */
-  constructor({ cache, concurrency = 8, hostDelayMs = 2000, timeoutMs = 20000, retries = 2, retryDelayMs = 3000, maxBytes = 6e6, log = () => {}, lookup = null, allowLoopback = false } = {}) {
-    Object.assign(this, { cache, concurrency, hostDelayMs, timeoutMs, retries, retryDelayMs, maxBytes, log, allowLoopback });
+   *  allowLoopback lets tests reach a server on 127.0.0.1; nothing else may set it.
+   *  allowHop(url) -> boolean, optional: asked before every redirect hop (of a page and of
+   *  robots.txt) is requested; a hop it refuses is not requested, and the fetch ends as
+   *  moved-off-host (the page) or robots-unavailable (robots.txt). The verifier sets none. */
+  constructor({ cache, concurrency = 8, hostDelayMs = 2000, timeoutMs = 20000, retries = 2, retryDelayMs = 3000, maxBytes = 6e6, log = () => {}, lookup = null, allowLoopback = false, allowHop = null } = {}) {
+    Object.assign(this, { cache, concurrency, hostDelayMs, timeoutMs, retries, retryDelayMs, maxBytes, log, allowLoopback, allowHop });
     this.lookup = lookup || ((host) => dns.promises.lookup(host, { all: true, verbatim: true }));
     this.robots = new Map(); // origin -> { p: Promise<robots outcome>, logged }
     this.active = 0;
@@ -338,8 +342,15 @@ export class Fetcher {
     }
   }
 
+  /** Seed the robots.txt outcome of an origin read earlier (by another process the same
+   *  day): it is used as if this fetcher had read it, and robots.txt is not requested. */
+  useRobots(origin, outcome) {
+    this.robots.set(origin, { p: Promise.resolve(outcome), own: [], logged: true, seeded: true });
+  }
+
   /** robots.txt of an origin, read once per run (through the host lock). Outcome:
-   *  { group } (null: no rules) or { unavailable: class, detail, cause }. A 4xx means no rules;
+   *  { group, sitemaps } (group null: no rules; sitemaps: its Sitemap: lines) or
+   *  { unavailable: class, detail, cause }. A 4xx means no rules;
    *  a 5xx or a timeout means the host is not fetched in this run (robots-unavailable); a
    *  network failure or a refused address is reported as itself. */
   async robotsFor(u, attempts = []) {
@@ -359,9 +370,10 @@ export class Fetcher {
           if (st >= 300 && st < 400 && res.headers.get('location')) {
             r.row.class = 'moved';
             target = new URL(res.headers.get('location'), target).toString();
+            if (this.allowHop && !this.allowHop(target)) return { unavailable: 'robots-unavailable', detail: `robots.txt redirected to ${target}, which is not allowed`, cause: 'moved-off-host' };
             continue;
           }
-          if (st >= 200 && st < 300) { r.row.class = 'ok'; return { group: groupFor(parseRobots(body.toString('utf8')), AGENT_TOKEN) }; }
+          if (st >= 200 && st < 300) { r.row.class = 'ok'; const txt = body.toString('utf8'); return { group: groupFor(parseRobots(txt), AGENT_TOKEN), sitemaps: sitemapsOf(txt) }; }
           if (st >= 500) { r.row.class = 'robots-unavailable'; return { unavailable: 'robots-unavailable', detail: `robots.txt http ${st}`, cause: 'server-error' }; }
           r.row.class = st === 404 || st === 410 ? 'not-found' : 'http-error';
           return { group: null }; // 4xx (429 too): no rules
@@ -389,6 +401,7 @@ export class Fetcher {
       let u;
       try { u = new URL(current); } catch { return this._done(url, attempts, { class: 'http-error', error: 'bad url' }); }
       if (u.protocol !== 'http:' && u.protocol !== 'https:') return this._done(url, attempts, { class: 'refused-address', detail: `scheme ${u.protocol}`, finalUrl: current });
+      if (hop > 0 && this.allowHop && !this.allowHop(current)) return this._done(url, attempts, { class: 'moved-off-host', detail: `redirected to ${current}`, status: attempts[attempts.length - 1]?.status ?? null, finalUrl: current, movedFrom: url });
       const rb = await this.robotsFor(u, attempts);
       if (rb.unavailable) return this._done(url, attempts, { class: rb.unavailable, detail: rb.detail, cause: rb.cause, finalUrl: current });
       if (rb.group && !isAllowed(rb.group, u.pathname + u.search)) {

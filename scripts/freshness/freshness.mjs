@@ -23,6 +23,7 @@ import { Fetcher, SnapshotCache, READABLE, textFromRaw, checkCanaries, NetWatch 
 import { preparePage, priceFingerprint, priceLines, sha256 } from './lib/text.mjs';
 import { verdictFor, settlePage, candidateCheck, combineCandidates, goneConfirmed, pageKey, MULTI_SOURCE_KINDS } from './lib/verify.mjs';
 import { isDue, tierOf, PRICE_KINDS, fetchUrls, groupForFetch, recentMissingByUrl } from './lib/due.mjs';
+import { readerHashes } from './lib/reader-fetch.mjs';
 import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, factMemory, logAttempts, retireFacts, acquireLock, LockHeld, nextFailingSince } from './lib/state.mjs';
 import { buildReport, digest, newPriceFpTally, comparePriceFingerprint, tallyPriceFp } from './lib/report.mjs';
 
@@ -373,10 +374,10 @@ async function runLocked(o, started, all, facts) {
   console.log(`report: ${runDir}`);
 }
 
-/** Delete snapshots that no source points to and no change queue of the last 30 days names,
- *  once they are a week old. */
+/** Delete snapshots that no source points to, no change queue of the last 30 days names and
+ *  no reader page (fetch-page, listed in reader-fetch/hosts/) is, once they are a week old. */
 function pruneSnapshots(db, cache, now) {
-  const keep = new Set(allSources(db).map((s) => s.content_hash).filter(Boolean));
+  const keep = new Set([...allSources(db).map((s) => s.content_hash).filter(Boolean), ...readerHashes(stateDir())]);
   const runsDir = path.join(stateDir(), 'runs');
   for (const id of fs.existsSync(runsDir) ? fs.readdirSync(runsDir) : []) {
     const q = path.join(runsDir, id, 'change-queue.jsonl');

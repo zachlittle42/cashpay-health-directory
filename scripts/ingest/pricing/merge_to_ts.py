@@ -27,7 +27,7 @@ import json
 import os
 import re
 import sys
-from datetime import date
+from datetime import datetime, timezone
 
 # Field order in the emitted object literal. Optional fields are skipped when
 # absent so the diff stays minimal. `clinicId`/`serviceKey`/`display` first.
@@ -152,7 +152,7 @@ def main():
         sys.exit("expected a JSON list of ClinicPrice rows")
 
     batch_id = args.batch_id or os.path.basename(os.path.dirname(os.path.abspath(args.extractions)))
-    as_of = max((r.get("asOf", "") for r in rows), default="") or date.today().isoformat()
+    as_of = max((r.get("asOf", "") for r in rows), default="") or datetime.now(timezone.utc).date().isoformat()  # a UTC day, as the freshness tools date rows
 
     rows_sorted = sorted((normalize(r) for r in rows), key=sort_key)
 
