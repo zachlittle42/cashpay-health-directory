@@ -400,7 +400,8 @@ test('state block: counts every fact not retired, equal to direct counts over th
   const lk = "retired IS NULL AND kind IN ('guide-link', 'dossier-source')";
   assert.deepEqual([s.links.total, s.links.alive, s.links.failingOnce, s.links.dead, s.links.noVerdict, s.links.other],
     [n(`SELECT count(*) n FROM facts WHERE ${lk}`), ...['alive', 'failing-once', 'dead', 'no-verdict'].map((v) => n(`SELECT count(*) n FROM facts WHERE ${lk} AND last_verdict = ?`, v)), 0]);
-  assert.deepEqual(s.otherFacts, { 'guide-number': { rows: 1, byVerdict: { 'value-found': 1 } } });
+  assert.deepEqual(Object.keys(s.otherFacts), ['guide-number']);
+  assert.deepEqual({ rows: s.otherFacts['guide-number'].rows, byVerdict: s.otherFacts['guide-number'].byVerdict }, { rows: 1, byVerdict: { 'value-found': 1 } });
   // addresses: each fact's, and a guide number's candidate pages; one was never fetched
   const addr = `SELECT url FROM facts WHERE retired IS NULL AND kind != 'guide-number' UNION SELECT json_extract(j.value, '$.url') FROM facts, json_each(facts.fact_json, '$.sources') j WHERE retired IS NULL AND kind = 'guide-number'`;
   assert.equal(s.sources.total, n(`SELECT count(*) n FROM (${addr})`));

@@ -43,7 +43,8 @@ CREATE TABLE IF NOT EXISTS facts (
   last_confirmed INTEGER,
   first_seen_missing INTEGER,
   fact_json TEXT,
-  retired INTEGER
+  retired INTEGER,
+  last_found_on TEXT
 );
 CREATE INDEX IF NOT EXISTS facts_url ON facts(url);
 CREATE TABLE IF NOT EXISTS runs (
@@ -70,7 +71,7 @@ CREATE INDEX IF NOT EXISTS attempts_run ON attempts(run_id);
 
 /** Columns added after the first state was written: added to an existing database. */
 const ADDED = [['facts', 'retired', 'INTEGER'], ['sources', 'failing_since', 'INTEGER'], ['sources', 'not_before', 'INTEGER'],
-  ['sources', 'content_type', 'TEXT'], ['sources', 'text_hash', 'TEXT'], ['runs', 'status', 'TEXT']];
+  ['sources', 'content_type', 'TEXT'], ['sources', 'text_hash', 'TEXT'], ['runs', 'status', 'TEXT'], ['facts', 'last_found_on', 'TEXT']];
 
 export function openState(file = statePath()) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -200,16 +201,26 @@ export function saveFact(db, fact, v, now) {
   const ok = ['confirmed', 'value-found', 'alive'].includes(v.verdict);
   const missing = ['changed-candidate', 'needs-reading', 'number-gone', 'page-moved', 'words-gone', 'not-found', 'dead', 'moved-to-home', 'moved-off-site'].includes(v.verdict);
   const firstMissing = missing ? prev.first_seen_missing ?? now : ok ? null : prev.first_seen_missing ?? null;
-  db.prepare(`INSERT INTO facts (id, kind, entity, published_in, url, last_verdict, last_reason, last_checked, last_confirmed, first_seen_missing, fact_json)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?)
+  // the page a multi-source fact (a guide number) was last found on: an unread page later
+  // does not make it "went missing" (combineGuideRole)
+  const foundOn = v.verdict === 'value-found' && v.via ? v.via : prev.last_found_on ?? null;
+  db.prepare(`INSERT INTO facts (id, kind, entity, published_in, url, last_verdict, last_reason, last_checked, last_confirmed, first_seen_missing, fact_json, last_found_on)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(id) DO UPDATE SET kind=excluded.kind, entity=excluded.entity, published_in=excluded.published_in, url=excluded.url,
       last_verdict=excluded.last_verdict, last_reason=excluded.last_reason, last_checked=excluded.last_checked,
-      last_confirmed=excluded.last_confirmed, first_seen_missing=excluded.first_seen_missing, fact_json=excluded.fact_json, retired=NULL`).run(
+      last_confirmed=excluded.last_confirmed, first_seen_missing=excluded.first_seen_missing, fact_json=excluded.fact_json, retired=NULL,
+      last_found_on=excluded.last_found_on`).run(
     fact.id, fact.kind, fact.entity ?? null, fact.publishedIn ?? null, fact.url,
     v.verdict + (v.match ? `:${v.match}` : ''), v.reason ?? null, now,
-    ok ? now : prev.last_confirmed ?? null, firstMissing, JSON.stringify(fact),
+    ok ? now : prev.last_confirmed ?? null, firstMissing, JSON.stringify(fact), foundOn,
   );
   return prev;
+}
+
+/** What the state remembers of a fact for its next verdict: { foundOn, confirmed }. */
+export function factMemory(db, id) {
+  const r = db.prepare('SELECT last_found_on, last_confirmed FROM facts WHERE id = ?').get(id);
+  return { foundOn: r?.last_found_on ?? null, confirmed: !!r?.last_confirmed };
 }
 
 export function logAttempts(db, runId, attempts, now) {
