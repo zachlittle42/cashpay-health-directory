@@ -6,13 +6,17 @@ change only through a reading (a model's) that code has checked against the save
 This tool is the part around the reader: it prepares what the reader sees, checks what the
 reader returns against the saved pages, and writes accepted results into the price stores
 (`src/data/pricing/*-pricing.ts`) through `scripts/ingest/pricing/merge_to_ts.py`, the
-stores' only writer. It makes no request and calls no model. The run's state directory is
-only read. Nothing it produces is published: `apply` changes files in a working tree, and
+stores' only writer. It calls no model. Only `fetch-page` makes requests: one page of a
+clinic's own site per call, for a reader (see "fetch-page"); it writes reader pages into the
+state it is given. Every other command only reads the run's state directory. Nothing it
+produces is published: `apply` changes files in a working tree, and
 its report is the text of a pull request that the owner merges or not.
 
 ```bash
 npm run corrections -- reading-list   --run <run dir> --state <state dir> --out <dir> [--all]
-npm run corrections -- show-page      --run <run dir> --state <state dir> --url <address>
+npm run corrections -- show-page      --run <run dir> --state <state dir> --url <address> [--snapshot <hash>]
+npm run corrections -- fetch-page     --state <state copy> --fact <id> --url <address> [--render] [--max-pages N] [--live-state]
+npm run corrections -- fetch-page     --state <state copy> --fact <id> --sitemap [--url <address>] [--words "w1 w2"] [--max-pages N] [--live-state]
 # a reader writes one reading per fact (scripts/freshness/reader-prompt.md)
 npm run corrections -- check-readings --run <run dir> --state <state dir> --readings <file or dir> [--readings <file or dir> ...] [--supersede <file or dir>] --out <accepted.json>
 npm run corrections -- apply          --run <run dir> --state <state dir> --accepted <accepted.json> --date YYYY-MM-DD [--agreed <file>] [--decisions <file>] [--root <repo root>] [--dry-run]
@@ -97,8 +101,10 @@ that breaks either limit.
 Prints the whole reader view of one saved page, never cut to windows, in the text form of
 the packs, with the run's facts on that page (as with `--all`). `--url` is the stored
 address, or the final one. An address that is not a page of the run's facts is looked up
-among the saved sources and shown with no facts; one with no saved page exits 2. For a
-reader who needs more of a page than a pack's windows show.
+among the pages `fetch-page` saved (the latest version), then among the saved sources, and
+shown with no facts; one with no saved page exits 2. `--snapshot <hash>` prints that saved
+version (a `fetch-page` version, or the run's page when it is that one). For a reader who
+needs more of a page than a pack's windows show.
 
 ## The reading
 
@@ -127,7 +133,8 @@ once. Every reading is tagged with the file it came from (see `readers` below).
 | `restate` | `restate` | `{ priceType, unit, low, high, qualifier, why }`: the row as the page gives it |
 | `regularStruck` | `current`, `changed` | the page strikes the regular price (quoted with its `~~`) and sells below it |
 | `saleLow`, `saleHigh` | `regularStruck` | the live sale price in the quote (`saleHigh` defaults to `saleLow`) |
-| `sourceUrl`, `sourceSnapshot` | | another page of the clinic's site (part A of version 2: refused until it is built) |
+| `sourceUrl` | `current`, `changed`, `restate` | the address of the saved page the quote comes from, when it is not the fact's stored page: a page `fetch-page` saved, or one the verifier saved |
+| `sourceSnapshot` | `sourceUrl` | the version of that page (the hash `fetch-page` printed); default: its latest saved version |
 
 `null`, `false` and `""` count as absent: the readers' judgments write `restate: null`,
 `saleLow: null` and `regularStruck: false` on every line, and such a line is a version 1
@@ -137,6 +144,7 @@ reading. `lines`, `kindOnPage`, `unitOnPage`, `sameUnit` and any other field are
 ```json
 {"factId":"f_...","outcome":"restate","quote":"Chemical peels from $150","restate":{"priceType":"floor","unit":"treatment","low":150,"high":null,"qualifier":null,"why":"the page gives a starting price"}}
 {"factId":"f_...","outcome":"current","quote":"Lip Filler 1 syringe ~~$700~~ $550","regularStruck":true,"saleLow":550}
+{"factId":"f_...","outcome":"changed","quote":"Hydrafacial Signature $219","low":219,"high":219,"sourceUrl":"https://clinic.example/pricing","sourceSnapshot":"3fa1...c9"}
 ```
 
 ## check-readings: every check
@@ -250,8 +258,40 @@ positive number, or given without `regularStruck`; `saleLow` missing with it; `r
 with another outcome, or missing with `restate`; `sourceUrl` not http(s);
 `sourceSnapshot` not 64 hex digits. `struck-needs-current-or-changed`: `regularStruck`
 with `gone`. `restate-with-regularStruck`: both (a restate re-describes a regular price).
-`source-with-gone`: `sourceUrl` with `gone`. `no-saved-page`: any `sourceUrl`, until part
-A gives `checkReadings` its `sourcePage` hook.
+`source-with-gone`: `sourceUrl` with `gone` (gone is read on the stored page).
+
+**Another page of the clinic's site** (`sourceUrl`). The quote is checked against that
+saved page with every rule, as if it were the fact's page.
+- Any clinic-price fact of the run may be read this way, also one with no verdict (not
+  found, no prices in the HTML, needs a browser, blocked): such a fact is not in the reading
+  list, and a reading of it without `sourceUrl` is still refused.
+- `other-site`: the host of `sourceUrl`, and the host its saved page landed on, must each
+  be one of: the host of the row's stored address; the clinic's website in
+  `scripts/ingest/id_map.json` (or `scripts/ingest/pricing/destination-id-map.json`); a host
+  the stored address now lands on (the run's final address, the verifier's
+  `sources.final_url`). www and the bare host are one host; a subdomain is another. When
+  neither id map can be read, or the clinic is in neither, only the stored and final hosts
+  count (the reason says so).
+- `no-saved-page`: the address (or the `sourceSnapshot` given) is not saved. A page counts
+  when `fetch-page` saved it and its host's ledger lists that address and hash; its raw
+  bytes must hash to it, and its text is rebuilt from them (the stored `.txt.gz` is never
+  read), so a page written into the state by hand is not a page. Else a page the verifier
+  saved (`sources`, by address or final address) counts. Readers reach the state only
+  through `fetch-page`.
+- The version is pinned: a reading without `sourceSnapshot` takes the latest saved version,
+  and the accepted item names it (`sourceSnapshot`), so apply checks that same version. Two
+  readings agree when they name the same version, given or resolved.
+- The item carries `sourceUrl`, `sourceSnapshot`, `sourceFinalUrl`, `sourceSavedAt`,
+  `sourceRendered` and `pageDay` (the UTC day that version was saved).
+- Flags: `new-address` (always, even when `sourceUrl` is the stored address: a newer save);
+  `home-page` (the page or where it landed is a home page); `rendered` (a browser drew it,
+  `fetch-page --render`); `off-site-host` (its host is allowed only because the stored
+  address now lands there: a page that moved to another business, such as
+  rosevilleweightloss.com to physiciansweightclinic.com); `shared-host` (a host several
+  clinic ids cite or list, such as bodyspec.com, or any row with `places`, and a page path
+  no row of the same clinic id and places cites or lands on: one city's price read for
+  another). `moved-off-site` and `moved-to-home` are not raised with a `sourceUrl`: the row
+  is re-addressed to the page read.
 
 **A struck regular price** (`regularStruck`).
 - The quote's `~~` pair up and each struck part holds an amount (`struck-quote-shape`,
@@ -337,6 +377,8 @@ instead (`display-unparsed`, `number-style`, `floor-word`, `suffix-words`,
 |---|---|---|
 | `on-sale` | confirm, change, with `readers` 2 | applies |
 | `restate`, `kind-beside` | restate, with `readers` 2 | applies |
+| `new-address`, `home-page`, `rendered` | confirm, change, restate, with `readers` 2 | applies |
+| `off-site-host`, `shared-host` | never | applies |
 | `item-words-missing`, `several-prices` | confirm, change, restate (with `readers` 2 on a version 2 item) | applies |
 | `sale-unproven`, `struck-comparison`, `kind-unproven`, `kind-word-beside`, `unit-unproven`, `regular-price-beside`, `qualifier-words-missing` | never | applies |
 | `display-by-hand` | never | never: the row goes to a person |
@@ -374,7 +416,11 @@ The flags are the check's own, plus any the file carries.
    single and a range a range; otherwise the row is not changed and is listed as manual. A
    number `fmt_num` cannot write exactly (`12345.67`) is manual too. `change` also sets
    `asOf` and `citation.quote`. `remove` deletes the row. For a `page-moved` fact, `confirm`
-   and `change` set `citation.url` to the final address.
+   and `change` set `citation.url` to the final address. A reading from another page
+   (`sourceUrl`) sets `citation.url` to that page's final address, without its fragment
+   and its `utm_*`, `gclid` and `fbclid` parameters, whatever the verdict; the report lists
+   it under "Read from another page" (stored address, new address, when the page was saved,
+   rendered or not) and under "Moved addresses".
    `restate` sets `priceType`, `unit`, `low`, `high`, `display`, `citation.quote` and `asOf`
    (and the final address of a `page-moved` fact); `serviceKey`, `serviceLabel`, `places`,
    `currency`, `confidence` and `source` never change. The display is written again by code
@@ -420,7 +466,9 @@ The flags are the check's own, plus any the file carries.
    counts them apart from the readings: a removal by decision is not in "Row removed"; a
    released reading that was applied is counted under its action and again as "Applied on
    a person's release".
-7. The date. A row is dated by the UTC day its page was saved: the `sources` row of the
+7. The date. A row is dated by the UTC day its page was saved. For a reading from another
+   page, that is the day `fetch-page` saved the version checked (or, for a verifier page,
+   its `last_ok` as below). Otherwise the `sources` row of the
    page's address gives `last_ok` (the last fetch that read the page; a failed fetch does
    not set it), used only when that row's `content_hash` is the snapshot checked. Else
    (no such row, another hash, no `last_ok`) the row is dated by `--date`, which now means
@@ -451,13 +499,95 @@ The flags are the check's own, plus any the file carries.
 `--root` points at another repository root (one holding `src/data/pricing`), for a trial on
 a copy.
 
+## fetch-page
+
+A reader's page fetcher: one page of the clinic's own site per call, saved in the state so
+that `show-page` and `check-readings` can read it, and printed for the reader. It is the
+only command that makes requests.
+
+```bash
+node scripts/freshness/corrections.mjs fetch-page --state <state copy> --fact <id> --url <address> [--render] [--max-pages N] [--live-state]
+node scripts/freshness/corrections.mjs fetch-page --state <state copy> --fact <id> --sitemap [--url <address>] [--words "w1 w2"] [--max-pages N] [--live-state]
+```
+
+- `--fact`: a fact of the stores as they are now (`--root` for another repository root).
+  Only the fact's hosts may be asked, as in `other-site` above: its stored host, its
+  clinic's website, and where its stored address lands. Any other host is refused before
+  any request.
+- The request goes through the verifier's own `Fetcher`: its user agent
+  (`VitalityScoutBot/1.0`), robots.txt (Crawl-delay up to 10 s), its address guard, size
+  cap and challenge detection. A redirect is followed only within the host: a hop to
+  another host is not requested and ends the call as `moved-off-host` (call `fetch-page`
+  on that address; its own host's rules apply). robots.txt is read once per origin per UTC
+  day, by any reader.
+- Printed: the address, the answer, the pages left for the host today, the saved
+  version's hash (give it as `sourceSnapshot`), the fact, the whole page as `show-page`
+  prints it, then `LINKS (same site)`: `K1: <link text> -> <address>`, the page's links to
+  the fact's hosts (no fragments, mail, phone, images, styles, scripts or documents; each
+  address once; at most 300). A page with no saved version exits 2.
+- `--sitemap` lists the site's addresses: the robots.txt `Sitemap:` lines on the same
+  host, else `/sitemap.xml`; an index is followed to at most 3 children (page sitemaps
+  first), on the same host. Each sitemap document counts as a page. The list is kept for
+  the UTC day (a second listing asks nothing) and filtered by `--words` (default: the
+  item's words) in the address path. A gzipped sitemap, or one served as another type, is
+  not read.
+- `--render`, for a page whose prices scripts draw: the installed Chrome or Chromium
+  (`VS_CHROME`, else `/Applications/Google Chrome.app`, `/Applications/Chromium.app`, the
+  same under `~/Applications`, else `google-chrome`, `google-chrome-stable`, `chromium` or
+  `chromium-browser` on `PATH`; none: a clear refusal) runs headless with `--dump-dom`, a
+  10 s virtual time budget, the verifier's user agent, a fresh temporary profile (removed
+  afterwards), images off, and `--host-resolver-rules` that let it resolve only the page's
+  host and its www form: every other host name fails, so a page that draws its prices from
+  another host renders without them. The process is killed after 40 s. It needs a plain
+  fetch of the address the same day (done first when there is none; the render reads the
+  address it landed on, which robots.txt must allow). It is refused when that plain fetch
+  was blocked, when the plain page carries a bot challenge anywhere in it, and when the host
+  is blocked; a rendered page that is a challenge blocks the host and saves nothing; one
+  that names its address (canonical link, `og:url`) on another site is not saved. The DOM is
+  saved as the address's snapshot, marked rendered (`rendered`, `renderer`, `browser`).
+
+**Limits**, kept in the state folder and shared by every process that uses it:
+- one call at a time per host: a lock (`reader-fetch/hosts/<host>/lock.sqlite`, a write
+  transaction held across the call; the system releases it when a process dies). A call
+  waits up to 120 s, then refuses ("host busy").
+- the verifier's 2 s between requests to a host (or the host's Crawl-delay), across calls
+  and processes, kept per host, not per day;
+- 12 pages per host per UTC day. A state may set another limit up to 25 in
+  `reader-fetch/limits.json` (`{ "pagesPerHostPerDay": 20 }`); `--max-pages` may only lower
+  it. A render counts as 3 pages, at most 2 renders per host per day. HTTP requests
+  (robots.txt, retries and redirects included) are capped at 3 per page of the limit.
+- nothing an address robots.txt disallows (that address only);
+- a block: a 401, 403, 429 or 451, a challenge (`cf-mitigated`, a challenge page) or a
+  robots.txt answering 401, 403 or 429 marks the host blocked for 24 h (past the next UTC
+  day): no retry, no other identity, no render, by any reader; the command says so. A host
+  the verifier's last fetch was refused by (not by robots.txt) is not asked. A 503, a
+  robots.txt that cannot be read, or a Retry-After leaves the host alone until the next
+  UTC day (or the Retry-After, if later).
+
+**The state.** `fetch-page` refuses the live state (`~/.vitalityscout`, the folder of
+`VS_FRESHNESS_STATE`, or a folder in them or a link to them) unless `--live-state`. Passes
+work on a copy, and `check-readings` and `apply` take the same `--state`:
+
+```bash
+mkdir -p ~/.vitalityscout-work/pass/state
+cp -c ~/.vitalityscout/freshness.sqlite ~/.vitalityscout-work/pass/state/
+cp -cR ~/.vitalityscout/snapshots ~/.vitalityscout-work/pass/state/
+```
+
+Under the state, `fetch-page` writes `snapshots/` (as the verifier saves pages) and
+`reader-fetch/hosts/<host>/ledger.sqlite`: each call (pages counted per UTC day), each HTTP
+request, each saved version (address, final address, hash, rendered), the day's robots.txt
+and sitemap listing, and per host the last request, a block and a not-before time. It never
+writes the verifier's `sources` table. The verifier's pruning keeps every hash a ledger
+lists.
+
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | `0` | done |
 | `1` | unknown command, or an unexpected error |
-| `2` | refused, no store changed: an option is missing, an input does not exist or is not JSON, a decisions file is in another shape or names a fact that is not in the stores, a store cannot be parsed or merge_to_ts.py does not reproduce it, the stores cannot be read as facts, the plan is stale, the accepted file is from another run, a page was saved after `--date`, a store as written differs from the plan (every store restored), or a fact's lines do not fit in a pack |
+| `2` | refused, no store changed (fetch-page: nothing saved, or nothing asked): an option is missing, an input does not exist or is not JSON, a decisions file is in another shape or names a fact that is not in the stores, a store cannot be parsed or merge_to_ts.py does not reproduce it, the stores cannot be read as facts, the plan is stale, the accepted file is from another run, a page was saved after `--date`, a store as written differs from the plan (every store restored), or a fact's lines do not fit in a pack |
 
 ## Left to a person
 
@@ -491,6 +621,13 @@ a copy.
 - A struck regular price whose unit is also wrong (`~~$699~~ $329/mo` on a row stored per
   package) cannot be given in one reading: a restate cannot carry `regularStruck`.
 - `readers`: apply trusts the accepted file's count, as it trusts `--agreed`.
+- Every row flagged `off-site-host` or `shared-host`: a person checks that the page is
+  this clinic's, and this city's.
+- Rows cited to a rendered page: the verifier does not render, so every plain verifier run
+  finds no price there until a reader reads the page again. The report lists them under
+  "Read from another page".
+- A page `fetch-page` could not reach (blocked, disallowed, over the limit): the reading
+  stays `unclear` (`not-shown:`) until another day or a person.
 - The batches under `merge_to_ts.py` are not in this repository: a corrected store is
   regenerated from its own rows, so a later regeneration from an old batch would undo the
   corrections. Regenerate from the store's rows (`CLAUDE.md`, "Prices and verification").

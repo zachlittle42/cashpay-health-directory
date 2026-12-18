@@ -203,7 +203,7 @@ export function fetchPageText(res, fact, names = clinicNames(ROOT)) {
   if (res.text == null) { out.push('The saved bytes cannot be read back.'); return out.join('\n'); }
   const page = preparePage(res.text);
   const view = readerView(page, [], { whole: true });
-  out.push(...factText({ ...factEntry(fact, {}, names, page), verdict: 'not read yet: this page is another page of the clinic\'s site' }));
+  out.push(...factText({ ...factEntry(fact, {}, names, page), verdict: 'none on this page (another page of the clinic\'s site)', hint: 'Find the item on this page, or follow one of its links below; quote it with this address as sourceUrl.' }));
   out.push('', ...pageText({ url: res.url, finalUrl: v.finalUrl, fetchedAt: `${new Date(v.at).toISOString()} by fetch-page`, truncated: false, lines: view.lines, dataLines: view.dataLines, facts: [] }));
   out.push(`LINKS (same site) (${res.links.length}):`);
   res.links.forEach((l, i) => out.push(`K${i + 1}: ${l.text || '(no text)'} -> ${l.url}`));
@@ -840,7 +840,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
       md.push('| Clinic | Service | Stored address | New address | Saved | Rendered |', '|---|---|---|---|---|---|');
       for (const r of rep.resourced) md.push(`| ${cell(nameOf(r.row))} | ${cell(service(r.row))} | ${cell(r.from)} | ${cell(r.to)} | ${cell(r.savedAt)} | ${r.rendered ? 'yes' : 'no'} |`);
       const rendered = rep.resourced.filter((r) => r.rendered);
-      if (rendered.length) md.push('', `${rendered.length} of them cite a page whose prices a browser drew (fetch-page --render). The verifier does not render: every plain verifier run will find no price on those pages, until a reader reads them again.`);
+      if (rendered.length) md.push('', `${rendered.length === 1 ? 'One of them cites' : `${rendered.length} of them cite`} a page whose prices a browser drew (fetch-page --render). The verifier does not render: every plain verifier run will find no price on those pages, until a reader reads them again.`);
     } else md.push('None.');
   }
   md.push('', '## Readings against a code confirmation', '');

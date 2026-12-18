@@ -115,18 +115,48 @@ first line; each part shows the lines around its own facts.
   otherwise write unclear.
 - Verdict `page-moved`: the stored address now lands on another page (`finalUrl`),
   perhaps the home page or another site. If that page shows the same item at a price,
-  read it as usual: a person checks the new address. If it does not show the item, write
-  unclear, not gone: the item has probably only moved to an address we do not have.
+  read it as usual: a person checks the new address. If it does not show the item, look
+  for the item's page (below); if you do not find it, write unclear, not gone: the item
+  has probably only moved to an address we do not have.
 
 ## Finding the item's page
 
 1. Read the pack's lines for the item. If the pack shows only windows of the page
    (`Truncated: yes`), read the whole saved page: `npm run corrections -- show-page --run
    <run dir> --state <state dir> --url <stored address>`.
-2. Judge only from that saved page. If it does not show the item with a price, write
-   unclear with `not-shown:`. A reading from another page (`sourceUrl`) is refused by this
-   version of the tool; never read the item's price from another site (an aggregator, a
-   marketplace, another clinic) or from memory.
+2. If that page shows the item with a price, read it there, as usual.
+3. If it does not (or the page has no prices, or moved), you may look for the item on
+   **the clinic's own site**, one page at a time, with `fetch-page` (the person running
+   the pass gives you the state folder):
+   - First the site's list of addresses: `npm run corrections -- fetch-page --state
+     <state dir> --fact <factId> --sitemap`. It prints `S1: <address>` lines whose path
+     names the item's words (`--words "botox tox"` for other words).
+   - Then a page: `npm run corrections -- fetch-page --state <state dir> --fact <factId>
+     --url <address>`. It prints the page's lines, as `show-page` does, then its links on
+     the same site (`K1: <link text> -> <address>`). Good pages to try: an `S` address
+     that names the item, then the stored page's or the home page's links to a price
+     list, menu, services or the item's own page.
+   - Only ask for an address that a list printed (`S` or `K` lines), the stored address or
+     its final address. **Never type or guess an address.**
+   - At most three pages per fact after the list. Stop when the command says the day's
+     pages for the site are used up: write unclear with `not-shown:` and say so.
+   - When the command says the site refused, blocked or challenged a request, or that it
+     is blocked: **stop**. Write unclear with `not-shown:` and say so. Never try that site
+     another way.
+   - Only when a page names the item but shows no price, and the command says its prices
+     may be drawn by scripts (or the verdict says no prices in the HTML, or needs a
+     browser), add `--render` once for that page: a browser draws it. If it still shows no
+     price, write unclear (`script-prices:`).
+4. Never read the item's price from another site (an aggregator, a marketplace, another
+   clinic, a booking platform), from a page of the clinic you did not fetch, or from
+   memory. `fetch-page` refuses another site's address.
+5. A reading from such a page gives `sourceUrl`, the address printed after `Address:`,
+   and `sourceSnapshot`, the hash printed after `snapshot (give as sourceSnapshot):`. The
+   quote follows every rule above, on that page's lines. Every rule of the row's kind
+   holds there too: a price on a specials or membership page is not a regular price. A
+   person checks every reading from another page before it is used. `gone` is never read
+   from another page: write gone only from the stored page.
+6. If you find nothing, write unclear with `not-shown:` and name the pages you read.
 
 ## The five outcomes
 
@@ -247,6 +277,7 @@ One JSON object per line, one line per fact, nothing else:
 {"factId": "f_3123456789ab", "outcome": "gone", "quote": null, "low": null, "high": null, "note": "no line names the item"}
 {"factId": "f_4123456789ab", "outcome": "restate", "quote": "Chemical peels from $150", "restate": {"priceType": "floor", "unit": "treatment", "low": 150, "high": null, "qualifier": null, "why": "the page gives a starting price"}, "note": "L40"}
 {"factId": "f_5123456789ab", "outcome": "current", "quote": "Lip Filler 1 syringe ~~$700~~ $550", "regularStruck": true, "saleLow": 550, "saleHigh": null, "note": "L41"}
+{"factId": "f_6123456789ab", "outcome": "current", "quote": "Microneedling $299 | Optional Add-on", "low": null, "high": null, "sourceUrl": "https://clinic.example/pricing", "sourceSnapshot": "b5acedec5ee0461255e86c904d9b05ae0d1cb73374b33fb2defcfc32b0e744e3", "note": "L92-L93 of the pricing page"}
 ```
 
 - `factId`: copied from the pack.
@@ -257,5 +288,7 @@ One JSON object per line, one line per fact, nothing else:
 - `restate`: with restate only; `null` otherwise.
 - `regularStruck`, `saleLow`, `saleHigh`: with a struck regular price only; `false`, `null`
   and `null` otherwise.
+- `sourceUrl`, `sourceSnapshot`: with a reading from another page of the clinic's site
+  only (current, changed or restate; "Finding the item's page"); left out otherwise.
 - `note`: one short sentence: the lines you read, or why it is unclear (for unclear,
   beginning with one of the eight words above and a colon).
