@@ -4,7 +4,7 @@
 // read (a reader page that fetch-page saved, or a page the verifier saved).
 import { preparePage } from './text.mjs';
 import { landedOnHome } from './fetcher.mjs';
-import { readerVersions, readerPageText, utcDay } from './reader-fetch.mjs';
+import { readerVersions, readerPageText, signedByFetchPage, utcDay } from './reader-fetch.mjs';
 import { clinicSites, sharedHosts, allowedHosts, hostKeyOf, pathKey } from './websites.mjs';
 
 /**
@@ -57,22 +57,35 @@ export function resolveSource(sc, reading, fact, stored = {}) {
   const host = hostKeyOf(url);
   if (!host || !allowed.has(host)) return { why: `other-site: ${host} is not the clinic's site (${list()})${sc.sitesKnown ? '' : '; the clinics\' websites could not be read (scripts/ingest/id_map.json), so only the stored address and where it lands count'}` };
 
-  // the saved page: a reader page (fetch-page), else a page the verifier saved
-  let src = null;
+  // the saved copies of the address: the pages fetch-page saved (signed in its ledger) and the
+  // copy the verifier saved, newest first. A reading names one (sourceSnapshot), else it is
+  // read on the newest; a reading of an older copy, when a newer one differs, is stale: the
+  // newer copy may show another price
   const want = reading.sourceSnapshot ?? null;
-  const versions = readerVersions(sc.stateDir, url);
-  const v = want ? versions.find((x) => x.hash === want) : versions[0];
-  if (v) {
-    const text = readerPageText(sc.stateDir, v);
-    if (text == null) return { why: `no-saved-page: the saved bytes of ${url} (${v.hash.slice(0, 12)}…) are missing or do not match their hash` };
-    src = { url, finalUrl: v.finalUrl, hash: v.hash, at: v.at, rendered: v.rendered, reader: true, text };
+  const all = readerVersions(sc.stateDir, url);
+  const copies = all.filter(signedByFetchPage).map((v) => ({ at: v.at, hash: v.hash, v }));
+  const s = sc.snaps.sources.get(url) || [...sc.snaps.sources.values()].find((x) => x.final_url === url);
+  if (s && s.content_hash) copies.push({ at: s.last_ok != null ? Number(s.last_ok) : null, hash: s.content_hash, s });
+  copies.sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity));
+  const pick = want ? copies.find((c) => c.hash === want) : copies[0];
+  const day = (c) => (c.at != null ? new Date(c.at).toISOString() : 'an unknown time');
+  if (!pick) {
+    const unsigned = all.some((v) => !signedByFetchPage(v) && (!want || v.hash === want));
+    return { why: `no-saved-page: ${url}${want ? ` at ${want.slice(0, 12)}…` : ''} is not saved in this state${unsigned ? ' (a ledger row names it, but fetch-page did not sign it with this machine\'s key: a page written into the state by hand, or on another machine, is not a page)' : ''}; fetch it with fetch-page first` };
+  }
+  const newest = copies[0];
+  if (newest !== pick && newest.hash !== pick.hash && (newest.at ?? -Infinity) > (pick.at ?? -Infinity)) {
+    return { why: `stale-copy: ${url} was saved again at ${day(newest)} (${newest.hash.slice(0, 12)}…), after the copy this reading names (${pick.hash.slice(0, 12)}…, ${day(pick)}), and the two differ; read the newest copy` };
+  }
+  let src = null;
+  if (pick.v) {
+    const text = readerPageText(sc.stateDir, pick.v);
+    if (text == null) return { why: `no-saved-page: the saved bytes of ${url} (${pick.hash.slice(0, 12)}…) are missing or do not match their hash` };
+    src = { url, finalUrl: pick.v.finalUrl, hash: pick.v.hash, at: pick.v.at, rendered: pick.v.rendered, reader: true, text, truncated: pick.v.truncated };
   } else {
-    const s = sc.snaps.sources.get(url) || [...sc.snaps.sources.values()].find((x) => x.final_url === url);
-    if (s && s.content_hash && (!want || want === s.content_hash)) {
-      const text = sc.snaps.text(s.content_hash, s.content_type ?? null);
-      // dated by its last readable fetch, when that is the copy saved (a failed fetch keeps it)
-      if (text != null) src = { url, finalUrl: s.final_url || s.url, hash: s.content_hash, at: s.last_ok != null ? Number(s.last_ok) : null, rendered: false, reader: false, text };
-    }
+    const text = sc.snaps.text(pick.s.content_hash, pick.s.content_type ?? null);
+    // dated by its last readable fetch, when that is the copy saved (a failed fetch keeps it)
+    if (text != null) src = { url, finalUrl: pick.s.final_url || pick.s.url, hash: pick.s.content_hash, at: pick.at, rendered: false, reader: false, text };
   }
   if (!src) return { why: `no-saved-page: ${url}${want ? ` at ${want.slice(0, 12)}…` : ''} is not saved in this state; fetch it with fetch-page first` };
   const fhost = hostKeyOf(src.finalUrl);

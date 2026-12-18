@@ -22,14 +22,17 @@ import * as fet from '../scripts/freshness/lib/fetcher.mjs';
 import { sitemapsOf } from '../scripts/freshness/lib/robots.mjs';
 import { clinicSites, sharedHosts, allowedHosts, hostKeyOf } from '../scripts/freshness/lib/websites.mjs';
 import * as rf from '../scripts/freshness/lib/reader-fetch.mjs';
-import { findBrowser, chromeArgs } from '../scripts/freshness/lib/render.mjs';
+import { findBrowser, chromeArgs, removeStaleProfiles } from '../scripts/freshness/lib/render.mjs';
 import { citeUrl } from '../scripts/freshness/lib/source-page.mjs';
-import { checkReadings, applyPlan, reasonOf, showPage, settledByAgreement } from '../scripts/freshness/corrections.mjs';
+import { checkReadings, applyPlan, reasonOf, showPage, settledByAgreement, fetchPageText } from '../scripts/freshness/corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = path.join(ROOT, 'scripts/freshness/corrections.mjs');
 const RF = path.join(ROOT, 'scripts/freshness/lib/reader-fetch.mjs');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'corrections-v2a-'));
+// the key that signs reader pages: one for this test process (children inherit it), never the
+// user's own
+process.env.VS_READER_KEY_FILE = path.join(tmp(), 'reader-fetch.key');
 
 // any fetch from this test process to a host other than the loopback fails at once
 const realFetch = globalThis.fetch;
@@ -388,9 +391,12 @@ test('U7, should-change 10: a reading is pinned to the version it was checked ag
     // the page changes the next day and is fetched again
     await fp(fx, 0, url, { now: () => Date.now() + 86400000 });
     assert.match(one(check(fx, [r])).why, /not on the page/);
-    // the accepted item still names its version: apply checks that one
+    // the accepted item still names its version, but a newer copy of the page differs: the
+    // reading is stale, and apply refuses it (review finding: an old copy never confirms a
+    // price the newer copy contradicts)
     const out = applied(fx, [item], { decisions: [{ factId: item.factId, decision: 'release', by: 'test', reason: 'test' }] });
-    assert.equal(out.rows[0].low, 219);
+    assert.equal(out.rows[0].low, 199);
+    assert.match(out.rep.refused[0].why, /^stale-copy: /);
   } finally { await srv.close(); }
 });
 
@@ -576,7 +582,7 @@ test('a host the verifier\'s last run was refused by is not asked (a robots.txt 
   } finally { await two.srv.close(); }
 });
 
-test('F12: the command line cannot reach the loopback (allowLoopback is for tests only)', async () => {
+test('F12: the command line cannot reach the loopback (allowLoopback is for tests only), and takes no --root (a made-up store would name any host as the clinic\'s)', async () => {
   const { srv, fx } = await siteFixture({ '/a': page('a') });
   try {
     const r = await new Promise((resolve) => {
@@ -587,8 +593,9 @@ test('F12: the command line cannot reach the loopback (allowLoopback is for test
       p.on('close', (code) => resolve({ code, out }));
     });
     assert.equal(r.code, 2, r.out);
-    assert.match(r.out, /refused-address/);
+    assert.match(r.out, /fetch-page takes no --root/);
     assert.equal(srv.hits.length, 0);
+    assert.doesNotMatch(fs.readFileSync(CLI, 'utf8'), /allowLoopback/, 'the command line never sets allowLoopback');
   } finally { await srv.close(); }
 });
 
@@ -635,19 +642,65 @@ test('S-1: the sitemap: robots.txt Sitemap: lines on the same host, an index fol
 // --render (A5)
 // ---------------------------------------------------------------------------
 
-/** A fake browser: a node script that records its arguments and prints a DOM. */
-function fakeBrowser(dom, { exit = 0 } = {}) {
+/**
+ * A fake browser: a node script that speaks the DevTools protocol over its pipe (fd 3 in, fd 4
+ * out). It records its arguments; on Page.navigate it pauses the page's requests one by one
+ * (the address, then requests: [path or { path, type, document }]) and makes each request it
+ * is allowed to make itself, then fires the load event; Runtime.evaluate returns dom and href
+ * (default the address).
+ */
+function fakeBrowser(dom, { exit = 0, requests = [], href = null } = {}) {
   const d = tmp();
   const bin = path.join(d, 'chrome');
   const rec = path.join(d, 'args.json');
   fs.writeFileSync(bin, `#!${process.execPath}
 const fs = require('fs');
+const http = require('http');
 const args = process.argv.slice(2);
 if (args[0] === '--version') { console.log('FakeChrome 1.0'); process.exit(0); }
 const prof = args.find((a) => a.startsWith('--user-data-dir='))?.slice(16);
-fs.writeFileSync(${JSON.stringify(rec)}, JSON.stringify({ args, profileExisted: !!prof && fs.existsSync(prof) }));
-process.stdout.write(${JSON.stringify(dom)});
-process.exit(${exit});
+const seen = { args, profileExisted: !!prof && fs.existsSync(prof), answers: [] };
+const save = () => fs.writeFileSync(${JSON.stringify(rec)}, JSON.stringify(seen));
+save();
+const out = fs.createWriteStream(null, { fd: 4 });
+const send = (m) => out.write(JSON.stringify(m) + '\0');
+const waiting = new Map();
+let target = null;
+const get = (u) => new Promise((ok) => { http.get(u, (r) => { r.resume(); r.on('end', ok); }).on('error', ok); });
+async function load(url) {
+  const list = [{ path: url, type: 'Document', document: true }, ...${JSON.stringify(requests)}.map((r) => (typeof r === 'string' ? { path: r, type: 'Script' } : r))];
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    const u = new URL(r.path, url).href;
+    const answer = new Promise((ok) => waiting.set('q' + i, ok));
+    send({ method: 'Fetch.requestPaused', sessionId: 'S', params: { requestId: 'q' + i, request: { url: u, method: 'GET' }, frameId: r.document ? 'F' : 'F', resourceType: r.type } });
+    const a = await answer;
+    seen.answers.push([new URL(u).pathname, a]);
+    save();
+    if (a === 'continue') await get(u);
+  }
+  send({ method: 'Page.loadEventFired', sessionId: 'S', params: {} });
+}
+let buf = '';
+const inp = fs.createReadStream(null, { fd: 3 });
+inp.on('data', (c) => {
+  buf += c;
+  let i;
+  while ((i = buf.indexOf('\0')) >= 0) {
+    const m = JSON.parse(buf.slice(0, i));
+    buf = buf.slice(i + 1);
+    let result = {};
+    if (m.method === 'Target.createTarget') result = { targetId: 'T' };
+    if (m.method === 'Target.attachToTarget') result = { sessionId: 'S' };
+    if (m.method === 'Page.navigate') { target = m.params.url; result = { frameId: 'F' }; setTimeout(() => load(target), 10); }
+    if (m.method === 'Fetch.continueRequest') waiting.get(m.params.requestId)?.('continue');
+    if (m.method === 'Fetch.failRequest') waiting.get(m.params.requestId)?.('fail');
+    if (m.method === 'Runtime.evaluate') result = { result: { value: { href: ${JSON.stringify(href)} || target, html: ${JSON.stringify(dom)} } } };
+    send({ id: m.id, result });
+    if (m.method === 'Browser.close') setTimeout(() => process.exit(${exit}), 10);
+  }
+});
+inp.on('end', () => process.exit(${exit}));
 `);
   fs.chmodSync(bin, 0o755);
   return { bin, args: () => JSON.parse(fs.readFileSync(rec, 'utf8')) };
@@ -674,11 +727,10 @@ test('RN2: --render fetches the page plainly first, runs the browser with the ve
     assert.equal(res.plain.class, 'needs-browser');
     assert.equal(res.pagesLeft, 12 - 1 - rf.RENDER_UNITS);
     const { args, profileExisted } = fake.args();
-    assert.ok(args.includes('--headless=new') && args.includes('--dump-dom'));
+    assert.ok(args.includes('--headless=new') && args.includes('--remote-debugging-pipe'));
     assert.ok(args.includes(`--user-agent=${fet.USER_AGENT}`));
-    assert.ok(args.some((a) => /^--virtual-time-budget=\d+$/.test(a)));
     assert.ok(args.includes('--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE www.127.0.0.1'));
-    assert.equal(args[args.length - 1], `${srv.base}/js`);
+    assert.equal(args[args.length - 1], 'about:blank', 'the page is opened over the pipe');
     const prof = args.find((a) => a.startsWith('--user-data-dir=')).slice(16);
     assert.ok(profileExisted && !fs.existsSync(prof), 'a fresh profile, removed afterwards');
     const ok = one(check(fx, [{ factId: fx.facts[0].id, outcome: 'changed', quote: 'Hydrafacial Signature $219', low: 219, sourceUrl: `${srv.base}/js` }]));
@@ -694,7 +746,7 @@ test('RN2: --render fetches the page plainly first, runs the browser with the ve
     const n = srv.hits.length;
     assert.equal((await fp(fx, 0, `${srv.base}/js`, { render: true, browser: '/bin/false' })).reprinted, true);
     assert.equal(srv.hits.length, n);
-    assert.deepEqual(chromeArgs('https://x.example/', { userAgent: 'UA', profile: '/p', host: 'www.x.example' }).filter((a) => a.startsWith('--host')), ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE x.example , EXCLUDE www.x.example']);
+    assert.deepEqual(chromeArgs({ userAgent: 'UA', profile: '/p', host: 'www.x.example' }).filter((a) => a.startsWith('--host')), ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE x.example , EXCLUDE www.x.example']);
   } finally { await srv.close(); }
 });
 
@@ -707,10 +759,18 @@ test('RN3, RN4: --render is never a way past a block: a blocked plain fetch, a c
     assert.equal(fs.existsSync(path.join(path.dirname(fake.bin), 'args.json')), false, 'the browser never ran');
   } finally { await srv.close(); }
   const big = `<html><head><title>Clinic</title></head><body>${filler.repeat(40)}<script src="/cdn-cgi/challenge-platform/h/b/orchestrate/jsch/v1"></script><div class="cf-browser-verification"></div></body></html>`;
-  const two = await siteFixture({ '/big': big, '/js': page('shell'), '/js2': page('shell2'), '/js3': page('shell3'), '/canon': page('canon') });
+  const bigSite = await siteFixture({ '/big': big, '/other': page('other') });
   try {
     const fake = fakeBrowser('<html><body>Hydrafacial $1</body></html>');
-    assert.match(await refusal(fp(two.fx, 0, `${two.srv.base}/big`, { render: true, browser: fake.bin })), /carries a bot challenge/);
+    // a large challenge page (past the fetcher's small-body check): the plain fetch blocks the
+    // host for the day, and the browser never runs
+    assert.match(await refusal(fp(bigSite.fx, 0, `${bigSite.srv.base}/big`, { render: true, browser: fake.bin })), /plain fetch first was blocked/);
+    assert.equal(fs.existsSync(path.join(path.dirname(fake.bin), 'args.json')), false, 'the browser never ran');
+    assert.match(await refusal(fp(bigSite.fx, 0, `${bigSite.srv.base}/other`)), /blocked/);
+  } finally { await bigSite.srv.close(); }
+  const two = await siteFixture({ '/js': page('shell'), '/js2': page('shell2'), '/js3': page('shell3'), '/canon': page('canon') });
+  try {
+    const fake = fakeBrowser('<html><body>Hydrafacial $1</body></html>');
     const other = fakeBrowser('<html><head><meta property="og:url" content="https://another.example/p"></head><body>Hydrafacial $1</body></html>');
     assert.match(await refusal(fp(two.fx, 0, `${two.srv.base}/canon`, { render: true, browser: other.bin })), /another site \(another\.example\)/);
     await fp(two.fx, 0, `${two.srv.base}/js`, { render: true, browser: fake.bin });
@@ -766,4 +826,194 @@ test('should-change 6, 7: blocks last 24 h past the block; robots.txt 503 leaves
     assert.match(await refusal(fp(fx, 0, `${srv.base}/a`)), /left alone until/);
   } finally { await srv.close(); }
   void spawnSync;
+});
+
+// ---------------------------------------------------------------------------
+// Review of version 2: each finding on fetch-page, --render and saved pages, and its cheat
+// ---------------------------------------------------------------------------
+
+test('review: --render never saves a page the browser was moved to (a script\'s location.replace, a redirect, history.pushState)', async () => {
+  const { srv, fx } = await siteFixture({ '/sf': page('San Francisco'), '/ny': page('DEXA Scan $109.95') }, { pages: { '/prices': page('Our services') } });
+  try {
+    // the page's script opens another page of the host: the browser asks for it as the page
+    const moved = fakeBrowser('<html><body><p>Hydrafacial Signature $109.95</p></body></html>', { requests: [{ path: '/ny', type: 'Document', document: true }] });
+    assert.match(await refusal(fp(fx, 0, `${srv.base}/sf`, { render: true, browser: moved.bin })), /moved the browser from .*\/sf to .*\/ny\. A page is saved only under the address it was read at; nothing saved/);
+    assert.deepEqual(moved.args().answers, [['/sf', 'continue'], ['/ny', 'fail']]);
+    assert.equal(srv.hits.filter((h) => h.url === '/ny').length, 0, 'the other page was never asked');
+    assert.equal(rf.readerVersions(fx.state, `${srv.base}/sf`).filter((v) => v.rendered).length, 0);
+    // the address changed without a load (history.pushState): the DOM is refused too
+    const pushed = fakeBrowser('<html><body><p>Hydrafacial Signature $109.95</p></body></html>', { href: `${srv.base}/ny` });
+    const two = await siteFixture({ '/sf': page('San Francisco') });
+    try {
+      assert.match(await refusal(fp(two.fx, 0, `${two.srv.base}/sf`, { render: true, browser: pushed.bin })), /moved the browser from .*\/sf to .*\/ny/);
+    } finally { await two.srv.close(); }
+  } finally { await srv.close(); }
+});
+
+test('review: --render\'s own requests: the host only, robots.txt allowed, one at a time at the host\'s delay, recorded, at most RENDER_MAX_REQUESTS', async () => {
+  const robots = (q, s) => { s.writeHead(200, { 'content-type': 'text/plain' }); s.end('User-agent: *\nDisallow: /api/\n'); };
+  const js = (q, s) => { s.writeHead(200, { 'content-type': 'text/javascript' }); s.end('/* */'); };
+  const { srv, fx } = await siteFixture({ '/robots.txt': robots, '/shop': page('Shop'), '/js/a.js': js, '/js/b.js': js, '/api/prices': js });
+  try {
+    const fake = fakeBrowser('<html><body><p>Hydrafacial Signature $219</p></body></html>', { requests: ['/js/a.js', '/api/prices', 'http://localhost:1/cdn.js', '/js/b.js'] });
+    const res = await fp(fx, 0, `${srv.base}/shop`, { render: true, browser: fake.bin, hostDelayMs: 60 });
+    assert.equal(res.version.rendered, true);
+    assert.deepEqual(fake.args().answers, [['/shop', 'continue'], ['/js/a.js', 'continue'], ['/api/prices', 'fail'], ['/cdn.js', 'fail'], ['/js/b.js', 'continue']]);
+    assert.equal(srv.hits.filter((h) => h.url === '/api/prices').length, 0, 'a disallowed address is never asked');
+    const asked = srv.hits.filter((h) => /^\/(?:shop|js\/)/.test(h.url)).map((h) => h.at);
+    for (let i = 1; i < asked.length; i++) assert.ok(asked[i] - asked[i - 1] >= 50, `requests ${asked[i] - asked[i - 1]} ms apart`);
+    const db = new DatabaseSync(path.join(fx.state, 'reader-fetch', 'hosts', '127.0.0.1', 'ledger.sqlite'), { readOnly: true });
+    try {
+      assert.equal(db.prepare('SELECT COUNT(*) AS n FROM requests WHERE render = 1').get().n, 3);
+      assert.match(db.prepare("SELECT detail FROM calls WHERE kind = 'render'").get().detail, /3 requests made; refused: 1 \(robots.txt disallows it\), 1 \(another host\)/);
+    } finally { db.close(); }
+    assert.match(res.message, /A price the page loads from a refused address is not on the saved page/);
+  } finally { await srv.close(); }
+  const many = await siteFixture({ '/shop': page('Shop') });
+  try {
+    const fake = fakeBrowser('<html><body><p>Hydrafacial Signature $219</p></body></html>', { requests: Array.from({ length: rf.RENDER_MAX_REQUESTS + 3 }, (_, i) => `/s${i}.js`) });
+    await fp(many.fx, 0, `${many.srv.base}/shop`, { render: true, browser: fake.bin, hostDelayMs: 1 });
+    const answers = fake.args().answers;
+    assert.equal(answers.filter((a) => a[1] === 'continue').length, rf.RENDER_MAX_REQUESTS);
+    assert.deepEqual(answers.slice(rf.RENDER_MAX_REQUESTS).map((a) => a[1]), ['fail', 'fail', 'fail', 'fail']);
+  } finally { await many.srv.close(); }
+});
+
+test('review: a render\'s profile lives in the state and one left by a killed reader is removed', () => {
+  const dir = tmp();
+  fs.mkdirSync(path.join(dir, 'p999999999-abc'));
+  fs.mkdirSync(path.join(dir, `p${process.pid}-mine`));
+  assert.equal(removeStaleProfiles(dir), 1);
+  assert.deepEqual(fs.readdirSync(dir), [`p${process.pid}-mine`]);
+});
+
+test('review: the installed Chrome is stopped with a killed reader and asks the host nothing more (VS_TEST_REAL_CHROME=1 only)', { skip: process.env.VS_TEST_REAL_CHROME !== '1' || !findBrowser() }, async () => {
+  const { srv, fx } = await siteFixture({ '/poll': 'x', '/hang': `<html><body>${filler}<script>setInterval(() => fetch('/poll?' + Date.now()), 300)</script></body></html>` });
+  try {
+    const code = `const rf = await import(${JSON.stringify(RF)}); const { findBrowser } = await import(${JSON.stringify(path.join(ROOT, 'scripts/freshness/lib/render.mjs'))});
+await rf.fetchPage({ stateDir: ${JSON.stringify(fx.state)}, fact: ${JSON.stringify(fx.facts[0])}, url: ${JSON.stringify(`${srv.base}/hang`)}, sites: new Map(), finalUrls: [], hostDelayMs: 20, fetcherOpts: { allowLoopback: true, retryDelayMs: 1, timeoutMs: 3000 }, home: ${JSON.stringify(fx.dir)}, env: {}, render: true, browser: findBrowser(), renderOpts: { quietMs: 60000 } });`;
+    const child = spawn(process.execPath, ['--input-type=module', '-e', code], { stdio: 'ignore' });
+    for (let i = 0; i < 100 && !srv.hits.some((h) => h.url.startsWith('/poll')); i++) await new Promise((r) => setTimeout(r, 100));
+    child.kill('SIGKILL');
+    await new Promise((r) => setTimeout(r, 1000));
+    const n = srv.hits.length;
+    await new Promise((r) => setTimeout(r, 4000));
+    assert.equal(srv.hits.length, n, 'no request after the reader died');
+    const ps = spawnSync('ps', ['-axo', 'command'], { encoding: 'utf8' }).stdout.split('\n').filter((l) => l.includes(path.join(fx.state, 'reader-fetch', 'render-profiles')));
+    assert.deepEqual(ps, [], 'no browser left running');
+  } finally { await srv.close(); }
+});
+
+test('review: a page or ledger row written into the state by hand is not a page (signed by fetch-page with a key outside the state)', async () => {
+  const { srv, fx } = await siteFixture({ '/specials': page('Hydrafacial Signature $219') }, { pages: { '/prices': page('Our services') } });
+  try {
+    const res = await fp(fx, 0, `${srv.base}/specials`);
+    assert.match(res.version.sig, /^[0-9a-f]{64}$/);
+    const ok = one(check(fx, [{ factId: fx.facts[0].id, outcome: 'changed', quote: 'Hydrafacial Signature $219', low: 219, sourceUrl: `${srv.base}/specials` }]));
+    assert.ok(ok.ok, ok.why);
+    // a made-up page: its bytes saved under their own hash, and a ledger row naming it
+    const fake = Buffer.from(page('Hydrafacial Signature $99'));
+    const h = sha256(fake);
+    const d = path.join(fx.state, 'snapshots', h.slice(0, 2));
+    fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, `${h}.raw.gz`), zlib.gzipSync(fake));
+    fs.writeFileSync(path.join(d, `${h}.txt.gz`), zlib.gzipSync(Buffer.from(htmlToText(fake.toString()))));
+    const db = new DatabaseSync(path.join(fx.state, 'reader-fetch', 'hosts', '127.0.0.1', 'ledger.sqlite'));
+    const at = Date.now();
+    for (const [u, sig] of [[`${srv.base}/never-fetched`, null], [`${srv.base}/forged`, res.version.sig]]) {
+      db.prepare("INSERT INTO pages (url, at, day, final_url, class, status, hash, content_type, rendered, sig) VALUES (?, ?, ?, ?, 'ok', 200, ?, 'text/html', 0, ?)").run(u, at, rf.utcDay(at), u, h, sig);
+    }
+    db.close();
+    for (const u of [`${srv.base}/never-fetched`, `${srv.base}/forged`]) {
+      const r = one(check(fx, [{ factId: fx.facts[0].id, outcome: 'changed', quote: 'Hydrafacial Signature $99', low: 99, sourceUrl: u }]));
+      assert.match(r.why, /^no-saved-page: .*fetch-page did not sign it/, u);
+      assert.equal(showPage(fx.run, fx.state, u), null, u);
+    }
+    // a key that is not the one that signed: no page at all
+    const keep = process.env.VS_READER_KEY_FILE;
+    process.env.VS_READER_KEY_FILE = path.join(tmp(), 'other.key');
+    fs.writeFileSync(process.env.VS_READER_KEY_FILE, Buffer.alloc(32, 7));
+    try {
+      assert.match(one(check(fx, [{ factId: fx.facts[0].id, outcome: 'changed', quote: 'Hydrafacial Signature $219', low: 219, sourceUrl: `${srv.base}/specials` }])).why, /^no-saved-page/);
+    } finally { process.env.VS_READER_KEY_FILE = keep; }
+  } finally { await srv.close(); }
+});
+
+test('review: the live-state guard knows the live folder by device and inode: another spelling, a link, or a copy whose snapshots/ links into it', () => {
+  const home = tmp();
+  const live = path.join(home, '.vitalityscout');
+  fs.mkdirSync(path.join(live, 'snapshots'), { recursive: true });
+  const guard = (p) => { try { rf.guardLiveState(p, { home, env: {} }); return null; } catch (e) { return e.message; } };
+  assert.match(guard(live), /is the live verifier state/);
+  assert.match(guard(path.join(live, 'runs')), /is the live verifier state/);
+  const alias = path.join(tmp(), 'alias');
+  fs.symlinkSync(live, alias);
+  assert.match(guard(alias), /is the live verifier state/);
+  const upper = path.join(home, '.VITALITYSCOUT');
+  if (fs.existsSync(upper)) assert.match(guard(upper), /is the live verifier state/, 'a case-insensitive disk: another case is the same folder');
+  const copy = tmp();
+  fs.symlinkSync(path.join(live, 'snapshots'), path.join(copy, 'snapshots'));
+  assert.match(guard(copy), /its snapshots\/ is in it/);
+  assert.equal(guard(tmp()), null);
+});
+
+test('review: a large challenge or block page served with 200 blocks the host and is not saved', async () => {
+  for (const title of ['Just a moment...', 'Access Denied', 'Please Wait... | Cloudflare']) {
+    const big = `<html><head><title>${title}</title></head><body>${filler.repeat(60)}</body></html>`;
+    const { srv, fx } = await siteFixture({ '/a': big, '/b': page('b') });
+    try {
+      const res = await fp(fx, 0, `${srv.base}/a`);
+      assert.equal(res.version, null, title);
+      assert.match(res.message, /^BLOCKED: .* answered with a challenge or block page/, title);
+      assert.match(await refusal(fp(fx, 0, `${srv.base}/b`)), /^blocked: /, title);
+      assert.equal(srv.hits.filter((h) => h.url === '/b').length, 0);
+    } finally { await srv.close(); }
+  }
+});
+
+test('review: a page cut at the size limit says so in fetch-page, show-page and the ledger', async () => {
+  const huge = `<html><body><p>Hydrafacial Signature $219</p>${'<p>More words about the clinic and its care, line after line.</p>'.repeat(120000)}<p>TAIL $999</p></body></html>`;
+  const { srv, fx } = await siteFixture({ '/big': huge }, { pages: { '/prices': page('Our services') } });
+  try {
+    const res = await fp(fx, 0, `${srv.base}/big`);
+    assert.equal(res.version.truncated, true);
+    const text = fetchPageText(res, fx.facts[0]);
+    assert.match(text, /\| CUT at the size limit/);
+    assert.match(text, /Truncated: yes, the page was cut at the size limit when it was fetched/);
+    assert.doesNotMatch(text, /Truncated: no, the whole page/);
+    assert.match(showPage(fx.run, fx.state, `${srv.base}/big`), /Truncated: yes, the page was cut at the size limit/);
+  } finally { await srv.close(); }
+});
+
+test('review: a ledger left with a hot journal by a killed call is still read (check-readings, show-page, the verifier\'s pruning)', async () => {
+  const { srv, fx } = await siteFixture({ '/a': page('Hydrafacial Signature $219') });
+  try {
+    await fp(fx, 0, `${srv.base}/a`);
+    const file = path.join(fx.state, 'reader-fetch', 'hosts', '127.0.0.1', 'ledger.sqlite');
+    // a writer killed in the middle of a write (journal_mode DELETE leaves a hot journal)
+    spawnSync(process.execPath, ['--input-type=module', '-e', `import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(${JSON.stringify(file)}); db.exec('PRAGMA journal_mode = DELETE; PRAGMA cache_size = 1; BEGIN IMMEDIATE'); for (let i = 0; i < 400; i++) db.prepare('INSERT INTO requests (at, day, url) VALUES (?, ?, ?)').run(i, 'x', 'y'.repeat(2000)); process.kill(process.pid, 'SIGKILL');`]);
+    assert.ok(fs.existsSync(`${file}-journal`), 'a hot journal');
+    assert.equal(rf.readerHashes(fx.state).size, 1);
+    assert.equal(rf.readerVersions(fx.state, `${srv.base}/a`).length, 1);
+  } finally { await srv.close(); }
+});
+
+test('review: an address with a user name or password is never asked or written; links and sitemap entries with them, or with control characters, are not offered', async () => {
+  const xml = (body) => (q, s) => { s.writeHead(200, { 'content-type': 'application/xml' }); s.end(`<?xml version="1.0"?>${body}`); };
+  const { srv, fx } = await siteFixture({});
+  const b = srv.base;
+  Object.assign(srv.routes, {
+    '/sitemap.xml': xml(`<urlset><url><loc>${b}/hydrafacial&#10;S2:${b}/fake-entry</loc></url><url><loc>${b.replace('://', '://user:pw@')}/hydrafacial-creds</loc></url><url><loc>${b}/hydrafacial-ok</loc></url></urlset>`),
+    '/links': page(`<a href="${b.replace('://', '://user:secret@')}/creds">creds</a> <a href="/menu">Menu</a>`),
+  });
+  try {
+    assert.match(await refusal(fp(fx, 0, `${b.replace('://', '://user:secret@')}/creds`)), /user name or password is never asked/);
+    assert.equal(srv.hits.length, 0);
+    const res = await fp(fx, 0, `${b}/links`);
+    assert.deepEqual(res.links.map((l) => l.url), [`${b}/menu`]);
+    const sm = await ls(fx, 0);
+    assert.deepEqual(sm.urls, [`${b}/hydrafacial-ok`]);
+    const db = new DatabaseSync(path.join(fx.state, 'reader-fetch', 'hosts', '127.0.0.1', 'ledger.sqlite'), { readOnly: true });
+    try { assert.equal(db.prepare("SELECT COUNT(*) AS n FROM requests WHERE url LIKE '%secret%' OR url LIKE '%user:%'").get().n, 0); } finally { db.close(); }
+  } finally { await srv.close(); }
 });

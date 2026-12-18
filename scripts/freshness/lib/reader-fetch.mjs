@@ -12,12 +12,16 @@
 //                  requests of one call; the operating system releases it when a process
 //                  dies, so a crashed reader never leaves a stale lock.
 //   ledger.sqlite  what was asked of the host: every call (pages counted per UTC day), every
-//                  HTTP request (robots.txt too), the saved pages (url, hash, rendered), the
-//                  robots.txt outcome of the day, the sitemap listing of the day, and per host
-//                  (not per day) the time of the last request, a block and a not-before time.
-// Only the holder of the lock writes the ledger.
+//                  HTTP request (robots.txt and a render's own requests too), the saved pages
+//                  (url, hash, rendered, cut short), the robots.txt outcome of the day, the
+//                  sitemap listing of the day, and per host (not per day) the time of the last
+//                  request, a block and a not-before time.
+// Only the holder of the lock writes the ledger. Each saved page's row is signed (HMAC-SHA256)
+// with a key kept outside the state (readerKeyFile): a page or a ledger row written into the
+// state by hand, or by any program but fetch-page, is not a page.
 import fs from 'node:fs';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
@@ -25,7 +29,7 @@ import { Fetcher, SnapshotCache, USER_AGENT, CHALLENGE_RE, decodeBody, textFromR
 import { htmlToText, sha256, decodeEntities } from './text.mjs';
 import { isAllowed } from './robots.mjs';
 import { allowedHosts, hostKeyOf } from './websites.mjs';
-import { findBrowser, browserVersion, dumpDom } from './render.mjs';
+import { findBrowser, browserVersion, renderPage, removeStaleProfiles } from './render.mjs';
 
 /** Pages per host per UTC day: the default, and the most a state may allow. */
 export const DEFAULT_PAGES_PER_DAY = 12;
@@ -41,6 +45,9 @@ export const REQUESTS_PER_PAGE = 3;
 export const HOST_DELAY_MS = 2000;
 /** How long a call waits for another reader's call to the same host. */
 export const LOCK_WAIT_MS = 120000;
+/** Requests one render may make to the host (the page, its scripts, styles, data), each at
+ *  the host's delay and allowed by robots.txt. They count apart from the daily request cap. */
+export const RENDER_MAX_REQUESTS = 25;
 /** Same-site links printed after a page, at most. */
 export const MAX_LINKS = 300;
 /** Sitemap documents read for one listing: the first, and at most this many children. */
@@ -65,15 +72,55 @@ export function liveStateDirs(env = process.env, home = os.homedir()) {
   if (env.VS_FRESHNESS_STATE) out.push(path.dirname(path.resolve(env.VS_FRESHNESS_STATE)));
   return out;
 }
-const real = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
-/** Refuse a state folder that is, or lies inside, a live state, unless liveState is set. */
+const idOf = (p) => { try { const st = fs.statSync(p); return `${st.dev}:${st.ino}`; } catch { return null; } };
+/** The folders a path is in, itself first, after links are followed (by device and inode, so
+ *  another spelling of a folder, its case on a case-insensitive disk or a firmlink, is the
+ *  same folder). */
+function folderIds(p) {
+  const out = new Set();
+  let cur = path.resolve(p);
+  try { cur = fs.realpathSync(cur); } catch { /* not there yet: its parents */ }
+  for (;;) {
+    const id = idOf(cur);
+    if (id) out.add(id);
+    const up = path.dirname(cur);
+    if (up === cur) break;
+    cur = up;
+  }
+  return out;
+}
+/** Refuse a state folder that is, or lies inside, a live state, unless liveState is set; the
+ *  same for the folders fetch-page writes in (snapshots/, reader-fetch/), which a copy could
+ *  link into the live state. */
 export function guardLiveState(stateDir, { liveState = false, env = process.env, home = os.homedir() } = {}) {
   if (liveState) return;
-  const s = real(stateDir);
-  for (const live of liveStateDirs(env, home).map(real)) {
-    if (s === live || s.startsWith(live + path.sep)) throw new FetchRefused(`--state ${stateDir} is the live verifier state (${live}); passes work on a copy of it (CORRECTIONS.md, "Passes work on a copy"). Pass --live-state to write into it.`);
+  const lives = liveStateDirs(env, home).map((d) => ({ d, id: idOf(d) })).filter((x) => x.id);
+  for (const p of [stateDir, path.join(stateDir, 'snapshots'), path.join(stateDir, 'reader-fetch')]) {
+    const ids = folderIds(p);
+    const live = lives.find((x) => ids.has(x.id));
+    if (live) throw new FetchRefused(`--state ${stateDir} is the live verifier state (${live.d})${p === stateDir ? '' : `: its ${path.basename(p)}/ is in it`}; passes work on a copy of it (CORRECTIONS.md, "Passes work on a copy"). Pass --live-state to write into it.`);
   }
 }
+
+// ---------------------------------------------------------------------------
+// The key that signs reader pages
+// ---------------------------------------------------------------------------
+
+/** Where the signing key lives: VS_READER_KEY_FILE, else ~/.config/vitalityscout/reader-fetch.key.
+ *  Never in a state folder: a copy of the state carries the pages, not the key. */
+export function readerKeyFile(env = process.env, home = os.homedir()) {
+  return env.VS_READER_KEY_FILE || path.join(home, '.config', 'vitalityscout', 'reader-fetch.key');
+}
+function readerKey(create = false) {
+  const f = readerKeyFile();
+  try { return fs.readFileSync(f); } catch (e) { if (e.code !== 'ENOENT' || !create) return null; }
+  fs.mkdirSync(path.dirname(f), { recursive: true, mode: 0o700 });
+  try { fs.writeFileSync(f, crypto.randomBytes(32), { mode: 0o600, flag: 'wx' }); } catch (e) { if (e.code !== 'EEXIST') throw e; }
+  return fs.readFileSync(f);
+}
+/** The signature of a saved version: what it is bound to (address, landing, time, bytes,
+ *  type, rendered, class, cut short). */
+const signatureOf = (key, v) => crypto.createHmac('sha256', key).update(JSON.stringify([v.url, v.finalUrl, Number(v.at), v.hash, v.contentType ?? null, v.rendered ? 1 : 0, v.class ?? null, v.truncated ? 1 : 0])).digest('hex');
 
 /** The page limit of a state (reader-fetch/limits.json { "pagesPerHostPerDay": n }, default
  *  12, at most 25), lowered by --max-pages when given. A flag never raises it. */
@@ -104,8 +151,8 @@ const hostDir = (stateDir, host) => path.join(stateDir, 'reader-fetch', 'hosts',
 const LEDGER = `
 CREATE TABLE IF NOT EXISTS host (id INTEGER PRIMARY KEY CHECK (id = 1), last_request_at INTEGER, blocked_until INTEGER, blocked_at INTEGER, blocked_why TEXT, not_before INTEGER, not_before_why TEXT);
 CREATE TABLE IF NOT EXISTS calls (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, day TEXT NOT NULL, url TEXT NOT NULL, kind TEXT NOT NULL, units INTEGER NOT NULL, class TEXT, status INTEGER, detail TEXT, fact_id TEXT);
-CREATE TABLE IF NOT EXISTS requests (at INTEGER NOT NULL, day TEXT NOT NULL, url TEXT NOT NULL, robots INTEGER NOT NULL DEFAULT 0, class TEXT, status INTEGER, error TEXT);
-CREATE TABLE IF NOT EXISTS pages (url TEXT NOT NULL, at INTEGER NOT NULL, day TEXT NOT NULL, final_url TEXT, class TEXT, status INTEGER, hash TEXT NOT NULL, content_type TEXT, rendered INTEGER NOT NULL DEFAULT 0, renderer TEXT, browser TEXT, fact_id TEXT);
+CREATE TABLE IF NOT EXISTS requests (at INTEGER NOT NULL, day TEXT NOT NULL, url TEXT NOT NULL, robots INTEGER NOT NULL DEFAULT 0, class TEXT, status INTEGER, error TEXT, render INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS pages (url TEXT NOT NULL, at INTEGER NOT NULL, day TEXT NOT NULL, final_url TEXT, class TEXT, status INTEGER, hash TEXT NOT NULL, content_type TEXT, rendered INTEGER NOT NULL DEFAULT 0, renderer TEXT, browser TEXT, fact_id TEXT, truncated INTEGER NOT NULL DEFAULT 0, sig TEXT);
 CREATE INDEX IF NOT EXISTS pages_url ON pages(url);
 CREATE TABLE IF NOT EXISTS robots (origin TEXT NOT NULL, day TEXT NOT NULL, at INTEGER, outcome TEXT, PRIMARY KEY (origin, day));
 CREATE TABLE IF NOT EXISTS sitemaps (day TEXT PRIMARY KEY, at INTEGER, result TEXT);
@@ -118,8 +165,32 @@ function openLedger(stateDir, host) {
   const db = new DatabaseSync(path.join(dir, 'ledger.sqlite'));
   db.exec('PRAGMA busy_timeout = 10000; PRAGMA journal_mode = DELETE;');
   db.exec(LEDGER);
+  // ledgers written before these columns existed
+  for (const [t, c] of [['requests', 'render INTEGER NOT NULL DEFAULT 0'], ['pages', 'truncated INTEGER NOT NULL DEFAULT 0'], ['pages', 'sig TEXT']]) {
+    try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch { /* there already */ }
+  }
   return db;
 }
+
+/** A ledger opened to read. A ledger a crashed call left with a hot journal cannot be read
+ *  read-only (the journal must be rolled back first): it is then opened to write, which rolls
+ *  the unfinished write back. */
+function readLedger(file) {
+  const ro = new DatabaseSync(file, { readOnly: true });
+  try {
+    ro.exec('PRAGMA busy_timeout = 10000');
+    ro.prepare('SELECT 1 FROM sqlite_master LIMIT 1').get();
+    return ro;
+  } catch (e) {
+    ro.close();
+    if (!/readonly|read-only|hot journal/i.test(String(e.message))) throw e;
+    const rw = new DatabaseSync(file);
+    rw.exec('PRAGMA busy_timeout = 10000');
+    rw.prepare('SELECT 1 FROM sqlite_master LIMIT 1').get();
+    return rw;
+  }
+}
+const hasColumn = (db, t, c) => db.prepare(`SELECT 1 FROM pragma_table_info('${t}') WHERE name = ?`).get(c);
 
 const chains = new Map(); // lock file -> promise chain (one call at a time per host in this process)
 
@@ -162,7 +233,7 @@ const setHost = (db, fields) => {
 };
 const unitsToday = (db, day) => Number(db.prepare('SELECT COALESCE(SUM(units), 0) AS n FROM calls WHERE day = ?').get(day).n);
 const rendersToday = (db, day) => Number(db.prepare("SELECT COUNT(*) AS n FROM calls WHERE day = ? AND kind = 'render'").get(day).n);
-const requestsToday = (db, day) => Number(db.prepare('SELECT COUNT(*) AS n FROM requests WHERE day = ?').get(day).n);
+const requestsToday = (db, day) => Number(db.prepare('SELECT COUNT(*) AS n FROM requests WHERE day = ? AND render = 0').get(day).n);
 
 /** Why the host may not be asked now, or null. */
 function hostClosed(db, nowMs, verifierBlock) {
@@ -209,23 +280,33 @@ export function readerVersions(stateDir, url) {
   if (!host) return [];
   const file = path.join(hostDir(stateDir, host), 'ledger.sqlite');
   if (!fs.existsSync(file)) return [];
-  const db = new DatabaseSync(file, { readOnly: true });
+  const db = readLedger(file);
   try {
-    db.exec('PRAGMA busy_timeout = 10000');
     if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pages'").get()) return [];
+    const signed = hasColumn(db, 'pages', 'sig');
     return db.prepare('SELECT * FROM pages WHERE url = ? OR final_url = ? ORDER BY at DESC, rowid DESC').all(url, url).map((r) => ({
       url: r.url, finalUrl: r.final_url || r.url, at: Number(r.at), day: r.day, hash: r.hash, contentType: r.content_type, rendered: !!r.rendered, renderer: r.renderer, browser: r.browser, class: r.class,
+      truncated: !!r.truncated, sig: signed ? r.sig ?? null : null,
     }));
   } finally { db.close(); }
 }
 
+/** Was this version saved by fetch-page: is its ledger row signed with the key? */
+export function signedByFetchPage(version) {
+  const key = readerKey(false);
+  if (!key || typeof version.sig !== 'string' || !/^[0-9a-f]{64}$/.test(version.sig)) return false;
+  return crypto.timingSafeEqual(Buffer.from(version.sig, 'hex'), Buffer.from(signatureOf(key, version), 'hex'));
+}
+
 /**
  * The text of a reader page's version, rebuilt from its raw bytes after their sha256 is
- * checked against the hash the ledger lists (the stored .txt.gz is never read): a page a
- * reader wrote by hand into the state is not a page. Null when the bytes are missing or do not
- * hash to it.
+ * checked against the hash the ledger lists (the stored .txt.gz is never read), and the
+ * ledger row's signature against the key: a page or a ledger row written into the state by
+ * hand is not a page. Null when the row is not signed by fetch-page, or the bytes are missing
+ * or do not hash to it.
  */
 export function readerPageText(stateDir, version) {
+  if (!signedByFetchPage(version)) return null;
   const cache = new SnapshotCache(path.join(stateDir, 'snapshots'));
   const raw = cache.raw(version.hash);
   if (!raw || sha256(raw) !== version.hash) return null;
@@ -241,9 +322,8 @@ export function readerHashes(stateDir) {
   for (const h of fs.readdirSync(root)) {
     const file = path.join(root, h, 'ledger.sqlite');
     if (!fs.existsSync(file)) continue;
-    const db = new DatabaseSync(file, { readOnly: true });
+    const db = readLedger(file);
     try {
-      db.exec('PRAGMA busy_timeout = 10000');
       if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pages'").get()) for (const r of db.prepare('SELECT hash FROM pages').all()) out.add(r.hash);
     } finally { db.close(); }
   }
@@ -268,7 +348,7 @@ export function sameSiteLinks(html, base, hosts) {
     if (!raw || /^(?:mailto|tel|javascript|data|sms):/i.test(raw) || raw.startsWith('#')) continue;
     let u;
     try { u = new URL(raw, base); } catch { continue; }
-    if (!/^https?:$/.test(u.protocol) || !hosts.has(hostKeyOf(u.href)) || ASSET.test(u.pathname)) continue;
+    if (!/^https?:$/.test(u.protocol) || u.username || u.password || !hosts.has(hostKeyOf(u.href)) || ASSET.test(u.pathname)) continue;
     u.hash = '';
     const text = decodeEntities(m[2].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 100);
     const prev = out.get(u.href);
@@ -355,6 +435,7 @@ export async function fetchPage(o) {
   let u;
   try { u = new URL(String(o.url)); } catch { throw new FetchRefused(`--url ${o.url} is not an address`); }
   if (!/^https?:$/.test(u.protocol)) throw new FetchRefused(`--url ${o.url}: only http(s) addresses`);
+  if (u.username || u.password) throw new FetchRefused('--url: an address with a user name or password is never asked (and never written down); give the address without them');
   u.hash = '';
   const url = u.href;
   const hosts = hostsOfFact(fact, { sites: o.sites || new Map(), finalUrls: o.finalUrls || [] });
@@ -364,6 +445,7 @@ export async function fetchPage(o) {
   const blocks = o.verifierBlocked || verifierBlocks(stateDir);
   const cache = new SnapshotCache(path.join(stateDir, 'snapshots'));
   const delay = o.hostDelayMs ?? HOST_DELAY_MS;
+  const key = readerKey(true);
 
   return withHostLock(stateDir, host, async (db) => {
     const t = now();
@@ -373,11 +455,21 @@ export async function fetchPage(o) {
     const left = () => Math.max(0, limit - unitsToday(db, day));
     const plainToday = () => db.prepare('SELECT * FROM pages WHERE url = ? AND day = ? AND rendered = 0 ORDER BY at DESC, rowid DESC').get(url, day);
     const renderedToday = () => db.prepare('SELECT * FROM pages WHERE url = ? AND day = ? AND rendered = 1 ORDER BY at DESC, rowid DESC').get(url, day);
-    const asVersion = (r) => r && ({ url: r.url, finalUrl: r.final_url || r.url, at: Number(r.at), day: r.day, hash: r.hash, contentType: r.content_type, rendered: !!r.rendered, renderer: r.renderer, browser: r.browser, class: r.class, status: r.status });
+    const asVersion = (r) => r && ({ url: r.url, finalUrl: r.final_url || r.url, at: Number(r.at), day: r.day, hash: r.hash, contentType: r.content_type, rendered: !!r.rendered, renderer: r.renderer, browser: r.browser, class: r.class, status: r.status, truncated: !!r.truncated, sig: r.sig ?? null });
+    const savePage = (v) => {
+      const sig = signatureOf(key, v);
+      db.prepare('INSERT INTO pages (url, at, day, final_url, class, status, hash, content_type, rendered, renderer, browser, fact_id, truncated, sig) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(v.url, v.at, utcDay(v.at), v.finalUrl, v.class, v.status ?? null, v.hash, v.contentType ?? null, v.rendered ? 1 : 0, v.renderer ?? null, v.browser ?? null, fact.id, v.truncated ? 1 : 0, sig);
+    };
     const done = (version, extra) => {
       const html = version ? cache.raw(version.hash)?.toString('utf8') ?? '' : '';
       const text = version ? readerPageText(stateDir, version) : null;
       return { url, host, limit, version, pagesLeft: left(), links: version ? sameSiteLinks(html, version.finalUrl, hosts) : [], text, ...extra };
+    };
+    const blockHost = (at, why) => {
+      const until = Math.max(nextUtcDay(at), at + DAY_MS);
+      setHost(db, { blocked_at: at, blocked_until: until, blocked_why: why });
+      return until;
     };
 
     // the same address saved today: printed again, nothing asked
@@ -405,12 +497,20 @@ export async function fetchPage(o) {
       recordAttempts(db, attempts, end);
       await recordRobots(db, fetcher, end);
       db.prepare('UPDATE calls SET class = ?, status = ?, detail = ? WHERE id = ?').run(result.class, result.status ?? null, result.detail ?? result.error ?? null, call);
-      const message = judgeHost(db, result, attempts, end);
+      let message = judgeHost(db, result, attempts, end);
       let version = null;
       if (['ok', 'moved', 'needs-browser'].includes(result.class) && result.hash) {
-        db.prepare('INSERT INTO pages (url, at, day, final_url, class, status, hash, content_type, rendered, fact_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)')
-          .run(url, end, utcDay(end), result.finalUrl || url, result.class, result.status ?? null, result.hash, result.contentType || null, fact.id);
+        // a challenge or block page the fetcher let through (it looks only at small bodies)
+        const raw = cache.raw(result.hash);
+        const body = raw ? decodeBody(raw, result.contentType || 'text/html') ?? '' : '';
+        if (CHALLENGE_MARK.test(body)) {
+          db.prepare("UPDATE calls SET class = 'blocked', detail = ? WHERE id = ?").run('a challenge or block page', call);
+          const until = blockHost(end, `a challenge or block page${result.status ? `, http ${result.status}` : ''}`);
+          return { result: { ...result, class: 'blocked', detail: 'a challenge or block page' }, version: null, message: `BLOCKED: ${url} answered with a challenge or block page. The host is marked blocked until ${iso(until)}: no retry, no other identity, no render. Stop here for this host; write the reading as unclear (not-shown:) if the item cannot be read elsewhere on the pages already saved.` };
+        }
+        savePage({ url, at: end, finalUrl: result.finalUrl || url, class: result.class, status: result.status ?? null, hash: result.hash, contentType: result.contentType || null, rendered: false, truncated: !!result.truncated });
         version = asVersion(plainToday());
+        if (result.truncated) message = [message, `The page was cut at the size limit (${Math.round((fetcher.maxBytes || 6e6) / 1e6)} MB): an item not found in it may stand past the cut.`].filter(Boolean).join(' ');
       }
       return { result, version, message };
     };
@@ -439,34 +539,70 @@ export async function fetchPage(o) {
       }
       plain = p.version;
     }
-    // a challenge anywhere in the plain body: a browser would only meet it
+    // a challenge anywhere in the plain body: a browser would only meet it (a page saved
+    // before this check existed)
     const body = cache.raw(plain.hash);
     const decoded = body ? decodeBody(body, plain.contentType || 'text/html') ?? '' : '';
-    if (CHALLENGE_MARK.test(decoded)) throw new FetchRefused(`--render refused: the plain page of ${url} carries a bot challenge; a browser is never a way past it`);
+    if (CHALLENGE_MARK.test(decoded)) {
+      blockHost(now(), 'a challenge or block page in the plain page');
+      throw new FetchRefused(`--render refused: the plain page of ${url} carries a bot challenge; a browser is never a way past it. The host is marked blocked for the day.`);
+    }
     // robots.txt must allow the address the plain fetch landed on
     const fu = new URL(plain.finalUrl);
     const robotsAsked = [];
     const rb = await fetcher.robotsFor(fu, robotsAsked);
     if (robotsAsked.length) { recordAttempts(db, robotsAsked, now()); await recordRobots(db, fetcher, now()); setHost(db, { last_request_at: now() }); }
     if (rb.unavailable || (rb.group && !isAllowed(rb.group, fu.pathname + fu.search))) throw new FetchRefused(`--render refused: robots.txt does not allow ${plain.finalUrl}`);
-    const wait = Number(hostRow(db).last_request_at || 0) + Math.max(delay, crawlDelayMs(db, day, fu.origin)) - now();
-    if (wait > 0) await sleep(wait);
     const at = now();
-    setHost(db, { last_request_at: at });
     const call = db.prepare('INSERT INTO calls (at, day, url, kind, units, class, fact_id) VALUES (?, ?, ?, ?, ?, ?, ?)').run(at, day, url, 'render', RENDER_UNITS, 'pending', fact.id).lastInsertRowid;
     const version = browserVersion(browser);
-    const r = await dumpDom(browser, plain.finalUrl, { userAgent: USER_AGENT, host: fu.hostname, ...(o.renderOpts || {}) });
+    // every request the browser makes waits here: the host only, http(s) only, allowed by
+    // robots.txt, at the host's delay, at most RENDER_MAX_REQUESTS; each is recorded
+    let asked = 0;
+    const refusedWhy = new Map();
+    const onRequest = async ({ url: ru }) => {
+      let x;
+      try { x = new URL(ru); } catch { return { allow: false, why: 'not an address' }; }
+      if (!/^https?:$/.test(x.protocol) || x.username || x.password) return { allow: false, why: 'not a plain http(s) address' };
+      if (hostKeyOf(x.href) !== host) return { allow: false, why: 'another host' };
+      if (asked >= RENDER_MAX_REQUESTS) return { allow: false, why: `more than ${RENDER_MAX_REQUESTS} requests` };
+      if (!fetcher.robots.has(x.origin)) {
+        const w = Number(hostRow(db).last_request_at || 0) + delay - now();
+        if (w > 0) await sleep(w);
+        setHost(db, { last_request_at: now() });
+      }
+      const ra = [];
+      const r2 = await fetcher.robotsFor(x, ra);
+      if (ra.length) { recordAttempts(db, ra, now()); await recordRobots(db, fetcher, now()); setHost(db, { last_request_at: now() }); }
+      if (r2.unavailable) return { allow: false, why: 'robots.txt could not be read' };
+      if (r2.group && !isAllowed(r2.group, x.pathname + x.search)) return { allow: false, why: 'robots.txt disallows it' };
+      const w = Number(hostRow(db).last_request_at || 0) + Math.max(delay, crawlDelayMs(db, day, x.origin)) - now();
+      if (w > 0) await sleep(w);
+      asked++;
+      const t2 = now();
+      setHost(db, { last_request_at: t2 });
+      db.prepare("INSERT INTO requests (at, day, url, robots, class, render) VALUES (?, ?, ?, 0, 'render', 1)").run(t2, utcDay(t2), x.href);
+      return { allow: true };
+    };
+    const profileDir = path.join(stateDir, 'reader-fetch', 'render-profiles');
+    removeStaleProfiles(profileDir);
+    const r = await renderPage(browser, plain.finalUrl, { userAgent: USER_AGENT, host: fu.hostname, profileDir, onRequest, ...(o.renderOpts || {}) });
     const end = now();
     setHost(db, { last_request_at: end });
-    const finish = (cls, detail) => db.prepare('UPDATE calls SET class = ?, detail = ? WHERE id = ?').run(cls, detail, call);
-    if (r.timedOut || !r.dom.trim() || r.code !== 0) {
-      finish('render-failed', `exit ${r.code}${r.timedOut ? ', killed after the time limit' : ''}`);
-      throw new FetchRefused(`--render failed: the browser ${r.timedOut ? 'was killed after the time limit' : `exited with ${r.code}`} and printed ${r.dom.trim() ? 'a page' : 'nothing'}; nothing saved. ${r.stderr.split('\n').filter(Boolean).slice(-2).join(' ')}`.trim());
+    for (const q of r.requests) if (!q.allowed) refusedWhy.set(q.why, (refusedWhy.get(q.why) || 0) + 1);
+    const summary = `${asked} requests made${refusedWhy.size ? `; refused: ${[...refusedWhy].map(([w, n]) => `${n} (${w})`).join(', ')}` : ''}`;
+    const finish = (cls, detail) => db.prepare('UPDATE calls SET class = ?, detail = ? WHERE id = ?').run(cls, `${detail ? `${detail}; ` : ''}${summary}`, call);
+    if (r.navigatedTo) {
+      finish('refused', `the page moved the browser to ${r.navigatedTo}`);
+      throw new FetchRefused(`--render refused to save: the page's script or a redirect moved the browser from ${plain.finalUrl} to ${r.navigatedTo}. A page is saved only under the address it was read at; nothing saved. ${hostKeyOf(r.navigatedTo) === host ? `If that page holds the item, fetch ${r.navigatedTo} itself (plain, or with --render).` : ''}`.trim());
+    }
+    if (r.error || !r.dom.trim()) {
+      finish('render-failed', r.error || 'an empty page');
+      throw new FetchRefused(`--render failed: ${r.error || 'the browser gave an empty page'}; nothing saved. ${r.stderr.split('\n').filter(Boolean).slice(-2).join(' ')}`.trim());
     }
     if (CHALLENGE_RE.test(r.dom)) {
       finish('blocked', 'challenge page in the rendered page');
-      const until = Math.max(nextUtcDay(end), end + DAY_MS);
-      setHost(db, { blocked_at: end, blocked_until: until, blocked_why: 'a bot challenge in the rendered page' });
+      const until = blockHost(end, 'a bot challenge in the rendered page');
       throw new FetchRefused(`BLOCKED: the rendered page is a bot challenge. Nothing saved; the host is marked blocked until ${iso(until)}. Stop here for this host.`);
     }
     const said = canonicalHosts(r.dom).filter((h) => !hosts.has(h));
@@ -477,16 +613,17 @@ export async function fetchPage(o) {
     const buf = Buffer.from(r.dom, 'utf8');
     const hash = sha256(buf);
     cache.put(hash, buf, htmlToText(r.dom));
-    finish('ok', r.truncated ? 'cut at the size limit' : null);
-    db.prepare("INSERT INTO pages (url, at, day, final_url, class, status, hash, content_type, rendered, renderer, browser, fact_id) VALUES (?, ?, ?, ?, 'ok', NULL, ?, 'text/html', 1, 'chrome-dump-dom', ?, ?)")
-      .run(url, end, utcDay(end), plain.finalUrl, hash, version, fact.id);
-    return done(asVersion(renderedToday()), { saved: true, result: { class: 'ok', rendered: true }, message: firstMessage, plain });
+    finish('ok', [r.truncated ? 'cut at the size limit' : null, r.timedOut ? 'taken at the time limit, the page still loading' : null].filter(Boolean).join('; ') || null);
+    savePage({ url, at: end, finalUrl: plain.finalUrl, class: 'ok', status: null, hash, contentType: 'text/html', rendered: true, renderer: 'chrome-devtools', browser: version, truncated: !!r.truncated });
+    const notes = [firstMessage, refusedWhy.size ? `The browser's own requests: ${summary}. A price the page loads from a refused address is not on the saved page.` : null, r.truncated ? 'The rendered page was cut at the size limit.' : null].filter(Boolean).join(' ');
+    return done(asVersion(renderedToday()), { saved: true, result: { class: 'ok', rendered: true }, message: notes || null, plain, renderRequests: r.requests });
   }, { waitMs: o.lockWaitMs ?? LOCK_WAIT_MS });
 }
 
-/** A challenge marker in a whole plain body (the fetcher looks only at small bodies): a
- *  challenge page's title or its captcha scripts. */
-const CHALLENGE_MARK = /<title>\s*(just a moment|attention required|security check|ddos-guard|verifying you are human|are you a robot|pardon our interruption)|cf-browser-verification|_incapsula_resource|px-captcha|captcha-delivery/i;
+/** A challenge or block page in a whole plain body (the fetcher looks only at small bodies):
+ *  a challenge or block page's title, or its captcha scripts. ("challenge-platform" alone is
+ *  left out: many normal Cloudflare pages load it.) */
+const CHALLENGE_MARK = /<title>\s*(just a moment|attention required|access denied|security check|ddos-guard|please wait|verifying you are human|are you a robot|pardon our interruption)|cf-browser-verification|_incapsula_resource|px-captcha|captcha-delivery/i;
 
 /** Hosts a page names as its own address: link rel=canonical and og:url. */
 export function canonicalHosts(html) {
@@ -506,7 +643,14 @@ export function canonicalHosts(html) {
 // The sitemap listing
 // ---------------------------------------------------------------------------
 
-const locsOf = (xml) => [...String(xml).matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)\s*(?:\]\]>)?\s*<\/loc>/gi)].map((m) => decodeEntities(m[1]));
+/** The addresses of a sitemap's <loc> elements, each as the URL parser writes it (a <loc>
+ *  that decodes to control characters or spaces is not an address), none with a user name or
+ *  password. */
+const locsOf = (xml) => [...String(xml).matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)\s*(?:\]\]>)?\s*<\/loc>/gi)].flatMap((m) => {
+  const raw = decodeEntities(m[1]).trim();
+  if (/[\u0000-\u001f\u007f\s]/.test(raw)) return [];
+  try { const x = new URL(raw); return /^https?:$/.test(x.protocol) && !x.username && !x.password ? [x.href] : []; } catch { return []; }
+});
 const PAGE_SITEMAP = /page|service|treatment|price|pricing|product|menu/i;
 const pathTokens = (url) => { try { return new URL(url).pathname.toLowerCase().split(/[-_/.]+/).filter(Boolean); } catch { return []; } };
 

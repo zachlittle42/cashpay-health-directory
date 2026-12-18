@@ -23,7 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ExportError, clinicPriceFacts } from './lib/export.mjs';
-import { fetchPage, listSitemap, filterByWords, readerVersions, readerPageText, FetchRefused, utcDay } from './lib/reader-fetch.mjs';
+import { fetchPage, listSitemap, filterByWords, readerVersions, readerPageText, signedByFetchPage, FetchRefused, utcDay } from './lib/reader-fetch.mjs';
 import { clinicSites } from './lib/websites.mjs';
 import { preparePage } from './lib/text.mjs';
 import {
@@ -136,11 +136,13 @@ export function showPage(runDir, stateDir, url, snapshot = null) {
   const names = clinicNames(ROOT);
   let p = list.pages.find((x) => x.url === url) || list.pages.find((x) => x.finalUrl === url);
   if (p && snapshot && p.snapshot !== snapshot) p = null;
-  const rv = p ? null : readerVersions(stateDir, url).find((x) => !snapshot || x.hash === snapshot);
+  // a page fetch-page saved: only a version its ledger row signs (a page written into the
+  // state by hand is not shown)
+  const rv = p ? null : readerVersions(stateDir, url).filter(signedByFetchPage).find((x) => !snapshot || x.hash === snapshot);
   if (rv) {
     const text = readerPageText(stateDir, rv);
     if (text == null) return null;
-    p = { url: rv.url, finalUrl: rv.finalUrl, fetchedAt: `${new Date(rv.at).toISOString()} by fetch-page${rv.rendered ? ', rendered by a browser' : ''}; snapshot ${rv.hash}`, page: preparePage(text), facts: [] };
+    p = { url: rv.url, finalUrl: rv.finalUrl, fetchedAt: `${new Date(rv.at).toISOString()} by fetch-page${rv.rendered ? ', rendered by a browser' : ''}; snapshot ${rv.hash}`, page: preparePage(text), facts: [], cut: rv.truncated };
   }
   if (!p) {
     if (snapshot) return null;
@@ -151,7 +153,7 @@ export function showPage(runDir, stateDir, url, snapshot = null) {
   }
   const view = readerView(p.page, p.facts, { whole: true });
   const page = {
-    url: p.url, finalUrl: p.finalUrl, fetchedAt: p.fetchedAt, truncated: false, lines: view.lines, dataLines: view.dataLines,
+    url: p.url, finalUrl: p.finalUrl, fetchedAt: p.fetchedAt, truncated: false, cut: !!p.cut, lines: view.lines, dataLines: view.dataLines,
     facts: p.facts.map(({ fact, v }) => factEntry(fact, v, names, p.page)),
   };
   return [
@@ -199,12 +201,12 @@ export function fetchPageText(res, fact, names = clinicNames(ROOT)) {
     out.push('Nothing was saved: no page to read.');
     return out.join('\n');
   }
-  out.push(`Saved: ${new Date(v.at).toISOString()} | snapshot (give as sourceSnapshot): ${v.hash} | rendered by a browser: ${v.rendered ? `yes (${v.browser || v.renderer})` : 'no'}${v.class === 'needs-browser' ? ' | the plain page holds little text: its prices may be drawn by scripts (--render)' : ''}`);
+  out.push(`Saved: ${new Date(v.at).toISOString()} | snapshot (give as sourceSnapshot): ${v.hash} | rendered by a browser: ${v.rendered ? `yes (${v.browser || v.renderer})` : 'no'}${v.truncated ? ' | CUT at the size limit' : ''}${v.class === 'needs-browser' ? ' | the plain page holds little text: its prices may be drawn by scripts (--render)' : ''}`);
   if (res.text == null) { out.push('The saved bytes cannot be read back.'); return out.join('\n'); }
   const page = preparePage(res.text);
   const view = readerView(page, [], { whole: true });
   out.push(...factText({ ...factEntry(fact, {}, names, page), verdict: 'none on this page (another page of the clinic\'s site)', hint: 'Find the item on this page, or follow one of its links below; quote it with this address as sourceUrl.' }));
-  out.push('', ...pageText({ url: res.url, finalUrl: v.finalUrl, fetchedAt: `${new Date(v.at).toISOString()} by fetch-page`, truncated: false, lines: view.lines, dataLines: view.dataLines, facts: [] }));
+  out.push('', ...pageText({ url: res.url, finalUrl: v.finalUrl, fetchedAt: `${new Date(v.at).toISOString()} by fetch-page`, truncated: false, cut: v.truncated, lines: view.lines, dataLines: view.dataLines, facts: [] }));
   out.push(`LINKS (same site) (${res.links.length}):`);
   res.links.forEach((l, i) => out.push(`K${i + 1}: ${l.text || '(no text)'} -> ${l.url}`));
   return out.join('\n');
@@ -214,8 +216,10 @@ async function cmdFetchPage(o) {
   need(o, 'state', 'fact');
   if (!fs.existsSync(o.state)) throw new Refused(`--state ${o.state} does not exist`);
   const stateDir = path.resolve(o.state);
-  const root = path.resolve(typeof o.root === 'string' ? o.root : ROOT);
-  const { fact, finalUrls, sites } = factContext(root, stateDir, o.fact);
+  // the fact and the hosts it may fetch come from this repository's stores and id maps only:
+  // a made-up store elsewhere would name any host as the clinic's
+  if (o.root !== undefined) throw new Refused('fetch-page takes no --root: the fact and the clinic\'s site come from this repository\'s stores and id maps');
+  const { fact, finalUrls, sites } = factContext(ROOT, stateDir, o.fact);
   const common = { stateDir, fact, sites, finalUrls, maxPages: o['max-pages'] === undefined ? null : o['max-pages'], liveState: !!o['live-state'] };
   try {
     if (o.sitemap) {
@@ -565,6 +569,47 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
   };
   const restatePlans = [];
   const note = (it) => (it.note ? `; reader's note: ${it.note}` : '');
+  // a version 2 confirmation or change (read on another page, or beside a struck regular
+  // price) whose row merge_to_ts.py's normalize() would file as another service, unit or kind
+  // (a quote saying "paid monthly" files a dexa-scan standard row as a membership): a person's
+  // call. normalize() is run once per store on those rows alone. (A version 1 reading is
+  // written as before, and the report lists such a row under "Changed by normalize".)
+  const KIND = ['serviceKey', 'unit', 'priceType'];
+  const refileV2 = new Map(); // factId -> how normalize() would file it
+  {
+    const byRel = new Map();
+    for (const it of readings) {
+      if ((it.action !== 'confirm' && it.action !== 'change') || !isV2Item(it) || !rows.has(it.factId)) continue;
+      const { rel, index } = rows.get(it.factId);
+      const row = work.get(rel)[index];
+      const next = { ...row, citation: { ...row.citation, quote: it.quote } };
+      if (it.action === 'change') {
+        const d = rewriteDisplay(row.display, row.low, row.high, it.low, it.high);
+        if (d === null || !writable(it.low) || !writable(it.high)) continue;
+        Object.assign(next, { display: d, low: it.low, high: it.high });
+      }
+      if (!byRel.has(rel)) byRel.set(rel, []);
+      byRel.get(rel).push({ it, next });
+    }
+    for (const [rel, list] of byRel) {
+      const st = stores.find((x) => x.rel === rel);
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'corrections-normalize-'));
+      let back;
+      try {
+        back = parseStore(mergeToTs(list.map((x) => x.next), { out: path.join(tmp, path.basename(st.file)), exportName: st.store.exportName, batchId: st.store.batchId, script })).rows;
+      } catch (e) {
+        if (!(e instanceof StoreFormatError) && !(e instanceof SyntaxError)) throw e;
+        throw new Refused(`${rel}: merge_to_ts.py could not write the planned rows (${e.message}); nothing written`);
+      } finally {
+        fs.rmSync(tmp, { recursive: true, force: true });
+      }
+      for (const { it, next } of list) {
+        const i = back.findIndex((w) => rowKey(w, KIND) === rowKey(next, KIND));
+        const w = i >= 0 ? back.splice(i, 1)[0] : null;
+        if (!w || KIND.some((k) => w[k] !== next[k])) refileV2.set(it.factId, w ? `${w.serviceKey}, ${w.priceType} per ${w.unit}` : 'another row');
+      }
+    }
+  }
   const newKind = (it) => `${it.restate.priceType} per ${it.restate.unit}, ${it.low}${it.high !== it.low ? `–${it.high}` : ''}`;
 
   for (const it of readings) {
@@ -575,6 +620,7 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
     const { rel, index } = rows.get(it.factId);
     const row = work.get(rel)[index];
     const v = run.verdicts.get(it.factId);
+    if (refileV2.has(it.factId)) { rep.manual.push({ row, factId: it.factId, why: `${it.action}: normalize-would-refile: merge_to_ts.py would file this row, with the new quote, as ${refileV2.get(it.factId)} (not ${row.serviceKey}, ${row.priceType} per ${row.unit})${note(it)}` }); continue; }
     // a restate whose display code cannot write, or writes otherwise than the accepted file
     // says, goes to a person whatever the flags or a decision say
     if (it.action === 'restate' && !it.display) { rep.manual.push({ row, factId: it.factId, why: `restate to ${newKind(it)}: display-by-hand (${it.displayWhy || 'no display'}): code cannot write its display "${row.display}" for the new kind${note(it)}` }); continue; }
@@ -666,7 +712,6 @@ export function applyPlan({ runDir, stateDir, accepted, date, root, dryRun, agre
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-    const KIND = ['serviceKey', 'unit', 'priceType'];
     for (const p of plans) {
       const i = back.findIndex((w) => rowKey(w, KIND) === rowKey(p.next, KIND));
       const w = i >= 0 ? back.splice(i, 1)[0] : null;
