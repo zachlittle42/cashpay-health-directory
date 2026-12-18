@@ -411,7 +411,7 @@ export function pageText(p, k = 1, n = 1) {
   out.push(...wrapText('Stored address: ', p.url, () => 'Stored address cont. (no space): '));
   out.push(...(p.finalUrl && p.finalUrl !== p.url ? wrapText('Final address: ', p.finalUrl, () => 'Final address cont. (no space): ') : ['Final address: the same']));
   out.push(`Fetched: ${p.fetchedAt || 'unknown'}`);
-  out.push(`Truncated: ${p.truncated ? 'yes, cut to windows around the lines of these facts; omitted lines are marked' : 'no, the whole page'}`);
+  out.push(`Truncated: ${p.truncated ? 'yes, cut to windows around the lines of these facts; omitted lines are marked' : p.cut ? 'yes, the page was cut at the size limit when it was fetched: an item past the cut is not in it, and its absence here says nothing' : 'no, the whole page'}`);
   out.push(`Facts on this page (${p.facts.length}):`);
   for (const f of p.facts) out.push(...factText(f));
   out.push(`Lines (the visible text of the page; struck text as ~~text~~; hidden text left out) (${p.lines.length}):`);
@@ -749,10 +749,38 @@ function restateShape(rs, row) {
     if (extractAmounts(qualifier).length) return bad('qualifier: no amount (the amount is low and high)');
   }
   if (typeof rs.why !== 'string' || !rs.why.trim() || rs.why.trim().length > 200) return bad('why: one sentence (1 to 200 characters) saying why the row is re-described');
+  // a pack's price is a package price: the site shows a standard or per-unit row as the price
+  // of one visit (a DEXA standard row is "one scan", a med spa's is its badge and median)
+  if (rs.unit === 'package' && (rs.priceType === 'standard' || rs.priceType === 'per-unit')) {
+    return { why: `unit-outside-service: a price per package is priceType package (or range, floor, intro, member), not ${rs.priceType}: the site shows a ${rs.priceType} row as the price of one visit` };
+  }
+  // the unit a service is compared in stays its unit: a restate keeps the serviceKey, and the
+  // site pools every row of a botox-per-unit, filler-per-syringe or veneer-per-tooth key, and
+  // every standard dexa-scan row, as that unit's price
+  const fixed = serviceUnitsOf(row.serviceKey, rs.priceType);
+  if (fixed && !fixed.some((u) => unitsAgree(rs.unit, u))) {
+    return { why: `unit-outside-service: ${row.serviceKey} ${rs.priceType === 'standard' && row.serviceKey === 'dexa-scan' ? 'standard rows are' : 'rows are'} priced per ${fixed.join(' or ')}; a price per ${rs.unit} belongs to another service, which a restate cannot change (a person's edit)` };
+  }
   if (rs.priceType === row.priceType && unitsAgree(rs.unit, row.unit ?? '')) {
     return { why: `restate-changes-no-kind: the row is already a ${row.priceType} price per ${row.unit}${rs.unit !== row.unit ? ` (per ${rs.unit} is the same unit for one price)` : ''}; use current or changed` };
   }
   return { value: { priceType: rs.priceType, unit: rs.unit, low, high, qualifier, why: rs.why.trim() } };
+}
+
+/** Words in a qualifier that say a price is for members ("members", "VIP", "membership
+ *  rate"); "plus membership" names a fee beside the price, not its kind. */
+const MEMBER_KIND = /\b(?:members?|member's|vip|subscribers?)\b|\b(?:membership|subscription|subscriber)\s+(?:price|prices|pricing|rate|rates)\b/i;
+
+/** The units a service's rows may take in a restate, or null (any): a "-per-<unit>"
+ *  serviceKey's unit for every kind; for a standard dexa-scan row one scan (the site's
+ *  headline "one DEXA scan"), or a month, quarter or year, which merge_to_ts.py files as a
+ *  membership. */
+export function serviceUnitsOf(serviceKey, priceType) {
+  const m = /-per-([a-z]+)$/.exec(String(serviceKey || ''));
+  const u = m ? unitOfWord(m[1]) : null;
+  if (u) return [u];
+  if (serviceKey === 'dexa-scan' && priceType === 'standard') return ['scan', 'month', 'quarter', 'year'];
+  return null;
 }
 
 /** The shape of a reading's version 2 fields: null, or why it is rejected. */
@@ -829,7 +857,7 @@ function headerLine(lines, L) {
 // (and Spanish), or "+" right after it ("$20+"). Not "down from", "reduced from", "up from",
 // "save ... from", a range's "ranges from" or "from $200 to $500", nor a payment plan's
 // "from $99/mo".
-const FLOOR_NOT = /\b(?:down|reduced|lowered|discounted|marked down|up|was|save\b.{0,40}?|ranges?|ranging|varies|vary)\s+from[^\p{L}\p{N}]*$/u;
+const FLOOR_NOT = /\b(?:down|reduced|lowered|discounted|marked down|up|was|save\b.{0,40}?|ranges?|ranging|varies|vary|choose|select|pick|results?|benefits?)\s+from[^\p{L}\p{N}]*$/u;
 const RANGE_AFTER = /^\s?(?:-|–|—|to)\s?(?:over\s+|about\s+)?[$€£]?\s?\d/;
 const FINANCE = /\b(?:financ\w*|payments?|pay|installments?|apr|credit)\b/i;
 const PER_MONTH_AFTER = /^\s?(?:\/\s?mo\b|\/\s?month|per month|a month|monthly)/;
@@ -842,7 +870,7 @@ export function floorWordOf(quote, value, currency, unit) {
     if (/^\+(?!\s*[\p{L}\p{N}$€£])/u.test(after) || /^\+\s*(?:per|each|for|a|an)\b/.test(after)) return '+';
     // "$699 starting", "$150 and up": the floor's word right after the amount
     if (/^,?\s?(?:and up|& up|and higher)\b/.test(after)) return '+';
-    if (/^,?\s?starting\b(?!\s+(?:in|on|at|from|with|today|tomorrow|next|this|january|february|march|april|may|june|july|august|september|october|november|december)\b)/.test(after) && !FINANCE.test(t.slice(Math.max(0, a.index - 40), a.index))) return 'starting at';
+    if (/^,?\s?starting\b(?!\s*(?:in|on|at|from|with|today|tonight|tomorrow|next|this|soon|now|early|late|mid|week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b|\s*\d)/.test(after) && !FINANCE.test(t.slice(Math.max(0, a.index - 40), a.index))) return 'starting at';
     const before = t.slice(Math.max(0, a.index - 40), a.index);
     const m = FROM_BEFORE.exec(before);
     if (!m || FLOOR_NOT.test(before) || FINANCE.test(before)) continue;
@@ -1043,6 +1071,8 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   if (other.length) flag('different-unit');
   // a bundle's price read against a row priced per single item
   if (R.priceType !== 'package' && SINGLE_UNITS.has(String(R.unit || '').toLowerCase()) && namesBundle(quote)) flag('bundle-price');
+  // (a restate to a regular price of one item, whatever its new unit)
+  if (rs && ['standard', 'per-unit', 'range'].includes(rs.priceType) && rs.unit !== 'package' && namesBundle(quote)) flag('bundle-price');
 
   // the quote is from another saved page of the clinic's site (sourceUrl): always flagged
   // new-address, and home-page, rendered, off-site-host or shared-host as resolved
@@ -1078,6 +1108,25 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   const isSale = (a) => !!sale && [sale.saleLow, sale.saleHigh].some((s) => sameAmount({ value: s, currency }, a) || a.value === s);
   const sameSet = (as, bs) => as.every((a) => bs.some((b) => sameAmount(b, a))) && bs.every((b) => as.some((a) => sameAmount(b, a)));
   const saleNotLower = (lo, hi) => sale && !(sale.saleLow <= sale.saleHigh && sale.saleLow < lo && sale.saleHigh < hi);
+  if (struck) {
+    // the struck price and the sale must stand on the item's lines: a line that names the item,
+    // or the lines under it (a card's name, its description, its prices) before another price
+    // ("Holiday sale" / "Dysport ~~$6~~ $4/unit" / "Botox $12/unit" is Dysport's sale, not
+    // Botox's)
+    const itemLine = (L) => need > 0 && words.filter((w) => L.terms.has(w)).length >= need;
+    const mine = (a) => struckAmounts.some((s) => sameAmount(s, a)) || isSale(a);
+    const ownLine = (L) => {
+      for (let i = L.i; i >= Math.max(0, L.i - 6); i--) {
+        const M = page.lines[i];
+        if (itemLine(M)) return true;
+        if (i !== L.i && [...M.amounts, ...M.struck].some((a) => !mine(a))) return false;
+      }
+      return false;
+    };
+    const struckLines = near.filter((L) => L.struck.some((a) => struckAmounts.some((s) => sameAmount(s, a))));
+    const saleLines = near.filter((L) => L.amounts.some((a) => isSale(a)));
+    if (!struckLines.some(ownLine) || !saleLines.some(ownLine)) flag('struck-not-item');
+  }
 
   const amountsOfQuote = amountsIn(quote);
   if (outcome === 'current') {
@@ -1156,7 +1205,11 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   }
   // the evidence of the new kind: in the quote; beside it (its lines and the 3 above); or
   // nowhere (the stored label is not evidence)
-  const evidence = { member: (s) => MEMBER_RE.test(s), intro: (s) => INTRO_RE.test(s) || SALE_RE.test(s), package: (s) => namesBundle(s) }[K];
+  // (a sale word counts for an intro price only where nothing beside it says the price is
+  // regular or the word is about something else: "regular price, never on sale", "holiday
+  // hours", "promo codes not accepted")
+  const NOT_SALE = /\b(?:regular(?:ly)?|never|not|no|non|hours?|codes?|exclud\w*|cannot|can't|closed|open)\b/i;
+  const evidence = { member: (s) => MEMBER_RE.test(s), intro: (s) => INTRO_RE.test(s) || (SALE_RE.test(s) && !NOT_SALE.test(s)), package: (s) => namesBundle(s) }[K];
   if (evidence && !evidence(quote)) flag(evidence(aboveText) ? 'kind-beside' : 'kind-unproven');
   if (flagBeside) flag('kind-beside');
   // a new regular price (standard, per-unit, range, package) with a floor, member, intro or
@@ -1194,8 +1247,9 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
     const ws = checkable(rs.qualifier);
     if (!ws.length) return reject('restate-field', 'qualifier: it needs a word that says what the price is for; kind words alone ("from", "special", "all-inclusive") are not, the kind is priceType: give null to keep the stored parenthetical, or "" for none');
     if (!supports(rs.qualifier)) return reject('restate-field', 'qualifier: each number in it must be in the quote');
-    if (REGULAR_KINDS.has(K) && (MEMBER_RE.test(rs.qualifier) || INTRO_RE.test(rs.qualifier) || /\b(?:from|starting|starts)\b/i.test(rs.qualifier))) {
-      return reject('restate-field', `qualifier: it names another kind of price than ${K}`);
+    const names = { member: MEMBER_KIND.test(rs.qualifier), intro: INTRO_RE.test(rs.qualifier) || SALE_RE.test(rs.qualifier), floor: /\b(?:from|starting|starts|as low as)\b/i.test(rs.qualifier) };
+    if (Object.entries(names).some(([kind, said]) => said && kind !== K)) {
+      return reject('restate-field', `qualifier: it names another kind of price than ${K} (${Object.keys(names).filter((k) => names[k] && k !== K).join(', ')})`);
     }
     if (ws.some((w) => !nearTerms.has(w))) flag('qualifier-words-missing');
   }
@@ -1204,6 +1258,8 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   if (rs.qualifier === null && paren !== null && paren === oldParen) {
     // the stored parenthetical is kept on a new kind or unit: it must still be true
     const ws = checkable(paren);
+    const other = (MEMBER_KIND.test(paren) && K !== 'member') || (INTRO_RE.test(paren) && K !== 'intro') || (/\b(?:from|starting|starts|as low as)\b/i.test(paren) && K !== 'floor');
+    if (other) return reject('restate-field', `qualifier: the stored "(${paren})" names another kind of price than ${K}; give a qualifier, or "" to drop it`);
     if (!supports(paren) || ws.some((w) => !nearTerms.has(w))) {
       return reject('restate-field', `qualifier: the stored "(${paren})" is not in the quote and its lines; give a qualifier, or "" to drop it`);
     }

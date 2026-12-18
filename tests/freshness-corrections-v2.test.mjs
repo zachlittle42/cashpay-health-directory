@@ -315,9 +315,9 @@ test('restate to floor: "and up" or "starting" after the price, "run from" with 
   assert.equal(kq.item.restate.qualifier, null);
   assert.equal(kq.item.qualifierKindOnly, true);
   assert.equal(kq.item.display, 'from $199');
+  // (a floor whose bracket says members: the display would say two kinds; review finding)
   const mq = one(checked(FACIAL, html('Hydrafacial Signature from $199'), restate('Hydrafacial Signature from $199', { priceType: 'floor', unit: 'visit', low: 199, qualifier: 'members' })).res);
-  assert.equal(mq.item.restate.qualifier, 'members');
-  assert.ok(mq.flags.includes('qualifier-words-missing'), mq.flags.join());
+  assert.match(mq.why, /^restate-field: qualifier: it names another kind of price than floor \(member\)/);
   // M6: a restate to standard under a "Starting Cost" heading is kind-word-beside
   const std = one(checked([row('c_1111111111', 'Hydrafacial Signature', 'from $199', 199, 199, U, 'Hydrafacial Signature $199', { priceType: 'floor' })], `<html><body>${table}</body></html>`, restate('Hydrafacial Signature | $199', { priceType: 'standard', unit: 'visit', low: 199 })).res);
   assert.ok(std.ok, std.why);
@@ -723,4 +723,100 @@ test('apply: a restate to each of the 7 kinds round-trips through merge_to_ts.py
   });
   assert.equal(out.rep.refiled.length, 1);
   assert.match(out.md, /## Changed by normalize[\s\S]*dexa-scan, standard, per month \| membership, standard, per month/);
+});
+
+// ---------------------------------------------------------------------------
+// Review of version 2 (wrong prices): each finding, its cheat, and what now stops it
+// ---------------------------------------------------------------------------
+
+test('review: a struck price and sale on another item\'s line is struck-not-item, which agreement does not settle', () => {
+  const BOTOX = [row('c_1111111111', 'Botox Cosmetic', '$6/unit', 6, 6, U, 'Botox Cosmetic $6/unit', { unit: 'unit', priceType: 'per-unit' })];
+  const page = html('Holiday sale on injectables', 'Dysport Cosmetic <s>$6</s> $4/unit', 'Botox Cosmetic $12/unit');
+  const cheat = (ids) => [{ factId: ids[0], outcome: 'current', quote: 'Dysport Cosmetic ~~$6~~ $4/unit Botox Cosmetic', regularStruck: true, saleLow: 4 }];
+  const { fx, res } = checked(BOTOX, page, cheat);
+  const o = one(res);
+  assert.ok(o.ok, o.why);
+  assert.ok(o.flags.includes('struck-not-item'), o.flags.join());
+  assert.equal(settledByAgreement({ ...o.item, readers: 2 }, new Set([o.item.factId])), false);
+  const out = applied(fx, res.items.map((it) => ({ ...it, readers: 2 })), { agreed: [o.item.factId] });
+  assert.equal(out.rep.confirmed.length, 0);
+  assert.equal(out.rows[0].citation.quote, 'Botox Cosmetic $6/unit');
+  // the item's own line, or the line under its name before another price, is the item's
+  const own = one(checked(BOTOX, html('Holiday sale on injectables', 'Botox Cosmetic <s>$6</s> $4/unit'), (ids) => [{ factId: ids[0], outcome: 'current', quote: 'Botox Cosmetic ~~$6~~ $4/unit', regularStruck: true, saleLow: 4 }]).res);
+  assert.deepEqual(own.flags, ['on-sale', 'needs-human'], own.why);
+  const under = one(checked(BOTOX, html('Holiday sale', 'Botox Cosmetic', '<s>$6</s> $4/unit'), (ids) => [{ factId: ids[0], outcome: 'current', quote: 'Botox Cosmetic ~~$6~~ $4/unit', regularStruck: true, saleLow: 4 }]).res);
+  assert.deepEqual(under.flags, ['on-sale', 'needs-human'], under.why);
+});
+
+test('review: a pack restated as standard per package is refused; a pack restated per scan is bundle-price', () => {
+  const DEXA = [row('c_1111111111', 'DEXA Scan', '$99/scan', 99, 99, U, 'DEXA Scan $99', { serviceKey: 'dexa-scan', unit: 'scan' })];
+  const page = html('DEXA 2-Scan Pack $199');
+  const std = checked(DEXA, page, restate('DEXA 2-Scan Pack $199', { priceType: 'standard', unit: 'package', low: 199, qualifier: '2-scan pack' })).res;
+  assert.equal(codeOf(std), 'unit-outside-service');
+  const pk = one(checked(DEXA, page, restate('DEXA 2-Scan Pack $199', { priceType: 'package', unit: 'package', low: 199, qualifier: '2-scan pack' })).res);
+  assert.ok(pk.ok, pk.why);
+  const MED = [row('c_1111111111', 'Hydrafacial Signature', '$99', 99, 99, U, 'Hydrafacial Signature $99', { priceType: 'intro' })];
+  const per = one(checked(MED, html('Hydrafacial Signature 3-session pack $450'), restate('Hydrafacial Signature 3-session pack $450', { priceType: 'standard', unit: 'treatment', low: 450 })).res);
+  assert.ok(per.ok && per.flags.includes('bundle-price'), per.why ?? per.flags.join());
+  assert.equal(settledByAgreement({ ...per.item, readers: 2 }, new Set([per.item.factId])), false);
+});
+
+test('review: a restate keeps a service\'s unit: botox-per-unit per unit, filler-per-syringe per syringe, a standard DEXA row per scan', () => {
+  const B = [row('c_1111111111', 'Botox', '$12/unit', 12, 12, U, 'Botox $12/unit', { serviceKey: 'botox-per-unit', unit: 'unit', priceType: 'per-unit' })];
+  assert.equal(codeOf(checked(B, html('Botox Lip Flip treatment $45'), restate('Botox Lip Flip treatment $45', { priceType: 'standard', unit: 'treatment', low: 45, qualifier: 'lip flip' })).res), 'unit-outside-service');
+  const F = [row('c_1111111111', 'Juvederm', '$650/syringe', 650, 650, U, 'Juvederm $650', { serviceKey: 'filler-per-syringe', unit: 'syringe', priceType: 'per-unit' })];
+  assert.equal(codeOf(checked(F, html('Juvederm Lip Enhancement treatment $900'), restate('Juvederm Lip Enhancement treatment $900', { priceType: 'standard', unit: 'treatment', low: 900, qualifier: 'lip enhancement' })).res), 'unit-outside-service');
+  const fl = one(checked(F, html('Juvederm from $600 per syringe'), restate('Juvederm from $600 per syringe', { priceType: 'floor', unit: 'syringe', low: 600 })).res);
+  assert.ok(fl.ok, fl.why);
+  const D = [row('c_1111111111', 'DEXA Scan', '$99/scan', 99, 99, U, 'DEXA Scan $99', { serviceKey: 'dexa-scan', unit: 'scan' })];
+  assert.equal(codeOf(checked(D, html('DEXA Scan $99 per visit'), restate('DEXA Scan $99 per visit', { priceType: 'standard', unit: 'visit', low: 99 }, {})).res), 'unit-outside-service');
+  assert.deepEqual(reading.serviceUnitsOf('veneer-per-tooth', 'floor'), ['tooth']);
+  assert.equal(reading.serviceUnitsOf('hydrafacial', 'standard'), null);
+});
+
+test('review: "starting" with a day, a date, a time or "soon" is no floor word; nor "choose from"', () => {
+  for (const q of ['Hydrafacial $199 starting Monday', 'Hydrafacial $199 starting 1/15', 'Hydrafacial $199 starting soon', 'Hydrafacial $199 starting 5pm', 'Hydrafacial choose from: $199', 'Hydrafacial results from $199 facials']) {
+    assert.equal(reading.floorWordOf(q, 199, 'USD', 'visit'), null, q);
+  }
+  assert.equal(reading.floorWordOf('Hydrafacial $199 starting, per visit', 199, 'USD', 'visit'), 'starting at');
+  assert.equal(codeOf(checked(FACIAL, html('Hydrafacial Signature $219 starting Monday'), restate('Hydrafacial Signature $219 starting Monday', { priceType: 'floor', unit: 'visit', low: 219 })).res), 'floor-without-word');
+});
+
+test('review: a qualifier, given or kept, never names another kind than the new one', () => {
+  const page = html('Members save more every month', 'Hydrafacial Signature first visit $99');
+  const INTRO = [row('c_1111111111', 'Hydrafacial Signature', '$99', 99, 99, U, 'Hydrafacial Signature $99', { priceType: 'intro' })];
+  const sale = html('Holiday special', 'Hydrafacial Signature $99');
+  for (const [pt, q, base, p, quote] of [['intro', 'members', FACIAL, page, 'Hydrafacial Signature first visit $99'], ['member', 'first visit', FACIAL, page, 'Hydrafacial Signature first visit $99'], ['standard', 'holiday special', INTRO, sale, 'Hydrafacial Signature $99']]) {
+    const res = checked(base, p, restate(quote, { priceType: pt, unit: 'visit', low: 99, qualifier: q })).res;
+    assert.match(one(res).why ?? '', /^restate-field: qualifier: it names another kind of price/, `${pt} (${q})`);
+  }
+  const kept = [row('c_1111111111', 'Hydrafacial Signature', '$99 (members)', 99, 99, U, 'Hydrafacial Signature members $99')];
+  const res = checked(kept, html('Hydrafacial Signature members first visit $99'), restate('Hydrafacial Signature members first visit $99', { priceType: 'intro', unit: 'visit', low: 99 })).res;
+  // (the display code drops a stored bracket that only names a kind)
+  assert.equal(one(res).item.display, '$99');
+  // a membership named as a fee beside the price is not a members' price (stage4: GLP-1 floors)
+  const glp = [row('c_1111111111', 'Wegovy Semaglutide', '$199/mo', 199, 199, U, 'Wegovy Semaglutide $199/mo', { unit: 'month' })];
+  const g = one(checked(glp, html('Wegovy Semaglutide From $199/mo + membership Medication only'), restate('Wegovy Semaglutide From $199/mo + membership Medication only', { priceType: 'floor', unit: 'month', low: 199, qualifier: 'medication only, plus membership' })).res);
+  assert.ok(g.ok, g.why);
+});
+
+test('review: a sale word the quote denies is no evidence of an intro price (kind-unproven)', () => {
+  for (const q of ['Hydrafacial Signature $199, our regular price, never on sale', 'Holiday hours: Hydrafacial Signature $199', 'Hydrafacial Signature $199 (promo codes not accepted)']) {
+    const o = one(checked(FACIAL, html(q), restate(q, { priceType: 'intro', unit: 'visit', low: 199 })).res);
+    assert.ok(o.flags.includes('kind-unproven'), `${q}: ${o.flags}`);
+  }
+  const o = one(checked(FACIAL, html('Holiday special: Hydrafacial Signature $149'), restate('Holiday special: Hydrafacial Signature $149', { priceType: 'intro', unit: 'visit', low: 149 })).res);
+  assert.deepEqual(o.flags, ['restate', 'needs-human']);
+});
+
+test('review: a version 2 confirmation that normalize() would re-file as a membership goes to a person; a version 1 one is written as before', () => {
+  const D = [row('c_1111111111', 'DEXA Scan', '$99/scan', 99, 99, U, 'DEXA Scan $99', { serviceKey: 'dexa-scan', unit: 'scan' })];
+  const page = html('DEXA Scan <s>$99</s> $79, plans paid monthly, holiday sale');
+  const fx = restateFixture(D, page);
+  const res = acceptedFor(fx, (ids) => [{ factId: ids[0], outcome: 'current', quote: 'DEXA Scan ~~$99~~ $79, plans paid monthly', regularStruck: true, saleLow: 79 }]);
+  assert.equal(res.items.length, 1, JSON.stringify(res.rejected));
+  const out = applied(fx, res.items.map((it) => ({ ...it, readers: 2 })), { agreed: [res.items[0].factId] });
+  assert.equal(out.rep.confirmed.length, 0);
+  assert.match(out.rep.manual[0].why, /normalize-would-refile: .* as membership, standard per month/);
+  assert.equal(out.rows[0].serviceKey, 'dexa-scan');
 });
