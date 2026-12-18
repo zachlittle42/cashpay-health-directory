@@ -287,7 +287,8 @@ export const WENT_MISSING_MAX = 50;
  *   foundOn       value-found by where: primary (a link of its own sentence or row),
  *                 alternative (another link of its paragraph), guide (another link of the guide)
  *   noSource      no verdict for want of a page: guideLinksNoPage (the guide links no outside
- *                 page), noLinkedPageReadable (none of the guide's linked pages could be read)
+ *                 page), noLinkedPageReadable (none of the guide's linked pages could be read),
+ *                 foundPageUnread (the page it was found on before could not be read this run)
  *   wentMissing   value-found on an earlier run and not-found now: count, and the most recent
  *                 (at most WENT_MISSING_MAX) as { guide, amount, clause, since } (since: the
  *                 date it was first seen missing)
@@ -308,7 +309,7 @@ export function guideNumberState(rows) {
   });
   return {
     foundOn,
-    noSource: { guideLinksNoPage: nv('guide-links-no-page'), noLinkedPageReadable: nv('no-linked-page-readable') },
+    noSource: { guideLinksNoPage: nv('guide-links-no-page'), noLinkedPageReadable: nv('no-linked-page-readable'), foundPageUnread: nv('found-page-unread') },
     wentMissing: { count: gone.length, examples },
   };
 }
@@ -317,7 +318,7 @@ export function guideNumberState(rows) {
 export function guideNumberSentence(g) {
   const b = g.byVerdict || {};
   const ex = g.wentMissing.examples.slice(0, 3).map((e) => `${e.guide} ${e.amount} (since ${e.since})`).join('; ');
-  return `${plural(g.rows, 'amount')} typed in the guides: value found ${b['value-found'] || 0} (on a link of its own sentence ${g.foundOn.primary}, of its paragraph ${g.foundOn.alternative}, on another link of the guide ${g.foundOn.guide}); number only ${b['number-present'] || 0}; on none of its pages ${b['not-found'] || 0}; no verdict ${b['no-verdict'] || 0}, of them ${g.noSource.guideLinksNoPage} in guides that link no outside page and ${g.noSource.noLinkedPageReadable} whose linked pages could not be read. Went missing since an earlier run: ${g.wentMissing.count}${ex ? ` (${ex})` : ''}.`;
+  return `${plural(g.rows, 'amount')} typed in the guides: value found ${b['value-found'] || 0} (on a link of its own sentence ${g.foundOn.primary}, of its paragraph ${g.foundOn.alternative}, on another link of the guide ${g.foundOn.guide}); number only ${b['number-present'] || 0}; on none of its pages that could be read ${b['not-found'] || 0}; no verdict ${b['no-verdict'] || 0}, of them ${g.noSource.guideLinksNoPage} in guides that link no outside page, ${g.noSource.noLinkedPageReadable} whose linked pages could not be read and ${g.noSource.foundPageUnread} whose page of an earlier find could not be read. Went missing since an earlier run: ${g.wentMissing.count}${ex ? ` (${ex})` : ''}.`;
 }
 
 function fmtCounts(o) {

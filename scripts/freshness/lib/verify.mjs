@@ -825,13 +825,25 @@ export const GUIDE_STOP = new Set(('cost price per month year week day usd dolla
   'cheap cheaper cheapest expensive afford affordable budget saving savings spend spent charge charged bill billed billing ' +
   'insurance insured uninsured coverage covered estimate estimated list listed lists published quote quoted usual usually ' +
   'often typical common commonly without patient people option free full extra additional add minimum maximum high higher ' +
-  'highest lower national nationwide online member membership page site website click read ' +
+  'highest lower national nationwide online member membership page site website click read intro introductory ' +
   'january february march april june july august september october november december').split(' '));
 const guideWord = (w) => w.length >= 3 && ![CONTEXT_STOP, FILLER, UNIT_WORDS, GENERIC, GUIDE_STOP].some((set) => set.has(w));
 /** Meaningful words of a text, for guide-role pages: plainWords without GUIDE_STOP and the
  *  word lists above (checked before and after the plural "s" is dropped). */
 export function guideWords(t) {
   return (String(t).toLowerCase().match(/\p{L}[\p{L}\d]*/gu) || []).filter((w) => guideWord(w)).map(ctxWord).filter((w) => guideWord(w));
+}
+/** How far either side of the amount, in characters of its sentence (fact.near, fact.at),
+ *  the guide-role rule reads the number's clause. The whole ±120 of near reaches the other
+ *  countries and items of a long comparison sentence ("$2,000-$5,500 in Thailand" tied by
+ *  "Turkey" at its start). */
+export const GUIDE_CLAUSE_CHARS = 80;
+/** Meaningful words of a guide-role number's own clause. */
+export function guideClauseWords(fact) {
+  const n = String(fact.near || fact.context || '');
+  const at = Number.isInteger(fact.at) && fact.near ? fact.at : null;
+  const span = at == null ? n : n.slice(Math.max(0, at - GUIDE_CLAUSE_CHARS), at + String(fact.value || '').length + GUIDE_CLAUSE_CHARS);
+  return [...new Set(guideWords(span))];
 }
 const guideLineWords = new WeakMap();
 const guideLineCtx = (L) => { if (!guideLineWords.has(L)) guideLineWords.set(L, guideWords(L.live)); return guideLineWords.get(L); };
@@ -866,7 +878,7 @@ export function candidateCheck(fact, source, fetched, page) {
     // word of its clause, in the same window as above; the amount alone is weak
     const hits = linesWithAmount(page, amt);
     if (hits.length) {
-      const ctx = [...new Set(guideWords(fact.near || fact.context || ''))];
+      const ctx = guideClauseWords(fact);
       for (const i of hits) {
         for (const L of page.lines.slice(Math.max(0, i - 4), i + 3)) {
           const word = guideLineCtx(L).find((x) => ctx.some((w) => akin(w, x)));
@@ -910,8 +922,8 @@ export function candidateCheck(fact, source, fetched, page) {
  *                   there; else some candidate could not be read (reason: their class when
  *                   they share one, else candidate-unread; not fetched in this run counts).
  */
-export function combineCandidates(fact, checks) {
-  if (fact.sources?.every((s) => s.role === 'guide')) return combineGuideRole(fact, checks);
+export function combineCandidates(fact, checks, memory = {}) {
+  if (fact.sources?.every((s) => s.role === 'guide')) return combineGuideRole(fact, checks, memory);
   const hasPrimary = checks.some((c) => c.role === 'primary');
   const text = checks.filter((c) => c.found && c.layer === 'text');
   const hit = text.find((c) => c.role === 'primary') || (!hasPrimary ? text[0] : null);
@@ -950,9 +962,14 @@ export function combineCandidates(fact, checks) {
  *   no-verdict      reason guide-links-no-page: the guide links no outside page;
  *                   no-linked-page-readable: none of its linked pages could be read (blocked,
  *                   failing, never fetched, moved home, or no amount in their HTML);
+ *                   found-page-unread: the page it was last found on (memory.foundOn) is still
+ *                   a candidate and could not be read in this run (a timeout, a block, a
+ *                   server error), so its absence elsewhere says nothing (via: that page);
  *                   only-in-hidden-text.
+ * memory: { foundOn, confirmed } of the fact's state row (factMemory). A number confirmed on
+ * an earlier run whose page is unknown counts as found on any page not read now.
  */
-export function combineGuideRole(fact, checks) {
+export function combineGuideRole(fact, checks, memory = {}) {
   if (!fact.sources.length) return { verdict: 'no-verdict', reason: 'guide-links-no-page' };
   const hit = checks.find((c) => c.found && c.layer === 'text');
   if (hit) return { verdict: 'value-found', match: 'guide', via: hit.url, word: hit.word };
@@ -965,6 +982,9 @@ export function combineGuideRole(fact, checks) {
   if (hid) return { verdict: 'no-verdict', reason: 'only-in-hidden-text', via: hid.url };
   const read = checks.filter((c) => c.read).length;
   if (!read) return { verdict: 'no-verdict', reason: 'no-linked-page-readable' };
+  const lost = memory.foundOn ? checks.find((c) => !c.read && c.url === memory.foundOn)
+    : memory.confirmed ? checks.find((c) => !c.read) : null;
+  if (lost) return { verdict: 'no-verdict', reason: 'found-page-unread', via: lost.url };
   return { verdict: 'not-found', pagesRead: read, pagesUnread: checks.length - read };
 }
 

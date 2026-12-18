@@ -164,7 +164,7 @@ test('GA-5: the state block counts where values were found, the two no-source re
   assert.equal(s.rows, 7);
   assert.deepEqual(s.byVerdict, { 'value-found': 3, 'no-verdict': 2, 'not-found': 2 });
   assert.deepEqual(s.foundOn, { primary: 1, alternative: 1, guide: 1 });
-  assert.deepEqual(s.noSource, { guideLinksNoPage: 1, noLinkedPageReadable: 1 });
+  assert.deepEqual(s.noSource, { guideLinksNoPage: 1, noLinkedPageReadable: 1, foundPageUnread: 0 });
   assert.deepEqual(s.wentMissing, { count: 1, examples: [{ guide: 'mammogram-cost', amount: '$250', clause: 'Clause g2.', since: '2026-12-12' }] });
   // at most 50 examples, the most recent first
   const many = Array.from({ length: 60 }, (_, i) => ({ id: `m${i}`, kind: 'guide-number', entity: 'e', last_verdict: 'not-found', last_confirmed: 1, first_seen_missing: D + i * 1000, fact_json: JSON.stringify({ value: `$${i}`, context: 'c' }) }));
@@ -175,7 +175,7 @@ test('GA-5: the state block counts where values were found, the two no-source re
   // the digest says the same in one paragraph, and stays within 30 lines
   const report = rep.buildReport({ runId: 'r', mode: 'offline', started: 0, finished: D + 5 * 86400000, checked: [], sources: [], stateFacts: st.allFacts(db), changeQueue: [], priceFp: { pages: 0, changed: 0 } });
   const md = rep.digest(report);
-  assert.match(md, /\*\*Guide amounts \(state\):\*\* 7 amounts typed in the guides: value found 3 \(on a link of its own sentence 1, of its paragraph 1, on another link of the guide 1\); number only 0; on none of its pages 2; no verdict 2, of them 1 in guides that link no outside page and 1 whose linked pages could not be read\. Went missing since an earlier run: 1 \(mammogram-cost \$250 \(since 2026-12-12\)\)\./);
+  assert.match(md, /\*\*Guide amounts \(state\):\*\* 7 amounts typed in the guides: value found 3 \(on a link of its own sentence 1, of its paragraph 1, on another link of the guide 1\); number only 0; on none of its pages that could be read 2; no verdict 2, of them 1 in guides that link no outside page, 1 whose linked pages could not be read and 0 whose page of an earlier find could not be read\. Went missing since an earlier run: 1 \(mammogram-cost \$250 \(since 2026-12-12\)\)\./);
   assert.ok(md.trim().split('\n').length <= 30);
   // what exists in the report keeps its name
   for (const k of ['facts', 'sources', 'network', 'priceFingerprint', 'failingLinks', 'deadLinks', 'blockingDomains', 'numbersToCheck', 'numbersToCheckByGuide', 'state']) assert.ok(k in report, k);
@@ -187,4 +187,64 @@ test('GA-5b: the run report counts a number alone on a guide-role page apart fro
   const checked = [{ fact: f, v: { verdict: 'number-present', match: 'guide' } }, { fact: { ...f, id: 'm' }, v: { verdict: 'number-present', match: 'structured-data' } }];
   const r = rep.buildReport({ runId: 'r', mode: 'offline', started: 0, finished: 1, checked, sources: [], stateFacts: [], changeQueue: [], priceFp: { pages: 0, changed: 0 } });
   assert.deepEqual(r.numbersToCheckByGuide[0], { slug: 'g', found: 0, onlyInData: 1, notFound: 0, noVerdict: 0, numberOnly: 1 });
+});
+
+test('GA-6: a number found on a page that cannot be read this run is held, not "went missing"', () => {
+  const f = nums(exp.guideFactsFromSource('mammogram-cost', 'x/page.tsx', guide(UNLINKED))).find((x) => x.value === '$250');
+  const G = 'https://green.example/mammo', M = 'https://mdsave.example/md';
+  const db = st.openState(':memory:');
+  const D = Date.UTC(2026, 11, 16);
+  const run = (pages, t) => {
+    const v = ver.combineCandidates(f, check(f, pages), st.factMemory(db, f.id));
+    st.saveFact(db, f, v, t);
+    return v;
+  };
+  const block = () => rep.guideNumberState(st.allFacts(db));
+  // day 1: found on M, beside "Solis"
+  assert.equal(run({ [G]: page('Our prices\n$90'), [M]: page('Solis Mammography\n$250 self-pay') }, D).via, M);
+  assert.deepEqual(st.factMemory(db, f.id), { foundOn: M, confirmed: true });
+  // day 2: M times out, G is read and lacks the amount: held, with the page it waits for
+  const timedOut = { fetched: { class: 'timeout' }, page: null };
+  assert.deepEqual(run({ [G]: page('Our prices\n$90'), [M]: timedOut }, D + 86400000), { verdict: 'no-verdict', reason: 'found-page-unread', via: M });
+  assert.equal(block().wentMissing.count, 0);
+  assert.equal(block().noSource.foundPageUnread, 1);
+  // a page that was not where it was found failing changes nothing: M read, still there
+  assert.equal(run({ [G]: timedOut, [M]: page('Solis Mammography\n$250 self-pay') }, D + 2 * 86400000).verdict, 'value-found');
+  // day 4: M is read and the amount is gone from every page read: it went missing
+  assert.deepEqual(run({ [G]: page('Our prices\n$90'), [M]: page('Solis Mammography\n$275 self-pay') }, D + 3 * 86400000), { verdict: 'not-found', pagesRead: 2, pagesUnread: 0 });
+  assert.equal(block().wentMissing.count, 1);
+  assert.equal(block().wentMissing.examples[0].since, '2026-12-19');
+  // the page it was found on is kept while it is missing: M timing out again holds it
+  assert.equal(run({ [G]: page('Our prices\n$90'), [M]: timedOut }, D + 4 * 86400000).reason, 'found-page-unread');
+  // a row confirmed before the page was remembered: any unread page holds it
+  assert.equal(ver.combineCandidates(f, check(f, { [G]: page('$90'), [M]: timedOut }), { confirmed: true }).reason, 'found-page-unread');
+  // never found: an unread page does not hold it
+  assert.equal(ver.combineCandidates(f, check(f, { [G]: page('$90'), [M]: timedOut }), {}).verdict, 'not-found');
+});
+
+test('GA-7: the guide-number floor leaves room for guide edits and still stops an export that lost the unlinked amounts', () => {
+  const all = nums(exp.exportAll(ROOT));
+  const floor = exp.FLOORS['guide-number'];
+  // an edit that drops a few typed amounts (be2642c dropped one) must not stop the daily run
+  assert.ok(all.length - floor >= 100, `${all.length} guide numbers, floor ${floor}`);
+  // the amounts of units with an outside link alone are far below it
+  assert.ok(all.filter((f) => !exp.guideRoleOnly(f)).length < floor / 2);
+});
+
+test('GA-3c: a guide-role number reads only its own clause: 80 characters either side of the amount', () => {
+  const sentence = `<p>Abroad, common 2026 estimates for rhinoplasty run about $1,750-$4,000 in Turkey, $2,500-$5,100 in Mexico, $3,000-$6,000 in Colombia, $2,800-$4,900 in Poland, $2,000-$5,500 in Thailand, and $5,000-$7,200 in South Korea, frequently 40-80% less than a US all-in total.</p>`;
+  const f = nums(exp.guideFactsFromSource('rhinoplasty-cost', 'x/page.tsx', guide(sentence))).find((x) => x.value === '$5,500');
+  assert.equal(f.near.slice(f.at, f.at + 6), '$5,500');
+  const words = ver.guideClauseWords(f);
+  assert.ok(words.includes('thailand') && words.includes('korea'));
+  assert.ok(!words.includes('turkey') && !words.includes('rhinoplasty'), words.join(' '));
+  // "Turkey" on the page's line does not tie the UK's $5,500 to Thailand's
+  const M = 'https://mdsave.example/md';
+  const uk = page('Rhinoplasty in Turkey costs $1,750 to $4,000, against $5,500 in the UK.');
+  const pages = { 'https://green.example/mammo': page('$90'), [M]: uk };
+  assert.deepEqual(ver.combineCandidates(f, check(f, pages)), { verdict: 'number-present', match: 'guide', via: M });
+  // a fact exported before "at" existed reads its whole near, as before
+  assert.ok(ver.guideClauseWords({ ...f, at: undefined }).includes('turkey'));
+  // "intro" names no item
+  assert.deepEqual(ver.guideWords('ongoing price after an intro supply, introductory offer'), ['ongoing', 'supply']);
 });

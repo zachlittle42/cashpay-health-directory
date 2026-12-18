@@ -494,6 +494,8 @@ export function guideFactsFromSource(slug, fileRel, src) {
         words: null, value: a.raw, currency: a.currency, amounts: [a.values], readOn,
         context: sentence.length > 240 ? sentence.slice(0, 240) + '…' : sentence,
         near: text.slice(Math.max(s0, a.index - 120), Math.min(s1, a.index + a.raw.length + 120)),
+        // where the amount starts in near: the guide-role word rule reads only its own clause
+        at: a.index - Math.max(s0, a.index - 120),
       });
     }
   }

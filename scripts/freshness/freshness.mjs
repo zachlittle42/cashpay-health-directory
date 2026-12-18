@@ -23,7 +23,7 @@ import { Fetcher, SnapshotCache, READABLE, textFromRaw, checkCanaries, NetWatch 
 import { preparePage, priceFingerprint, priceLines, sha256 } from './lib/text.mjs';
 import { verdictFor, settlePage, candidateCheck, combineCandidates, goneConfirmed, pageKey, MULTI_SOURCE_KINDS } from './lib/verify.mjs';
 import { isDue, tierOf, PRICE_KINDS, fetchUrls, groupForFetch, recentMissingByUrl } from './lib/due.mjs';
-import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, logAttempts, retireFacts, acquireLock, LockHeld, nextFailingSince } from './lib/state.mjs';
+import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, factMemory, logAttempts, retireFacts, acquireLock, LockHeld, nextFailingSince } from './lib/state.mjs';
 import { buildReport, digest, newPriceFpTally, comparePriceFingerprint, tallyPriceFp } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -349,7 +349,7 @@ async function runLocked(o, started, all, facts) {
     const checks = fact.sources.map((s) => got.find((c) => c.url === s.url)
       || (s.role === 'guide' ? { ...candidateCheck(fact, s, storedPage(s.url).result, storedPage(s.url).page), stored: true } : null)
       || { url: s.url, role: s.role, read: false, found: false, reason: 'not-fetched' });
-    const v = combineCandidates(fact, checks);
+    const v = combineCandidates(fact, checks, factMemory(db, fact.id));
     saveFact(db, fact, v, finishedAt);
     checked.push({ fact, v });
     // guide-role numbers: only the pages that were read (a guide can link dozens), and a count of the rest
