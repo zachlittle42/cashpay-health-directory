@@ -291,6 +291,39 @@ test('restate to floor: needs the page\'s floor word at the price; code writes t
   }
 });
 
+test('restate to floor: "and up" or "starting" after the price, "run from" with no range, a "Starting Cost" column heading (kind-beside)', () => {
+  for (const [q, display] of [['Hydrafacial Signature $199 and up', '$199+'], ['Hydrafacial Signature $199 starting, per visit', 'starting at $199'], ['Hydrafacial Signature sessions run FROM $199', 'from $199']]) {
+    const o = one(checked(FACIAL, html(q), restate(q, { priceType: 'floor', unit: 'visit', low: 199 })).res);
+    assert.ok(o.ok, `${q}: ${o.why}`);
+    assert.equal(o.item.display, display, q);
+  }
+  // a table: the heading of the price's own column says "Starting Cost"
+  const table = '<table><tr><th>Treatment</th><th>Starting Cost</th></tr><tr><td>Hydrafacial Signature</td><td>$199</td></tr></table>';
+  const t = one(checked(FACIAL, `<html><body>${table}</body></html>`, restate('Hydrafacial Signature | $199', { priceType: 'floor', unit: 'visit', low: 199 })).res);
+  assert.ok(t.ok, t.why);
+  assert.deepEqual(t.flags, ['kind-beside', 'restate', 'needs-human']);
+  assert.equal(t.item.display, 'starting at $199');
+  // cheats: the floor heading is over another column; "starting" is a date; the range's "run from"
+  const other = '<table><tr><th>Starting Cost</th><th>Treatment</th><th>Price</th></tr><tr><td>$99</td><td>Hydrafacial Signature</td><td>$199</td></tr></table>';
+  assert.equal(codeOf(checked(FACIAL, `<html><body>${other}</body></html>`, restate('Hydrafacial Signature | $199', { priceType: 'floor', unit: 'visit', low: 199 })).res), 'floor-without-word');
+  for (const q of ['Hydrafacial Signature $199 starting in January', 'Hydrafacial Signature prices run from $199 to $299']) {
+    assert.equal(codeOf(checked(FACIAL, html(q), restate(q, { priceType: 'floor', unit: 'visit', low: 199 })).res), 'floor-without-word', q);
+  }
+  // a qualifier that only names the new kind is taken as null; another kind's word is not
+  const kq = one(checked(FACIAL, html('Hydrafacial Signature from $199'), restate('Hydrafacial Signature from $199', { priceType: 'floor', unit: 'visit', low: 199, qualifier: 'starting at' })).res);
+  assert.ok(kq.ok, kq.why);
+  assert.equal(kq.item.restate.qualifier, null);
+  assert.equal(kq.item.qualifierKindOnly, true);
+  assert.equal(kq.item.display, 'from $199');
+  const mq = one(checked(FACIAL, html('Hydrafacial Signature from $199'), restate('Hydrafacial Signature from $199', { priceType: 'floor', unit: 'visit', low: 199, qualifier: 'members' })).res);
+  assert.equal(mq.item.restate.qualifier, 'members');
+  assert.ok(mq.flags.includes('qualifier-words-missing'), mq.flags.join());
+  // M6: a restate to standard under a "Starting Cost" heading is kind-word-beside
+  const std = one(checked([row('c_1111111111', 'Hydrafacial Signature', 'from $199', 199, 199, U, 'Hydrafacial Signature $199', { priceType: 'floor' })], `<html><body>${table}</body></html>`, restate('Hydrafacial Signature | $199', { priceType: 'standard', unit: 'visit', low: 199 })).res);
+  assert.ok(std.ok, std.why);
+  assert.ok(std.flags.includes('kind-word-beside'), std.flags.join());
+});
+
 test('restate-changes-no-kind: the same kind and unit, or one visit for another, is a current or changed reading', () => {
   const page = html('Hydrafacial Signature $219');
   assert.equal(codeOf(checked(FACIAL, page, restate('Hydrafacial Signature $219', { priceType: 'standard', unit: 'visit', low: 219 })).res), 'restate-changes-no-kind');
@@ -433,6 +466,13 @@ test('should-change 4: a member, intro or floor price on an item line that gives
   const r = one(checked(rows, html('Hydrafacial Signature $249', 'Hydrafacial Signature members $199'), restate('Hydrafacial Signature members $199', { priceType: 'member', unit: 'visit', low: 199 })).res);
   assert.ok(r.ok, r.why);
   assert.ok(r.flags.includes('regular-price-beside'), r.flags.join());
+  // in a table: the same item's regular row beside counts; another item's row does not
+  const tbl = (...trs) => `<html><body><table><tr><th>Treatment</th><th>Starting Cost</th></tr>${trs.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></body></html>`;
+  const same = one(checked(rows, tbl(['Hydrafacial Signature', '$249'], ['Hydrafacial Signature members', '$199']), restate('Hydrafacial Signature members | $199', { priceType: 'member', unit: 'visit', low: 199 })).res);
+  assert.ok(same.flags.includes('regular-price-beside'), same.flags.join());
+  const otherItem = one(checked(FACIAL, tbl(['Hydrafacial Signature', '$199'], ['Hydrafacial Signature Platinum', '$299']), restate('Hydrafacial Signature | $199', { priceType: 'floor', unit: 'visit', low: 199 })).res);
+  assert.ok(otherItem.ok, otherItem.why);
+  assert.ok(!otherItem.flags.includes('regular-price-beside'), otherItem.flags.join());
 });
 
 test('a package needs a qualifier unless its label names the bundle; a display code cannot write is display-by-hand', () => {

@@ -816,7 +816,7 @@ function headerLine(lines, L) {
 // (and Spanish), or "+" right after it ("$20+"). Not "down from", "reduced from", "up from",
 // "save ... from", a range's "ranges from" or "from $200 to $500", nor a payment plan's
 // "from $99/mo".
-const FLOOR_NOT = /\b(?:down|reduced|lowered|discounted|marked down|up|was|save\b.{0,40}?|ranges?|ranging|varies|vary|runs?|running)\s+from[^\p{L}\p{N}]*$/u;
+const FLOOR_NOT = /\b(?:down|reduced|lowered|discounted|marked down|up|was|save\b.{0,40}?|ranges?|ranging|varies|vary)\s+from[^\p{L}\p{N}]*$/u;
 const RANGE_AFTER = /^\s?(?:-|–|—|to)\s?(?:over\s+|about\s+)?[$€£]?\s?\d/;
 const FINANCE = /\b(?:financ\w*|payments?|pay|installments?|apr|credit)\b/i;
 const PER_MONTH_AFTER = /^\s?(?:\/\s?mo\b|\/\s?month|per month|a month|monthly)/;
@@ -827,12 +827,33 @@ export function floorWordOf(quote, value, currency, unit) {
     const end = a.index + a.raw.length;
     const after = t.slice(end);
     if (/^\+(?!\s*[\p{L}\p{N}$€£])/u.test(after) || /^\+\s*(?:per|each|for|a|an)\b/.test(after)) return '+';
+    // "$699 starting", "$150 and up": the floor's word right after the amount
+    if (/^,?\s?(?:and up|& up|and higher)\b/.test(after)) return '+';
+    if (/^,?\s?starting\b(?!\s+(?:in|on|at|from|with|today|tomorrow|next|this|january|february|march|april|may|june|july|august|september|october|november|december)\b)/.test(after) && !FINANCE.test(t.slice(Math.max(0, a.index - 40), a.index))) return 'starting at';
     const before = t.slice(Math.max(0, a.index - 40), a.index);
     const m = FROM_BEFORE.exec(before);
     if (!m || FLOOR_NOT.test(before) || FINANCE.test(before)) continue;
     if (/from[^\p{L}\p{N}]*$/u.test(before) && RANGE_AFTER.test(after)) continue;
     if (unit !== 'month' && PER_MONTH_AFTER.test(after)) continue;
     return /as low as/.test(m[0]) ? 'as low as' : /a partir de/.test(m[0]) ? 'a partir de' : /desde/.test(m[0]) ? 'desde' : /start/.test(m[0]) ? 'starting at' : 'from';
+  }
+  return null;
+}
+/** The floor word of the column heading over an amount of value in a table row the quote
+ *  stands on ("Dental Treatment | Starting Cost" over "All On 4 | $11,000 USD Per Arch"), or
+ *  null: the heading cell at the amount's own cell must say "starting", "from" or "as low as". */
+const HEAD_FLOOR = /\b(?:starting|starts at|from|as low as|desde|a partir de)\b/i;
+export function floorHeadingOf(lines, touched, value, currency) {
+  for (const L of touched) {
+    const cells = L.raw.split(' | ');
+    if (cells.length < 2) continue;
+    const at = cells.findIndex((c) => !/~~/.test(c) && extractAmounts(norm(c)).some((a) => sameAmount({ value, currency }, a)));
+    if (at < 0) continue;
+    const H = headerLine(lines, L);
+    const cell = H ? H.raw.split(' | ')[at] : null;
+    if (!cell || !HEAD_FLOOR.test(cell) || FLOOR_NOT.test(norm(cell))) continue;
+    const w = cell.toLowerCase();
+    return /as low as/.test(w) ? 'as low as' : /start/.test(w) ? 'starting at' : 'from';
   }
   return null;
 }
@@ -864,6 +885,8 @@ const withoutPerWords = (s) => (s == null ? s : String(s).replace(/(?:\b(?:per|e
 /** Plain numbers of a text, as values ("2-scan pack" -> [2]). */
 const numbersOf = (s) => (String(s).match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?/g) || []).map(parseNum).filter((n) => n !== null);
 const checkable = (s) => termList(s).filter((w) => !FILLER.has(w));
+/** The words that name a kind of price, by the kind they name. */
+const OWN_KIND_WORDS = { floor: /\b(?:from|starting|starts|start|as low as|desde|a partir de)\b/i, intro: new RegExp(`${INTRO_RE.source}|${SALE_RE.source}`, 'i'), member: MEMBER_RE };
 
 /**
  * Check one reading against the page it was read from. fact: the run's fact (row inside);
@@ -948,15 +971,30 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   let display = null;
   let displayWhy = null;
   let floorWord = null;
+  let flagBeside = false;
+  let qualifierKindOnly = false;
   const store = ctx.store ?? storeOf(fact.publishedIn);
   if (outcome === 'restate') {
     const shaped = restateShape(x.restate, row);
     if (shaped.why) return { ok: false, why: shaped.why };
     rs = shaped.value;
+    // a qualifier that only names the new kind ("from" on a floor, "special" on an intro
+    // price): the kind is priceType and the display says it already, so it is taken as null
+    // (the stored bracket kept, and checked as any kept bracket is)
+    if (rs.qualifier && !checkable(rs.qualifier).length && OWN_KIND_WORDS[rs.priceType]?.test(rs.qualifier)) {
+      rs = { ...rs, qualifier: null };
+      qualifierKindOnly = true;
+    }
     if (typeof quote !== 'string' || !quote.trim()) return { ok: false, why: 'a quote is required' };
     if (rs.priceType === 'floor') {
       floorWord = floorWordOf(quote, rs.low, currency, rs.unit);
-      if (!floorWord) return reject('floor-without-word', `a floor needs "from", "starting at" or "as low as" right before ${currency} ${rs.low} in the quote, or "+" right after it`);
+      // else the heading of the price's own column in a table ("Starting Cost"): beside the
+      // quote, not in it
+      if (!floorWord) {
+        floorWord = floorHeadingOf(page.lines, touched, rs.low, currency);
+        if (floorWord) flagBeside = true;
+      }
+      if (!floorWord) return reject('floor-without-word', `a floor needs "from", "starting at" or "as low as" right before ${currency} ${rs.low} in the quote, "+" or "and up" right after it, or the heading of its table column to say so`);
     }
     const g = generateDisplay({ store, row, priceType: rs.priceType, unit: rs.unit, low: rs.low, high: rs.high, qualifier: rs.qualifier, floorWord });
     display = g.display ?? null;
@@ -1103,17 +1141,24 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   // nowhere (the stored label is not evidence)
   const evidence = { member: (s) => MEMBER_RE.test(s), intro: (s) => INTRO_RE.test(s) || SALE_RE.test(s), package: (s) => namesBundle(s) }[K];
   if (evidence && !evidence(quote)) flag(evidence(aboveText) ? 'kind-beside' : 'kind-unproven');
+  if (flagBeside) flag('kind-beside');
   // a new regular price (standard, per-unit, range, package) with a floor, member, intro or
   // sale word beside it or in the label: a person's call
   if (REGULAR_KINDS.has(K)) {
     const label = [row.serviceLabel].filter(Boolean).join(' ');
     const kindWord = (s) => (!memberItem && MEMBER_RE.test(s)) || (!introItem && INTRO_RE.test(s)) || SALE_RE.test(s);
-    if (above.some((L) => floorWordOnLine(L) || kindWord(L.live)) || kindWord(label) || /\b(?:from|starting|starts at|as low as)\b/i.test(label)) flag('kind-word-beside');
+    const heads = touched.map((L) => headerLine(page.lines, L)).filter(Boolean);
+    if (above.some((L) => floorWordOnLine(L) || kindWord(L.live)) || heads.some((H) => HEAD_FLOOR.test(H.raw) || kindWord(H.raw)) || kindWord(label) || /\b(?:from|starting|starts at|as low as)\b/i.test(label)) flag('kind-word-beside');
   }
   // a member, intro or floor price where the lines of the item also give another price: the
   // regular price may be the one beside it
   if (K === 'member' || K === 'intro' || K === 'floor') {
-    const itemLines = page.lines.slice(Math.max(0, first - 1), last + 2).filter((L) => need && words.filter((w) => L.terms.has(w)).length >= need);
+    // (another row of a table beside the quote's own counts only when its first cell names
+    // nothing but the item and kinds of price: "All On 4 Zirconia + Implants" is another item
+    // beside "All On 4 Implants", "Hydrafacial Signature (members)" is not)
+    const kindTerm = (w) => MEMBER_RE.test(w) || INTRO_RE.test(w) || SALE_RE.test(w) || /^(?:regular|standard|non)$/.test(w);
+    const sameItemRow = (L) => touched.includes(L) || L.raw.split(' | ').length < 2 || checkable(L.raw.split(' | ')[0]).every((w) => words.includes(w) || kindTerm(w));
+    const itemLines = page.lines.slice(Math.max(0, first - 1), last + 2).filter((L) => need && words.filter((w) => L.terms.has(w)).length >= need && sameItemRow(L));
     if (itemLines.some((L) => L.amounts.some((a) => !fresh.some((f) => sameAmount(f, a))))) flag('regular-price-beside');
   }
   // a new unit must be stated
@@ -1159,5 +1204,5 @@ export function checkReading(reading, fact, page, text, ctx = {}) {
   }
   if (!display) flag('display-by-hand');
   flag('restate');
-  return item({ quote, low, high, restate: rs, display, ...(displayWhy ? { displayWhy } : {}) });
+  return item({ quote, low, high, restate: rs, display, ...(displayWhy ? { displayWhy } : {}), ...(qualifierKindOnly ? { qualifierKindOnly: true } : {}) });
 }
