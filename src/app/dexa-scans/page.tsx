@@ -6,7 +6,7 @@ import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import PriceAggregate from '@/components/PriceAggregate';
 import PriceEstimateDisclaimer from '@/components/PriceEstimateDisclaimer';
-import { getDexaStatesWithClinics, allDexaClinics } from '@/data/dexa-clinics-index';
+import { getDexaStatesWithClinics, getDexaClinicBySlug } from '@/data/dexa-clinics-index';
 import { getNationalDexaStats, getStandardDexaAsOf } from '@/lib/pricing';
 import { buildFAQSchema } from '@/lib/jsonLd';
 import { ServiceMapLink } from '@/components/find/MapLinks';
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 };
 
 // National DEXA chains (real, multi-city operators). Used for the explainer
-// grid; each links out to the chain's own location finder.
+// grid. University labs link to specific entries in the city directory.
 const chains = [
   {
     name: 'BodySpec',
@@ -70,13 +70,13 @@ const chains = [
     priceRange: '$75-200/scan',
     model: 'Research-grade (Hologic)',
     blurb: 'Exercise-physiology labs (UCLA, UCSF, and others) offer research-grade Hologic scans to the public at academic pricing.',
-    website: 'https://www.dexafit.com',
+    campuses: ['ucla-exercise-physiology', 'ucsf-hpc'],
   },
 ];
 
 export default function DexaScansHub() {
   const states = getDexaStatesWithClinics();
-  const totalClinics = allDexaClinics.length;
+  const totalClinics = states.reduce((sum, state) => sum + state.count, 0);
   const nationalStats = getNationalDexaStats();
   const nationalAsOf = getStandardDexaAsOf();
 
@@ -114,7 +114,7 @@ export default function DexaScansHub() {
           </p>
           <div className="flex flex-wrap justify-center gap-4 text-sm">
             <span className="bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium">
-              {totalClinics}+ Local Clinics
+              {totalClinics} DEXA listings
             </span>
             <span className="bg-green-100 text-green-800 px-4 py-2 rounded-full font-medium">
               {states.length} {states.length === 1 ? 'State' : 'States'} Covered
@@ -163,7 +163,7 @@ export default function DexaScansHub() {
                 <div className="flex justify-between items-start mb-3">
                   <h3 className="text-xl font-bold text-gray-900">{state.state}</h3>
                   <span className="text-sm font-semibold bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                    {state.count} clinics
+                    {state.count} DEXA {state.count === 1 ? 'listing' : 'listings'}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600 mb-4">
@@ -181,13 +181,9 @@ export default function DexaScansHub() {
           </p>
         )}
 
-        <div className="mt-8 bg-amber-50 rounded-lg p-6 border border-amber-200">
-          <h3 className="font-bold text-amber-900 mb-2">More Cities Coming Soon</h3>
-          <p className="text-sm text-amber-800">
-            We&apos;re expanding city coverage to Austin, Dallas, New York City, Denver, and Seattle.
-            Currently featuring California metros with {totalClinics}+ verified DEXA clinics.
-          </p>
-        </div>
+        <p className="mt-8 text-sm text-gray-600">
+          Counts include listings that name DEXA as a service. City guides show other body composition tests separately.
+        </p>
       </section>
 
       {/* DEXA Chains Explainer */}
@@ -208,14 +204,24 @@ export default function DexaScansHub() {
                 </div>
                 <p className="text-xs text-gray-500 mb-3">{chain.model}</p>
                 <p className="text-sm text-gray-600 mb-4">{chain.blurb}</p>
-                <a
-                  href={chain.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-medium text-blue-600 hover:text-blue-700"
-                >
-                  Find locations →
-                </a>
+                {chain.campuses ? (
+                  <div className="flex flex-wrap gap-4">
+                    {chain.campuses.map(slug => {
+                      const clinic = getDexaClinicBySlug(slug);
+                      return clinic && (
+                        <Link key={slug} href={`/dexa-scans/${clinic.stateSlug}/${clinic.citySlug}#${clinic.slug}`}
+                          className="text-sm font-medium text-blue-600 hover:underline">
+                          {clinic.name} →
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <a href={chain.website} target="_blank" rel="noopener noreferrer"
+                    className="text-sm font-medium text-blue-600 hover:text-blue-700">
+                    Find locations →
+                  </a>
+                )}
               </div>
             ))}
           </div>

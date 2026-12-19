@@ -10,7 +10,7 @@ import PriceAggregate from '@/components/PriceAggregate';
 import PriceEstimateDisclaimer from '@/components/PriceEstimateDisclaimer';
 import LocationCheck from '@/components/LocationCheck';
 import { PriceNotVerified } from '@/components/Verified';
-import { getDexaClinicsByCity, getDexaCitiesWithClinics } from '@/data/dexa-clinics-index';
+import { getDexaClinicsByCity, getDexaCitiesWithClinics, getOtherTestsByCity } from '@/data/dexa-clinics-index';
 import { getCityPricingStats, getStandardDexaPrice, getStandardDexaAsOf } from '@/lib/pricing';
 import { DEXA_STATES } from '@/lib/dexa-clinic-types';
 import { gridRobots } from '@/lib/indexability';
@@ -71,6 +71,13 @@ function formatCityName(citySlug: string): string {
     .join(' ');
 }
 
+function listingSummary(city: string, count: number, alternatives: number) {
+  const main = `Explore ${count} DEXA ${count === 1 ? 'listing' : 'listings'} in the ${city} area.`;
+  return alternatives
+    ? `${main} See ${alternatives} other body composition ${alternatives === 1 ? 'option' : 'options'} separately.`
+    : `${main} Check prices, locations and available tests before booking.`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { state: stateSlug, city: citySlug } = await params;
   const stateInfo = DEXA_STATES.find((s) => s.slug === stateSlug);
@@ -83,8 +90,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cityName = clinics.length > 0 ? clinics[0].city : formatCityName(citySlug);
 
   return {
-    title: `DEXA Scans in ${cityName}: ${clinics.length} Body Composition Clinics`,
-    description: `Find DEXA scan and body-composition studios in ${cityName}, ${stateInfo.name}. Compare ${clinics.length} clinics — prices, mobile vs studio, RMR and VO2 max add-ons.`,
+    title: `DEXA Scans near ${cityName}, ${stateInfo.name}`,
+    description: listingSummary(cityName, clinics.length, getOtherTestsByCity(stateSlug, citySlug).length),
     alternates: { canonical: `/dexa-scans/${stateSlug}/${citySlug}` },
     // Thin-content guard: noindex,follow below MIN_CLINICS_FOR_INDEX (see @/lib/indexability).
     ...gridRobots(clinics.length),
@@ -107,6 +114,8 @@ export default async function CityDexa({ params }: Props) {
   }
 
   const cityName = clinics[0].city;
+  const alternatives = getOtherTestsByCity(stateSlug, citySlug);
+  const summary = listingSummary(cityName, clinics.length, alternatives.length);
   const cityCostGuide = CITY_COST_GUIDES[`${stateSlug}/${citySlug}`];
 
   // Verified-pricing layer (standard dexa-scan prices only). Aggregate line
@@ -122,8 +131,8 @@ export default async function CityDexa({ params }: Props) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
-    name: `${cityName} DEXA Scan Clinics`,
-    description: `Directory of DEXA scan and body-composition clinics in ${cityName}, ${stateInfo.name}`,
+    name: `DEXA Scans near ${cityName}, ${stateInfo.name}`,
+    description: summary,
     author: { '@type': 'Organization', name: 'VitalityScout' },
     dateModified: '2026-06-10',
   };
@@ -149,31 +158,24 @@ export default async function CityDexa({ params }: Props) {
           </div>
 
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            DEXA Scans in {cityName}
+            DEXA Scans near {cityName}
           </h1>
-
-          <p className="text-xl text-gray-600 mb-6">
-            Compare {clinics.length} DEXA scan and body-composition clinics in {cityName}, {stateInfo.name}.
-            Find affordable mobile units, premium studios with RMR and VO2 max, and research-grade options.
-          </p>
-
+          <p className="text-xl text-gray-600 mb-6">{summary}</p>
           <div className="flex flex-wrap gap-4 text-sm">
-            <span className="bg-blue-100 text-blue-800 px-3 py-1.5 rounded-full font-medium">
-              {clinics.length} Clinics
-            </span>
-            <span className="bg-green-100 text-green-800 px-3 py-1.5 rounded-full font-medium">
-              Body Composition
-            </span>
-            <span className="bg-purple-100 text-purple-800 px-3 py-1.5 rounded-full font-medium">
-              Bone Density
-            </span>
+            <a href="#dexa-listings" className="rounded-full bg-blue-100 px-3 py-1.5 font-medium text-blue-800 hover:underline">
+              {clinics.length} DEXA {clinics.length === 1 ? 'listing' : 'listings'}
+            </a>
+            {alternatives.length > 0 && (
+              <a href="#other-tests" className="rounded-full bg-gray-100 px-3 py-1.5 font-medium text-gray-800 hover:underline">
+                {alternatives.length} other {alternatives.length === 1 ? 'option' : 'options'}
+              </a>
+            )}
           </div>
         </div>
       </section>
 
-      {/* All Clinics */}
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">All DEXA Scan Clinics in {cityName}</h2>
+      <section id="dexa-listings" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12">
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">DEXA scans near {cityName}</h2>
         <MapLink service="dexa" place={`${stateSlug}/${citySlug}`} clinics={clinics} />
 
         {(cityStats && cityStats.n >= 3) || hasVerifiedPricing ? (
@@ -187,7 +189,7 @@ export default async function CityDexa({ params }: Props) {
 
         <div className="space-y-6">
           {clinics.map((clinic) => (
-            <div key={clinic.slug} className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow">
+            <div key={clinic.slug} id={clinic.slug} className="scroll-mt-20 bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow">
               <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-3 mb-2">
@@ -269,6 +271,35 @@ export default async function CityDexa({ params }: Props) {
         </div>
       </section>
 
+      {alternatives.length > 0 && (
+        <section id="other-tests" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-12">
+          <h2 className="text-2xl font-bold text-gray-900">Other body composition tests near {cityName}</h2>
+          <p className="mt-2 mb-6 text-gray-600">
+            These listings have no DEXA service on record. Their estimates cover different tests.
+            Confirm the test and price directly with the clinic.
+          </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            {alternatives.map(clinic => (
+              <article key={clinic.slug} className="rounded-lg border border-gray-200 bg-gray-50 p-6">
+                <p className="text-sm font-semibold text-gray-700">{clinic.scanTypes.join(' · ')}</p>
+                <h3 className="mt-1 text-lg font-semibold text-gray-900">{clinic.name}</h3>
+                <p className="mt-2 text-sm text-gray-600">{clinic.address}</p>
+                <p className="mt-3 text-gray-700">{clinic.description}</p>
+                <p className="mt-4 font-semibold text-gray-900">{clinic.priceRange}</p>
+                <PriceNotVerified estimate={clinic.priceRange} />
+                {clinic.membership && <p className="mt-1 text-sm text-gray-600">{clinic.membership}</p>}
+                <div className="mt-4 flex flex-wrap gap-4 font-medium text-blue-700">
+                  <a href={clinic.website} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    Visit clinic website
+                  </a>
+                  {clinic.phone && <a href={`tel:${clinic.phone}`} className="hover:underline">{clinic.phone}</a>}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Other Cities */}
       <section className="bg-gray-50 px-4 py-12">
         <div className="mx-auto max-w-6xl">
@@ -302,9 +333,7 @@ export default async function CityDexa({ params }: Props) {
         <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
           <h2 className="text-xl font-bold text-blue-900 mb-3">BodySpec vs DexaFit: Which Should You Pick?</h2>
           <p className="text-blue-800 mb-4">
-            Not sure which {cityName} option fits? BodySpec is the cheapest way to track body
-            composition over time, while DexaFit studios bundle RMR and VO2 max for a fuller metabolic picture.
-            Compare the national chains and read our DEXA scan guide before you book.
+            Compare these national chains and check the local listings above for availability near {cityName}.
           </p>
           <div className="flex flex-wrap gap-3">
             {cityCostGuide && (
