@@ -7,7 +7,7 @@ import {
   priceFingerprint, looksScriptRendered, fragments, wordsMatch,
 } from '../scripts/freshness/lib/text.mjs';
 import { parseRobots, groupFor, isAllowed } from '../scripts/freshness/lib/robots.mjs';
-import { tierOf, isDue, DAY } from '../scripts/freshness/lib/due.mjs';
+import { tierOf, isDue, neverCheckedUrls, DAY } from '../scripts/freshness/lib/due.mjs';
 import { verdictFor, settlePage } from '../scripts/freshness/lib/verify.mjs';
 import { materiallyMoved } from '../scripts/freshness/lib/fetcher.mjs';
 import { guideFactsFromSource, guideFamily } from '../scripts/freshness/lib/export.mjs';
@@ -120,6 +120,21 @@ test('due selection by tier', () => {
   assert.ok(!isDue({ lastStatus: 'ok', lastFetch: now - 3 * DAY }, price, now));
   assert.ok(isDue({ lastStatus: 'ok', lastFetch: now - 7 * DAY + 3600000 }, price, now));
   assert.ok(!isDue({ lastStatus: 'ok', lastFetch: now - 20 * DAY }, link, now));
+});
+
+test('a fact the state has never held makes its page due at the next run', () => {
+  const now = Date.parse('2026-12-19T03:00:00Z');
+  const yesterday = { lastStatus: 'ok', lastFetch: now - 1 * DAY };
+  assert.ok(!isDue(yesterday, { priceFacts: 2 }, now), 'a weekly page read yesterday is not due');
+  assert.ok(isDue(yesterday, { priceFacts: 2, neverChecked: true }, now), 'it is when one of its facts was never checked');
+  assert.ok(isDue(yesterday, { priceFacts: 0, neverChecked: true }, now), 'a link-only page too');
+  assert.ok(isDue({ lastStatus: 'not-modified', lastFetch: now - 3600000 }, { priceFacts: 0, neverChecked: true }, now), 'even an hour after its last fetch');
+  assert.ok(!isDue({ lastStatus: 'blocked', lastFetch: now - 1 * DAY }, { priceFacts: 2, neverChecked: true }, now), 'a page that blocks us keeps its monthly pace');
+  assert.ok(!isDue({ lastStatus: 'needs-browser', lastFetch: now - 1 * DAY }, { priceFacts: 2, neverChecked: true }, now));
+  assert.ok(!isDue({ lastStatus: 'ok', lastFetch: now - 1 * DAY, notBefore: now + 1 }, { priceFacts: 2, neverChecked: true }, now), 'Retry-After still holds');
+  const byUrl = new Map([['https://a.example/', [{ id: 'f_1' }, { id: 'f_2' }]], ['https://b.example/', [{ id: 'f_3' }]], ['https://c.example/', []]]);
+  assert.deepEqual([...neverCheckedUrls(byUrl, new Set(['f_1', 'f_3']))], ['https://a.example/']);
+  assert.deepEqual([...neverCheckedUrls(byUrl, new Set())].sort(), ['https://a.example/', 'https://b.example/']);
 });
 
 test('verdicts', () => {

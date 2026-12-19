@@ -24,7 +24,7 @@ import { Fetcher, SnapshotCache, READABLE, textFromRaw, decodeBody, checkCanarie
 import { preparePage, priceFingerprint, priceLines, sha256 } from './lib/text.mjs';
 import { verdictFor, settlePage, candidateCheck, combineCandidates, goneConfirmed, pageKey, MULTI_SOURCE_KINDS, LINK_KINDS } from './lib/verify.mjs';
 import { pickPricingPages, mergeProviderPages } from './lib/provider-pages.mjs';
-import { isDue, tierOf, PRICE_KINDS, fetchUrls, groupForFetch, recentMissingByUrl } from './lib/due.mjs';
+import { isDue, tierOf, PRICE_KINDS, fetchUrls, groupForFetch, recentMissingByUrl, neverCheckedUrls } from './lib/due.mjs';
 import { readerHashes } from './lib/reader-fetch.mjs';
 import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, factMemory, logAttempts, retireFacts, acquireLock, LockHeld, nextFailingSince } from './lib/state.mjs';
 import { buildReport, digest, newPriceFpTally, comparePriceFingerprint, tallyPriceFp } from './lib/report.mjs';
@@ -70,13 +70,15 @@ function writeJsonl(file, rows) {
  *  each of its own pages, never under a guide-role page). skipIds: guide numbers checked only
  *  on guide-role pages, whose verdicts do not move a page to another tier. */
 function dueInfo(db, byUrl, now, skipIds = new Set()) {
-  const missing = recentMissingByUrl(allFacts(db), skipIds);
+  const stateRows = allFacts(db);
+  const missing = recentMissingByUrl(stateRows, skipIds);
+  const neverChecked = neverCheckedUrls(byUrl, new Set(stateRows.map((r) => r.id)));
   const srcRows = new Map(allSources(db).map((s) => [s.url, s]));
   const out = [];
   for (const [url, facts] of byUrl) {
     const s = srcRows.get(url) || {};
     const src = { lastFetch: s.last_fetch, lastStatus: s.last_status, consecutiveFailures: s.consecutive_failures, lastChanged: s.last_changed, notBefore: s.not_before };
-    const fs_ = { priceFacts: facts.filter((f) => PRICE_KINDS.has(f.kind)).length, recentMissing: missing.get(url) ?? null };
+    const fs_ = { priceFacts: facts.filter((f) => PRICE_KINDS.has(f.kind)).length, recentMissing: missing.get(url) ?? null, neverChecked: neverChecked.has(url) };
     out.push({ url, tier: tierOf(src, fs_, now), due: isDue(src, fs_, now) });
   }
   return out;

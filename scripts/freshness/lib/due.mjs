@@ -27,6 +27,10 @@ export function tierOf(src, facts, now) {
 export function isDue(src, facts, now) {
   if (src.notBefore && now < src.notBefore) return false;
   if (!src.lastFetch) return true;
+  // A fact the state has never held (a new row or listing, a row whose id changed) gets its
+  // first check at the next run, whatever the tier of its page. Not on a page that refuses
+  // us or needs a browser: that one keeps its monthly pace.
+  if (facts.neverChecked && !(src.lastStatus && SLOW.has(src.lastStatus))) return true;
   const tier = tierOf(src, facts, now);
   return now - src.lastFetch >= INTERVAL[tier] - 2 * 3600000;
 }
@@ -41,6 +45,15 @@ export function groupForFetch(facts) {
   const m = new Map();
   for (const f of facts) for (const u of new Set(fetchUrls(f))) { if (!m.has(u)) m.set(u, []); m.get(u).push(f); }
   return m;
+}
+
+/** Addresses with a fact the state holds no live row for: a new row or listing, a row whose
+ *  id changed, or a retired fact the export yields again. byUrl: groupForFetch(facts);
+ *  knownIds: the ids of the state's live facts. */
+export function neverCheckedUrls(byUrl, knownIds) {
+  const out = new Set();
+  for (const [url, facts] of byUrl) if (facts.some((f) => !knownIds.has(f.id))) out.add(url);
+  return out;
 }
 
 /** address -> latest first-seen-missing (ms) of the state's facts stored under it. Facts in
