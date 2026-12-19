@@ -3,6 +3,7 @@
 //
 //   node scripts/freshness/freshness.mjs export [--out FILE] [--ledgers DIR[:DIR]]
 //   node scripts/freshness/freshness.mjs due
+//   node scripts/freshness/freshness.mjs provider-pages [--offline] [--out FILE] [--concurrency 8] [--host-delay 2000] [--timeout 20000] [--retry-delay 3000]
 //   node scripts/freshness/freshness.mjs run [--due] [--offline] [--limit N] [--kinds a,b] [--host H] [--ledgers DIR[:DIR]]
 //     [--concurrency 8] [--host-delay 2000] [--timeout 20000] [--retry-delay 3000]
 //
@@ -18,10 +19,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exportAll, ExportError, guideRoleOnly } from './lib/export.mjs';
-import { Fetcher, SnapshotCache, READABLE, textFromRaw, checkCanaries, NetWatch } from './lib/fetcher.mjs';
+import { exportAll, ExportError, guideRoleOnly, providerListings, providerSkipped, loadProviderPages, canonicalUrl, PROVIDER_KINDS, PROVIDER_PAGES_FILE } from './lib/export.mjs';
+import { Fetcher, SnapshotCache, READABLE, textFromRaw, decodeBody, checkCanaries, NetWatch } from './lib/fetcher.mjs';
 import { preparePage, priceFingerprint, priceLines, sha256 } from './lib/text.mjs';
-import { verdictFor, settlePage, candidateCheck, combineCandidates, goneConfirmed, pageKey, MULTI_SOURCE_KINDS } from './lib/verify.mjs';
+import { verdictFor, settlePage, candidateCheck, combineCandidates, goneConfirmed, pageKey, MULTI_SOURCE_KINDS, LINK_KINDS } from './lib/verify.mjs';
+import { pickPricingPages, mergeProviderPages } from './lib/provider-pages.mjs';
 import { isDue, tierOf, PRICE_KINDS, fetchUrls, groupForFetch, recentMissingByUrl } from './lib/due.mjs';
 import { readerHashes } from './lib/reader-fetch.mjs';
 import { openState, statePath, stateDir, getSource, allSources, allFacts, saveSource, saveFact, factMemory, logAttempts, retireFacts, acquireLock, LockHeld, nextFailingSince } from './lib/state.mjs';
@@ -89,6 +91,8 @@ function cmdExport(o) {
   for (const f of facts) by[f.kind] = (by[f.kind] || 0) + 1;
   console.log(`${facts.length} facts, ${new Set(facts.map((f) => f.url)).size} addresses -> ${out}`);
   console.log(by);
+  const skipped = providerSkipped(providerListings(ROOT));
+  if (skipped.length) console.log(`provider listings skipped (url not an http address): ${skipped.length} (${skipped.join(', ')})`);
 }
 
 function cmdDue(o) {
@@ -303,7 +307,8 @@ async function runLocked(o, started, all, facts) {
         : v.verdict === 'confirmed' && v.match === 'item-line' ? ['quote-upgrade', 'low']
         : v.reason === 'prices-not-in-html' || (v.reason === 'needs-browser' && !LINKISH(fact)) ? [v.reason, 'browser']
         : null;
-      if (q) {
+      // provider listings never enter the change queue (it is the price-store rows' input)
+      if (q && !PROVIDER_KINDS.has(fact.kind)) {
         changeQueue.push({
           factId: fact.id, kind: fact.kind, entity: fact.entity, publishedIn: fact.publishedIn,
           reason: q[0], priority: q[1], url, finalUrl: result.finalUrl || url, snapshot: result.hash || null,
@@ -390,13 +395,125 @@ function pruneSnapshots(db, cache, now) {
   return cache.prune(keep, PRUNE_AFTER_MS, now);
 }
 
-const LINKISH = (f) => f.kind === 'dossier-source' || f.kind === 'guide-link';
+const LINKISH = (f) => LINK_KINDS.has(f.kind);
+
+/** Classes whose saved bytes are a page whose links can be read (a page that needs a browser
+ *  for its text still carries the links of its HTML). */
+const LINKS_READABLE = new Set([...READABLE, 'needs-browser']);
+
+/**
+ * provider-pages: the watchlist of pricing pages (scripts/freshness/provider-pages.json). For
+ * each listing, the saved page of its url (fetched through the run's fetcher when the state has
+ * none: same robots rules, host delay, canaries, lock and exit codes; the fetch is recorded in
+ * the state like a run's), its links to its own site that name prices, at most 3. Never run by
+ * the scheduled job; the export only reads the file. --offline: saved pages only, no request.
+ */
+async function cmdProviderPages(o) {
+  const listings = providerListings(ROOT).filter(({ listing }) => !providerSkipped([{ listing }]).length)
+    .map(({ listing: p }) => ({ id: p.id, slug: p.slug, url: canonicalUrl(p.url) }));
+  const release = acquireLock();
+  process.on('exit', release);
+  try { await providerPagesLocked(o, listings); } finally { release(); }
+}
+
+async function providerPagesLocked(o, listings) {
+  const started = Date.now();
+  const db = openState();
+  const cache = new SnapshotCache(process.env.VS_FRESHNESS_CACHE || path.join(stateDir(), 'snapshots'));
+  const runId = `provider-pages-${new Date(started).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}`;
+  const timeoutMs = Number(o.timeout || 20000);
+  const pages = new Map(); // listing url -> { html, base } of its saved page
+  const unread = new Map(); // listing url -> fetch class
+  const savedPage = (url, s) => {
+    const raw = s && LINKS_READABLE.has(s.class) && s.hash ? cache.raw(s.hash) : null;
+    return raw ? { html: decodeBody(raw, s.contentType ?? ''), base: s.finalUrl || url } : null;
+  };
+  const toFetch = [];
+  for (const url of new Set(listings.map((l) => l.url))) {
+    const prior = getSource(db, url);
+    const p = prior ? savedPage(url, { class: prior.last_status, hash: prior.content_hash, contentType: prior.content_type, finalUrl: prior.final_url }) : null;
+    if (p) pages.set(url, p); else if (o.offline) unread.set(url, prior?.last_status || 'not-fetched'); else toFetch.push(url);
+  }
+  let requests = 0;
+  const hosts = new Set();
+  if (toFetch.length) {
+    const canaries = await checkCanaries(canaryList(), timeoutMs);
+    if (!canaries.ok) throw new NetworkDown(`provider-pages not started: fewer than half of the canary addresses answered (${canaries.results.map((r) => `${r.url} ${r.ok ? r.status : r.error}`).join('; ')}). Nothing was changed.`);
+    const fetcher = new Fetcher({
+      cache,
+      concurrency: Number(o.concurrency || 8),
+      hostDelayMs: Number(o['host-delay'] || 2000),
+      timeoutMs,
+      retryDelayMs: Number(o['retry-delay'] || 3000),
+    });
+    const watch = new NetWatch();
+    let abort = null;
+    let done = 0;
+    console.log(`provider-pages: ${listings.length} listings, ${pages.size} pages saved, ${toFetch.length} to fetch; state ${statePath()}`);
+    db.exec('BEGIN IMMEDIATE');
+    await Promise.all(toFetch.map(async (url) => {
+      if (abort) return;
+      const host = new URL(url).hostname;
+      const prior = getSource(db, url) || {};
+      let fetched;
+      try {
+        fetched = await fetcher.fetch(url, { etag: prior.etag, lastModified: prior.last_modified, contentHash: prior.content_hash, lastStatus: prior.last_status });
+      } catch (e) {
+        if (e?.name === 'RunStopped') return;
+        throw e;
+      }
+      const { result, attempts } = fetched;
+      requests += attempts.length;
+      for (const a of attempts) { try { hosts.add(new URL(a.url).hostname); } catch { /* bad url */ } }
+      if (abort) return;
+      const why = watch.record(result, host);
+      if (why) { abort = why; fetcher.stop(); return; }
+      const now = Date.now();
+      result.checkedAt = now;
+      result.failingSince = nextFailingSince(prior, result.class, now);
+      logAttempts(db, runId, attempts, now);
+      const text = READABLE.has(result.class) && result.hash ? cache.text(result.hash) : null;
+      saveSource(db, url, host, result, null, now, { textHash: text != null ? `${TEXT_VERSION}:${sha256(text)}` : null });
+      const p = savedPage(url, result);
+      if (p) pages.set(url, p); else unread.set(url, result.class);
+      if (++done % 50 === 0 || done === toFetch.length) console.log(`  ${done}/${toFetch.length} (${Math.round((Date.now() - started) / 1000)}s)`);
+    }));
+    if (!abort) abort = watch.finish();
+    if (!abort && watch.failed) {
+      const again = await checkCanaries(canaryList(), timeoutMs);
+      if (!again.ok) abort = `the canary addresses stopped answering (${again.results.map((r) => `${r.url} ${r.ok ? r.status : r.error}`).join('; ')})`;
+    }
+    if (abort) {
+      db.exec('ROLLBACK');
+      throw new NetworkDown(`provider-pages aborted: ${abort}. No source was changed and ${PROVIDER_PAGES_FILE} was not written.`);
+    }
+    db.exec('COMMIT');
+  }
+  const found = new Map();
+  for (const l of listings) {
+    const p = pages.get(l.url);
+    if (p?.html != null) found.set(l.slug, pickPricingPages(p.html, p.base, { siteUrl: l.url, exclude: [l.url, p.base] }));
+  }
+  const out = mergeProviderPages(listings, found, loadProviderPages(ROOT));
+  const file = o.out ? path.resolve(o.out) : path.join(ROOT, PROVIDER_PAGES_FILE);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
+  const entries = Object.values(out);
+  const unreadBy = {};
+  for (const c of unread.values()) unreadBy[c] = (unreadBy[c] || 0) + 1;
+  const fetchedNow = new Set(toFetch);
+  const savedBefore = listings.filter((l) => found.has(l.slug) && !fetchedNow.has(l.url)).length;
+  console.log(`${listings.length} listings: page read ${found.size} (${savedBefore} from a page saved before), not readable ${listings.length - found.size}; with a pricing page ${entries.filter((e) => e.pages.length).length}, pages ${entries.reduce((n, e) => n + e.pages.length, 0)}. Requests ${requests} on ${hosts.size} hosts.`);
+  if (unread.size) console.log('not readable:', unreadBy);
+  console.log(`-> ${file}`);
+}
 
 const o = args(process.argv.slice(2));
 const cmd = o._[0];
 try {
   if (cmd === 'export') cmdExport(o);
   else if (cmd === 'due') cmdDue(o);
+  else if (cmd === 'provider-pages') await cmdProviderPages(o);
   else if (cmd === 'run') await cmdRun(o);
 } catch (e) {
   const code = e instanceof ExportError ? 2 : e instanceof NetworkDown ? 3 : e instanceof LockHeld ? 4 : null;
@@ -404,7 +521,7 @@ try {
   console.error(e.message);
   process.exit(code);
 }
-if (!['export', 'due', 'run'].includes(cmd)) {
-  console.log('usage: freshness.mjs export [--out FILE] [--ledgers DIR[:DIR]] | due | run [--due] [--offline] [--limit N] [--kinds k1,k2] [--host H] [--concurrency 8] [--host-delay 2000] [--timeout 20000] [--retry-delay 3000] [--ledgers DIR[:DIR]]');
+if (!['export', 'due', 'run', 'provider-pages'].includes(cmd)) {
+  console.log('usage: freshness.mjs export [--out FILE] [--ledgers DIR[:DIR]] | due | provider-pages [--offline] [--out FILE] | run [--due] [--offline] [--limit N] [--kinds k1,k2] [--host H] [--concurrency 8] [--host-delay 2000] [--timeout 20000] [--retry-delay 3000] [--ledgers DIR[:DIR]]');
   process.exit(cmd ? 1 : 0);
 }

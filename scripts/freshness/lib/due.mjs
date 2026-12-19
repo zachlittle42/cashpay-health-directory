@@ -3,7 +3,7 @@ import { MULTI_SOURCE_KINDS } from './verify.mjs';
 
 export const DAY = 86400000;
 export const INTERVAL = { daily: 1 * DAY, weekly: 7 * DAY, monthly: 30 * DAY };
-export const PRICE_KINDS = new Set(['clinic-price', 'guide-ledger', 'guide-number']);
+export const PRICE_KINDS = new Set(['clinic-price', 'guide-ledger', 'guide-number', 'provider-number']);
 const TRANSIENT = new Set(['timeout', 'server-error', 'network-error', 'dns-failure', 'not-found', 'http-error', 'robots-unavailable', 'deferred']);
 const SLOW = new Set(['blocked', 'needs-browser', 'refused-address']);
 const RECENT = 14 * DAY;

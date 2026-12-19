@@ -10,7 +10,9 @@ import { extractAmounts, norm } from './text.mjs';
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 
-export const KINDS = ['clinic-price', 'dossier-source', 'guide-ledger', 'guide-number', 'guide-link'];
+export const KINDS = ['clinic-price', 'dossier-source', 'guide-ledger', 'guide-number', 'guide-link', 'provider-link', 'provider-number'];
+/** The kinds of the hand-typed provider listings (src/lib/providers-*.ts). */
+export const PROVIDER_KINDS = new Set(['provider-link', 'provider-number']);
 
 /** A store that cannot be exported as it should. The command exits non-zero on it. */
 export class ExportError extends Error {
@@ -543,17 +545,129 @@ export function guideFacts(root) {
   return facts;
 }
 
+// ---------------------------------------------------------------------------
+// Provider listings (src/lib/providers-*.ts, interface Provider in src/lib/types.ts): each
+// listing's link, and each currency amount typed in its pricingDisplay or pricingNotes
+// ---------------------------------------------------------------------------
+
+/** The fields whose amounts are exported. pricingComparison (a U.S. comparison estimate, not
+ *  the provider's price) and the editorial fields (description, ourTake, pros, cons,
+ *  recoveryNotes: repeats of the price in prose) are left out on purpose. */
+export const PROVIDER_PRICE_FIELDS = ['pricingDisplay', 'pricingNotes'];
+/** The watchlist of pricing pages, written by `freshness.mjs provider-pages` (never by hand). */
+export const PROVIDER_PAGES_FILE = 'scripts/freshness/provider-pages.json';
+/** Most pricing pages a listing keeps in the watchlist. */
+export const PROVIDER_PAGES_MAX = 3;
+
+/** Every listing of src/lib/providers-*.ts once, in file order: [{ file, listing }]. A store
+ *  exports the same objects under several names (an array, a combined array, a default
+ *  object), so a listing is one object, whichever export holds it. Its slug is unique; its id
+ *  is not always (one id can cover two listings of the same provider). */
+export function providerListings(root) {
+  const dir = path.join(root, 'src/lib');
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const file of fs.readdirSync(dir).filter((f) => /^providers-.*\.ts$/.test(f)).sort()) {
+    const walk = (v) => {
+      if (Array.isArray(v)) { v.forEach(walk); return; }
+      if (!v || typeof v !== 'object') return;
+      if (typeof v.id === 'string' && typeof v.slug === 'string' && 'pricingDisplay' in v) {
+        if (!seen.has(v)) { seen.add(v); out.push({ file, listing: v }); }
+        return;
+      }
+      Object.values(v).forEach(walk);
+    };
+    walk(Object.values(loadTs(path.join(dir, file), root)));
+  }
+  return out;
+}
+
+/** The watchlist: slug -> { id, pages }, or {} when the file is missing, empty or unreadable
+ *  (a warning; the provider amounts then have no 'pricing' pages, and the run goes on). */
+export function loadProviderPages(root) {
+  const file = path.join(root, PROVIDER_PAGES_FILE);
+  if (!fs.existsSync(file)) return {};
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {
+    console.warn(`warning: ${PROVIDER_PAGES_FILE} could not be read (${e.message}); provider amounts are checked without pricing pages. Rebuild it with: npm run freshness -- provider-pages`);
+    return {};
+  }
+  return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+}
+
+/**
+ * provider-link: one per listing (its url). provider-number: one per currency amount typed in
+ * the listing's pricingDisplay or pricingNotes, with its candidate pages (sources), in order:
+ * role listing (the listing's url), role pricing (at most PROVIDER_PAGES_MAX pages of its site
+ * from the watchlist, `pages`, keyed by slug) and role store (the pages cited by clinic-price
+ * rows whose clinic id is the listing's id; clinicFacts: the exported clinic prices).
+ * A listing whose url is not an http address yields nothing (providerSkipped counts it).
+ */
+export function providerFacts(root, { clinicFacts = [], pages = loadProviderPages(root), listings = providerListings(root) } = {}) {
+  const storeUrls = new Map(); // clinic id -> cited addresses, in store order
+  for (const f of clinicFacts) {
+    if (f.kind !== 'clinic-price' || !f.url) continue;
+    if (!storeUrls.has(f.entity)) storeUrls.set(f.entity, []);
+    if (!storeUrls.get(f.entity).includes(f.url)) storeUrls.get(f.entity).push(f.url);
+  }
+  const facts = [];
+  for (const { file, listing: p } of listings) {
+    if (!isWebUrl(p.url)) continue;
+    const url = canonicalUrl(p.url);
+    const base = {
+      entity: p.id, slug: p.slug, name: p.name, category: p.category, publishedIn: `src/lib/${file}`, file: `src/lib/${file}`,
+      family: 'providers', lastVerified: p.lastVerified || null, readOn: p.lastVerified || null,
+    };
+    // the slug too: one id can cover two listings (and their identical fields)
+    facts.push({ id: factId('provider-link', p.id, p.slug, url), kind: 'provider-link', ...base, url, words: null, value: null, amounts: [] });
+    const sources = [{ url, role: 'listing' }];
+    const add = (u, role) => { const c = canonicalUrl(u); if (c && isWebUrl(c) && !sources.some((s) => s.url === c)) sources.push({ url: c, role }); };
+    for (const u of (pages[p.slug]?.pages || []).slice(0, PROVIDER_PAGES_MAX)) add(u, 'pricing');
+    for (const u of storeUrls.get(p.id) || []) add(u, 'store');
+    for (const field of PROVIDER_PRICE_FIELDS) {
+      const text = typeof p[field] === 'string' ? p[field] : '';
+      if (!text.trim()) continue;
+      const spans = sentenceSpans(text);
+      const seen = new Map();
+      for (const a of extractAmounts(text)) {
+        const nth = (seen.get(a.raw) || 0) + 1;
+        seen.set(a.raw, nth);
+        const [s0, s1] = spans.find(([s, e]) => a.index >= s && a.index < e) || [0, text.length];
+        facts.push({
+          id: factId('provider-number', p.id, p.slug, field, text, a.raw, String(nth)),
+          kind: 'provider-number', ...base, field,
+          url, sources: sources.map((s) => ({ ...s })),
+          words: null, value: a.raw, currency: a.currency, amounts: [a.values],
+          // the whole field, and the words around the amount in its sentence: what a page line
+          // near the amount should share with it
+          context: text,
+          near: text.slice(Math.max(s0, a.index - 120), Math.min(s1, a.index + a.raw.length + 120)),
+        });
+      }
+    }
+  }
+  return facts;
+}
+
+/** Listings skipped by providerFacts: their url is not an http address. */
+export const providerSkipped = (listings) => listings.filter(({ listing }) => !isWebUrl(listing.url)).map(({ listing }) => listing.slug);
+
 /** Facts of every store. Throws ExportError when a store yields no rows, a required field
  *  is missing, or a kind falls below its floor. Ledgers are read only from ledgerDirs;
  *  with none, no guide-ledger fact is exported (the report says ledgers were not checked).
  *  Ids are unique: a second identical fact gets the id with an ordinal (stable while the
  *  store's order is). */
 export function exportAll(root, { ledgerDirs = [], floors = FLOORS } = {}) {
+  const clinic = clinicPriceFacts(root);
   const facts = [
-    ...clinicPriceFacts(root),
+    ...clinic,
     ...dossierSourceFacts(root),
     ...ledgerFacts(ledgerDirs),
     ...guideFacts(root),
+    ...providerFacts(root, { clinicFacts: clinic }),
   ];
   const problems = [];
   const count = {};
