@@ -9,7 +9,7 @@
 
 ### 2026-12-18 Daily check: a new fact is checked at the next run
 
-- **What changed.** A page was fetched only when its own tier came round (daily, weekly or monthly), so a fact the state had never held waited for it: a new listing on a page already fetched for a guide link could wait 30 days, and a price row re-read in a corrections pass (its quote, and so its id, changed) waited up to 7. Now an address with such a fact is due at the next run (`neverCheckedUrls` and `isDue` in `scripts/freshness/lib/due.mjs`). A page that blocks automated reading, needs a browser or is a refused address keeps its monthly pace.
+- **What changed.** A page was fetched only when its own tier came round (daily, weekly or monthly), so a fact the state had never held waited for it: a new listing on a page already fetched for a guide link could wait 30 days, and a price row re-read in a corrections pass (its quote, and so its id, changed) waited up to 7. Now an address with such a fact is due at the next run (`neverCheckedUrls` and `isDue` in `scripts/freshness/lib/due.mjs`). This holds for a page that blocks automated reading or needs a browser too: it is asked once more, the fact gets its row (no verdict, and why), and the page is back on its monthly pace. (The first version left such pages out; the run after it showed 8 listings on 11 blocked pages still without a row, so the exception was removed the same day.)
 - **Why now.** The first scheduled run after the provider listings were added checked 288 of 315 listings and 629 of 695 typed amounts: the other 27 listings sit on pages the state had already fetched. The same wait held back the first scheduled check of 571 price rows re-read since 2026-12-16.
 
 ### 2026-12-18 Daily check now covers the provider listings
