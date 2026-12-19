@@ -516,7 +516,11 @@ fetches one of them for it fetches all of them. A guide number counts here only 
 a guide number's candidate only in the role `guide` keeps the tier it has as a link: the
 number neither makes it weekly nor, when it goes missing, daily.
 
-Never-fetched addresses are always due. There is two hours of slack so a daily job that
+Never-fetched addresses are always due. So is an address with a fact the state holds no
+live row for (a new row or listing, a row whose id changed after a correction, a retired
+fact that came back): a new fact gets its first check at the next run, not when its
+page's tier comes round. A page that blocks us, needs a browser or is a refused address
+keeps its monthly pace even then. There is two hours of slack so a daily job that
 drifts a few minutes still runs (and a 404 checked again the next day is 22 hours or more
 after the first, past the 20 hours a dead link needs). An address whose host sent a
 `Retry-After` is not due before it.
