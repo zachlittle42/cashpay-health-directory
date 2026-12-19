@@ -599,7 +599,9 @@ line says it in words):
   robots.txt unavailable, `deferred` after a 429 or 503), and `otherNoVerdict` (any other
   reason, with `reasons` by name: `http-error`, `unsupported-type`, `refused-address`,
   `nothing-to-check`, `not-fetched`, or a name added later).
-- `links` (guide-link, dossier-source and provider-link rows): `total`, `alive`, `failingOnce`, `dead`,
+- `links` (guide-link and dossier-source rows; provider links are counted under
+  `otherFacts["provider-number"].links` only, so this stays the links of guides and destination
+  pages): `total`, `alive`, `failingOnce`, `dead`,
   `movedToHome` (lands on the site's home page), `movedOffSite` (lands on another site),
   `noVerdict` (with `noVerdictByReason`: blocked, timeouts and the like never count toward
   dead), `other` (a verdict not known here).

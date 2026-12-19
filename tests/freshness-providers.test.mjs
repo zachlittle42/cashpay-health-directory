@@ -253,7 +253,7 @@ test('PV-7: not found on the pages that could be read; no page read is no verdic
   assert.equal(ver.combineCandidates(g, checks(g, { 'https://acme.example/': none, 'https://acme.example/pricing': html('<p>$99 per month</p>') })).reason, 'only-on-alternative');
 });
 
-test('PV-8: provider links are links: verdicts, state.links, dead and failing lists; provider numbers never in the oldest list', () => {
+test('PV-8: provider links are links: verdicts, dead and failing lists, counted in their own block; provider numbers never in the oldest list', () => {
   const link = { id: 'l1', kind: 'provider-link', entity: 'c_1', slug: 'acme', url: 'https://acme.example/', family: 'providers' };
   assert.ok(ver.LINK_KINDS.has('provider-link') && ver.MULTI_SOURCE_KINDS.has('provider-number'));
   assert.deepEqual(ver.verdictFor(link, { class: 'ok' }, null), { verdict: 'alive', reason: 'ok' });
@@ -264,8 +264,11 @@ test('PV-8: provider links are links: verdicts, state.links, dead and failing li
   const r = rep.buildReport({ runId: 'r', mode: 'full', started: 0, finished: 2, checked: [{ fact: link, v: { verdict: 'failing-once', reason: 'not-found' } }, { fact: { ...num(), family: 'providers' }, v: { verdict: 'not-found' } }],
     sources: [], stateFacts: st.allFacts(db), changeQueue: [], priceFp: { pages: 0, changed: 0 } });
   assert.deepEqual(r.failingLinks, [{ kind: 'provider-link', entity: 'c_1', url: 'https://acme.example/', reason: 'not-found' }]);
-  assert.equal(r.state.links.total, 1);
-  assert.equal(r.state.links.failingOnce, 1);
+  // state.links stays the links of guides and destination pages; a provider link is counted
+  // under the provider block (PV-9)
+  assert.equal(r.state.links.total, 0);
+  assert.equal(r.state.links.failingOnce, 0);
+  assert.deepEqual(r.state.otherFacts['provider-number'].links, { total: 1, listings: 1, byVerdict: { 'failing-once': 1 } });
   assert.deepEqual(r.oldest, []);
   assert.deepEqual(r.numbersToCheck, [], 'numbers to check are the guides\' only');
   assert.deepEqual(r.facts.byFamily.providers, { 'failing-once': 1, 'not-found': 1 });
@@ -303,9 +306,9 @@ test('PV-9: the state roll-up by listing, category and month, the roles found on
   });
   assert.deepEqual(p.toCheck, [{ slug: 'b', notFound: 2, total: 3 }, { slug: 'c', notFound: 1, total: 2 }]);
   assert.deepEqual(p.links, { total: 6, listings: 6, byVerdict: { alive: 4, dead: 1, 'no-verdict': 1 } });
-  // links flow with the other links
-  assert.equal(s.links.total, 6);
-  assert.equal(s.links.dead, 1);
+  // provider links are counted here only, not with the links of guides and destination pages
+  assert.equal(s.links.total, 0);
+  assert.equal(s.links.dead, 0);
   const r = { runId: 'r', mode: 'full', finished: new Date(5).toISOString(), durationMin: 0, sources: { total: 0, hosts: 0, byClass: {} }, ledgers: { checked: false },
     facts: { byKind: {}, noVerdictReasons: {}, byFamily: {} }, clinicPriceQuotes: {}, clinicPriceWindow: {}, clinicPriceConfirmed: {}, changeQueueBy: {}, oldest: [], numbersToCheckByGuide: [], numbersToCheck: [], blockingDomains: [], state: s };
   const line = rep.digest(r).split('\n').find((x) => x.startsWith('**Provider listings (state):**'));

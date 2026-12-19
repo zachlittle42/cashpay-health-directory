@@ -233,6 +233,9 @@ export function stateBlock(stateFacts, stateSources, now) {
   const links = { total: 0, alive: 0, failingOnce: 0, dead: 0, movedToHome: 0, movedOffSite: 0, noVerdict: 0, other: 0, noVerdictByReason: {} };
   const otherFacts = {};
   for (const f of stateFacts) {
+    // provider links are counted under otherFacts['provider-number'].links only: `links` stays
+    // the links of guides and destination pages, which the daily update names as such
+    if (f.kind === 'provider-link') continue;
     if (LINK_KINDS.has(f.kind)) {
       const k = LINK_VERDICTS[baseVerdict(f.last_verdict)] || 'other';
       links.total++; links[k]++;
