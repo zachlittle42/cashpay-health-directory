@@ -1,39 +1,32 @@
-// DEXA Scan Clinics Index — central hub for all DEXA city-directory data.
-// Mirrors weightloss-clinics-index.ts. Only wired states return clinics; the
-// switch default returns [] so unwired states (texas/new-york/colorado/
-// washington until scraped) never emit dead URLs.
-// Last Updated: June 2026
+// Body-composition directory. Service-specific listings require an explicit DEXA match.
 
 import { DexaClinic, DEXA_STATES } from '@/lib/dexa-clinic-types';
 import { MIN_CLINICS_FOR_PAGE } from '@/lib/indexability';
 import {
   californiaDexaClinics,
-  getCaliforniaDexaClinicsByCity,
   getCaliforniaDexaCitiesWithClinics,
 } from './dexa-clinics-california';
 import {
   texasDexaClinics,
-  getTexasDexaClinicsByCity,
   getTexasDexaCitiesWithClinics,
 } from './dexa-clinics-texas';
 import {
   newYorkDexaClinics,
-  getNewYorkDexaClinicsByCity,
   getNewYorkDexaCitiesWithClinics,
 } from './dexa-clinics-new-york';
-import { floridaDexaClinics, getFloridaDexaClinicsByCity, getFloridaDexaCitiesWithClinics } from './dexa-clinics-florida';
-import { arizonaDexaClinics, getArizonaDexaClinicsByCity, getArizonaDexaCitiesWithClinics } from './dexa-clinics-arizona';
-import { washingtonDcDexaClinics, getWashingtonDcDexaClinicsByCity, getWashingtonDcDexaCitiesWithClinics } from './dexa-clinics-washington-dc';
-import { georgiaDexaClinics, getGeorgiaDexaClinicsByCity, getGeorgiaDexaCitiesWithClinics } from './dexa-clinics-georgia';
-import { illinoisDexaClinics, getIllinoisDexaClinicsByCity, getIllinoisDexaCitiesWithClinics } from './dexa-clinics-illinois';
-import { massachusettsDexaClinics, getMassachusettsDexaClinicsByCity, getMassachusettsDexaCitiesWithClinics } from './dexa-clinics-massachusetts';
-import { washingtonDexaClinics, getWashingtonDexaClinicsByCity, getWashingtonDexaCitiesWithClinics } from './dexa-clinics-washington';
-import { coloradoDexaClinics, getColoradoDexaClinicsByCity, getColoradoDexaCitiesWithClinics } from './dexa-clinics-colorado';
-import { nevadaDexaClinics, getNevadaDexaClinicsByCity, getNevadaDexaCitiesWithClinics } from './dexa-clinics-nevada';
-import { tennesseeDexaClinics, getTennesseeDexaClinicsByCity, getTennesseeDexaCitiesWithClinics } from './dexa-clinics-tennessee';
-import { northCarolinaDexaClinics, getNorthCarolinaDexaClinicsByCity, getNorthCarolinaDexaCitiesWithClinics } from './dexa-clinics-north-carolina';
+import { floridaDexaClinics, getFloridaDexaCitiesWithClinics } from './dexa-clinics-florida';
+import { arizonaDexaClinics, getArizonaDexaCitiesWithClinics } from './dexa-clinics-arizona';
+import { washingtonDcDexaClinics, getWashingtonDcDexaCitiesWithClinics } from './dexa-clinics-washington-dc';
+import { georgiaDexaClinics, getGeorgiaDexaCitiesWithClinics } from './dexa-clinics-georgia';
+import { illinoisDexaClinics, getIllinoisDexaCitiesWithClinics } from './dexa-clinics-illinois';
+import { massachusettsDexaClinics, getMassachusettsDexaCitiesWithClinics } from './dexa-clinics-massachusetts';
+import { washingtonDexaClinics, getWashingtonDexaCitiesWithClinics } from './dexa-clinics-washington';
+import { coloradoDexaClinics, getColoradoDexaCitiesWithClinics } from './dexa-clinics-colorado';
+import { nevadaDexaClinics, getNevadaDexaCitiesWithClinics } from './dexa-clinics-nevada';
+import { tennesseeDexaClinics, getTennesseeDexaCitiesWithClinics } from './dexa-clinics-tennessee';
+import { northCarolinaDexaClinics, getNorthCarolinaDexaCitiesWithClinics } from './dexa-clinics-north-carolina';
 
-// All DEXA clinics combined.
+// Keep every location for geocoding and the separate alternatives section.
 export const allDexaClinics: DexaClinic[] = [
   ...californiaDexaClinics,
   ...texasDexaClinics,
@@ -51,81 +44,24 @@ export const allDexaClinics: DexaClinic[] = [
   ...northCarolinaDexaClinics,
 ];
 
-// Get clinics by state.
+const offersDexa = (clinic: DexaClinic) => clinic.scanTypes.includes('DEXA');
+export const dexaScanClinics = allDexaClinics.filter(offersDexa);
+
 export function getDexaClinicsByState(stateSlug: string): DexaClinic[] {
-  switch (stateSlug) {
-    case 'california':
-      return californiaDexaClinics;
-    case 'texas':
-      return texasDexaClinics;
-    case 'new-york':
-      return newYorkDexaClinics;
-    case 'florida':
-      return floridaDexaClinics;
-    case 'arizona':
-      return arizonaDexaClinics;
-    case 'washington-dc':
-      return washingtonDcDexaClinics;
-    case 'georgia':
-      return georgiaDexaClinics;
-    case 'illinois':
-      return illinoisDexaClinics;
-    case 'massachusetts':
-      return massachusettsDexaClinics;
-    case 'washington':
-      return washingtonDexaClinics;
-    case 'colorado':
-      return coloradoDexaClinics;
-    case 'nevada':
-      return nevadaDexaClinics;
-    case 'tennessee':
-      return tennesseeDexaClinics;
-    case 'north-carolina':
-      return northCarolinaDexaClinics;
-    default:
-      return [];
-  }
+  return dexaScanClinics.filter(c => c.stateSlug === stateSlug);
 }
 
-// Get clinics by city.
 export function getDexaClinicsByCity(stateSlug: string, citySlug: string): DexaClinic[] {
-  switch (stateSlug) {
-    case 'california':
-      return getCaliforniaDexaClinicsByCity(citySlug);
-    case 'texas':
-      return getTexasDexaClinicsByCity(citySlug);
-    case 'new-york':
-      return getNewYorkDexaClinicsByCity(citySlug);
-    case 'florida':
-      return getFloridaDexaClinicsByCity(citySlug);
-    case 'arizona':
-      return getArizonaDexaClinicsByCity(citySlug);
-    case 'washington-dc':
-      return getWashingtonDcDexaClinicsByCity(citySlug);
-    case 'georgia':
-      return getGeorgiaDexaClinicsByCity(citySlug);
-    case 'illinois':
-      return getIllinoisDexaClinicsByCity(citySlug);
-    case 'massachusetts':
-      return getMassachusettsDexaClinicsByCity(citySlug);
-    case 'washington':
-      return getWashingtonDexaClinicsByCity(citySlug);
-    case 'colorado':
-      return getColoradoDexaClinicsByCity(citySlug);
-    case 'nevada':
-      return getNevadaDexaClinicsByCity(citySlug);
-    case 'tennessee':
-      return getTennesseeDexaClinicsByCity(citySlug);
-    case 'north-carolina':
-      return getNorthCarolinaDexaClinicsByCity(citySlug);
-    default:
-      return [];
-  }
+  return getDexaClinicsByState(stateSlug).filter(c => c.citySlug === citySlug);
 }
 
-// Get cities with clinics for a state. Applies the thin-content guard: a city
-// only surfaces (as a page / link) once it has >= MIN_CLINICS_FOR_PAGE entries.
-export function getDexaCitiesWithClinics(stateSlug: string): { city: string; citySlug: string; count: number }[] {
+export function getOtherTestsByCity(stateSlug: string, citySlug: string): DexaClinic[] {
+  return allDexaClinics.filter(c => c.stateSlug === stateSlug && c.citySlug === citySlug && !offersDexa(c));
+}
+
+// Keep the existing page threshold on the complete directory, including local alternatives.
+// The DEXA count alone controls service listings, price comparisons and indexing.
+function directoryCities(stateSlug: string) {
   let cities: { city: string; citySlug: string; count: number }[];
   switch (stateSlug) {
     case 'california':
@@ -162,7 +98,17 @@ export function getDexaCitiesWithClinics(stateSlug: string): { city: string; cit
     default:
       cities = [];
   }
-  return cities.filter((c) => c.count >= MIN_CLINICS_FOR_PAGE);
+  return cities;
+}
+
+export function getDexaCitiesWithClinics(stateSlug: string) {
+  return directoryCities(stateSlug)
+    .filter(city => city.count >= MIN_CLINICS_FOR_PAGE)
+    .map(city => {
+      const count = getDexaClinicsByCity(stateSlug, city.citySlug).length;
+      return { ...city, count, alternatives: city.count - count };
+    })
+    .filter(city => city.count > 0);
 }
 
 // Get all states with clinic counts (for the hub grid). Only states with at
@@ -182,7 +128,7 @@ export function getDexaStatesWithClinics(): { state: string; stateSlug: string; 
 
 // Get a single clinic by slug.
 export function getDexaClinicBySlug(slug: string): DexaClinic | undefined {
-  return allDexaClinics.find((clinic) => clinic.slug === slug);
+  return dexaScanClinics.find((clinic) => clinic.slug === slug);
 }
 
 // State metadata for hub/state pages (heroColor + description per state).

@@ -8,7 +8,7 @@ import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
 import { HORMONE_PRICING } from '@/data/pricing/hormone-pricing';
 import { WEIGHTLOSS_PRICING } from '@/data/pricing/weightloss-pricing';
 import { MEDSPA_PRICING } from '@/data/pricing/medspa-pricing';
-import { allDexaClinics, getDexaCitiesWithClinics } from '@/data/dexa-clinics-index';
+import { dexaScanClinics, getDexaCitiesWithClinics } from '@/data/dexa-clinics-index';
 import { allHormoneClinics, getCitiesWithClinics as getHormoneCitiesWithClinics } from '@/data/hormone-clinics-index';
 import { allWeightLossClinics, getWeightLossCitiesWithClinics } from '@/data/weightloss-clinics-index';
 import { allMedspaClinics, getMedspaCitiesWithClinics } from '@/data/medspa-clinics-index';
@@ -46,7 +46,7 @@ const directory = <C extends Clinic>(value: Directory<C>) => value as unknown as
 
 const DIRECTORIES: Record<ServiceKey, Directory<Clinic>> = {
   dexa: directory({
-    clinics: allDexaClinics,
+    clinics: dexaScanClinics,
     prices: DEXA_PRICING,
     citiesWithPages: getDexaCitiesWithClinics,
     names: { 'dexa-scan': 'DEXA scan', membership: 'Membership', 'body-comp-package': 'Package', 'rmr-test': 'RMR test', 'vo2max-test': 'VO2 max test' },

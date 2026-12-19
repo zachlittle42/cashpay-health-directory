@@ -8,6 +8,9 @@ import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import { getDexaClinicsByState, getDexaCitiesWithClinics, dexaStateMetadata } from '@/data/dexa-clinics-index';
 import { DEXA_STATES } from '@/lib/dexa-clinic-types';
 import { stateGridRobots } from '@/lib/indexability';
+import PriceBadge from '@/components/PriceBadge';
+import { PriceNotVerified } from '@/components/Verified';
+import { getStandardDexaPrice } from '@/lib/pricing';
 import { StateMapLinks } from '@/components/find/MapLinks';
 
 interface Props {
@@ -20,6 +23,10 @@ export async function generateStaticParams() {
   }));
 }
 
+function stateSummary(state: string, count: number) {
+  return `Explore ${count} DEXA ${count === 1 ? 'listing' : 'listings'} in ${state}. Check prices and locations by city.`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { state: stateSlug } = await params;
   const stateInfo = DEXA_STATES.find((s) => s.slug === stateSlug);
@@ -28,15 +35,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'State Not Found' };
   }
 
-  const clinics = getDexaClinicsByState(stateSlug);
+  const cities = getDexaCitiesWithClinics(stateSlug);
+  const count = cities.reduce((total, city) => total + city.count, 0);
 
   return {
-    title: `${stateInfo.name} DEXA Scan Clinics: ${clinics.length}+ Body Composition Studios`,
-    description: `Find DEXA scan and body-composition clinics in ${stateInfo.name}. Mobile units, premium studios, and research-grade options in ${stateInfo.cities.slice(0, 3).join(', ')}. Compare prices and reviews.`,
+    title: `DEXA Scan Clinics in ${stateInfo.name}`,
+    description: stateSummary(stateInfo.name, count),
     alternates: { canonical: `/dexa-scans/${stateSlug}` },
     // Thin-content guard: a state page is indexable only with >= MIN_INDEXABLE_CITIES_FOR_STATE
     // indexable cities; otherwise noindex,follow so the city page ranks (see @/lib/indexability).
-    ...stateGridRobots(getDexaCitiesWithClinics(stateSlug).map((c) => c.count)),
+    ...stateGridRobots(cities.map((c) => c.count)),
   };
 }
 
@@ -75,7 +83,7 @@ export default async function StateDexa({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
     name: `${stateInfo.name} DEXA Scan Clinics`,
-    description: `Directory of DEXA scan and body-composition clinics in ${stateInfo.name}`,
+    description: stateSummary(stateInfo.name, shippableClinics.length),
     author: { '@type': 'Organization', name: 'VitalityScout' },
     dateModified: '2026-06-10',
   };
@@ -98,7 +106,7 @@ export default async function StateDexa({ params }: Props) {
           </h1>
 
           <p className="text-xl text-gray-600 mb-6">
-            {meta.description}
+            {meta.description || stateSummary(stateInfo.name, shippableClinics.length)}
           </p>
 
           <div className="flex flex-wrap gap-3 mb-6">
@@ -116,13 +124,7 @@ export default async function StateDexa({ params }: Props) {
 
           <div className="flex flex-wrap gap-4 text-sm">
             <span className="bg-blue-100 text-blue-800 px-3 py-1.5 rounded-full font-medium">
-              {shippableClinics.length} Total Clinics
-            </span>
-            <span className="bg-green-100 text-green-800 px-3 py-1.5 rounded-full font-medium">
-              Body Composition
-            </span>
-            <span className="bg-purple-100 text-purple-800 px-3 py-1.5 rounded-full font-medium">
-              Bone Density
+              {shippableClinics.length} DEXA {shippableClinics.length === 1 ? 'listing' : 'listings'}
             </span>
           </div>
         </div>
@@ -131,6 +133,7 @@ export default async function StateDexa({ params }: Props) {
       {/* Clinics by City */}
       {cities.map((city) => {
         const cityClinics = clinics.filter((c) => c.citySlug === city.citySlug);
+        const place = `${stateSlug}/${city.citySlug}`;
         return (
           <section key={city.citySlug} id={city.citySlug} className="mx-auto max-w-6xl px-4 py-10 border-b border-gray-100">
             <div className="flex items-center justify-between mb-6">
@@ -142,7 +145,7 @@ export default async function StateDexa({ params }: Props) {
                 href={`/dexa-scans/${stateSlug}/${city.citySlug}`}
                 className="text-sm font-medium text-blue-600 hover:text-blue-700"
               >
-                View all {city.city} clinics →
+                View {city.city} details →
               </Link>
             </div>
 
@@ -174,7 +177,14 @@ export default async function StateDexa({ params }: Props) {
 
                   <div className="flex justify-between items-center pt-3 border-t border-gray-100">
                     <div>
-                      <span className="text-sm font-semibold text-blue-600">{clinic.priceRange}</span>
+                      {getStandardDexaPrice(clinic.id, place) ? (
+                        <PriceBadge clinicId={clinic.id} place={place} />
+                      ) : (
+                        <>
+                          <span className="text-sm font-semibold text-blue-600">{clinic.priceRange}</span>
+                          <PriceNotVerified estimate={clinic.priceRange} />
+                        </>
+                      )}
                       {clinic.rating && (
                         <span className="ml-2 text-xs text-gray-500">
                           ★ {clinic.rating} ({clinic.reviewCount} reviews)
@@ -193,6 +203,11 @@ export default async function StateDexa({ params }: Props) {
                 </div>
               ))}
             </div>
+            {city.alternatives > 0 && (
+              <Link href={`/dexa-scans/${place}#other-tests`} className="mt-4 inline-block text-sm font-medium text-blue-700 hover:underline">
+                See {city.alternatives} other body composition {city.alternatives === 1 ? 'option' : 'options'} near {city.city} →
+              </Link>
+            )}
           </section>
         );
       })}
