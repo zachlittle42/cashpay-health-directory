@@ -583,11 +583,18 @@ export function providerListings(root) {
   return out;
 }
 
-/** The watchlist: slug -> { id, pages }, or {} when the file is missing. */
+/** The watchlist: slug -> { id, pages }, or {} when the file is missing, empty or unreadable
+ *  (a warning; the provider amounts then have no 'pricing' pages, and the run goes on). */
 export function loadProviderPages(root) {
   const file = path.join(root, PROVIDER_PAGES_FILE);
   if (!fs.existsSync(file)) return {};
-  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {
+    console.warn(`warning: ${PROVIDER_PAGES_FILE} could not be read (${e.message}); provider amounts are checked without pricing pages. Rebuild it with: npm run freshness -- provider-pages`);
+    return {};
+  }
   return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
 }
 

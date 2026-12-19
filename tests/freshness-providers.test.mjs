@@ -164,6 +164,18 @@ test('PV-4: the pricing-page picker keeps links to the same site that name price
     ['https://clinic.example/tr/tarifas/', 'https://clinic.example/servicos/precos', 'https://clinic.example/tr/sac/fiyatlar', 'https://clinic.example/x?a=1&b=2']);
   // words that hold a price word and name no prices
   assert.deepEqual(pp.pickPricingPages('<a href="/success-rates">IVF success rates</a><a href="/about">Success Rates</a><a href="/plan-your-trip">Plan your trip</a><a href="/ivf-cost">IVF</a>', 'https://ivf.example/'), ['https://ivf.example/ivf-cost']);
+  // the words inside a longer segment; sign-in, cart, checkout, posts and questions; shop actions
+  assert.deepEqual(pp.pickPricingPages([
+    '<a href="/blog/bariatric-surgery-success-rates">Costs and success rates</a>',
+    '<a href="/membership/member_login.asp">LOGIN</a>',
+    '<a href="/product/test/?add-to-cart=1&amp;quantity=1">Purchase the Complete Care Package</a>',
+    '<a href="/checkout?coupon=X1">Membership now $179</a>',
+    '<a href="/patients/faqs/">Fees and insurance</a>',
+    '<a href="/articles/what-ivf-costs">IVF costs</a>',
+    '<a href="/ivf-success-rates-2025">Results</a>',
+    '<a href="/membership">Membership</a>',
+    '<a href="/en/prices/article/price-list/87">Price list</a>',
+  ].join(''), 'https://clinic.example/', { max: 10 }), ['https://clinic.example/membership', 'https://clinic.example/en/prices/article/price-list/87']);
   // a page with no such link: none
   assert.deepEqual(pp.pickPricingPages('<a href="/about">About</a>', 'https://acme.example/'), []);
   assert.deepEqual(pp.linksOf('<a href="/x" aria-label="Plans"><img src="i.png"></a>', 'https://a.example/'), [{ url: 'https://a.example/x', text: 'Plans' }]);
@@ -324,4 +336,28 @@ test('PV-10: a provider number is a price fact: every candidate page is fetched 
   assert.equal(due.tierOf(src, { priceFacts: priceFacts('https://acme.example/') }, now), 'weekly', 'the listing page carries its amounts');
   assert.equal(due.tierOf(src, { priceFacts: due.groupForFetch([link]).get('https://acme.example/').filter((x) => due.PRICE_KINDS.has(x.kind)).length }, now), 'monthly', 'a link alone stays monthly');
   assert.equal(due.isDue(src, { priceFacts: 1 }, now), true);
+});
+
+test('PV-11: an empty or broken watchlist file is no watchlist, with a warning; the export goes on', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pv11-'));
+  const file = path.join(root, exp.PROVIDER_PAGES_FILE);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const warn = console.warn;
+  const warnings = [];
+  console.warn = (m) => warnings.push(String(m));
+  try {
+    assert.deepEqual(exp.loadProviderPages(root), {}); // missing: no warning
+    assert.equal(warnings.length, 0);
+    for (const body of ['', '{"a": {"id": "x", "pages": [', '<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> b\n']) {
+      fs.writeFileSync(file, body);
+      assert.deepEqual(exp.loadProviderPages(root), {});
+    }
+    assert.equal(warnings.length, 3);
+    assert.match(warnings[0], /provider-pages/);
+    fs.writeFileSync(file, '{"a-slug": {"id": "x", "pages": ["https://a.example/pricing"]}}');
+    assert.deepEqual(exp.loadProviderPages(root), { 'a-slug': { id: 'x', pages: ['https://a.example/pricing'] } });
+  } finally {
+    console.warn = warn;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

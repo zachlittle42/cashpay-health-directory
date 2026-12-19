@@ -9,8 +9,17 @@ import { PROVIDER_PAGES_MAX } from './export.mjs';
 /** Words that name a page of prices, in a path segment or in link text (English, Spanish,
  *  Turkish, Portuguese). "price list" is two words in text and one segment in a path. */
 const PRICE_WORD = /^(?:pricing|prices?|pricelist|price-list|costs?|fees?|rates|plans|memberships?|packages?|precios?|tarifas?|fiyat\p{L}*|pre[cç]os?)$/u;
-/** Path segments that hold a price word and name no prices (a fertility clinic's success rates). */
-const NOT_PRICES = /^(?:success|pregnancy|birth|live-birth|interest)[-_]rates?$/;
+/** Path segments that hold a price word and name no prices (a fertility clinic's success
+ *  rates), anywhere in the segment ("bariatric-surgery-success-rates" too). */
+const NOT_PRICES = /(?:^|[-_])(?:success|pregnancy|birth|interest)[-_]rates?(?:$|[-_])/;
+/** Pages that are not a page of prices even when they name one: sign-in, cart and checkout
+ *  (a GET there can change a shop's state), posts and questions. A whole path segment. */
+const NOT_A_PRICE_PAGE = /^(?:log-?in|sign-?in|signin|member_login|account|my-account|cart|basket|checkout|blogs?|news|posts?|boards?|faqs?)$/;
+/** "articles" names a post only as the first segment: "/prices/article/price-list" is a page
+ *  of prices on some sites. */
+const FIRST_NOT_A_PRICE_PAGE = /^articles?$/;
+/** Queries that act on a shop (add to cart, a coupon, a checkout step). */
+const ACTION_QUERY = /(?:^|[?&])(?:add-to-cart|add_to_cart|coupon|quantity|checkout)=/i;
 const ASSET = /\.(?:pdf|jpe?g|png|gif|svg|webp|ico|css|js|json|xml|zip|mp4|mp3|woff2?|ttf|docx?|xlsx?)$/i;
 /** Link text longer than this is a card or a paragraph, not a link's name. */
 const MAX_TEXT = 80;
@@ -71,8 +80,9 @@ export function linksOf(html, base) {
  * The pricing pages of a listing, from the HTML of its page: links to the listing's own site
  * (the registrable domain of siteUrl, the listing's url) whose path or link text names prices
  * (PRICE_WORD), never the listing's own page (exclude: its url and where it landed), nor a
- * file (PDF, image). Ranked: a match in the path before a match only in the text, then the
- * shorter path, then the address. At most max.
+ * file (PDF, image), nor a sign-in, cart, checkout, blog, article or FAQ page, nor a link
+ * whose query acts on a shop (add-to-cart, coupon). Ranked: a match in the path before a
+ * match only in the text, then the shorter path, then the address. At most max.
  * html: the page; base: the address the page was read at (relative links resolve against it).
  */
 export function pickPricingPages(html, base, { siteUrl = base, exclude = [], max = PROVIDER_PAGES_MAX } = {}) {
@@ -82,7 +92,9 @@ export function pickPricingPages(html, base, { siteUrl = base, exclude = [], max
   const best = new Map(); // page key -> candidate
   for (const l of linksOf(html, base)) {
     const u = new URL(l.url);
-    if (siteOf(u.hostname) !== site || ASSET.test(u.pathname)) continue;
+    if (siteOf(u.hostname) !== site || ASSET.test(u.pathname) || ACTION_QUERY.test(u.search)) continue;
+    const segs = u.pathname.toLowerCase().split('/').filter(Boolean).map((g) => g.replace(/\.\w+$/, ''));
+    if (segs.some((g) => NOT_A_PRICE_PAGE.test(g)) || FIRST_NOT_A_PRICE_PAGE.test(segs[0] || '')) continue;
     const key = samePageKey(l.url);
     if (skip.has(key)) continue;
     const inPath = pathNamesPrices(u.pathname);

@@ -153,10 +153,18 @@ same site (registrable domain of the listing's `url`) whose path or link text na
 `packages`, and `precios`, `tarifas`, `fiyat`, `precos`), never the listing's own page nor
 a file (PDF, image), and ranks them: a match in the path before one only in the link text
 (text over 80 characters is a card, not a link name), then the shorter path. `plan` alone and
-`success-rates` (and the like) do not count. It keeps at most 3. `--offline` reads saved pages
-only and requests nothing. A listing whose page cannot be read now keeps its previous entry; a slug with no listing is
-dropped; a listing with no entry has no `pricing` candidates. The export only reads the file
-and never fetches; no sitemap is read; the scheduled job never runs the command.
+`success-rates` (and the like, also inside a longer segment such as
+`bariatric-surgery-success-rates`) do not count. Nor do sign-in, account, cart, basket and
+checkout pages, blog, news, post, board and FAQ pages (a whole path segment), a path that
+starts with `article` or `articles`, or a link whose query acts on a shop (`add-to-cart`,
+`coupon`, `quantity`, `checkout`): a weekly GET must never put an item in a clinic's cart. It
+keeps at most 3. On 2026-12-18 it found pricing pages for 127 of the 315 listings (219
+pages). `--offline` reads saved pages only and requests nothing. A listing whose page cannot
+be read now keeps its previous entry; a slug with no listing is dropped; a listing with no
+entry has no `pricing` candidates. The export only reads the file and never fetches; no
+sitemap is read; the scheduled job never runs the command. A missing file is no watchlist; an
+empty or unreadable one (an interrupted write, conflict markers) is no watchlist too, with a
+warning, so the daily run still checks every kind.
 
 Fact ids are a hash of the kind and the fact's identifying fields, so they are stable
 between runs while the fact itself is unchanged, and unique within a run:
@@ -731,8 +739,15 @@ Provider listings:
     widget or a quiz, a retired plan.
 18. Pricing pages are picked by words in the link, from the listing's page only (no sitemap,
     no second level): a site that names its price page otherwise (`/get-started`, `/shop`)
-    has none, and a link to `/plans` can be a page of insurance plans. Pages drawn by scripts
-    give `needs-browser` or `prices-not-in-html`, as everywhere.
+    has none, and a link to `/plans` can be a page of insurance plans. Some picks are still
+    not price lists (a policy page, a disclaimer, a blog post outside `/blog/`), and a
+    pricing page can carry U.S. comparison costs or another procedure at the same amount: in
+    the reviewer's hand sample, 4 of 40 amounts that appear were such a figure, all on
+    pricing pages. Pages drawn by scripts give `needs-browser` or `prices-not-in-html`, as
+    everywhere. `prices-not-in-html` (215 of the 695 amounts on 2026-12-18) also covers
+    pages that do list prices in a form the shared amount reader does not read: koruna
+    (`Kč`), or a currency in a table header or on another line than the figure (Prague,
+    Bangkok and Barcelona clinics in the sample).
 19. The amounts of a range after the first (`$250-850`) and the editorial fields are not
     checked.
 
