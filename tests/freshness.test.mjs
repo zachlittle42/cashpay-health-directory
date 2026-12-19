@@ -129,8 +129,9 @@ test('a fact the state has never held makes its page due at the next run', () =>
   assert.ok(isDue(yesterday, { priceFacts: 2, neverChecked: true }, now), 'it is when one of its facts was never checked');
   assert.ok(isDue(yesterday, { priceFacts: 0, neverChecked: true }, now), 'a link-only page too');
   assert.ok(isDue({ lastStatus: 'not-modified', lastFetch: now - 3600000 }, { priceFacts: 0, neverChecked: true }, now), 'even an hour after its last fetch');
-  assert.ok(!isDue({ lastStatus: 'blocked', lastFetch: now - 1 * DAY }, { priceFacts: 2, neverChecked: true }, now), 'a page that blocks us keeps its monthly pace');
-  assert.ok(!isDue({ lastStatus: 'needs-browser', lastFetch: now - 1 * DAY }, { priceFacts: 2, neverChecked: true }, now));
+  assert.ok(isDue({ lastStatus: 'blocked', lastFetch: now - 1 * DAY }, { priceFacts: 2, neverChecked: true }, now), 'a page that blocks us is asked once more, so the fact gets its row');
+  assert.ok(isDue({ lastStatus: 'needs-browser', lastFetch: now - 1 * DAY }, { priceFacts: 2, neverChecked: true }, now));
+  assert.ok(!isDue({ lastStatus: 'blocked', lastFetch: now - 1 * DAY }, { priceFacts: 2 }, now), 'and is back on its monthly pace once every fact has a row');
   assert.ok(!isDue({ lastStatus: 'ok', lastFetch: now - 1 * DAY, notBefore: now + 1 }, { priceFacts: 2, neverChecked: true }, now), 'Retry-After still holds');
   const byUrl = new Map([['https://a.example/', [{ id: 'f_1' }, { id: 'f_2' }]], ['https://b.example/', [{ id: 'f_3' }]], ['https://c.example/', []]]);
   assert.deepEqual([...neverCheckedUrls(byUrl, new Set(['f_1', 'f_3']))], ['https://a.example/']);

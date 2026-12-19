@@ -28,9 +28,9 @@ export function isDue(src, facts, now) {
   if (src.notBefore && now < src.notBefore) return false;
   if (!src.lastFetch) return true;
   // A fact the state has never held (a new row or listing, a row whose id changed) gets its
-  // first check at the next run, whatever the tier of its page. Not on a page that refuses
-  // us or needs a browser: that one keeps its monthly pace.
-  if (facts.neverChecked && !(src.lastStatus && SLOW.has(src.lastStatus))) return true;
+  // first check at the next run, whatever the tier of its page: one request, after which
+  // the fact has its row (a verdict, or no verdict and why) and the page is back on its tier.
+  if (facts.neverChecked) return true;
   const tier = tierOf(src, facts, now);
   return now - src.lastFetch >= INTERVAL[tier] - 2 * 3600000;
 }

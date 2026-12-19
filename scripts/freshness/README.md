@@ -519,8 +519,9 @@ number neither makes it weekly nor, when it goes missing, daily.
 Never-fetched addresses are always due. So is an address with a fact the state holds no
 live row for (a new row or listing, a row whose id changed after a correction, a retired
 fact that came back): a new fact gets its first check at the next run, not when its
-page's tier comes round. A page that blocks us, needs a browser or is a refused address
-keeps its monthly pace even then. There is two hours of slack so a daily job that
+page's tier comes round. That holds for a page that blocks us or needs a browser too: it
+is asked once more, the fact gets its row (no verdict, and why), and the page is back on
+its monthly pace. There is two hours of slack so a daily job that
 drifts a few minutes still runs (and a 404 checked again the next day is 22 hours or more
 after the first, past the 20 hours a dead link needs). An address whose host sent a
 `Retry-After` is not due before it.
