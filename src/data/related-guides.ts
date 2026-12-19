@@ -176,7 +176,7 @@ export const GUIDE_CLUSTERS: GuideCluster[] = [
       {
         href: '/guides/function-vs-superpower-cost',
         label: 'Function vs Superpower cost',
-        blurb: 'Annual lab memberships compared — $365 vs $349 and what each includes.',
+        blurb: 'Annual lab memberships compared — $365 vs $199 and what each includes.',
       },
       {
         href: '/guides/std-testing-cost',

@@ -43,7 +43,7 @@ const FAQ_ITEMS = [
   {
     question: 'What is the list price of Ozempic?',
     answer:
-      'NovoCare publishes a list price of $1,027.51 for each Ozempic package: the 0.25 or 0.5 mg pen (1 x 1.5-mL), the 1 mg pen (1 x 3-mL), the 2 mg pen (1 x 3-mL), and the 1.5 mg, 4 mg, and 9 mg tablets. Novo Nordisk defines list price as the original price set by the manufacturer before any discounts or rebates, and states that most people with health insurance do not pay it. The same NovoCare page also renders $997.58 for those identical packages in its mobile layout, so treat roughly $1,000 per month as the list-price ballpark and read the current figure on the page yourself.',
+      'NovoCare publishes a list price of $1,027.51 for each Ozempic package: the 0.25 or 0.5 mg pen (1 x 1.5-mL), the 1 mg pen (1 x 3-mL), the 2 mg pen (1 x 3-mL), and the 1.5 mg, 4 mg, and 9 mg tablets. Novo Nordisk defines list price as the original price set by the manufacturer before any discounts or rebates, and states that most people with health insurance do not pay it.',
   },
   {
     question: 'Is Ozempic approved for weight loss?',
@@ -167,7 +167,8 @@ export default function OzempicCostPage() {
                 <strong>as little as $25/month</strong> for any dose, capped at $100/month in savings.
                 Without insurance, <strong>NovoCare self-pay</strong> runs{' '}
                 <strong>$149-$299/month</strong> for the pill and <strong>$199-$499/month</strong> for
-                the pen. Verified from Novo Nordisk pages in August 2026. Ozempic is approved for type
+                the pen. Verified from Novo Nordisk pages in August 2026. NovoCare&apos;s list-price
+                page was re-read on December 16, 2026. Ozempic is approved for type
                 2 diabetes, not weight loss.
               </p>
             </div>
@@ -314,18 +315,6 @@ export default function OzempicCostPage() {
               &quot;most people don&apos;t pay list price if they have health insurance.&quot; Treat it
               as the sticker on the windshield, not the transaction price.
             </p>
-
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 my-8">
-              <h4 className="font-bold text-gray-900 mb-2">One honest wrinkle</h4>
-              <p className="text-gray-700">
-                NovoCare&apos;s list-price page renders <strong>$1,027.51</strong> in its desktop
-                layout and <strong>$997.58</strong> for those same packages in its mobile layout — the
-                two blocks were not updated together. We report the desktop figure and flag the
-                discrepancy rather than quietly picking one. Either way, the practical takeaway is
-                unchanged: Ozempic&apos;s list price is roughly $1,000 per month, and the savings-card
-                or self-pay price is the number that actually applies to you.
-              </p>
-            </div>
 
             <h2 id="savings-card" className="text-2xl font-bold text-gray-900 mt-12 mb-6">The Ozempic Savings Card: the $25 Number and Its Cap</h2>
 
@@ -605,7 +594,7 @@ export default function OzempicCostPage() {
           <div className="mt-8 border-t border-gray-200 pt-8">
             <h3 className="font-semibold text-gray-800 mb-4">Sources &amp; References</h3>
             <ul className="space-y-2 text-sm text-gray-600">
-              <li>• NovoCare — <a href="https://www.novocare.com/diabetes/products/ozempic/explaining-list-price.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Ozempic list price explained</a> ($1,027.51 per package; $997.58 in the mobile layout; list-price definition)</li>
+              <li>• NovoCare — <a href="https://www.novocare.com/diabetes/products/ozempic/explaining-list-price.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Ozempic list price explained</a> ($1,027.51 per package; list-price definition)</li>
               <li>• NovoCare — <a href="https://www.novocare.com/diabetes/products/ozempic/savings-offer.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Ozempic savings offer</a> ($25 with commercial insurance, $100/month savings cap, eligibility carve-outs, deductible language)</li>
               <li>• Ozempic.com — <a href="https://www.ozempic.com/savings-and-resources/save-on-ozempic.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Ozempic cost and insurance coverage</a> (per-dose self-pay pricing for pen and pill)</li>
               <li>• NovoCare Pharmacy — <a href="https://www.novocare.com/pharmacy.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">self-pay starting prices</a> (Ozempic pill from $149/month, pen from $199/month; December 31, 2026 offer window)</li>

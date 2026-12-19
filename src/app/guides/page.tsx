@@ -220,9 +220,9 @@ const guides = [
   },
   {
     slug: 'function-vs-superpower-cost',
-    title: 'Function vs Superpower Cost (2026): $365 vs $349/Year',
+    title: 'Function vs Superpower Cost (2026): $365 vs $199/Year',
     description:
-      'Function Health $365/year (160+ tests, 2x) vs Superpower $349/year (150+ tests, 2 draws). Superpower rose from ~$199. Official prices as of September 2026.',
+      'Function Health $365/year (160+ tests, 2x) vs Superpower $199/year (100+ biomarkers, 1 draw). Official prices as of September 2026; Superpower re-read December 16, 2026.',
     category: 'Comparison',
     readTime: '10 min',
     icon: '🧪',
@@ -1323,7 +1323,7 @@ const guides = [
   {
     slug: 'cheapest-blood-test-panels',
     title: 'Cheapest Blood Test Panels (2026): Ulta From $23',
-    description: 'The cheapest blood test panels you can buy without a doctor — Ulta from $22.95, Labcorp OnDemand $29–$169, Quest Health $29–$399, Superpower $349/yr, Function $365/yr. Official prices as of September 2026.',
+    description: 'The cheapest blood test panels you can buy without a doctor — Ulta from $22.95, Labcorp OnDemand $29–$169, Quest Health $29–$399, Superpower $199/yr, Function $365/yr. Official prices as of September 2026; Superpower re-read December 16, 2026.',
     category: 'Comparison',
     readTime: '10 min',
     icon: '💉',
