@@ -14,7 +14,7 @@
     "analytics:google": "node scripts/growth/google-analytics.mjs",
     "test:analytics": "node --test tests/google-analytics-cli.test.mjs",
     "test:destinations": "node --test tests/destination-journeys.test.mjs tests/registries.test.mjs",
-    "test:freshness": "node --test tests/freshness.test.mjs tests/freshness-round2.test.mjs tests/freshness-round3.test.mjs tests/freshness-guide-amounts.test.mjs",
+    "test:freshness": "node --test tests/freshness.test.mjs tests/freshness-round2.test.mjs tests/freshness-round3.test.mjs tests/freshness-guide-amounts.test.mjs tests/freshness-providers.test.mjs",
     "freshness": "node scripts/freshness/freshness.mjs"
   },
   "dependencies": {

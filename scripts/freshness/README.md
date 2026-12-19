@@ -23,6 +23,7 @@ Node 22.13 or later, nothing to install beyond the repo's own `npm ci` (it needs
 ```bash
 npm run freshness -- export             # every checkable fact -> $STATE_DIR/facts.jsonl (add --ledgers DIR for ledgers)
 npm run freshness -- due                # how many addresses are due, by tier (no fetching)
+npm run freshness -- provider-pages     # rebuild provider-pages.json, the pricing pages of the provider listings (by hand, never scheduled; --offline: saved pages only)
 npm run freshness -- run                # fetch every address once, verify, report (baseline)
 npm run freshness -- run --due          # fetch only what is due (the scheduled job)
 npm run freshness -- run --offline      # re-verify from stored snapshots, no requests
@@ -59,6 +60,7 @@ rebuilds the text from the stored bytes and re-verifies without a request.
 | Latest run | `~/.vitalityscout/latest-run.txt` holds the path of the last completed run directory |
 | Run lock | `$VS_FRESHNESS_STATE.lock` (`freshness.sqlite.lock`): process id, host and start time of the run that holds it |
 | Canaries | `$VS_FRESHNESS_CANARIES` (comma-separated addresses), default `https://www.iana.org/`, `https://www.wikipedia.org/`, `https://www.cloudflare.com/` |
+| Provider pricing pages | `scripts/freshness/provider-pages.json`, committed, written only by `provider-pages` (see "Provider listings") |
 | Guide ledgers | only the directories passed with `--ledgers DIR[:DIR]`, each holding `<slug>/ledger.json`. There is no default location and no environment variable: a scheduled run that should check ledgers must pass the option. |
 
 State tables: `sources` (address, host, last fetch, status, HTTP status, final address,
@@ -82,6 +84,8 @@ oldest list and the due selection, and come back if the export yields them again
 | `guide-ledger` | guide ledgers (`claim`, `value`, `sourceUrl`, `evidence`, and `quotes` or `evidenceVerbatim`) | verbatim spans only | words, then numbers |
 | `guide-number` | `src/app/guides/*/*.tsx`: each currency amount typed in the guide's visible text, once (metadata and JSON-LD left out, unless their object holds an outside link) | none | is the number on one of its candidate pages |
 | `guide-link` | every outside link in a guide | none | alive or dead |
+| `provider-link` | `src/lib/providers-*.ts`: each listing's `url` | none | alive or dead |
+| `provider-number` | `src/lib/providers-*.ts`: each currency amount typed in a listing's `pricingDisplay` or `pricingNotes` | none | does the amount appear on one of the provider's own pages |
 
 A guide number's candidate pages (`sources`, each with a `role`): the links of its own
 sentence (`primary`; a semicolon ends a clause too, and "U.S.", "e.g." and the like end
@@ -111,6 +115,49 @@ is a note (annotated, translated, a description of a search) and is kept for the
 but never matched, and no number is guessed out of it. Rows whose `sourceUrl` is not a web
 address (a site rule) are skipped.
 
+### Provider listings
+
+The provider listings (`src/lib/providers-*.ts`, interface `Provider` in `src/lib/types.ts`)
+are typed by hand and render a "Last verified" date. A listing is one object, whichever
+exports of its file hold it (an array, a combined array, the default object): 315 listings
+on 2026-12-18, under 311 ids (one id can cover two listings of the same provider, so the slug
+names a listing). Each gives one `provider-link` (its `url`, a link like `guide-link`) and one
+`provider-number` per currency amount typed in its `pricingDisplay` or `pricingNotes` (695
+amounts on 263 listings). A provider number's candidate pages (`sources`), in order:
+
+- role `listing`: the listing's `url`;
+- role `pricing`: at most 3 pages of the same site from `provider-pages.json` (below);
+- role `store`: the pages cited by clinic-price rows whose `clinicId` is the listing's `id`
+  (28 listings share an id with price rows).
+
+Every role is fetched. A provider number carries the listing's `id` (`entity`), `slug`,
+`name`, `category`, `field`, the amount as typed (`value`), `context` (the whole field),
+`near` (the words around the amount in its sentence of the field), `lastVerified` and
+`file`. A listing whose `url` is not an http address is skipped and counted (`export` prints
+it), not a failure.
+
+Not exported, on purpose: the amounts of `pricingComparison` (232: a U.S. comparison
+estimate, not the provider's price) and of `description`, `ourTake`, `pros`, `cons` and
+`recoveryNotes` (143: editorial repeats of the price fields). A range (`$250-850/panel`) is
+one amount, its first, as in the guides.
+
+**Pricing pages.** `npm run freshness -- provider-pages` writes
+`scripts/freshness/provider-pages.json`: an object keyed by listing slug (sorted), each
+`{ id, pages: [addresses] }`. Never edit it by hand; commit what the command writes. For each
+listing it reads the saved page of its `url` (the state's last snapshot; a page that needed a
+browser still gives the links of its HTML) and, when the state has none, fetches it through
+the run's fetcher: same robots rules, host delay, canaries, lock and exit codes, and the fetch
+is recorded in the state as a run's would be. From the page's links it keeps those to the
+same site (registrable domain of the listing's `url`) whose path or link text names prices
+(`pricing`, `prices`, `price list`, `cost`, `fees`, `rates`, `plans`, `membership`,
+`packages`, and `precios`, `tarifas`, `fiyat`, `precos`), never the listing's own page nor
+a file (PDF, image), and ranks them: a match in the path before one only in the link text
+(text over 80 characters is a card, not a link name), then the shorter path. `plan` alone and
+`success-rates` (and the like) do not count. It keeps at most 3. `--offline` reads saved pages
+only and requests nothing. A listing whose page cannot be read now keeps its previous entry; a slug with no listing is
+dropped; a listing with no entry has no `pricing` candidates. The export only reads the file
+and never fetches; no sitemap is read; the scheduled job never runs the command.
+
 Fact ids are a hash of the kind and the fact's identifying fields, so they are stable
 between runs while the fact itself is unchanged, and unique within a run:
 
@@ -121,6 +168,8 @@ between runs while the fact itself is unchanged, and unique within a run:
 | `guide-ledger` | guide, source address, claim, value |
 | `guide-number` | guide, file, the sentence's text, the amount as typed, its occurrence in that sentence |
 | `guide-link` | guide, address (one per guide, whichever of its files links it) |
+| `provider-link` | listing id, listing slug, address |
+| `provider-number` | listing id, listing slug, field, the field's text, the amount as typed, its occurrence in that field |
 
 Two facts that are identical in every one of those fields (a row copied twice) get the
 same hash; the export gives the second one the id with an ordinal, so no two facts ever
@@ -135,12 +184,16 @@ The export fails (exit code 2, nothing fetched, nothing written to state) when:
 - a price row lacks `clinicId`, `serviceKey`, `display`, `priceType`, `citation.url` (an
   http address) or `citation.quote`, or a dossier source lacks `id` or `url`;
 - a kind falls below its floor in `scripts/freshness/export-floors.json` (today 1,617
-  clinic prices, 972 dossier sources and 10,000 guide numbers). When rows are removed on
+  clinic prices, 972 dossier sources, 10,000 guide numbers, 300 provider links and 625
+  provider numbers). When rows are removed on
   purpose, lower the floor in the same commit. The guide-number floor sits below the count
   (10,639 on 2026-12-17) on purpose: guides are prose that other pull requests edit, and an
   edit that drops a few typed amounts must not stop the daily run. It still stops an export
   that lost the amounts of units with no link (1,045 left) or most of a file. When guides
-  lose more than 639 amounts on purpose, lower it in the same commit;
+  lose more than 639 amounts on purpose, lower it in the same commit. The provider floors
+  sit under the counts of 2026-12-18 (315 links, 695 amounts) for the same reason: a
+  listing edit that drops a few typed amounts must not stop the daily run, a store that lost
+  most of its listings must;
 - a `--ledgers` directory is missing or holds no `<slug>/ledger.json`, a ledger is not
   JSON or has no rows, or a ledger row has no `sourceUrl`.
 
@@ -304,7 +357,23 @@ not go to the change queue; their dead links are reported as `guide-link` facts.
 `verdicts.jsonl` lists, for a `guide` number, the checks of the pages that were read and
 `unreadPages`.
 
-Links (dossier sources, guide links):
+Provider numbers get one verdict from all their candidate pages, on the rule of a guide
+number's own link (`candidateCheck`): the exact amount in the same currency in the visible
+text, on a line within four above or two below one that shares a word with the amount's
+sentence of its field. All roles are the provider's own pages, so a hit on any of them counts.
+An amount that appears is not tied to its item: this check says the amount **appears on the
+provider's site**, nothing more.
+
+| Verdict | Meaning |
+|---|---|
+| `value-found` | `match`: the role of the first page (listing, pricing, store, in that order) whose visible text carries the amount near a word of its field; `via` that page |
+| `number-present` | `match: amount-only`: the amount is in a page's visible text with no word of its field near it; `match: structured-data`: only in a page's embedded data (decision D: never support). `role` and `via` say which page |
+| `not-found` | at least one page was read and none carries the amount (`pagesRead`, `pagesUnread`): on none of the pages that could be read |
+| `no-verdict` | `only-in-hidden-text`; `found-page-unread`: the page it was found on before (`last_found_on`) could not be read in this run; no page could be read (reason: their fetch class when they share one, such as `blocked`, else `no-page-readable`; a page with no amount at all in its HTML counts as unread, as for guides); `not-fetched` |
+
+Provider facts never go to the change queue (it is the price stores' input).
+
+Links (dossier sources, guide links, provider links):
 
 | Verdict | Meaning |
 |---|---|
@@ -431,10 +500,11 @@ The digest says the same in words.
 | Tier | Which sources | Interval |
 |---|---|---|
 | daily | last fetch failed (timeout, 5xx, network, DNS, 404, robots-unavailable, deferred); or a fact went missing, or the page's text changed, in the last 14 days | 1 day |
-| weekly | carries price facts (clinic price, ledger, guide number); or failed 5 times in a row | 7 days |
-| monthly | link only (dossier sources, guide links without numbers); blocked; needs a browser; refused address | 30 days |
+| weekly | carries price facts (clinic price, ledger, guide number, provider number); or failed 5 times in a row | 7 days |
+| monthly | link only (dossier sources, guide links without numbers, provider links); blocked; needs a browser; refused address | 30 days |
 
-A guide number counts here only on its pages of role primary or alternative. A page that is
+A provider number counts on every one of its pages (listing, pricing, store), and a run that
+fetches one of them for it fetches all of them. A guide number counts here only on its pages of role primary or alternative. A page that is
 a guide number's candidate only in the role `guide` keeps the tier it has as a link: the
 number neither makes it weekly nor, when it goes missing, daily.
 
@@ -485,8 +555,9 @@ and how many of those this run re-confirmed, one line per store or guide family
 verdict), whether guide
 ledgers were checked (and how many facts state retired), the oldest supported facts, the
 **numbers to check** (guide numbers on none of their candidate pages) with the guides that
-have most, the hosts that block us, and a paragraph on the guide amounts in the state (the
-numbers of `state.otherFacts["guide-number"]` below). Per guide, `numbersToCheckByGuide`
+have most, the hosts that block us, a paragraph on the guide amounts in the state (the
+numbers of `state.otherFacts["guide-number"]` below) and one on the provider listings in the
+state (`**Provider listings (state):**`, the numbers of `state.otherFacts["provider-number"]`). Per guide, `numbersToCheckByGuide`
 counts numbers found, only in embedded data (`onlyInData`), not found, with no verdict, and
 `numberOnly` (only on guides that have one: the amount alone on a `guide` page).
 
@@ -520,7 +591,7 @@ line says it in words):
   robots.txt unavailable, `deferred` after a 429 or 503), and `otherNoVerdict` (any other
   reason, with `reasons` by name: `http-error`, `unsupported-type`, `refused-address`,
   `nothing-to-check`, `not-fetched`, or a name added later).
-- `links` (guide-link and dossier-source rows): `total`, `alive`, `failingOnce`, `dead`,
+- `links` (guide-link, dossier-source and provider-link rows): `total`, `alive`, `failingOnce`, `dead`,
   `movedToHome` (lands on the site's home page), `movedOffSite` (lands on another site),
   `noVerdict` (with `noVerdictByReason`: blocked, timeouts and the like never count toward
   dead), `other` (a verdict not known here).
@@ -532,8 +603,18 @@ line says it in words):
   the numbers that were `value-found` on an earlier run and are `not-found` now, `count` and
   at most 50 `examples` (`guide`, `amount`, `clause`, `since`: the date first seen missing),
   the most recent first.
-- `sources`: the addresses those facts are checked against (a guide number's candidate
-  pages too): `total`, `byStatus` (last fetch class), `neverFetched`.
+  `provider-number` also has `foundOn` (`value-found` by role: `listing`, `pricing`, `store`),
+  `numberPresent` (by match: `amount-only`, `structured-data`), `noVerdictByReason`, `links`
+  (the listings' links: `total`, `listings`, `byVerdict`), `listings` (the roll-up over
+  listings with at least one exported amount: `total`; `allFound`, every amount
+  `value-found`; `someNotFound`, at least one `not-found`; `notReadable`, no amount has a
+  verdict other than `no-verdict`; `other`), the same roll-up `byCategory` and
+  `byLastVerifiedMonth` (the month of the listing's `lastVerified`), and `toCheck`: the
+  listings with amounts not found, most first (`slug`, `notFound`, `total`). Provider links
+  are also in `links`, `deadLinks`, `failingLinks`, `movedToHome` and `movedOffSite`; their
+  facts are in `facts.byKind` and in the `providers` family.
+- `sources`: the addresses those facts are checked against (a guide or provider number's
+  candidate pages too): `total`, `byStatus` (last fetch class), `neverFetched`.
 
 The counts of `number-gone`, `changed-candidate` and `needs-reading` are triage verdicts:
 they do not know that a person or a model has since read the row. They say where to look,
@@ -637,6 +718,23 @@ above):
 The lasting fix for weak quotes is a stored quote that holds the item and the price
 together (`Radiance TOX: $6 PER UNIT`, not `TOX: $6 PER UNIT` or `$6`): such a quote
 confirms by itself and needs none of the rules above.
+
+Provider listings:
+
+16. A provider number's `value-found` says the amount appears on the provider's site near a
+    word of its field, not that the site charges it for the listing's item: no check ties an
+    amount to its item (a $99 on the page can be another plan's). It never moves the
+    listing's "Last verified" date; nothing in this directory edits `src/lib`.
+17. `not-found` needs one page read, so a listing whose pricing page is blocked can show
+    amounts as not found from its home page alone (`pagesUnread` says how many were not read).
+    Most not-found amounts are worth reading: a converted figure, a price behind a booking
+    widget or a quiz, a retired plan.
+18. Pricing pages are picked by words in the link, from the listing's page only (no sitemap,
+    no second level): a site that names its price page otherwise (`/get-started`, `/shop`)
+    has none, and a link to `/plans` can be a page of insurance plans. Pages drawn by scripts
+    give `needs-browser` or `prices-not-in-html`, as everywhere.
+19. The amounts of a range after the first (`$250-850`) and the editorial fields are not
+    checked.
 
 Fetching and links:
 

@@ -5,9 +5,9 @@ import {
 } from './text.mjs';
 import { READABLE, landedOnHome } from './fetcher.mjs';
 
-export const LINK_KINDS = new Set(['dossier-source', 'guide-link']);
+export const LINK_KINDS = new Set(['dossier-source', 'guide-link', 'provider-link']);
 /** Kinds checked against several candidate pages (fact.sources), with one verdict for all. */
-export const MULTI_SOURCE_KINDS = new Set(['guide-number']);
+export const MULTI_SOURCE_KINDS = new Set(['guide-number', 'provider-number']);
 const DEAD = new Set(['not-found', 'dns-failure']);
 /** A link is dead only after gone-class failures (404, 410, no such domain) on two runs at
  *  least this far apart; the first failure is failing-once. */
@@ -923,6 +923,7 @@ export function candidateCheck(fact, source, fetched, page) {
  *                   they share one, else candidate-unread; not fetched in this run counts).
  */
 export function combineCandidates(fact, checks, memory = {}) {
+  if (fact.kind === 'provider-number') return combineProviderCandidates(fact, checks, memory);
   if (fact.sources?.every((s) => s.role === 'guide')) return combineGuideRole(fact, checks, memory);
   const hasPrimary = checks.some((c) => c.role === 'primary');
   const text = checks.filter((c) => c.found && c.layer === 'text');
@@ -982,6 +983,47 @@ export function combineGuideRole(fact, checks, memory = {}) {
   if (hid) return { verdict: 'no-verdict', reason: 'only-in-hidden-text', via: hid.url };
   const read = checks.filter((c) => c.read).length;
   if (!read) return { verdict: 'no-verdict', reason: 'no-linked-page-readable' };
+  const lost = memory.foundOn ? checks.find((c) => !c.read && c.url === memory.foundOn)
+    : memory.confirmed ? checks.find((c) => !c.read) : null;
+  if (lost) return { verdict: 'no-verdict', reason: 'found-page-unread', via: lost.url };
+  return { verdict: 'not-found', pagesRead: read, pagesUnread: checks.length - read };
+}
+
+/**
+ * Verdict of an amount typed in a provider listing (provider-number) from the checks of its
+ * candidate pages: the listing's url (role listing), pricing pages of its site from the
+ * watchlist (role pricing), pages cited by price rows of the same clinic id (role store).
+ * Every role is the provider's own: a hit on any of them counts, on the terms of a guide
+ * number's own link (candidateCheck). It says the amount appears on the provider's site, not
+ * that the site ties it to the listing's item.
+ *   value-found     match: the role of the first page (in source order) whose visible text
+ *                   carries the amount beside a word of its field (via: that page).
+ *   number-present  match amount-only: the amount is in a page's visible text, with no word of
+ *                   its field near it; match structured-data: only in a page's embedded data
+ *                   (decision D: never support). role and via: that page.
+ *   not-found       at least one page was read and none carries the amount (pagesRead,
+ *                   pagesUnread): on none of the pages that could be read.
+ *   no-verdict      only-in-hidden-text; found-page-unread (the page it was found on before,
+ *                   memory.foundOn, could not be read in this run, via); no page could be read
+ *                   (reason: their fetch class when they share one, else no-page-readable;
+ *                   not-fetched when no page was in the run); nothing-to-check.
+ */
+export function combineProviderCandidates(fact, checks, memory = {}) {
+  const hit = checks.find((c) => c.found && c.layer === 'text');
+  if (hit) return { verdict: 'value-found', match: hit.role, via: hit.url };
+  const weak = checks.find((c) => c.weak);
+  if (weak) return { verdict: 'number-present', match: 'amount-only', role: weak.role, via: weak.url };
+  const data = checks.find((c) => c.found);
+  if (data) return { verdict: 'number-present', match: 'structured-data', role: data.role, via: data.url };
+  if (!fact.amounts?.length) return { verdict: 'no-verdict', reason: 'nothing-to-check' };
+  const hid = checks.find((c) => c.hidden);
+  if (hid) return { verdict: 'no-verdict', reason: 'only-in-hidden-text', role: hid.role, via: hid.url };
+  if (!checks.length) return { verdict: 'no-verdict', reason: 'not-fetched' };
+  const read = checks.filter((c) => c.read).length;
+  if (!read) {
+    const classes = [...new Set(checks.map((c) => c.reason))];
+    return { verdict: 'no-verdict', reason: classes.length === 1 ? classes[0] : 'no-page-readable' };
+  }
   const lost = memory.foundOn ? checks.find((c) => !c.read && c.url === memory.foundOn)
     : memory.confirmed ? checks.find((c) => !c.read) : null;
   if (lost) return { verdict: 'no-verdict', reason: 'found-page-unread', via: lost.url };

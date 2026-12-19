@@ -42,7 +42,7 @@ export function buildReport({ runId, mode, started, finished, checked, sources, 
   }
   const now = finished;
   const oldest = stateFacts
-    .filter((f) => PRICE_KINDS.has(f.kind) && f.kind !== 'guide-number')
+    .filter((f) => PRICE_KINDS.has(f.kind) && !MULTI_SOURCE_KINDS.has(f.kind))
     .map((f) => {
       const fact = JSON.parse(f.fact_json);
       const readMs = fact.readOn ? Date.parse(fact.readOn) : null;
@@ -204,7 +204,9 @@ const siteKey = (u) => { try { return hostKey(new URL(u).hostname); } catch { re
  *   links      guide-link and dossier-source rows by verdict (movedToHome: lands on the site's
  *              home page; movedOffSite: lands on another site); noVerdictByReason; other: a
  *              verdict not known here.
- *   otherFacts every other kind (guide numbers, ledger rows): rows and byVerdict.
+ *   otherFacts every other kind (guide numbers, ledger rows, provider numbers): rows and
+ *              byVerdict; guide numbers and provider numbers also their details
+ *              (guideNumberState, providerNumberState).
  *   sources    the addresses those facts are checked against (a guide number's candidate
  *              pages): byStatus (last fetch class), neverFetched.
  */
@@ -243,6 +245,9 @@ export function stateBlock(stateFacts, stateSources, now) {
     inc(otherFacts[f.kind].byVerdict, baseVerdict(f.last_verdict));
   }
   if (otherFacts['guide-number']) Object.assign(otherFacts['guide-number'], guideNumberState(stateFacts.filter((f) => f.kind === 'guide-number')));
+  if (otherFacts['provider-number']) {
+    Object.assign(otherFacts['provider-number'], providerNumberState(stateFacts.filter((f) => f.kind === 'provider-number'), stateFacts.filter((f) => f.kind === 'provider-link')));
+  }
   const addresses = new Set();
   for (const f of stateFacts) {
     let urls = [f.url];
@@ -314,6 +319,88 @@ export function guideNumberState(rows) {
   };
 }
 
+/** The per-listing roll-up of provider numbers: { total, allFound, someNotFound,
+ *  notReadable, other } over listings with at least one exported amount. allFound: every
+ *  amount value-found; someNotFound: at least one not-found; notReadable: no amount has a
+ *  verdict other than no-verdict; other: the rest (an amount only as a number, say). */
+function providerRollup(list) {
+  const r = { total: 0, allFound: 0, someNotFound: 0, notReadable: 0, other: 0 };
+  for (const l of list) {
+    r.total++;
+    if (l.found === l.total) r.allFound++;
+    else if (l.notFound) r.someNotFound++;
+    else if (l.noVerdict === l.total) r.notReadable++;
+    else r.other++;
+  }
+  return r;
+}
+
+/**
+ * Amounts typed in the provider listings (provider-number rows), beyond byVerdict. They appear
+ * on the provider's site or not; this check does not tie an amount to its item.
+ *   foundOn          value-found by the role of the page: listing (the listing's url), pricing
+ *                    (a pricing page of its site from the watchlist), store (a page a price row
+ *                    of the same clinic id cites)
+ *   numberPresent    number-present by match: amount-only (beside no word of its field),
+ *                    structured-data (only in a page's embedded data)
+ *   noVerdictByReason
+ *   links            the listings' links (provider-link rows): total, byVerdict; listings: how
+ *                    many listings the state holds a link for
+ *   listings         the per-listing roll-up (providerRollup), and the same byCategory and
+ *                    byLastVerifiedMonth (the month of the listing's "Last verified" date)
+ *   toCheck          listings with amounts not found, most first: { slug, notFound, total }
+ */
+export function providerNumberState(rows, linkRows = []) {
+  const foundOn = { listing: 0, pricing: 0, store: 0 };
+  const numberPresent = {};
+  const noVerdictByReason = {};
+  const bySlug = new Map();
+  for (const f of rows) {
+    const [v, m] = String(f.last_verdict || '').split(':');
+    let fact = {};
+    try { fact = JSON.parse(f.fact_json || '{}'); } catch { /* keep the row's own fields */ }
+    if (v === 'value-found') inc(foundOn, m || 'unknown');
+    else if (v === 'number-present') inc(numberPresent, m || 'unknown');
+    else if (v === 'no-verdict') inc(noVerdictByReason, f.last_reason || 'none');
+    const slug = fact.slug || f.entity;
+    if (!bySlug.has(slug)) bySlug.set(slug, { slug, category: fact.category || 'none', month: String(fact.lastVerified || '').slice(0, 7) || 'none', total: 0, found: 0, notFound: 0, noVerdict: 0 });
+    const l = bySlug.get(slug);
+    l.total++;
+    if (v === 'value-found') l.found++; else if (v === 'not-found') l.notFound++; else if (v === 'no-verdict' || !v) l.noVerdict++;
+  }
+  const list = [...bySlug.values()];
+  const group = (key) => {
+    const g = {};
+    for (const l of list) { g[l[key]] ??= []; g[l[key]].push(l); }
+    return Object.fromEntries(Object.keys(g).sort().map((k) => [k, providerRollup(g[k])]));
+  };
+  const linkVerdicts = {};
+  const linkSlugs = new Set();
+  for (const f of linkRows) {
+    inc(linkVerdicts, baseVerdict(f.last_verdict));
+    try { linkSlugs.add(JSON.parse(f.fact_json || '{}').slug || f.entity); } catch { linkSlugs.add(f.entity); }
+  }
+  return {
+    foundOn,
+    numberPresent,
+    noVerdictByReason,
+    links: { total: linkRows.length, listings: linkSlugs.size, byVerdict: linkVerdicts },
+    listings: providerRollup(list),
+    byCategory: group('category'),
+    byLastVerifiedMonth: group('month'),
+    toCheck: list.filter((l) => l.notFound).sort((a, b) => b.notFound - a.notFound || (a.slug < b.slug ? -1 : 1)).map((l) => ({ slug: l.slug, notFound: l.notFound, total: l.total })),
+  };
+}
+
+/** The provider-listing state in words. */
+export function providerSentence(p) {
+  const b = p.byVerdict || {};
+  const lv = p.links.byVerdict || {};
+  const r = p.listings;
+  const most = p.toCheck.slice(0, 3).map((t) => `${t.slug} ${t.notFound}/${t.total}`).join(', ');
+  return `${plural(p.links.listings, 'listing')}; their links: alive ${lv.alive || 0}, failing once ${lv['failing-once'] || 0}, dead ${lv.dead || 0}, to a home page ${lv['moved-to-home'] || 0}, to another site ${lv['moved-off-site'] || 0}, no verdict ${lv['no-verdict'] || 0}. ${plural(p.rows, 'amount')} typed in the prices of ${plural(r.total, 'listing')}: appear on the provider's site ${b['value-found'] || 0} (on the listing's page ${p.foundOn.listing}, on a pricing page of its site ${p.foundOn.pricing}, on a page a price row cites ${p.foundOn.store}); number only ${b['number-present'] || 0} (beside no word of its field ${p.numberPresent['amount-only'] || 0}, only in embedded data ${p.numberPresent['structured-data'] || 0}); on none of the pages that could be read ${b['not-found'] || 0}; no verdict ${b['no-verdict'] || 0}${Object.keys(p.noVerdictByReason).length ? ` (${fmtCounts(p.noVerdictByReason)})` : ''}. By listing: every amount appears ${r.allFound}, at least one on none of the pages read ${r.someNotFound}, no page readable ${r.notReadable}, other ${r.other}${most ? `. Most not found: ${most}` : ''}. An amount that appears is not tied to its item.`;
+}
+
 /** The guide-number state in words. */
 export function guideNumberSentence(g) {
   const b = g.byVerdict || {};
@@ -378,5 +465,7 @@ export function digest(r) {
   if (r.state) L.push(`**State after this run (every fact, not only this run's):** ${stateSentence(r.state)}`);
   const gs = r.state?.otherFacts?.['guide-number'];
   if (gs?.foundOn) L.push(`**Guide amounts (state):** ${guideNumberSentence(gs)}`);
+  const ps = r.state?.otherFacts?.['provider-number'];
+  if (ps?.foundOn) L.push(`**Provider listings (state):** ${providerSentence(ps)}`);
   return L.slice(0, 30).join('\n') + '\n';
 }

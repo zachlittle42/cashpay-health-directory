@@ -106,7 +106,8 @@ test('GA-3b: primary and alternative candidates keep their rules (a primary page
 });
 
 test('GA-4: the addresses a run fetches and their tiers are those of the export without role guide (real export)', () => {
-  const all = exp.exportAll(ROOT);
+  // the kinds this rule was written for (provider numbers, added later, have their own roles)
+  const all = exp.exportAll(ROOT).filter((f) => !exp.PROVIDER_KINDS.has(f.kind));
   const guideOnly = all.filter(exp.guideRoleOnly);
   assert.ok(guideOnly.length > 5000, 'most typed amounts have only guide-role candidates');
   const old = all.filter((f) => !exp.guideRoleOnly(f));
