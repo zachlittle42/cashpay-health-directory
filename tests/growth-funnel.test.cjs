@@ -581,3 +581,33 @@ test('specified BlueChew and Cost Plus totals include shipping without changing 
   assert.match(pharmacy.priceDetail, /not a monthly treatment plan/);
   assert.match(pharmacy.includes, /Clinician visit, prescription and any tests are separate/);
 });
+
+test('comparison guides offer one relevant first handoff without choosing a clinic or destination', () => {
+  const { GUIDE_QUOTE_SUBJECTS, COMPARISON_QUOTE_PROMPTS } = load('lib/guide-quote-subjects.ts');
+  const expected = {
+    'bodyspec-vs-dexafit': 'DEXA scan',
+    'laser-hair-removal-vs-electrolysis-cost': 'Laser hair removal or electrolysis',
+    'dental-implants-abroad-cost-comparison': 'Dental implants',
+    'lasik-cost-by-country': 'LASIK',
+  };
+  assert.deepEqual(Object.keys(COMPARISON_QUOTE_PROMPTS).sort(), Object.keys(expected).sort());
+  for (const [slug, service] of Object.entries(expected)) {
+    assert.deepEqual(GUIDE_QUOTE_SUBJECTS[slug], { service });
+    const page = fs.readFileSync(path.join(sourceRoot, 'app/guides', slug, 'page.tsx'), 'utf8');
+    const marker = '<GuideQuoteOffer position="top" />';
+    const first = page.indexOf(marker);
+    assert.ok(first > 0 && first === page.lastIndexOf(marker), slug);
+    const prompt = COMPARISON_QUOTE_PROMPTS[slug];
+    assert.match(prompt.body, /city/);
+    if (slug === 'dental-implants-abroad-cost-comparison' || slug === 'lasik-cost-by-country') {
+      assert.match(prompt.title, /home and abroad/);
+      assert.ok(page.indexOf('Read This First') > 0 && page.indexOf('Read This First') < first, slug);
+      assert.ok(page.indexOf('Abroad at a Glance') > 0 && page.indexOf('Abroad at a Glance') < first, slug);
+      assert.ok(first < page.indexOf('Why people travel'), slug);
+    } else {
+      assert.ok(page.indexOf('Quick Comparison') > 0 && page.indexOf('Quick Comparison') < first, slug);
+      assert.ok(first < page.indexOf('The Bottom Line'), slug);
+    }
+    assert.match(page.slice(first + marker.length), /<EmailCaptureCard\b|<GuideQuoteOffer \/>/);
+  }
+});

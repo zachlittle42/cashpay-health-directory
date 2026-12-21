@@ -1,11 +1,17 @@
 # VitalityScout - Project Status & Development Sprints
 
-**Last Updated:** December 17, 2026
+**Last Updated:** December 21, 2026
 **Live Site:** https://vitalityscout.com
 **Status:** ✅ Live in Production
 
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
+
+### 2026-12-21 · Request options in four comparison guides
+
+BodySpec vs DexaFit, laser hair removal vs electrolysis, dental implants abroad and LASIK by country now offer the existing request form near the first comparison. The top and end actions keep separate placement labels. The floating bar yields to the inline request. Readers choose a destination and whether to share with a clinic.
+
+Browser checks used synthetic configuration. They established reachability and preserved service selection. Measure guide visits, request opens, starts, completed requests and clinic acceptance separately. No submissions were sent by these tests.
 
 ### 2026-12-18 Daily check: a new fact is checked at the next run
 

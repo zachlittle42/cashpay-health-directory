@@ -192,3 +192,24 @@ export const GUIDES_WITH_TOP_OFFER = [
   'mammogram-cost', 'botox-cost-guide', 'physical-therapy-cost', 'allergy-testing-cost',
   'best-longevity-clinics', 'full-body-mri-scan-cost',
 ];
+
+// These comparisons use the existing guide_top placement and registered
+// service. The prompts never preselect a clinic, country or sharing choice.
+export const COMPARISON_QUOTE_PROMPTS: Readonly<Record<string, { title: string; body: string }>> = {
+  'bodyspec-vs-dexafit': {
+    title: 'What would a DEXA scan cost near you?',
+    body: 'Enter your city and ask for a single scan or a package. The VitalityScout team replies by email.',
+  },
+  'laser-hair-removal-vs-electrolysis-cost': {
+    title: 'Compare costs near you',
+    body: 'Enter your city and ask for the price per visit and the total for a series. The VitalityScout team replies by email.',
+  },
+  'dental-implants-abroad-cost-comparison': {
+    title: 'Compare implant quotes at home and abroad',
+    body: 'List your U.S. city and the destinations you’re considering. Ask for an itemized price and the number of trips. The VitalityScout team replies by email.',
+  },
+  'lasik-cost-by-country': {
+    title: 'Compare LASIK quotes at home and abroad',
+    body: 'List your U.S. city and other destinations. Ask for the price per eye and what follow-up visits cost. The VitalityScout team replies by email.',
+  },
+};

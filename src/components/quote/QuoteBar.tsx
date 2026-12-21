@@ -18,7 +18,7 @@ function closedThisVisit() {
 /**
  * The hand-off offer, floating at the bottom of every page. It waits while the
  * analytics notice holds the bottom of the screen (until a choice, or until the
- * visitor scrolls into the page), steps aside where the footer makes the same
+ * visitor scrolls into the page), steps aside where a comparison or the footer makes the same
  * offer, and stays closed for the rest of the visit once dismissed.
  */
 export default function QuoteBar() {
@@ -26,8 +26,8 @@ export default function QuoteBar() {
   const pathname = usePathname() || '/';
   const bar = useRef<HTMLElement>(null);
   const [ready, setReady] = useState(false);
-  const [atFooter, setAtFooter] = useState(false);
-  const shown = enabled && ready && !atFooter
+  const [atOffer, setAtOffer] = useState(false);
+  const shown = enabled && ready && !atOffer
     && !WITHOUT_BAR.some((path) => pathname === path || pathname.startsWith(path + '/'));
 
   useEffect(() => {
@@ -45,11 +45,19 @@ export default function QuoteBar() {
   }, []);
 
   useEffect(() => {
-    const footer = document.getElementById('site-footer');
-    if (!footer) { setAtFooter(false); return; }
-    // Step aside once the footer's own quote block has come into view.
-    const observer = new IntersectionObserver(([entry]) => setAtFooter(entry.isIntersecting), { rootMargin: '0px 0px -96px 0px' });
-    observer.observe(footer);
+    // A nearby inline comparison and the footer may both be visible. Wait
+    // for the last one to leave before showing the floating action again.
+    const offers = document.querySelectorAll('#site-footer, [data-comparison-quote]');
+    if (!offers.length) { setAtOffer(false); return; }
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setAtOffer(visible.size > 0);
+    }, { rootMargin: '0px 0px -96px 0px' });
+    offers.forEach(offer => observer.observe(offer));
     return () => observer.disconnect();
   }, [pathname]);
 
