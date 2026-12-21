@@ -18,7 +18,11 @@ export const inquiryFormSchema = z.object({
 });
 
 // Single-line fields: a line break could forge another line of the notification.
-const oneLine = /^[^\r\n]*$/;
+const oneLine = /^[^\r\n\v\f\u0085\u2028\u2029]*$/;
+// Invisible-only or direction-changing listing text cannot identify a clinic.
+// Keep genuine non-Latin names, including joiners within them.
+const visibleListingText = new RegExp('[^\\p{White_Space}\\p{Default_Ignorable_Code_Point}\\p{C}\\p{M}]', 'u');
+const listingName = z.string().trim().max(160).regex(oneLine).regex(visibleListingText).regex(/^[^\u202a-\u202e\u2066-\u2069]*$/);
 const QUOTE_TIMEFRAMES = ['asap', 'within_3_months', 'later', 'researching'] as const;
 
 export const quoteRequestSchema = z.object({
@@ -32,7 +36,7 @@ export const quoteRequestSchema = z.object({
   timeframe: z.enum(QUOTE_TIMEFRAMES).optional().catch(undefined),
   message: z.string().max(2000, 'Message is too long').optional(),
   clinicId: z.string().regex(/^c_[0-9a-f]{6,16}$/).optional().catch(undefined),
-  clinicName: z.string().trim().max(160).regex(oneLine).optional().catch(undefined),
+  clinicName: listingName.optional().catch(undefined),
   shareWithClinics: z.boolean(),
 });
 

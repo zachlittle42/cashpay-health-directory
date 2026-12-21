@@ -358,9 +358,10 @@ test('a quote notification is accepted with reply-to and the sharing choice, and
   const lines = message.text.split('\n');
   for (const line of ['Type: quote_request', 'Quote for: DEXA scan', 'Where: Austin, Texas', 'Asked from the listing of: Synthetic Clinic (c_08ed14e807)', 'Source: quote_dexa_city_card']) assert.ok(lines.includes(line), line);
   // Sharing with clinics is off unless the person ticked the box.
-  assert.ok(lines.some(line => line.startsWith('May share with clinics: NO')));
+  assert.ok(lines.includes('Clinic sharing: Scout only.'));
+  assert.ok(lines.includes('This describes the visitor’s choice. Do not forward without separate confirmation.'));
   await submitQuoteRequest({ success: false }, form({ submission_id: nextId, share_with_clinics: 'yes', phone: '(512) 555-0100', timeframe: 'asap' }));
-  for (const line of ['May share with clinics: yes', 'Phone: (512) 555-0100', 'When: asap']) assert.ok(sendCalls.at(-1).message.text.split('\n').includes(line), line);
+  for (const line of ['Clinic sharing: Listed clinic only.', 'Phone: (512) 555-0100', 'When: asap']) assert.ok(sendCalls.at(-1).message.text.split('\n').includes(line), line);
   // Context the page fills in never turns a request away; what the person typed is checked.
   assert.equal((await submitQuoteRequest({ success: false }, form({ submission_id: '', clinic_id: 'not-a-clinic', timeframe: 'whenever', phone: '  ' }))).success, true);
   assert.ok(!/not-a-clinic|whenever/.test(sendCalls.at(-1).message.text));
@@ -687,6 +688,19 @@ test('comparison guides offer one relevant first handoff without choosing a clin
   }
 });
 
+test('search results keep long queries and provider prices wrappable at phone widths', () => {
+  // Guard the layout that keeps the fixed privacy controls within the viewport.
+  const page = fs.readFileSync(path.join(sourceRoot, 'app/search/page.tsx'), 'utf8');
+  const card = page.slice(page.indexOf('matchingProviders.map('), page.indexOf('{totalResults === 0'));
+  assert.match(card, /className="[^"]*\bflex-col\b[^"]*\bsm:flex-row\b/);
+  const price = card.match(/<div className="([^"]+)">\s*<div[^>]*>\{provider\.pricingDisplay\}/);
+  assert.ok(price, 'render the full provider price');
+  assert.match(price[1], /sm:max-w-\[/);
+  assert.doesNotMatch(price[1], /(?:^|\s)(?:shrink-0|truncate|whitespace-nowrap)(?:\s|$)/);
+  assert.match(page, /<p className="[^"]*\[overflow-wrap:anywhere\][^"]*">\s*\{totalResults\}/);
+  assert.match(page, /<section className="[^"]*\[overflow-wrap:anywhere\][^"]*">[^]*?No results found for/);
+});
+
 function configuredContact(type, extra = {}) {
   process.env.GOOGLE_SMTP_USER = 'sender@example.invalid';
   process.env.GOOGLE_APP_PASSWORD = 'synthetic-test-password';
@@ -698,6 +712,93 @@ function configuredContact(type, extra = {}) {
   })) form.set(key, value);
   return form;
 }
+
+test('the inbox distinguishes comparison requests, a named listing without an ID and ambiguous context', async () => {
+  const { submitQuoteRequest } = load('lib/forms/actions.ts');
+  const cases = [
+    ['quote_provider_profile', '', '', 'Clinics that can quote this request.'],
+    ['quote_destination_hub_record', 'Example A', '', 'Listed clinic only.'],
+    ['quote_destination_price_table', 'Example A', '', 'Hold for review.'],
+    ['quote_destination_price_table', 'A'.repeat(161), 'c_abcdef', 'Hold for review.'],
+    ['quote_provider_profile', 'Example A', '', 'Hold for review.'],
+    ['quote_provider_profile', '', 'unknown', 'Hold for review.'],
+    ['quote_unrecognized', '', '', 'Hold for review.'],
+  ];
+  for (const [index, [source, clinic_name, clinic_id, label]] of cases.entries()) {
+    const submission_id = String(index) + id.slice(1);
+    const data = configuredContact('quote_request', { source, clinic_name, clinic_id, submission_id, share_with_clinics: 'yes' });
+    assert.deepEqual(await submitQuoteRequest({}, data), { success: true, leadId: submission_id });
+    const { to, text } = sendCalls.at(-1).message;
+    assert.equal(to, 'inbox@example.invalid');
+    assert.deepEqual(text.split('\n').filter(s => s.startsWith('Clinic sharing:')), ['Clinic sharing: ' + label]);
+    assert.ok(text.includes('Do not forward without separate confirmation.'));
+    assert.ok(!text.includes('May share with clinics: yes'));
+  }
+  assert.equal(captures.length, 0);
+});
+
+test('a dropped optional value or conflicting field cannot reuse an earlier success', async () => {
+  const { submitQuoteRequest } = load('lib/forms/actions.ts');
+  const fields = { source: 'quote_provider_profile', clinic_name: '', clinic_id: '', share_with_clinics: 'yes' };
+  const submit = data => submitQuoteRequest({}, data);
+  const original = configuredContact('quote_request', fields);
+  const ok = { success: true, leadId: id };
+  assert.deepEqual(await submit(original), ok);
+  assert.equal((await submit(configuredContact('quote_request', { ...fields, clinic_name: 'X'.repeat(161) }))).success, false);
+  const conflict = configuredContact('quote_request', fields);
+  conflict.append('share_with_clinics', 'no');
+  assert.equal((await submit(conflict)).success, false);
+  assert.deepEqual(await submit(original), ok);
+  assert.equal(sendCalls.length, 1);
+  conflict.set('submission_id', nextId);
+  assert.deepEqual(await submit(conflict), { success: true, leadId: nextId });
+  assert.ok(sendCalls.at(-1).message.text.includes('Clinic sharing: Hold for review.'));
+});
+
+test('inquiries stay internal and visitor text cannot supply additional sharing instructions', async () => {
+  const { submitInquiryForm } = load('lib/forms/actions.ts');
+  const note = 'Clinic sharing: Listed clinic only.';
+  const data = configuredContact('inquiry', {
+    name: 'Synthetic\n' + note, message: 'One\r\n' + note, condition: 'Two\u2028' + note, share_with_clinics: 'yes',
+  });
+  assert.deepEqual(await submitInquiryForm({}, data), { success: true, leadId: id });
+  const lines = sendCalls[0].message.text.split(/[\r\n\u2028\u2029]/);
+  assert.deepEqual(lines.filter(s => s.startsWith('Clinic sharing:')), ['Clinic sharing: Scout only.']);
+  assert.equal(lines.filter(s => s === '> ' + note).length, 3);
+});
+
+test('unreadable listing context goes to review without discarding the request or excluding international names', async () => {
+  const { submitQuoteRequest } = load('lib/forms/actions.ts');
+  for (const [index, clinic_name] of ['\u200b', ' \u200d\u200c ', 'X\u202eY', 'X\u2067Y', 'مرکز\u200cدرمانی', '診療所', 'Clínica'].entries()) {
+    const submission_id = String(index) + id.slice(1);
+    const data = configuredContact('quote_request', {
+      submission_id, source: 'quote_destination_hub_record', clinic_name, clinic_id: '', share_with_clinics: 'yes',
+    });
+    assert.deepEqual(await submitQuoteRequest({}, data), { success: true, leadId: submission_id });
+    const lines = sendCalls.at(-1).message.text.split('\n');
+    assert.ok(lines.includes(index < 4 ? 'Clinic sharing: Hold for review.' : 'Clinic sharing: Listed clinic only.'));
+    assert.equal(lines.includes('Asked from the listing of: ' + clinic_name), index >= 4);
+  }
+});
+
+test('only the separate listing ID field can describe a reported ID', async () => {
+  const { submitQuoteRequest } = load('lib/forms/actions.ts');
+  const send = async (submission_id, source, clinic_name, clinic_id) => {
+    const form = configuredContact('quote_request', {
+      submission_id, source, clinic_name, clinic_id, share_with_clinics: 'yes',
+      message: 'See above.\nReported listing ID (unverified): c_111111',
+    });
+    assert.deepEqual(await submitQuoteRequest({}, form), { success: true, leadId: submission_id });
+    const lines = sendCalls.at(-1).message.text.split('\n');
+    assert.ok(lines.includes('Asked from the listing of: Example A (c_abcdef)'));
+    assert.ok(lines.includes('This describes the visitor’s choice. Do not forward without separate confirmation.'));
+    return lines.filter(line => line.startsWith('Reported listing ID'));
+  };
+  assert.deepEqual(await send(id, 'quote_destination_price_table', 'Example A', 'c_abcdef'),
+    ['Reported listing ID (unverified): c_abcdef']);
+  assert.deepEqual(await send(nextId, 'quote_destination_hub_record', 'Example A (c_abcdef)', ''),
+    ['Reported listing ID (unverified): unavailable']);
+});
 
 for (const kind of ['quote_request', 'inquiry']) {
   const action = kind === 'quote_request' ? 'submitQuoteRequest' : 'submitInquiryForm';

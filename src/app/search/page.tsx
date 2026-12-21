@@ -72,14 +72,14 @@ export default function SearchPage({
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Search Results
           </h1>
-          <p className="text-gray-600">
+          <p className="text-gray-600 [overflow-wrap:anywhere]">
             {totalResults} result{totalResults !== 1 ? 's' : ''} for &ldquo;{searchParams.q}&rdquo;
           </p>
           <SearchBar />
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-4 py-12">
+      <section className="mx-auto max-w-4xl px-4 py-12 [overflow-wrap:anywhere]">
         {matchingCategories.length > 0 && (
           <div className="mb-10">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Categories</h2>
@@ -111,7 +111,8 @@ export default function SearchPage({
                   href={`/providers/${provider.slug}`}
                   className="block rounded-lg border border-gray-200 p-4 hover:border-blue-300 transition-colors"
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  {/* A wide price can stretch the whole page and push the fixed privacy controls off a phone screen. */}
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div>
                       <div className="font-semibold text-gray-900">{provider.name}</div>
                       <p className="text-sm text-gray-600 line-clamp-2 mt-1">{provider.description}</p>
@@ -123,7 +124,7 @@ export default function SearchPage({
                         ))}
                       </div>
                     </div>
-                    <div className="text-right shrink-0">
+                    <div className="sm:max-w-[45%] sm:shrink-0 sm:text-right">
                       <div className="font-bold text-gray-900">{provider.pricingDisplay}</div>
                       {provider.savingsPercent && (
                         <p className="text-xs text-green-600">Save ~{provider.savingsPercent}%</p>

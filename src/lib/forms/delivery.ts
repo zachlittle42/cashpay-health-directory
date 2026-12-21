@@ -1,11 +1,12 @@
 import nodemailer from 'nodemailer';
+import type { ReportedChoice } from './sharing';
 
 export interface ContactRequest {
   type: 'email_capture' | 'inquiry' | 'quote_request';
   leadId: string; email: string; source: string;
   name?: string; category?: string; condition?: string; message?: string;
   phone?: string; service?: string; location?: string; timeframe?: string;
-  clinicId?: string; clinicName?: string; shareWithClinics?: boolean;
+  clinicId?: string; clinicName?: string; shareWithClinics?: boolean; choice?: ReportedChoice;
   attribution: Record<string, string | number | boolean>;
 }
 export interface DeliveryMessage { from: string; to: string; replyTo: string; subject: string; text: string; messageId: string }
@@ -30,6 +31,26 @@ export function contactDeliveryConfigured(config: DeliveryConfig = configFromEnv
 
 export type DeliveryOutcome = 'accepted' | 'not_sent' | 'unconfirmed';
 
+const sharingLabels: Record<ReportedChoice, string> = {
+  internal: 'Scout only.',
+  named: 'Listed clinic only.',
+  comparison: 'Clinics that can quote this request.',
+  hold: 'Hold for review.',
+};
+
+function sharingNotice(contact: ContactRequest): string[] {
+  if (contact.type === 'email_capture') return [];
+  const choice = contact.type === 'inquiry' ? 'internal' : contact.choice ?? 'hold';
+  return [
+    'Clinic sharing: ' + sharingLabels[choice],
+    'This describes the visitor’s choice. Do not forward without separate confirmation.',
+  ];
+}
+
+// This is plain text. Prefix continuation lines so visitor text cannot look
+// like a second sharing instruction or an independent notification field.
+const detail = (value: string) => value.replace(/\r\n|[\r\n\v\f\u0085\u2028\u2029]/g, '\n> ');
+
 /** Contacts belong to the operational inbox, never to analytics. */
 export async function deliverContact(contact: ContactRequest, config: DeliveryConfig = configFromEnv()): Promise<DeliveryOutcome> {
   const { user, appPassword, recipient } = config;
@@ -45,17 +66,19 @@ export async function deliverContact(contact: ContactRequest, config: DeliveryCo
     subject: 'VitalityScout ' + (quote ? 'quote request: ' + contact.service + (contact.location ? ' in ' + contact.location : '') : contact.type) + ' — ' + contact.leadId,
     text: [
       'Contact ID: ' + contact.leadId, 'Type: ' + contact.type,
+      ...sharingNotice(contact),
+      // A name can itself end in an ID-like string. Report only the separate, validated field here.
+      ...(quote ? ['Reported listing ID (unverified): ' + (contact.clinicId ?? 'unavailable')] : []),
       'Email: ' + contact.email,
-      ...(contact.name ? ['Name: ' + contact.name] : []),
+      ...(contact.name ? ['Name: ' + detail(contact.name)] : []),
       ...(contact.category ? ['Category: ' + contact.category] : []),
-      ...(contact.condition ? ['Condition: ' + contact.condition] : []),
+      ...(contact.condition ? ['Condition: ' + detail(contact.condition)] : []),
       ...(contact.phone ? ['Phone: ' + contact.phone] : []),
       ...(contact.service ? ['Quote for: ' + contact.service] : []),
       ...(contact.location ? ['Where: ' + contact.location] : []),
       ...(contact.timeframe ? ['When: ' + contact.timeframe] : []),
       ...(contact.clinicName ? ['Asked from the listing of: ' + contact.clinicName + (contact.clinicId ? ' (' + contact.clinicId + ')' : '')] : []),
-      ...(quote ? ['May share with clinics: ' + (contact.shareWithClinics ? 'yes' : 'NO. Answer it yourself; do not forward these details.')] : []),
-      ...(contact.message ? ['Message: ' + contact.message] : []),
+      ...(contact.message ? ['Message: ' + detail(contact.message)] : []),
       'Source: ' + contact.source,
       'Consented attribution: ' + JSON.stringify(contact.attribution),
       '', 'This is a contact request, not an accepted provider referral or booking.',
