@@ -8,14 +8,14 @@ import { vercelEvent } from '@/lib/tracking/vercel-events';
 // A time only, scoped to one tab and kind of form. No ID, URL, contact
 // details, form contents or attribution survive a reload in this guard.
 const WINDOW_MS = 10 * 60_000;
-function recentlyPending(key: string) {
+function warningUntil(key: string) {
   try {
     const expires = Number(sessionStorage.getItem(key));
     const now = Date.now();
-    if (expires > now && expires <= now + WINDOW_MS) return true;
+    if (expires > now && expires <= now + WINDOW_MS) return expires;
     sessionStorage.removeItem(key);
   } catch { /* The mounted form still warns when storage is unavailable. */ }
-  return false;
+  return 0;
 }
 
 export function useContactForm(source: string, type: 'email_capture' | 'inquiry' | 'quote_request', submit: (state: FormState, data: FormData) => Promise<FormState>) {
@@ -23,6 +23,7 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
   const warningKey = type === 'email_capture' ? null : 'vs_pending_' + type;
+  const localWarning = useRef(0);
   const separate = useRef(false);
   const started = useRef(false);
   const pending = useRef(false);
@@ -47,7 +48,9 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending.current || !available) return;
-    if (warningKey && !separate.current && (state.unconfirmed || recentlyPending(warningKey))) {
+    // A separate request can itself fail. Its result says nothing about the first request.
+    const previous = warningKey ? Math.max(localWarning.current, warningUntil(warningKey)) : 0;
+    if (warningKey && !separate.current && (state.unconfirmed || previous > Date.now())) {
       setState({ success: false, unconfirmed: true });
       return;
     }
@@ -66,9 +69,12 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
       data.set('source', source);
       data.set('submission_id', submission.current.id);
       data.set('attribution_data', submission.current.attribution);
-      const expires = String(Date.now() + WINDOW_MS);
+      const deadline = Date.now() + WINDOW_MS;
+      // Keep same-millisecond attempts distinguishable without storing another identifier.
+      const expires = deadline === previous ? deadline - 1 : deadline;
       if (warningKey) {
-        try { sessionStorage.setItem(warningKey, expires); } catch { /* Restricted storage. */ }
+        localWarning.current = expires;
+        try { sessionStorage.setItem(warningKey, String(expires)); } catch { /* Restricted storage. */ }
       }
       dispatched = true;
       const result = await submit({ success: false }, data);
@@ -78,9 +84,14 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
         return;
       }
       if (warningKey) {
+        // Preserve an earlier ambiguity until its original deadline, including when this
+        // separate request was rejected before delivery. Never clear a newer attempt.
+        localWarning.current = previous > Date.now() ? previous : 0;
         try {
-          // A late response must not clear a newer attempt's warning.
-          if (sessionStorage.getItem(warningKey) === expires) sessionStorage.removeItem(warningKey);
+          if (sessionStorage.getItem(warningKey) === String(expires)) {
+            if (localWarning.current) sessionStorage.setItem(warningKey, String(localWarning.current));
+            else sessionStorage.removeItem(warningKey);
+          }
         } catch { /* Restricted storage. */ }
       }
       setState(result);

@@ -707,3 +707,116 @@ test('unexpected or contradictory accepted recipient is never treated as a confi
     }
   } finally { console.error = originalError; }
 });
+
+for (const kind of ['quote_request', 'inquiry']) {
+  test(kind + ' waits for availability and locks all contact choices during a send', () => {
+    const { createElement } = require('react');
+    const { renderToStaticMarkup } = require('react-dom/server');
+    const quote = kind === 'quote_request';
+    const filename = path.join(sourceRoot, quote ? 'components/quote/QuoteForm.tsx' : 'components/forms/InlineInquiryForm.tsx');
+    const hook = { state: { success: false }, available: null, isSubmitting: false };
+    customMocks[quote ? '@/components/forms/useContactForm' : './useContactForm'] = { useContactForm: () => hook };
+    customMocks['@/lib/forms/actions'] = {};
+    customMocks['@/components/forms/RequestRetry'] = () => null;
+    customMocks['next/link'] = () => null;
+    customMocks['lucide-react'] = { X: () => null };
+    const component = new Module(filename, module);
+    component.filename = filename;
+    component.paths = Module._nodeModulePaths(path.dirname(filename));
+    component._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+      fileName: filename,
+    }).outputText, filename);
+    const render = () => renderToStaticMarkup(createElement(component.exports.default, { subject: { source: 'test' }, titleId: 'quote', source: 'test' }));
+    assert.match(render(), /role="status"/);
+    assert.doesNotMatch(render(), /<form|<input|not available/);
+    hook.available = false;
+    assert.match(render(), /not available/);
+    assert.doesNotMatch(render(), /<form|<input/);
+    hook.available = true;
+    assert.match(render(), /<form/);
+    assert.doesNotMatch(render(), /<fieldset[^>]*disabled/);
+    hook.isSubmitting = true;
+    const busy = render();
+    const locked = busy.match(/<fieldset[^>]*disabled[^>]*>[\s\S]*?<\/fieldset>/)?.[0];
+    assert.ok(locked);
+    for (const field of ['name', 'email', 'message', quote ? 'share_with_clinics' : 'category']) assert.ok(locked.includes('name="' + field + '"'));
+    assert.doesNotMatch(busy.replace(locked, ''), /<input|<textarea|<select/);
+  });
+
+  test(kind + ' a separate send cannot erase a previous unresolved request or extend its deadline', async () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+    const NativeData = globalThis.FormData, now = Date.now;
+    const store = new Map(), calls = [];
+    let slots = [], cursor = 0, restricted = false, clock = now();
+    customMocks.react = {
+      useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], v => { slots[i] = v; }]; },
+      useRef(initial) { const i = cursor++; return slots[i] ??= { current: initial }; },
+      useCallback: callback => callback,
+      useEffect(callback) { const i = cursor++; if (!(i in slots)) { slots[i] = true; callback(); } },
+    };
+    customMocks['@/lib/forms/actions'] = { getContactAvailability: async () => true };
+    customMocks['@/lib/tracking/events'] = { pushEvent: () => {} };
+    try {
+      Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, get() {
+        if (restricted) throw new Error('Storage disabled');
+        return { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+      } });
+      Date.now = () => clock;
+      globalThis.FormData = class extends NativeData { constructor() { super(); this.set('name', 'Synthetic'); } };
+      const { useContactForm } = load('components/forms/useContactForm.ts');
+      const render = () => {
+        cursor = 0;
+        return useContactForm('test', kind, (_old, data) => new Promise(resolve => {
+          calls.push({ id: data.get('submission_id'), resolve });
+        }));
+      };
+      const mount = async () => { slots = []; render(); await Promise.resolve(); };
+      const form = { preventDefault() {}, currentTarget: {} };
+      const submit = (separate = false) => {
+        const hook = render();
+        if (!separate) return hook.handleSubmit(form);
+        let send;
+        hook.confirmSeparate({ currentTarget: { form: { requestSubmit: () => { send = hook.handleSubmit(form); } } } });
+        return send;
+      };
+      for (const scenario of ['rejection', 'acceptance', 'blocked storage']) {
+        restricted = scenario === 'blocked storage';
+        store.clear();
+        calls.length = 0;
+        await mount();
+        const first = submit();
+        calls[0].resolve({ success: false, unconfirmed: true });
+        await first;
+        const deadline = clock + 600_000;
+        clock += 1000;
+        const second = submit(true);
+        assert.notEqual(calls[1].id, calls[0].id);
+        calls[1].resolve(scenario === 'acceptance' ? { success: true, leadId: calls[1].id } : { success: false, error: 'Refused' });
+        await second;
+        if (!restricted) {
+          assert.deepEqual([...store], [['vs_pending_' + kind, String(deadline)]]);
+          await mount();
+        }
+        const ordinary = submit();
+        assert.equal(calls.length, 2);
+        await ordinary;
+        assert.equal(render().state.unconfirmed, true);
+        if (!restricted) {
+          clock = deadline;
+          await mount();
+          const fresh = submit();
+          assert.equal(calls.length, 3);
+          calls[2].resolve({ success: false, error: 'Refused' });
+          await fresh;
+          assert.equal(store.size, 0);
+        }
+      }
+    } finally {
+      Date.now = now;
+      globalThis.FormData = NativeData;
+      if (original) Object.defineProperty(globalThis, 'sessionStorage', original);
+      else delete globalThis.sessionStorage;
+    }
+  });
+}

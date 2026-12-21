@@ -33,7 +33,11 @@ export default function InlineInquiryForm({
   const { state, isSubmitting, available, handleFocus, handleSubmit, confirmSeparate } = useContactForm(source, 'inquiry', submitInquiryForm);
   const id = useId();
 
-  if (available !== true) {
+  if (available === null) {
+    return <p role="status" className="rounded-xl bg-white p-6 text-gray-700 shadow-lg">Checking whether we can receive your inquiry…</p>;
+  }
+
+  if (!available) {
     return (
       <div className="rounded-xl bg-white p-6 shadow-lg">
         <h3 className="font-semibold text-gray-900">Compare your options</h3>
@@ -64,87 +68,88 @@ export default function InlineInquiryForm({
       <h3 className="text-xl font-bold text-gray-900 mb-6">{title}</h3>
 
       <p className="mb-4 text-sm text-gray-600">Your inquiry goes to our team. Please leave out medical records and other sensitive details.</p>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={handleSubmit} aria-busy={isSubmitting} className="space-y-4">
+        <fieldset disabled={isSubmitting} className="min-w-0 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`${id}-name`} className="mb-1 block text-sm font-medium text-gray-700">
+                Name *
+              </label>
+              <input
+                id={`${id}-name`}
+                type="text"
+                name="name"
+                required
+                placeholder="Your name"
+                onFocus={handleFocus}
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              />
+            </div>
+
+            <div>
+              <label htmlFor={`${id}-email`} className="mb-1 block text-sm font-medium text-gray-700">
+                Email *
+              </label>
+              <input
+                id={`${id}-email`}
+                type="email"
+                name="email"
+                required
+                placeholder="you@example.com"
+                onFocus={handleFocus}
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              />
+            </div>
+          </div>
+
           <div>
-            <label htmlFor={`${id}-name`} className="mb-1 block text-sm font-medium text-gray-700">
-              Name *
+            <label htmlFor={`${id}-category`} className="mb-1 block text-sm font-medium text-gray-700">
+              Category *
+            </label>
+            <select
+              id={`${id}-category`}
+              name="category"
+              required
+              defaultValue={defaultCategory || ''}
+              onFocus={handleFocus}
+              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            >
+              {CATEGORY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value} disabled={opt.value === ''}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor={`${id}-condition`} className="mb-1 block text-sm font-medium text-gray-700">
+              What condition are you researching? <span className="text-gray-400">(optional)</span>
             </label>
             <input
-              id={`${id}-name`}
+              id={`${id}-condition`}
               type="text"
-              name="name"
-              required
-              placeholder="Your name"
+              name="condition"
+              placeholder="e.g. knee osteoarthritis, weight loss"
               onFocus={handleFocus}
               className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
             />
           </div>
 
           <div>
-            <label htmlFor={`${id}-email`} className="mb-1 block text-sm font-medium text-gray-700">
-              Email *
+            <label htmlFor={`${id}-message`} className="mb-1 block text-sm font-medium text-gray-700">
+              Message <span className="text-gray-400">(optional)</span>
             </label>
-            <input
-              id={`${id}-email`}
-              type="email"
-              name="email"
-              required
-              placeholder="you@example.com"
+            <textarea
+              id={`${id}-message`}
+              name="message"
+              rows={3}
+              placeholder="Tell us more about what you're looking for..."
               onFocus={handleFocus}
               className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
             />
           </div>
-        </div>
-
-        <div>
-          <label htmlFor={`${id}-category`} className="mb-1 block text-sm font-medium text-gray-700">
-            Category *
-          </label>
-          <select
-            id={`${id}-category`}
-            name="category"
-            required
-            defaultValue={defaultCategory || ''}
-            onFocus={handleFocus}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-          >
-            {CATEGORY_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value} disabled={opt.value === ''}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor={`${id}-condition`} className="mb-1 block text-sm font-medium text-gray-700">
-            What condition are you researching? <span className="text-gray-400">(optional)</span>
-          </label>
-          <input
-            id={`${id}-condition`}
-            type="text"
-            name="condition"
-            placeholder="e.g. knee osteoarthritis, weight loss"
-            onFocus={handleFocus}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-          />
-        </div>
-
-        <div>
-          <label htmlFor={`${id}-message`} className="mb-1 block text-sm font-medium text-gray-700">
-            Message <span className="text-gray-400">(optional)</span>
-          </label>
-          <textarea
-            id={`${id}-message`}
-            name="message"
-            rows={3}
-            placeholder="Tell us more about what you're looking for..."
-            onFocus={handleFocus}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-          />
-        </div>
-
+        </fieldset>
         {state.unconfirmed ? (
           <RequestRetry pending={isSubmitting} onConfirm={confirmSeparate} />
         ) : (
