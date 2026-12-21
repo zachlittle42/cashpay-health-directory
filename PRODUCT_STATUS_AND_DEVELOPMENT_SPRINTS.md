@@ -7,6 +7,10 @@
 > ⚠️ **Note:** The "Current State" and dated sprint sections below this banner are
 > historical (Dec 2024) and understate the site. The banner here reflects current reality.
 
+### 2026-12-21 · A price comparison in the San Francisco DEXA guide
+
+The bundled testing paragraph links to the VO2 max test cost guide. The link loads on request, with no tracking parameters. Prices, quote offers and the Boston guide stay unchanged.
+
 ### 2026-12-21 · Request options in four comparison guides
 
 BodySpec vs DexaFit, laser hair removal vs electrolysis, dental implants abroad and LASIK by country now offer the existing request form near the first comparison. The top and end actions keep separate placement labels. The floating bar yields to the inline request. Readers choose a destination and whether to share with a clinic.
