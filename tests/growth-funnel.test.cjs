@@ -558,6 +558,27 @@ test('the form hook blocks simultaneous submits, preserves retry identity and em
     // Vercel counts every outcome, including the success whose journey changed.
     assert.deepEqual(vercelTracks.map(item => item.name), ['Form failed', 'Form sent', 'Form sent', 'Form sent']);
     assert.deepEqual(vercelTracks.at(-1).properties, { form: 'quote_request', source: 'quote_nav' });
+
+    // A retry after withdrawal and regrant must not send the stale journey
+    // to the operational inbox. Keep the same duplicate protection identity.
+    slots.length = 0; events.length = 0;
+    renderQuote(); await Promise.resolve(); hook = renderQuote();
+    const refused = hook.handleSubmit(event);
+    const initial = submissions.at(-1);
+    assert.ok(JSON.parse(initial.attribution_data).journey_id);
+    settle({ success: false, error: 'synthetic refusal' });
+    await refused;
+    document.cookie = 'vs_consent=denied';
+    attribution.clearAttribution();
+    document.cookie = 'vs_consent=granted';
+    attribution.captureUTMParams();
+    const reattempt = renderQuote().handleSubmit(event);
+    assert.equal(submissions.at(-1).submission_id, initial.submission_id);
+    assert.deepEqual(JSON.parse(submissions.at(-1).attribution_data), {});
+    settle({ success: true, leadId: initial.submission_id });
+    await reattempt;
+    assert.equal(renderQuote().state.success, true);
+    assert.equal(events.length, 0);
   } finally { globalThis.FormData = originalFormData; }
 });
 

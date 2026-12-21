@@ -68,7 +68,14 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
       const attempt = submission.current;
       data.set('source', source);
       data.set('submission_id', submission.current.id);
-      data.set('attribution_data', submission.current.attribution);
+      // Retry identity is operational. Only the original active journey can
+      // keep its attribution. Never forward an older visit after opt-out,
+      // regrant or expiry, even if this submission later succeeds.
+      const original = JSON.parse(attempt.attribution) as Record<string, unknown>;
+      if (!original.journey_id || original.journey_id !== getAttributionData().journey_id) {
+        attempt.attribution = '{}';
+      }
+      data.set('attribution_data', attempt.attribution);
       const deadline = Date.now() + WINDOW_MS;
       // Keep same-millisecond attempts distinguishable without storing another identifier.
       const expires = deadline === previous ? deadline - 1 : deadline;
@@ -100,10 +107,9 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
         completed.current = result.leadId;
         // Counted on every visit, before the consent-bound journey check below.
         vercelEvent('Form sent', { form: type, source });
-        const original = JSON.parse(attempt.attribution) as Record<string, unknown>;
         // Never reconnect an old contact to a new journey after withdrawal and
         // regrant. Preserve operational retry IDs, but do not backfill consent.
-        if (!original.journey_id || original.journey_id !== getAttributionData().journey_id) return;
+        if (attempt.attribution === '{}' || !original.journey_id || original.journey_id !== getAttributionData().journey_id) return;
         const props = { ...original, form_type: type, form_source: source, lead_id: result.leadId };
         pushEvent('contact_received', props);
         pushEvent('form_complete', props);
