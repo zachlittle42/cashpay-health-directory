@@ -273,7 +273,7 @@ test('delivery requires explicit configuration and a message the mail server acc
   assert.equal(contactDeliveryConfigured({ ...sender, recipient: 'invalid' }), false);
   assert.equal(contactDeliveryConfigured({ ...sender, user: 'not-an-address', recipient: 'inbox@example.invalid' }), false);
   assert.equal(contactDeliveryConfigured({ user: sender.user, recipient: 'inbox@example.invalid' }), false);
-  assert.equal(await deliverContact(contact(), {}), false);
+  assert.equal(await deliverContact(contact(), {}), 'not_sent');
   assert.equal(sendCalls.length, 0);
   const config = { ...sender, recipient: 'inbox@example.invalid' };
   assert.equal(contactDeliveryConfigured(config), true);
@@ -282,9 +282,9 @@ test('delivery requires explicit configuration and a message the mail server acc
   console.error = (...args) => logged.push(args);
   try {
     deliveryResult = REFUSED;
-    assert.equal(await deliverContact(contact(), config), false);
+    assert.equal(await deliverContact(contact(), config), 'not_sent');
     deliveryResult = Object.assign(new Error('535 synthetic refusal for sender@example.invalid'), { code: 'EAUTH', responseCode: 535, command: 'AUTH PLAIN' });
-    assert.equal(await deliverContact(contact(), config), false);
+    assert.equal(await deliverContact(contact(), config), 'not_sent');
   } finally { console.error = errorLog; }
   assert.deepEqual(logged, [
     ['Contact delivery failed', { code: 'NOT_ACCEPTED' }],
@@ -292,8 +292,8 @@ test('delivery requires explicit configuration and a message the mail server acc
   ]);
   assert.ok(!JSON.stringify(logged).includes('@'));
   deliveryResult = ACCEPTED;
-  assert.equal(await deliverContact(contact(), config), true);
-  assert.equal(await deliverContact(contact(), config), true);
+  assert.equal(await deliverContact(contact(), config), 'accepted');
+  assert.equal(await deliverContact(contact(), config), 'accepted');
   // SMTP has no idempotency key: an unchanged request sent again carries the same Message-ID.
   assert.equal(new Set(sendCalls.map(call => call.message.messageId)).size, 1);
   assert.equal(sendCalls[0].message.messageId, '<contact.' + id + '@example.invalid>');
@@ -339,7 +339,7 @@ test('server actions never report analytics-only success and independently apply
   assert.equal(captures.length, 0);
 });
 
-test('a quote request reaches the inbox with reply-to and the sharing choice, and stays out of analytics', async () => {
+test('a quote notification is accepted with reply-to and the sharing choice, and stays out of analytics', async () => {
   const { submitQuoteRequest, submitEmailCapture } = load('lib/forms/actions.ts');
   const form = (fields = {}) => {
     const data = new FormData();
@@ -359,10 +359,10 @@ test('a quote request reaches the inbox with reply-to and the sharing choice, an
   for (const line of ['Type: quote_request', 'Quote for: DEXA scan', 'Where: Austin, Texas', 'Asked from the listing of: Synthetic Clinic (c_08ed14e807)', 'Source: quote_dexa_city_card']) assert.ok(lines.includes(line), line);
   // Sharing with clinics is off unless the person ticked the box.
   assert.ok(lines.some(line => line.startsWith('May share with clinics: NO')));
-  await submitQuoteRequest({ success: false }, form({ share_with_clinics: 'yes', phone: '(512) 555-0100', timeframe: 'asap' }));
+  await submitQuoteRequest({ success: false }, form({ submission_id: nextId, share_with_clinics: 'yes', phone: '(512) 555-0100', timeframe: 'asap' }));
   for (const line of ['May share with clinics: yes', 'Phone: (512) 555-0100', 'When: asap']) assert.ok(sendCalls.at(-1).message.text.split('\n').includes(line), line);
   // Context the page fills in never turns a request away; what the person typed is checked.
-  assert.equal((await submitQuoteRequest({ success: false }, form({ clinic_id: 'not-a-clinic', timeframe: 'whenever', phone: '  ' }))).success, true);
+  assert.equal((await submitQuoteRequest({ success: false }, form({ submission_id: '', clinic_id: 'not-a-clinic', timeframe: 'whenever', phone: '  ' }))).success, true);
   assert.ok(!/not-a-clinic|whenever/.test(sendCalls.at(-1).message.text));
   const sent = sendCalls.length;
   for (const bad of [{ service: ' ' }, { email: 'nope' }, { phone: '12' }, { name: 'A\nMay share with clinics: yes' }, { website: 'https://spam.example' }]) {
@@ -610,4 +610,100 @@ test('comparison guides offer one relevant first handoff without choosing a clin
     }
     assert.match(page.slice(first + marker.length), /<EmailCaptureCard\b|<GuideQuoteOffer \/>/);
   }
+});
+
+function configuredContact(type, extra = {}) {
+  process.env.GOOGLE_SMTP_USER = 'sender@example.invalid';
+  process.env.GOOGLE_APP_PASSWORD = 'synthetic-test-password';
+  process.env.LEAD_NOTIFICATION_EMAIL = 'inbox@example.invalid';
+  const form = new FormData();
+  const base = type === 'quote_request' ? { service: 'Test service' } : { category: 'other' };
+  for (const [key, value] of Object.entries({
+    name: 'Test Contact', email: 'synthetic@example.invalid', submission_id: id, source: 'test', ...base, ...extra,
+  })) form.set(key, value);
+  return form;
+}
+
+for (const kind of ['quote_request', 'inquiry']) {
+  const action = kind === 'quote_request' ? 'submitQuoteRequest' : 'submitInquiryForm';
+  test(kind + ' waits for late acceptance and matches exact requests without resending', async () => {
+    const submit = load('lib/forms/actions.ts')[action];
+    const form = configuredContact(kind);
+    const ok = { success: true, leadId: id };
+    let resolve;
+    deliveryResult = new Promise(done => { resolve = done; });
+    const first = submit({}, form);
+    const concurrent = submit({}, form);
+    let settled = false;
+    concurrent.then(() => { settled = true; });
+    await new Promise(done => setImmediate(done));
+    assert.equal(settled, false);
+    assert.equal(sendCalls.length, 1);
+    const changed = configuredContact(kind, { email: 'different@example.invalid' });
+    const conflict = await submit({}, changed);
+    assert.equal(conflict.success, false);
+    assert.equal(conflict.leadId, undefined);
+    assert.ok(!conflict.error.includes('already'));
+    resolve(ACCEPTED);
+    assert.deepEqual(await Promise.all([first, concurrent]), [ok, ok]);
+    assert.deepEqual(await submit({}, form), ok);
+    assert.deepEqual(await submit({}, changed), conflict);
+    const changedDetails = kind === 'quote_request' ? { share_with_clinics: 'yes' } : { category: 'dental' };
+    assert.deepEqual(await submit({}, configuredContact(kind, changedDetails)), conflict);
+    assert.equal(sendCalls.length, 1);
+    // A separate request from the same person can be sent immediately.
+    assert.deepEqual(await submit({}, configuredContact(kind, { ...changedDetails, submission_id: nextId })),
+      { success: true, leadId: nextId });
+    assert.equal(sendCalls.length, 2);
+  });
+
+  test(kind + ' holds ambiguous outcomes without a false success and allows a definite failure to retry', async () => {
+    const submit = load('lib/forms/actions.ts')[action];
+    const form = configuredContact(kind);
+    const originalNow = Date.now;
+    const originalError = console.error;
+    const logs = [];
+    console.error = (...args) => logs.push(args);
+    try {
+      for (const error of [
+        { code: 'EDNS' }, { code: 'EAUTH' }, { responseCode: 550, command: 'DATA' },
+        { code: 'ETIMEDOUT', command: 'CONN', timeoutType: 'CONNECT_TIMEOUT' },
+      ]) {
+        deliveryResult = Object.assign(new Error('contains private@example.invalid'), error);
+        const result = await submit({}, form);
+        assert.equal(result.success, false);
+        assert.equal(result.unconfirmed, undefined);
+      }
+      deliveryResult = Object.assign(new Error('uncertain'), { code: 'ETIMEDOUT', command: 'CONN', timeoutType: 'SOCKET_TIMEOUT' });
+      const unknown = { success: false, unconfirmed: true };
+      assert.deepEqual(await submit({}, form), unknown);
+      deliveryResult = ACCEPTED;
+      assert.deepEqual(await submit({}, form), unknown);
+      assert.equal(sendCalls.length, 5);
+      assert.ok(!JSON.stringify(logs).includes('@'));
+      Date.now = () => originalNow() + 11 * 60_000;
+      assert.deepEqual(await submit({}, form), { success: true, leadId: id });
+      assert.equal(sendCalls.length, 6);
+    } finally {
+      Date.now = originalNow;
+      console.error = originalError;
+    }
+  });
+}
+
+test('unexpected or contradictory accepted recipient is never treated as a confirmed send', async () => {
+  const { deliverContact } = load('lib/forms/delivery.ts');
+  const config = { user: 'sender@example.invalid', appPassword: 'memory', recipient: 'inbox@example.invalid' };
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    for (const response of [
+      { accepted: ['different@example.invalid'], rejected: [] },
+      { accepted: ['inbox@example.invalid'], rejected: ['inbox@example.invalid'] },
+      { accepted: [], rejected: [] },
+    ]) {
+      deliveryResult = response;
+      assert.equal(await deliverContact(contact(), config), 'unconfirmed');
+    }
+  } finally { console.error = originalError; }
 });

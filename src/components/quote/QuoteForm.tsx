@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import RequestRetry from '@/components/forms/RequestRetry';
 import { X } from 'lucide-react';
 import { submitQuoteRequest } from '@/lib/forms/actions';
 import { useContactForm } from '@/components/forms/useContactForm';
@@ -11,14 +12,14 @@ const LABEL = 'mb-1 block text-sm font-medium text-gray-700';
 const OPTIONAL = <span className="font-normal text-gray-400">(optional)</span>;
 
 export default function QuoteForm({ subject, titleId, onClose }: { subject: QuoteSubject; titleId: string; onClose: () => void }) {
-  const { state, isSubmitting, available, handleFocus, handleSubmit } = useContactForm(subject.source, 'quote_request', submitQuoteRequest);
+  const { state, isSubmitting, available, handleFocus, handleSubmit, confirmSeparate } = useContactForm(subject.source, 'quote_request', submitQuoteRequest);
   const id = useId();
 
   return (
     <div className="p-6 sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <h2 id={titleId} className="text-xl font-bold text-gray-900">
-          {state.success ? 'Request received' : 'Request a quote'}
+          {state.success ? 'Request sent' : 'Request a quote'}
         </h2>
         <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-1 rounded-md p-2 text-gray-500 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
           <X className="h-5 w-5" aria-hidden />
@@ -27,7 +28,7 @@ export default function QuoteForm({ subject, titleId, onClose }: { subject: Quot
 
       {state.success ? (
         <div>
-          <p className="mt-3 text-gray-700">Your request reached the VitalityScout team. We follow up by email.</p>
+          <p className="mt-3 text-gray-700">Your request was sent to the VitalityScout team for follow-up by email.</p>
           <p className="mt-2 text-sm text-gray-600">Nothing has been booked. We only pass your details to a clinic if you ticked the box.</p>
           <button type="button" onClick={onClose} className="mt-6 w-full rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-700">
             Done
@@ -94,9 +95,13 @@ export default function QuoteForm({ subject, titleId, onClose }: { subject: Quot
             </div>
             <input type="hidden" name="clinic_id" value={subject.clinicId || ''} />
             <input type="hidden" name="clinic_name" value={subject.clinicName || ''} />
-            <button type="submit" disabled={isSubmitting || !available} className="w-full rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
-              {isSubmitting ? 'Sending...' : 'Send request'}
-            </button>
+            {state.unconfirmed ? (
+              <RequestRetry pending={isSubmitting} onConfirm={confirmSeparate} />
+            ) : (
+              <button type="submit" disabled={isSubmitting || !available} className="w-full rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+                {isSubmitting ? 'Sending...' : 'Send request'}
+              </button>
+            )}
             {state.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
             <p className="text-xs text-gray-500">
               Sending a request does not book an appointment.{' '}

@@ -79,7 +79,13 @@ What to expect from Google:
 
 Until all three required values exist, the form components expose no contact inputs. Email offers link to the public `/price-index`; inquiries link to the provider directory. Availability means configuration is present, not that the app password works or that delivery has been tested.
 
-A message the mail server did not accept, an exception (a wrong app password, a timeout) or missing configuration is a failed submission. A PostHog event can never produce form success. Contact details go only in the operational notification body; analytics receives an opaque contact ID and consented acquisition fields after success. Repeating an unchanged submission sends the notification again with the same Message-ID and attribution snapshot. If consent is withdrawn and a new journey starts before a retry succeeds, success telemetry is suppressed instead of connecting the old contact to that new journey. Changed form contents produce a new submission ID. No confirmation email or newsletter sequence is sent by this implementation; the UI does not promise one. Operational follow-up ownership, inbox monitoring and a newsletter process still need an owner.
+A confirmation requires [Nodemailer](https://nodemailer.com/) to report acceptance by [Gmail SMTP](https://developers.google.com/workspace/gmail/imap/imap-smtp) for the configured team recipient. Inbox arrival, a reply, a clinic lead and a booking each need independent evidence. A definite refusal, missing configuration or a setup failure allows a retry. A network interruption can leave delivery uncertain even after acceptance ([RFC 1047](https://www.rfc-editor.org/rfc/rfc1047)). A Message-ID helps reconcile repeats but does not ensure a single delivery.
+
+For quotes and inquiries, an uncertain result gives a warning and a separate action to send another request. No sent, failed or keyed receipt event is emitted for an uncertain result. A timestamp in session storage can carry the warning across a reload in the same tab for ten minutes. It contains no contact fields or IDs. If storage is blocked this protection only lasts while the form stays mounted.
+
+Within one warm server runtime, an exact repeat of the same request ID waits for an in-flight send. For ten minutes it reuses the accepted or uncertain result without sending again. Different details under that ID are refused, including a change in clinic sharing permission. Changing a field in the UI or explicitly sending a separate request creates a new ID. The server retains keyed digests and outcomes in memory, bounded to 5,000 entries and expired on access. It keeps no request database. This cannot guarantee deduplication across restarts, runtime instances, tabs or new IDs. Operators should reconcile repeats privately before responding or forwarding. A timeout alone never authorizes an automatic resend.
+
+The attribution snapshot belongs to the original request. An opt-out or a different journey suppresses keyed success telemetry. The price-report email signup remains separate. No confirmation email or automated newsletter sequence is sent.
 
 ## Quote requests
 
@@ -97,7 +103,7 @@ A message the mail server did not accept, an exception (a wrong app password, a 
 - **Clinic map.** `/find` carries the hand-off offer in its own list (`ctaLocation: find_handoff`; on a phone it sits in the closed sheet), so the floating bar is off there. Every clinic card on the map has its own button (`find_card`, with `provider_id`), and both open the form filled in with the service and city on screen.
 - **Limit on repeated requests.** `receive()` refuses a request once one address has sent 10 in 10 minutes (`src/lib/forms/rate-limit.ts`) and tells the person it was not sent. The count sits in one server instance's memory: it stops a simple script, not a flood spread across instances or addresses. A hard limit needs a platform rule or a shared store.
 - **Privacy notice.** The form, the cookie banner and the footer link to `/privacy`. That page states what the forms, the analytics and the map do with information, so change it in the same pull request as any change to them.
-- **Local check.** Put the three values in `.env.local` (git-ignored), then build, start the site and send a request: it arrives in the inbox. With a wrong app password the form says the request was not sent and the server logs `EAUTH`.
+- **Local check.** Run `npm run test:growth` with its in-memory transports. Never send synthetic requests through the production inbox or analytics.
 
 ## Vercel custom events
 
@@ -112,7 +118,7 @@ Vercel Web Analytics counts a short list of visitor actions as custom events, so
 | `Quote opened` | A "Request a quote" button was clicked (mirrors `cta_click` with `request_quote`) | `placement` (for example `guide_top` or `guide_end` in a guide), `clinic` (the clinic's name on a clinic card) |
 | `Form started` | First focus in a form (mirrors `form_start`) | `form` (form type), `source` |
 | `Form sent` | A form was accepted (sent from `useContactForm`, because `form_complete` is skipped for opted-out visitors) | `form`, `source` |
-| `Form failed` | A submit that did not succeed, or threw | `form`, `source` |
+| `Form failed` | A definite failure. Uncertain quote and inquiry delivery stays uncounted | `form`, `source` |
 | `Outbound click` | A click on an http(s) link to another host | `host`, `placement` (when the link or its `[data-provider-id]` card carries `data-placement`) |
 | `Phone click` | A click on a `tel:` link; the number is not sent | `placement` |
 | `Email click` | A click on a `mailto:` link | none |

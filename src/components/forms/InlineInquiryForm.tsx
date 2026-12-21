@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useId } from 'react';
+import RequestRetry from '@/components/forms/RequestRetry';
 import { submitInquiryForm } from '@/lib/forms/actions';
 import { useContactForm } from './useContactForm';
 
@@ -29,7 +30,7 @@ export default function InlineInquiryForm({
   title = 'Get Personalized Recommendations',
   source,
 }: InlineInquiryFormProps) {
-  const { state, isSubmitting, available, handleFocus, handleSubmit } = useContactForm(source, 'inquiry', submitInquiryForm);
+  const { state, isSubmitting, available, handleFocus, handleSubmit, confirmSeparate } = useContactForm(source, 'inquiry', submitInquiryForm);
   const id = useId();
 
   if (available !== true) {
@@ -52,7 +53,7 @@ export default function InlineInquiryForm({
             </svg>
           </div>
           <h3 className="text-lg font-bold text-gray-900">Thank you!</h3>
-          <p className="mt-1 text-sm text-gray-600">Your inquiry reached our team. This does not book an appointment or send your details to a provider.</p>
+          <p className="mt-1 text-sm text-gray-600">Your inquiry was sent to the VitalityScout team. This does not book an appointment or send your details to a provider.</p>
         </div>
       </div>
     );
@@ -144,27 +145,31 @@ export default function InlineInquiryForm({
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          {isSubmitting ? (
-            <span className="inline-flex items-center justify-center">
-              <svg className="mr-2 h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              Sending...
-            </span>
-          ) : (
-            'Send Inquiry'
-          )}
-        </button>
+        {state.unconfirmed ? (
+          <RequestRetry pending={isSubmitting} onConfirm={confirmSeparate} />
+        ) : (
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isSubmitting ? (
+              <span className="inline-flex items-center justify-center">
+                <svg className="mr-2 h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                Sending...
+              </span>
+            ) : (
+              'Send Inquiry'
+            )}
+          </button>
+        )}
       </form>
 
       {state.error && (
-        <p className="mt-3 text-sm text-red-600">{state.error}</p>
+        <p role="alert" className="mt-3 text-sm text-red-600">{state.error}</p>
       )}
     </div>
   );
