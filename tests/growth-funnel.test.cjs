@@ -376,6 +376,60 @@ test('a quote notification is accepted with reply-to and the sharing choice, and
   assert.equal(captures.length, 0);
 });
 
+// Inspect a private, in-memory copy without exposing limiter state to application code.
+function inspectLimiter() {
+  const filename = path.join(sourceRoot, 'lib/forms/rate-limit.ts');
+  const local = new Module(filename, module);
+  local.filename = filename;
+  const source = fs.readFileSync(filename, 'utf8') + '\nexport { sent as buckets };';
+  local._compile(ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+    fileName: filename,
+  }).outputText, filename);
+  return local.exports;
+}
+
+test('rate buckets retain only process-specific digests and allowed timestamps, swept even on unrelated refusals', () => {
+  const { buckets, withinRateLimit, RATE_LIMIT, RATE_WINDOW_MS } = inspectLimiter();
+  const start = 1_800_000_000_000;
+  const address = '2001:db8::1';
+  assert.equal(withinRateLimit(address, start), true);
+  const key = buckets.keys().next().value;
+  assert.match(key, /^[0-9a-f]{64}$/);
+  assert.equal(withinRateLimit(address, start + 1), true);
+  assert.deepEqual([...buckets], [[key, [start, start + 1]]]);
+  const fresh = inspectLimiter();
+  assert.equal(fresh.withinRateLimit(address, start), true);
+  assert.equal(fresh.buckets.has(key), false);
+
+  const other = '203.0.113.5';
+  for (let i = 0; i < RATE_LIMIT; i++) assert.equal(withinRateLimit(other, start + 2), true);
+  assert.equal(buckets.size, 2);
+  assert.equal(withinRateLimit(other, start + RATE_WINDOW_MS), false);
+  assert.deepEqual(buckets.get(key), [start + 1]);
+  assert.equal(withinRateLimit(other, start + RATE_WINDOW_MS + 1), false);
+  assert.equal(buckets.has(key), false);
+  assert.deepEqual([...buckets.values()], [Array(RATE_LIMIT).fill(start + 2)]);
+  assert.equal(withinRateLimit(address, start + RATE_WINDOW_MS + 2), true);
+  assert.deepEqual([...buckets], [[key, [start + RATE_WINDOW_MS + 2]]]);
+});
+
+test('rate map caps at 5,000 digests and preserves last use on a refusal', () => {
+  const { buckets, withinRateLimit, RATE_LIMIT } = inspectLimiter();
+  const now = 1_800_000_000_000;
+  const first = '2001:db8::1';
+  for (let i = 0; i < RATE_LIMIT; i++) assert.equal(withinRateLimit(first, now), true);
+  assert.equal(withinRateLimit('2001:db8::2', now), true);
+  const [retained, evicted] = buckets.keys();
+  for (let i = 3; i <= 5000; i++) assert.equal(withinRateLimit('2001:db8::' + i.toString(16), now), true);
+  assert.equal(withinRateLimit(first, now), false);
+  assert.equal(withinRateLimit('203.0.113.6', now), true);
+  assert.equal(buckets.size, 5000);
+  assert.equal(buckets.has(evicted), false);
+  assert.equal(buckets.has(retained), true);
+  assert.equal(withinRateLimit(first, now), false);
+});
+
 test('one address is limited to ten form requests in ten minutes; other addresses and later requests still get through', async () => {
   const { withinRateLimit, RATE_LIMIT, RATE_WINDOW_MS } = load('lib/forms/rate-limit.ts');
   const start = 1_800_000_000_000;

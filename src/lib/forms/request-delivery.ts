@@ -23,6 +23,8 @@ export async function deliverRequest(contact: ContactRequest, address: string): 
   }
 
   const now = Date.now();
+  // The ten-minute window starts at settlement. Idle entries are cleared
+  // on the next quote or inquiry check after expiry.
   attempts.forEach((attempt, key) => {
     if (attempt.expires <= now) attempts.delete(key);
   });
