@@ -66,8 +66,15 @@ export default function PrivacyNotice() {
                 analytics tools.
               </p>
               <p className="mt-3">
-                <strong>Repeated requests.</strong> To limit automated submissions, the server counts requests by the internet (IP)
-                address they come from. The count is kept in the server&apos;s working memory for a short time and is not stored.
+                <strong>Repeated requests.</strong> Each server uses a temporary secret to turn your internet (IP) address
+                into a code. The request limit uses only that code and the times of attempts allowed in the last ten minutes.
+                Each check clears older times, so they may stay in memory longer while the server is idle.
+              </p>
+              <p className="mt-3">
+                <strong>Duplicate messages.</strong> A server can recognize the same quote or inquiry while sending it.
+                If the mail service accepts it or the outcome is uncertain, that server can reuse the result for ten minutes
+                from that point. The next quote or inquiry check clears expired results. This check keeps temporary codes
+                and results in memory without saving a copy of your contact details.
               </p>
             </section>
 
@@ -115,6 +122,10 @@ export default function PrivacyNotice() {
               <ul className="list-disc space-y-2 pl-6">
                 <li><strong>Your analytics choice.</strong> One cookie, <code>vs_consent</code>, remembers it for a year.</li>
                 <li><strong>How you arrived.</strong> The record described above, not kept once you opt out.</li>
+                <li><strong>Repeat requests.</strong> This tab can save a reminder for each kind of form (quote or inquiry).
+                  If confirmation is lost, it can warn you after a reload for up to ten minutes from submission.
+                  It saves only the expiry time. An expired reminder may remain until you submit that kind of form again
+                  or close the tab.</li>
                 <li><strong>Closed banners.</strong> When you close a banner or the quote bar, or the analytics banner moves out of the way, your browser remembers that so it stays closed.</li>
                 <li><strong>Google Analytics cookies.</strong> Set unless you opt out.</li>
               </ul>

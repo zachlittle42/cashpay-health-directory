@@ -28,10 +28,12 @@ export function contactDeliveryConfigured(config: DeliveryConfig = configFromEnv
   return Boolean(config.appPassword && config.user && ADDRESS.test(config.user) && config.recipient && ADDRESS.test(config.recipient));
 }
 
+export type DeliveryOutcome = 'accepted' | 'not_sent' | 'unconfirmed';
+
 /** Contacts belong to the operational inbox, never to analytics. */
-export async function deliverContact(contact: ContactRequest, config: DeliveryConfig = configFromEnv()): Promise<boolean> {
+export async function deliverContact(contact: ContactRequest, config: DeliveryConfig = configFromEnv()): Promise<DeliveryOutcome> {
   const { user, appPassword, recipient } = config;
-  if (!contactDeliveryConfigured(config) || !user || !appPassword || !recipient) return false;
+  if (!contactDeliveryConfigured(config) || !user || !appPassword || !recipient) return 'not_sent';
   const quote = contact.type === 'quote_request';
   const message: DeliveryMessage = {
     // Gmail sends as the signed-in mailbox, or as an address that mailbox is set up to send as.
@@ -61,21 +63,36 @@ export async function deliverContact(contact: ContactRequest, config: DeliveryCo
     // An unchanged request sent again keeps its ID, so the repeat carries the same Message-ID.
     messageId: '<contact.' + contact.leadId + '@' + user.split('@')[1] + '>',
   };
+  let sending = false;
   try {
     const transport = nodemailer.createTransport({
       host: 'smtp.gmail.com', port: 465, secure: true,
       auth: { user, pass: appPassword },
-      // Give up while the visitor is still waiting, so they are told it was not sent.
+      // A socket timeout after submission is ambiguous, unlike a setup failure.
       connectionTimeout: 5_000, greetingTimeout: 5_000, socketTimeout: 8_000,
     });
+    sending = true;
     const result = await transport.sendMail(message);
-    if (result.accepted.length > 0) return true;
-    console.error('Contact delivery failed', { code: 'NOT_ACCEPTED' });
-    return false;
+    if (result.accepted.length === 1 && result.accepted[0].toLowerCase() === recipient.toLowerCase()
+        && !result.rejected.length) return 'accepted';
+    if (result.accepted.length === 0 && result.rejected.some(address => address.toLowerCase() === recipient.toLowerCase())) {
+      console.error('Contact delivery failed', { code: 'NOT_ACCEPTED' });
+      return 'not_sent';
+    }
+    // Missing or contradictory recipient evidence is never a confirmation.
+    console.error('Contact delivery unconfirmed', { code: 'UNEXPECTED_RESULT' });
+    return 'unconfirmed';
   } catch (error) {
-    // Say why, never what: the text of a mail error can contain an address.
-    const { code, responseCode, command } = (error ?? {}) as { code?: string; responseCode?: number; command?: string };
-    console.error('Contact delivery failed', { code, responseCode, command });
-    return false;
+    // Never log the error text, address, response or body. A command of CONN
+    // alone is insufficient. Nodemailer uses it for mid-message socket loss too.
+    const { code, responseCode, command, timeoutType } = (error ?? {}) as {
+      code?: string; responseCode?: number; command?: string; timeoutType?: string;
+    };
+    const setup = code === 'EAUTH' || code === 'EDNS' || code === 'EENVELOPE'
+      || (code === 'ETIMEDOUT' && ['CONNECT_TIMEOUT', 'GREETING_TIMEOUT', 'UPGRADE_TIMEOUT'].includes(timeoutType ?? ''));
+    const rejected = responseCode !== undefined && responseCode >= 400 && responseCode < 600;
+    const failed = !sending || setup || rejected;
+    console.error(failed ? 'Contact delivery failed' : 'Contact delivery unconfirmed', { code, responseCode, command });
+    return failed ? 'not_sent' : 'unconfirmed';
   }
 }
