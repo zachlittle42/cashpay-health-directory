@@ -270,7 +270,10 @@ export default function DexaScanCostSanFrancisco() {
               <li>
                 <strong>Bundled testing.</strong> DexaFit&apos;s SF, Palo Alto, and Walnut Creek studios
                 add VO2 max, resting metabolic rate (RMR), and a 3D body scan. A standalone DEXA costs
-                less than a metabolic bundle.
+                less than a metabolic bundle.{' '}
+                <Link href="/guides/vo2-max-test-cost" prefetch={false} className="text-blue-700 underline">
+                  Compare VO2 max test costs
+                </Link>.
               </li>
               <li>
                 <strong>Research-grade equipment.</strong> The UCSF Human Performance Center at Mission
