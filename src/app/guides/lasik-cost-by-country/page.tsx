@@ -4,6 +4,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
+import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import { buildFAQSchema } from '@/lib/jsonLd';
 
@@ -182,6 +183,7 @@ export default function LasikCostByCountry() {
             <li>✓ <strong>US insurance rarely helps:</strong> LASIK is elective; cash-pay is the comparison</li>
           </ul>
         </div>
+        <GuideQuoteOffer position="top" />
       </section>
 
       {/* Why people travel */}

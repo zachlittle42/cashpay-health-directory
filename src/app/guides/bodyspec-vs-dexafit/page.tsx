@@ -107,6 +107,8 @@ export default function BodySpecVsDexaFitGuide() {
             </div>
           </div>
 
+          <GuideQuoteOffer position="top" />
+
           {/* Winner Summary */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-8">
             <h3 className="text-lg font-bold text-gray-900 mb-3">The Bottom Line</h3>
