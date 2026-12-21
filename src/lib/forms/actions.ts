@@ -6,6 +6,7 @@ import { emailCaptureSchema, inquiryFormSchema, quoteRequestSchema } from './val
 import { contactDeliveryConfigured, type ContactRequest } from './delivery';
 import { analyticsProperties, opaqueId, safeToken } from '../tracking/privacy';
 import { deliverRequest } from './request-delivery';
+import { reportedChoice } from './sharing';
 
 export type FormState = { success: boolean; error?: string; leadId?: string; unconfirmed?: boolean };
 const NOT_SENT = 'We could not send your request. Please try again later. Your request has not been confirmed.';
@@ -72,5 +73,8 @@ export async function submitQuoteRequest(_prevState: FormState, formData: FormDa
     shareWithClinics: formData.get('share_with_clinics') === 'yes',
   });
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message };
-  return receive({ type: 'quote_request', ...parsed.data, ...metadata(formData) });
+  const meta = metadata(formData);
+  // Include the distinction in the existing retry fingerprint, never in analytics.
+  const choice = reportedChoice(formData, parsed.data, meta.source);
+  return receive({ type: 'quote_request', ...parsed.data, ...meta, choice });
 }
