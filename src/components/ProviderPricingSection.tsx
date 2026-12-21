@@ -25,7 +25,7 @@ export default function ProviderPricingSection({ clinicId }: { clinicId: string 
         {rows.map((p, i) => (
           <div
             key={`${p.serviceKey}-${p.display}-${i}`}
-            className="flex items-start justify-between gap-4 p-4"
+            className="grid gap-2 p-4 [overflow-wrap:anywhere] sm:grid-cols-2 sm:gap-4"
           >
             <div className="min-w-0">
               <div className="text-sm font-medium text-gray-900">
@@ -36,7 +36,7 @@ export default function ProviderPricingSection({ clinicId }: { clinicId: string 
                 verified from clinic site &middot; {formatAsOfMonth(p.asOf)}
               </div>
             </div>
-            <div className="shrink-0 text-right">
+            <div className="min-w-0 sm:text-right">
               <div className="text-base font-semibold text-blue-600">{p.display}</div>
               {QUALIFIER[p.priceType] && (
                 <div className="text-xs text-gray-500">{QUALIFIER[p.priceType]}</div>

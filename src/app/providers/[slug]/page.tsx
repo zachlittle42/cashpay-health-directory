@@ -8,6 +8,9 @@ import { CATEGORIES } from '@/lib/types';
 import { buildProviderSchema } from '@/lib/jsonLd';
 import ProviderPricingSection from '@/components/ProviderPricingSection';
 import { providerRobots } from '@/lib/indexability';
+import { profileQuoteLocation } from '@/lib/provider-quote';
+import { QuoteTopic } from '@/components/quote/QuoteProvider';
+import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 
 export function generateStaticParams() {
   // Prerender every provider (static editorial data — cheap at build). This
@@ -49,6 +52,7 @@ export default function ProviderDetailPage({
   const isMedicalTourism = provider.destinationCountry !== undefined;
 
   const providerSchema = buildProviderSchema(provider);
+  const quoteLocation = profileQuoteLocation(provider);
 
   return (
     <main className="min-h-screen bg-white">
@@ -70,8 +74,8 @@ export default function ProviderDetailPage({
       {/* Hero */}
       <section className="bg-gradient-to-b from-blue-50 to-white px-4 py-12">
         <div className="mx-auto max-w-5xl">
-          <div className="flex items-start justify-between gap-6">
-            <div className="flex-1">
+          <div className="grid items-start gap-x-6 gap-y-3 [overflow-wrap:anywhere] md:grid-cols-[minmax(0,1fr)_minmax(15rem,36%)] md:grid-rows-[auto_1fr]">
+            <div className="min-w-0">
               <div className="flex items-center gap-3 mb-2">
                 <span className="text-2xl">{category.icon}</span>
                 <span className="text-sm text-gray-500">{category.name}</span>
@@ -83,9 +87,8 @@ export default function ProviderDetailPage({
                   {provider.typicalTripLength && ` • ${provider.typicalTripLength}`}
                 </p>
               )}
-              <p className="text-lg text-gray-600">{provider.description}</p>
             </div>
-            <div className="bg-white rounded-lg border-2 border-blue-200 p-6 min-w-[240px]">
+            <div className="min-w-0 rounded-lg border-2 border-blue-200 bg-white p-5 md:col-start-2 md:row-span-2 md:row-start-1 md:p-6">
               <div className="text-3xl font-bold text-gray-900 mb-2">
                 {provider.pricingDisplay}
               </div>
@@ -96,6 +99,19 @@ export default function ProviderDetailPage({
                 <p className="text-sm font-medium text-green-700 mb-4">
                   Save ~{provider.savingsPercent}%
                 </p>
+              )}
+              {quoteLocation && (
+                <>
+                  <QuoteTopic where={quoteLocation} />
+                  <RequestQuoteButton
+                    placement="provider_profile"
+                    where={quoteLocation}
+                    variant="outline"
+                    className="mb-3 w-full px-3 py-3 text-sm"
+                  >
+                    Ask Scout for quotes in {provider.destinationCity}
+                  </RequestQuoteButton>
+                </>
               )}
               <a
                 href={provider.url}
@@ -109,6 +125,7 @@ export default function ProviderDetailPage({
                 External link • Always verify pricing
               </p>
             </div>
+            <p className="min-w-0 text-lg text-gray-600">{provider.description}</p>
           </div>
 
           {/* Tags */}
@@ -131,7 +148,7 @@ export default function ProviderDetailPage({
       </section>
 
       {/* Main Content */}
-      <section className="mx-auto max-w-5xl px-4 py-12">
+      <section className="mx-auto max-w-5xl px-4 py-12 [overflow-wrap:anywhere]">
         <div className="grid gap-8 lg:grid-cols-3">
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-8">
