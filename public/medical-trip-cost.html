@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="description" content="Compare the total cost of care at home and abroad, including flights, accommodation, time off work, follow-up and a reserve. Free, private calculator with a quote checklist.">
+<link rel="canonical" href="https://vitalityscout.com/medical-trip-cost.html">
+<meta name="referrer" content="no-referrer">
+<title>What will the trip actually cost? · Vitality Scout</title>
+<style>
+:root{--navy:#112f40;--teal:#006b63;--muted:#536974;--line:#d6dfde;--paper:#f5f6f2;--ice:#e4f3ef;--orange:#fcaa73;--darkorange:#94400d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.47 system-ui,-apple-system,sans-serif;color:var(--navy)}
+main,nav,footer{max-width:1140px;margin:auto;padding-inline:clamp(14px,4vw,46px)}
+nav,footer,.row,.actions,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{min-height:68px}
+.brand{gap:7px;font-weight:760;letter-spacing:-.045em;font-size:19px}
+.brand svg{width:30px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+nav .eyebrow{color:var(--muted);letter-spacing:.07em;font-size:10px}
+h1,h2,h3,p{margin:0}
+.hero{position:relative;isolation:isolate;background:#dcece8;border-radius:22px;overflow:hidden;padding:clamp(22px,4vw,42px)}
+.hero-copy{max-width:59%}
+.hero .eyebrow{color:#075f56}
+h1{font:500 clamp(38px,5.5vw,64px)/1.02 Georgia,serif;letter-spacing:-.047em;margin:13px 0}
+.hero p{max-width:465px;font-size:clamp(15px,1.6vw,17px);color:#304f5c}
+.hero svg{position:absolute;z-index:-1;bottom:0;right:0;width:46%}
+.actions{justify-content:start;flex-wrap:wrap;margin-top:22px}
+button,a{font:inherit;font-weight:680;font-size:14px;cursor:pointer;text-decoration:none;border-radius:10px;min-height:44px;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent}
+button{background:var(--navy);color:white}
+a,.light{border-color:#afc9c6;background:transparent;color:var(--navy)}
+a:hover,.light:hover{background:white}
+button:hover{background:var(--teal)}
+:focus-visible{outline:3px solid #007c73;outline-offset:3px}
+.note,.small,.hint,footer{font-size:13px;color:var(--muted)}
+.note{margin:16px 0 22px;display:flex;align-items:center;gap:8px}
+.note svg{flex-shrink:0}
+.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:19px;padding:clamp(16px,2.5vw,27px)}
+h2{font-size:23px;letter-spacing:-.035em;line-height:1.22}
+h3{font-size:17px;letter-spacing:-.02em}
+.small{margin-top:7px}
+#mode{color:var(--teal);background:var(--ice);border-radius:20px;display:inline-block;padding:5px 10px;font-weight:650;font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(0,1fr));align-items:center;gap:9px;padding:14px 0;border-bottom:1px solid var(--line)}
+.head{position:sticky;top:0;z-index:1;background:white;border-bottom:2px solid var(--navy);font-size:13px;font-weight:700;padding-block:12px}
+.head span:not(:first-child){text-align:center}
+.grid b{font-size:14px;display:block;line-height:1.3;letter-spacing:-.01em}
+.hint{display:block;font-size:12px;line-height:1.35;margin-top:4px}
+.entry{position:relative;display:block;min-width:0}
+.unit{position:absolute;left:10px;top:12px;color:var(--muted);font-size:14px;pointer-events:none}
+input{font:inherit;text-align:right;width:100%;height:46px;border:1px solid #b9c9c9;color:var(--navy);background:#fbfcfa;border-radius:9px;padding:8px 9px 8px 20px;font-variant-numeric:tabular-nums}
+input::placeholder{color:#647680}
+input[aria-invalid=true]{border-color:#ac351e;background:#fff3ee}
+.error{font-size:12px;line-height:1.3;color:#942b1a;display:block;margin-top:4px}
+.error:empty{display:none}
+.budget{display:grid;grid-template-columns:1fr minmax(120px,40%);gap:10px;align-items:center;margin-top:22px}
+.budget label{font-weight:700;font-size:15px}
+.budget .hint{font-weight:400}
+.end{margin-top:22px;flex-wrap:wrap}
+.side{position:sticky;top:16px}
+.summary{border-radius:19px;background:var(--navy);color:white;padding:clamp(18px,2.5vw,27px);font-variant-numeric:tabular-nums}
+.summary .eyebrow{color:#9ed7cf;margin-bottom:8px}
+.totals{padding-top:17px;display:grid;gap:20px}
+.amount{font-size:clamp(23px,2.4vw,30px);font-weight:640;letter-spacing:-.04em}
+.amount-row{flex-wrap:wrap;row-gap:0;font-size:15px}
+.rail{height:11px;display:flex;border-radius:4px;background:#345160;overflow:hidden;margin:6px 0}
+.base{background:#7bdbca}
+.extra{background:var(--orange)}
+.legend,.readout{font-size:13px;color:#d6e5e7}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+#result{padding:16px;background:#214656;border-radius:12px;font-size:15px;margin:20px 0 12px}
+#result strong{display:block;margin-bottom:4px;color:#fff}
+#questions{margin-top:18px;scroll-margin-top:15px}
+ul{margin:15px 0 0;padding-left:19px;font-size:14px}
+li{margin:9px 0}
+li::marker{color:var(--teal)}
+footer{align-items:start;padding-block:25px 36px}
+footer p{max-width:780px}
+#comparison{scroll-margin-top:16px}
+#comparison a{padding:0;color:#ace7dd;text-decoration:underline;text-underline-offset:4px;margin-top:4px}
+#comparison a:hover{background:none;color:white}
+#comparison a:focus-visible{outline-color:white}
+@media(max-width:880px){
+.layout{grid-template-columns:1fr}
+.side{position:static}
+.hero-copy{max-width:66%}
+.hero svg{width:44%}
+}
+@media(max-width:620px){
+nav{min-height:58px}
+.hero{padding:20px 18px 108px;border-radius:17px}
+.hero-copy{max-width:none}
+.hero svg{width:68%;max-height:117px;right:0}
+h1{font-size:clamp(35px,9.8vw,45px);margin:10px 0}
+.actions{margin-top:15px;gap:8px}
+button,a{padding-inline:11px;font-size:13px}
+.panel{padding:15px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px 0;gap:8px}
+.line-label{grid-column:1/-1}
+.grid .hint{margin-top:2px}
+.head span:first-child{display:none}
+.head{padding-block:10px}
+.note{margin:12px 2px 16px}
+h2{font-size:21px}
+footer{display:block}
+}
+@media(max-width:360px){
+nav .eyebrow{font-size:9px}
+.brand{font-size:17px}
+.hero{padding-inline:14px}
+.actions{gap:5px}
+.actions button,.actions a{padding-inline:8px}
+}
+@media print{
+body{background:white}
+.side,.head{position:static}
+.layout{display:block}
+nav,button,a,.actions,.hero svg,.note{display:none}
+.hero{padding:18px}
+.hero-copy{max-width:none}
+.grid,.summary{break-inside:avoid}
+.summary,.summary *{color:var(--navy)!important;background:white}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Vitality Scout">
+  <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle r="16" cx="16" cy="16" fill="#006b63"/><path d="M24 7 19 19 7 25 13 13Z" fill="#dff6ec"/><circle cx="16" cy="16" r="2.5" fill="#006b63"/></svg> Vitality Scout</span>
+  <span class="eyebrow">Trip planner</span>
+</nav>
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">Care abroad · Cost planner</div>
+    <h1>What will the trip actually cost?</h1>
+    <p>Compare care close to home with a trip abroad. See how flights, time off and follow-up change the total.</p>
+    <div class="actions">
+      <button id="sample">Try an example</button>
+      <a href="#costs">Enter my costs ↓</a>
+    </div>
+  </div>
+  <svg viewBox="0 0 440 290" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <circle cx="297" cy="127" r="87" fill="#ffbb80"/>
+    <path fill="#94c6bf" d="M62 204Q128 157 198 196T342 159L382 113Q414 83 440 92V290H24Z"/>
+    <path d="M0 287Q109 221 180 220T358 199Q390 183 440 170V290H0" fill="#4d9993"/>
+    <path d="M113 261Q236 259 378 225M198 278Q355 267 415 236" fill="none" stroke="#a6d9c9" stroke-width="3"/>
+    <g fill="#faf4e8">
+      <path d="M265 194V148H307V194M258 148 286 126 314 148Z"/>
+      <path d="M308 191V125H339V191M345 198V159H405V201"/>
+      <path d="M157 228V180Q171 142 185 180V228M185 221V193H244V222"/>
+    </g>
+    <g fill="#19475a">
+      <path d="M276 157h8v11h-8zM292 157h8v11h-8zM317 136h12v14h-12zM317 160h12v14h-12zM357 168h9v11h-9zM380 168h9v11h-9zM166 187h10v17h-10zM198 200h10v12h-10zM217 200h10v12h-10z"/>
+      <path d="M213 228Q310 178 352 191T440 167V290H333L394 248Q369 217 213 228"/>
+    </g>
+    <path d="M22 195 Q80 36 239 65" stroke="#245760" stroke-width="2" fill="none" stroke-dasharray="6 7"/>
+    <circle cx="22" cy="195" r="7" fill="#fff" stroke="#006b63" stroke-width="4"/>
+    <path d="m252 69 18-6-13-21 7-2 21 19 27-5q12 1 3 7l-29 9-10 26-8 2 4-26-18 4-6 8-5 1 2-13-7-10 6-1Z" transform="rotate(-10 280 67)" fill="#112f40"/>
+  </svg>
+</section>
+<p class="note"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="8" width="14" height="10" rx="3"/><path d="M5 8V5a4 4 0 0 1 8 0V8"/></svg>Numbers only. This calculator runs in your browser and sends nothing. Refresh to start again.</p>
+<noscript>This calculator needs JavaScript enabled in your browser.</noscript>
+<div class="layout">
+<section id="costs" class="panel">
+  <div class="row"><h2>Compare costs</h2><span id="mode">Your inputs</span></div>
+  <p class="small" id="instructions">Use US dollars after any confirmed coverage. Enter 0 for costs already included or not needed. Leave unknown costs blank.</p>
+  <div class="grid head"><span>Cost in USD</span><span>Local</span><span>Abroad</span></div>
+  <div id="inputs"></div>
+  <div class="budget">
+    <label for="budget">Your budget<span class="hint">Optional, in US dollars</span></label>
+    <div id="budget-box"></div>
+  </div>
+  <div class="row end"><button id="reset" class="light">Clear all</button><a href="#comparison">See comparison ↓</a></div>
+</section>
+<div class="side">
+  <section id="comparison" class="summary">
+    <div class="eyebrow" id="result-mode">Cost comparison</div>
+    <h2 id="total-title">Entered so far</h2>
+    <div class="totals" id="totals"></div>
+    <div class="legend"><span><i class="base"></i>Treatment</span><span><i class="extra"></i>Other costs &amp; reserve</span></div>
+    <div role="status" aria-live="polite" aria-atomic="true" id="result"></div>
+    <a href="#costs">↑ Review or edit costs</a>
+    <div class="readout">Totals include any lost earnings and reserve you enter. Days away are shown separately. A reserve is a planning allowance, not a prediction of medical costs.</div>
+  </section>
+  <section id="questions" class="panel">
+    <h2>Get it in writing</h2>
+    <p class="small">Ask both providers these questions before comparing their quotes.</p>
+    <ul>
+      <li>What is the full amount I pay in your currency? When does this price expire?</li>
+      <li>Which facility, clinician, testing, medication and follow-up fees are included?</li>
+      <li>How many visits and nights should I plan for? Who pays if I need to stay longer?</li>
+      <li>Who provides follow-up once I’m home? What would an additional visit or return trip cost?</li>
+      <li>When is the deposit due, and what happens if I have to reschedule or cancel?</li>
+    </ul>
+    <h2>Still comparing quotes?</h2>
+    <p class="small">Use a guide to request a price from Vitality Scout. None of your calculator entries carry over.</p>
+    <div class="actions"><a href="/guides/korea-plastic-surgery-cost#quote-help">South Korea costs</a><a href="/guides/lasik-cost-by-country#quote-help">LASIK by country</a></div>
+  </section>
+</div>
+</div>
+</main>
+<footer><p>Illustrative planning tool only. Costs can change. This comparison doesn’t evaluate clinical quality, safety, eligibility or medical risk. Discuss care and travel plans with a qualified clinician.</p></footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const costs = [
+  ['Treatment quote','Your share of the procedure or visit',7400,3400],
+  ['Additional fees','Tests, facility bills and payment fees outside the quote',150,240],
+  ['Travel','Round trip, transfers and local transport',50,900],
+  ['Lodging and meals','Total for the whole stay',0,810],
+  ['Companion','Extra travel, food and lodging for another person',0,620],
+  ['Aftercare','Follow-up, supplies and return visits you expect to pay for',220,410],
+  ['Lost earnings','Total unpaid time off across the trip and recovery',300,900],
+  ['Extra reserve','Money set aside for changes or an extended stay',200,500],
+  ['Days away','Optional. Total days away from work or home',2,7]
+];
+const labels=['Local','Abroad'];
+const daysIndex=costs.length-1;
+const exampleBudget=8500;
+const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
+const money = cents => usd.format(cents/100);
+function field(id,label,days=false){
+  const box=document.createElement('div');
+  box.innerHTML='<div class="entry">'+(days?'':'<span class="unit" aria-hidden="true">$</span>')+
+    '<input autocomplete="off" spellcheck="false" maxlength="14" inputmode="'+(days?'numeric':'decimal')+'" id="'+id+'" aria-label="'+label+
+    '" aria-describedby="'+id+'-error instructions" placeholder="—"></div><span class="error" id="'+id+'-error"></span>';
+  return box;
+}
+costs.forEach(([title,description],i)=>{
+  const row=document.createElement('div');
+  row.className='grid';
+  row.innerHTML='<div class="line-label"><b>'+title+'</b><span class="hint">'+description+'</span></div>';
+  labels.forEach((side,j)=>row.append(field('v'+i+'-'+j,side+' '+title,i===daysIndex)));
+  byId('inputs').append(row);
+});
+byId('budget-box').append(field('budget','Your budget'));
+let sample=false,edited=false;
+function read(id,days=false){
+  const input=byId(id);
+  const value=input.value.trim();
+  const valid=days?/^\d{1,4}$/.test(value):/^(?:(?:\d{1,8}|\d{1,3}(?:,\d{3}){1,2})(?:\.\d{1,2})?|\.\d{1,2})$/.test(value);
+  const invalid=value!==''&&!valid;
+  input.setAttribute('aria-invalid',String(invalid));
+  byId(id+'-error').textContent=invalid?(days?'Use 0–9,999 whole days.':'Use an amount like 150 or 150.50.'):'';
+  if (!valid) return null;
+  const number=Number(value.replaceAll(',',''));
+  return days?number:Math.round(number*100);
+}
+function estimate(j){
+  const amounts=costs.slice(0,daysIndex).map((_,i)=>read('v'+i+'-'+j));
+  return {
+    days:read('v'+daysIndex+'-'+j,true),
+    unknown:amounts.filter(n=>n===null).length,
+    total:amounts.reduce((sum,n)=>sum+(n??0),0),
+    base:amounts[0]
+  };
+}
+function update(){
+  const options=[estimate(0),estimate(1)];
+  const [home,away]=options;
+  const budget=read('budget');
+  const largest=Math.max(1,home.total,away.total);
+  const complete=!home.unknown&&!away.unknown;
+  byId('mode').textContent=sample?(edited?'Edited sample':'Example'):'Your inputs';
+  byId('result-mode').textContent=sample?(edited?'Edited example · may include sample amounts':'Illustrative example · invented amounts'):'Cost comparison';
+  byId('total-title').textContent=complete?'Estimated totals':'Entered so far';
+  byId('totals').innerHTML=options.map(({total,unknown,base,days},index)=>{
+    const hasCosts=unknown<daysIndex;
+    const status=unknown?(unknown+' cost'+(unknown===1?'':'s')+' unknown'):'All lines entered';
+    const rest=budget===null?null:budget-total;
+    let budgetLine='';
+    if(rest!==null&&hasCosts){
+      if(rest<0) budgetLine=(unknown?'Already ':'')+money(-rest)+' over budget';
+      else if(!unknown) budgetLine=rest===0?'At budget':money(rest)+' under budget';
+      else budgetLine='Budget check pending';
+    }
+    return '<div><div class="row amount-row"><b>'+labels[index]+'</b><span class="amount">'+(hasCosts?money(total):'—')+'</span></div>'+
+      '<div class="rail" aria-hidden="true"><div class="base" style="width:'+100*(base??0)/largest+'%"></div><div class="extra" style="width:'+100*(total-(base??0))/largest+'%"></div></div>'+
+      '<div class="readout">'+status+(days===null?'':' · '+days+' day'+(days===1?'':'s')+' away')+'</div>'+
+      (budgetLine?'<div class="readout">'+budgetLine+'</div>':'')+'</div>';
+  }).join('');
+  let heading,detail;
+  if(!complete){
+    const open=costs.slice(0,daysIndex).filter((_,i)=>labels.some((_,j)=>!byId('v'+i+'-'+j).value.trim()||byId('v'+i+'-'+j).getAttribute('aria-invalid')==='true'));
+    heading='A few numbers can change the picture';
+    detail='Still to confirm: '+open.map(row=>row[0].toLowerCase()).join(', ')+'. We’ll compare totals when both sides are complete.';
+  }else{
+    const delta=away.total-home.total;
+    heading=delta===0?'The estimated totals are equal.':(delta>0?'Local care':'Care abroad')+' is '+money(Math.abs(delta))+' lower on these inputs.';
+    const baseGap=away.base-home.base;
+    const extraGap=delta-baseGap;
+    const compare=(value)=>value===0?'the same':money(Math.abs(value))+(value>0?' more':' less');
+    detail='Abroad, the treatment quote is '+compare(baseGap)+' and the other costs plus reserve are '+compare(extraGap)+'.';
+    if(home.days!==null&&away.days!==null&&home.days!==away.days){
+      const gap=Math.abs(away.days-home.days);
+      detail+=' The trip abroad involves '+gap+(away.days>home.days?' more':' fewer')+' day'+(gap===1?'':'s')+' away.';
+    }
+  }
+  byId('result').innerHTML='<strong>'+heading+'</strong>'+detail;
+}
+function fill(useSample){
+  sample=useSample;
+  edited=false;
+  costs.forEach((item,i)=>labels.forEach((_,j)=>byId('v'+i+'-'+j).value=sample?item[j+2]:''));
+  byId('budget').value=sample?exampleBudget:'';
+  update();
+}
+byId('sample').addEventListener('click',()=>{
+  if([...document.querySelectorAll('input')].some(el=>el.value.trim())&&(!sample||edited)&&!confirm('Replace your numbers with an invented example?')) return;
+  fill(true);
+  byId('comparison').scrollIntoView();
+});
+byId('reset').addEventListener('click',()=>{
+  fill(false);
+  byId('costs').scrollIntoView();
+});
+byId('costs').addEventListener('input',()=>{ edited=true; update(); });
+fill(false);
+</script>
+</body>
+</html>

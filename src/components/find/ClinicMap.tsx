@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import Supercluster from 'supercluster';
+import { trackFinder } from '@/lib/posthog-analytics';
 import type { Listing } from '@/lib/find/types';
 
 // The map draws its tiles in a web worker. The site serves the library's worker file itself
@@ -21,14 +22,14 @@ export interface Box { west: number; south: number; east: number; north: number;
 /** Where to point the camera. A new object moves it; `jump` skips the flight there. */
 export interface MapView { bounds?: [[number, number], [number, number]]; center?: [number, number]; zoom?: number; jump?: boolean }
 
-const PIN = 'flex h-7 cursor-pointer items-center whitespace-nowrap rounded-full border px-2.5 text-[13px] font-bold tracking-tight shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 ';
+const PIN = 'flex h-9 lg:h-7 cursor-pointer items-center whitespace-nowrap rounded-full border px-2.5 text-[13px] font-bold tracking-tight shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 ';
 const LOOKS = {
   verified: 'border-gray-300 bg-white text-gray-900 hover:border-gray-900',
   quote: 'border-dashed border-gray-500 bg-white text-gray-600 hover:border-gray-900 hover:text-gray-900',
   hovered: 'border-gray-900 bg-gray-900 text-white',
   selected: 'border-blue-600 bg-blue-600 text-white ring-4 ring-blue-600/25',
 };
-const CLUSTER = 'flex h-9 min-w-[2.25rem] cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 px-2 text-sm font-bold text-white shadow-md hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400';
+const CLUSTER = 'flex h-11 min-w-[2.75rem] lg:h-9 lg:min-w-[2.25rem] cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 px-2 text-sm font-bold text-white shadow-md hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400';
 const YOU = 'h-4 w-4 rounded-full border-2 border-white bg-blue-600 shadow ring-8 ring-blue-600/20';
 
 interface Props {
@@ -138,7 +139,11 @@ export default function ClinicMap({ listings, selected, hovered, you, view, inse
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw.current(); });
     });
     instance.on('moveend', report);
-    instance.on('load', () => report());
+    instance.once('load', () => {
+      if (map.current !== instance) return;
+      report();
+      trackFinder('finder_rendered');
+    });
     instance.on('click', () => props.current.onSelect(null));
 
     return () => {
@@ -192,9 +197,13 @@ export default function ClinicMap({ listings, selected, hovered, you, view, inse
   useEffect(() => {
     const instance = map.current;
     if (!instance) return;
-    const bottom = props.current.inset;
+    // On short screens a fixed padding plus the open list can exceed the
+    // entire map, so leave room for visible pins before fitting a city.
+    const height = instance.getContainer().clientHeight;
+    const bottom = Math.min(props.current.inset, Math.max(0, height - 96));
+    const gap = Math.min(48, Math.floor((height - bottom) / 4));
     const motion = view.jump ? { duration: 0 } : { speed: SPEED };
-    if (view.bounds) instance.fitBounds(view.bounds, { padding: { top: 72, bottom: bottom + 48, left: 48, right: 48 }, maxZoom: 13, ...motion });
+    if (view.bounds) instance.fitBounds(view.bounds, { padding: { top: gap * 1.5, bottom: bottom + gap, left: 48, right: 48 }, maxZoom: 13, ...motion });
     else if (view.center) instance.flyTo({ center: [view.center[1], view.center[0]], zoom: view.zoom ?? 11, offset: [0, -bottom / 2], ...motion });
   }, [view]);
 

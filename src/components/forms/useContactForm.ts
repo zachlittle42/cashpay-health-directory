@@ -26,6 +26,7 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
   const localWarning = useRef(0);
   const separate = useRef(false);
   const started = useRef(false);
+  const firstAttribution = useRef<string>();
   const pending = useRef(false);
   const submission = useRef<{ signature: string; id: string; attribution: string }>();
   const completed = useRef<string>();
@@ -34,11 +35,24 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
     getContactAvailability().then(value => { if (active) setAvailable(value); }).catch(() => { if (active) setAvailable(false); });
     return () => { active = false; };
   }, []);
-  const handleFocus = useCallback(() => {
+  // Count intent once per mounted draft. A prefill, tab stop, reopen or
+  // permission checkbox isn't a request for pricing.
+  const handleStart = useCallback(() => {
     if (started.current) return;
     started.current = true;
-    pushEvent('form_start', { form_type: type, form_source: source });
+    try {
+      if (type !== 'email_capture') {
+        firstAttribution.current = JSON.stringify({ ...getAttributionData(), page_path: window.location.pathname });
+      }
+      pushEvent('form_start', { form_type: type, form_source: source });
+    } catch {
+      // A blocked tracker must never interrupt the controlled submit handler.
+      firstAttribution.current = '{}';
+    }
   }, [source, type]);
+  const handleFocus = useCallback(() => {
+    if (type === 'email_capture') handleStart();
+  }, [type, handleStart]);
   // A separate click is required after an ambiguous result. Enter in a field
   // alone never resends it. requestSubmit preserves native field validation.
   const confirmSeparate = (event: MouseEvent<HTMLButtonElement>) => {
@@ -63,7 +77,7 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
       const data = new FormData(event.currentTarget);
       const signature = JSON.stringify(Array.from(data.entries()));
       if (!submission.current || signature !== submission.current.signature) {
-        submission.current = { signature, id: crypto.randomUUID(), attribution: JSON.stringify({ ...getAttributionData(), page_path: window.location.pathname }) };
+        submission.current = { signature, id: crypto.randomUUID(), attribution: firstAttribution.current ?? JSON.stringify({ ...getAttributionData(), page_path: window.location.pathname }) };
       }
       const attempt = submission.current;
       data.set('source', source);
@@ -134,5 +148,5 @@ export function useContactForm(source: string, type: 'email_capture' | 'inquiry'
       setIsSubmitting(false);
     }
   };
-  return { state, isSubmitting, available, handleFocus, handleSubmit, confirmSeparate };
+  return { state, isSubmitting, available, handleFocus, handleStart, handleSubmit, confirmSeparate };
 }

@@ -14,6 +14,7 @@
 
 import { ClinicPrice, PriceType } from './pricing-types';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
+import { dexaScanClinics } from '@/data/dexa-clinics-index';
 import { LABS_PRICING } from '@/data/pricing/labs-pricing';
 import { WEIGHTLOSS_PRICING } from '@/data/pricing/weightloss-pricing';
 import { DESTINATION_PRICING } from '@/data/pricing/destination-pricing';
@@ -53,20 +54,33 @@ function isComparable(p: ClinicPrice): boolean {
   return p.priceType === 'standard' && COMPARABLE_KEYS.has(p.serviceKey);
 }
 
-// DEXA store restricted to its comparable rows: one scan, bought on its own. A
-// plan billed by the month or quarter is a membership; the unit check keeps one
-// out of the headline even if it reaches the store filed as a scan.
-const RECURRING_UNITS = new Set(['month', 'quarter', 'year']);
+// Only a sourced, single-visit scan can be compared. Plans and unlabelled
+// bundles must not qualify even if a future batch files them as standard.
 function isStandardDexa(p: ClinicPrice): boolean {
-  return p.serviceKey === 'dexa-scan' && isComparable(p) && !RECURRING_UNITS.has(p.unit ?? '');
+  return p.serviceKey === 'dexa-scan' && isComparable(p) && p.unit === 'scan'
+    && p.source === 'clinic-site' && !!p.citation.url && !!p.citation.quote;
 }
 
-// A chain keeps one clinic id across its cities (BodySpec, Fitnescity). Where its
-// price differs by city, a row lists the places ("state/city") it applies to; a row
-// without the list applies wherever the clinic is listed. Every lookup made for a
-// listing passes that listing's place. A lookup without one sees the whole chain.
+// A local price page is evidence only for that market. One reviewed batch
+// assigned San Francisco prices to several cities sharing a chain ID, and to
+// a separate Chicago ID. Keep the narrower scope until there is local proof.
+// National pricing pages have no such override.
+const citationMarkets = new Map([
+  ['https://www.bodyspec.com/dexa-scan-san-francisco', 'california/san-francisco'],
+  ['https://www.bodyspec.com/dexa-scan-nyc', 'new-york/new-york-city'],
+  ['https://www.bodyspec.com/dexa-scan-seattle', 'washington/seattle'],
+  ['https://www.bodyspec.com/dexa-scan-houston', 'texas/houston'],
+]);
+
 export function appliesIn(p: ClinicPrice, place?: string): boolean {
-  return !place || !p.places || p.places.includes(place);
+  if (place && p.places && !p.places.includes(place)) return false;
+  const market = citationMarkets.get(p.citation.url);
+  if (!market) return true;
+  if (place && place !== market) return false;
+  // Also keep orphaned prices out of chain-wide and national summaries.
+  return (!p.places || p.places.includes(market)) && dexaScanClinics.some(
+    (c) => c.id === p.clinicId && `${c.stateSlug}/${c.citySlug}` === market,
+  );
 }
 
 // All pricing rows for one clinic (keyed by stable entity id), across stores.
@@ -133,7 +147,7 @@ export function getCityPricingStats(clinicIds: string[], place?: string): CityPr
 
 // National aggregate over every standard dexa-scan row in the store.
 export function getNationalDexaStats(): CityPricingStats | null {
-  return statsFromClinicMap(cheapestStandardByClinic(DEXA_PRICING));
+  return statsFromClinicMap(cheapestStandardByClinic(DEXA_PRICING.filter((p) => appliesIn(p))));
 }
 
 // Most-recent asOf among the standard dexa-scan rows (national when clinicIds

@@ -263,6 +263,9 @@ export default async function CityDexa({ params }: Props) {
                         {clinic.phone}
                       </a>
                     )}
+                    <Link href="/for-clinics" className="inline-flex min-h-11 items-center justify-center text-center text-sm font-medium text-blue-700 underline underline-offset-4">
+                      Update this listing or report an error
+                    </Link>
                   </div>
                 </div>
               </div>

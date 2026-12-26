@@ -424,6 +424,10 @@ export default function FunctionVsSuperpowerCostPage() {
               wellness panel twice, the membership is the expensive path.
             </p>
 
+            <p className="my-6 leading-relaxed text-gray-700">If you want a clinician to review more than your bloodwork,{' '}
+              <Link href="/guides/best-longevity-clinics#first-year" className="font-semibold text-blue-700 underline underline-offset-4">compare the costs of a lab visit, a diagnostic package and annual care.</Link>
+            </p>
+
             <h2 id="verdict" className="text-2xl font-bold text-gray-900 mt-12 mb-6">Which to choose</h2>
             <div className="bg-blue-50 rounded-lg p-6 my-8 not-prose">
               <h3 className="font-bold text-gray-900 mb-4 text-lg">Best for: lowest published annual fee (today)</h3>

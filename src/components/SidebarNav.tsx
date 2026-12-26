@@ -116,7 +116,7 @@ function NavTree({ pathname, onNavigate }: { pathname: string; onNavigate?: () =
   );
 }
 
-export default function SidebarNav() {
+export default function SidebarNav({ mobileAtTop = false }: { mobileAtTop?: boolean }) {
   const pathname = usePathname() || '/';
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -132,7 +132,9 @@ export default function SidebarNav() {
       {/* Mobile: toggle + drawer */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed bottom-[calc(1.25rem+var(--quote-bar,0px))] left-5 z-40 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-[bottom] duration-300 motion-reduce:transition-none"
+        className={mobileAtTop
+          ? 'lg:hidden absolute right-4 top-3 flex min-h-11 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold text-blue-800'
+          : "lg:hidden fixed bottom-[calc(1.25rem+var(--quote-bar,0px))] left-5 z-40 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-[bottom] duration-300 motion-reduce:transition-none"}
         aria-label="Open navigation"
       >
         <Menu className="h-4 w-4" /> Browse

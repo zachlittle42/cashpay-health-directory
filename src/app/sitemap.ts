@@ -262,9 +262,13 @@ function priorityForDynamic(route: string): number {
 // SITEMAP
 // ---------------------------------------------------------------------------
 export default function sitemap(): MetadataRoute.Sitemap {
-  // No lastModified is emitted anywhere. A single identical new Date() stamped on
-  // every URL was training Google to ignore the field; an absent lastmod is the
-  // honest signal until we track real per-URL modification times.
+  // Significant editorial revisions only. Keep dates fixed across unrelated builds.
+  const revised: Record<string, string> = {
+    '/guides/laser-hair-removal-cost': '2026-12-23',
+    '/guides/best-longevity-clinics': '2026-12-23',
+    '/guides/korea-health-screening-cost': '2026-12-23',
+    '/dexa-scans/booking-prices': '2026-12-23',
+  };
 
   // 1. Static routes (auto-discovered, with a hardcoded fallback if fs throws).
   let staticRoutes: string[];
@@ -296,6 +300,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}${route === '/' ? '' : route}`,
       changeFrequency: 'weekly',
       priority: priorityForStatic(route),
+      ...(revised[route] ? { lastModified: revised[route] } : {}),
     });
   }
 
@@ -309,5 +314,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
+  // This local-only calculator is a static HTML asset outside the app router.
+  entries.push({ url: baseUrl + '/medical-trip-cost.html' });
   return entries;
 }

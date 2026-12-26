@@ -1,9 +1,27 @@
 import posthog from 'posthog-js';
-import { analyticsAllowed } from './tracking/consent';
+import { analyticsAllowed, getConsentState } from './tracking/consent';
 import { analyticsProperties, opaqueId, safePath } from './tracking/privacy';
 
 let isInitialized = false;
-const EVENTS = new Set(['$pageview', 'provider_click', 'outbound_click', 'cta_click', 'scroll_depth', 'form_start', 'form_complete', 'email_capture', 'contact_received', 'lead_email_capture', 'lead_inquiry', 'subjective_promo_view', 'subjective_promo_click']);
+const FINDER_EVENTS = ['finder_rendered', 'finder_filtered', 'finder_pin_selected', 'finder_list_selected'] as const;
+type FinderEvent = typeof FINDER_EVENTS[number];
+function isFinderEvent(name: string): name is FinderEvent {
+  return (FINDER_EVENTS as readonly string[]).includes(name);
+}
+function finderAllowed(): boolean {
+  return process.env.NEXT_PUBLIC_ENABLE_FINDER_METRICS === 'true'
+    && typeof window !== 'undefined' && window.location.pathname === '/find'
+    && getConsentState() === 'granted';
+}
+
+// No form data, attribution, selection details, Google or unconditional Vercel mirror.
+export function trackFinder(name: FinderEvent): void {
+  try {
+    if (isFinderEvent(name)) safeCapture(name);
+  } catch { /* Blocked storage must not interrupt the map. */ }
+}
+
+const EVENTS = new Set([...FINDER_EVENTS, '$pageview', 'provider_click', 'outbound_click', 'cta_click', 'scroll_depth', 'form_start', 'form_complete', 'email_capture', 'contact_received', 'lead_email_capture', 'lead_inquiry', 'subjective_promo_view', 'subjective_promo_click']);
 
 export function initPostHog(): void {
   if (!analyticsAllowed()) return;
@@ -22,7 +40,9 @@ export function initPostHog(): void {
     ip: false, respect_dnt: true, mask_personal_data_properties: true,
     before_send: (event) => {
       if (!event || !analyticsAllowed() || !EVENTS.has(event.event)) return null;
-      const clean = analyticsProperties(event.properties);
+      const finder = isFinderEvent(event.event);
+      if (finder && !finderAllowed()) return null;
+      const clean = finder ? { page_path: '/find' } : analyticsProperties(event.properties);
       // Discard automatic URL, referrer, person, device, DOM and query properties.
       event.properties = {
         ...clean, $site: 'vitality-web', schema_version: 2,
@@ -49,8 +69,14 @@ export function stopAnalytics(): void {
 export function safeCapture(event: string, properties?: Record<string, unknown>): void {
   if (!analyticsAllowed() || !EVENTS.has(event)) return;
   try {
+    const finder = isFinderEvent(event);
+    if (finder && !finderAllowed()) return;
     initPostHog();
     if (!isInitialized) return;
+    if (finder) {
+      posthog.capture(event, { page_path: '/find' });
+      return;
+    }
     const clean = analyticsProperties(properties);
     const journeyId = opaqueId(clean.journey_id);
     posthog.capture(event, { ...clean, ...(journeyId ? { distinct_id: journeyId } : {}) });

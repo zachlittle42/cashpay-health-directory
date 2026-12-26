@@ -99,7 +99,7 @@ export function RegistryFrame({
         <MedicalDisclaimer />
         <div className="mx-auto max-w-5xl px-4 pb-12 text-xs text-gray-500">
           <p>
-            This directory reproduces the official list without additions or omissions and is refreshed when the regulator republishes it. Facility names are shown as the regulator publishes them. A facility that is not listed may have been authorized after {formatAsOf(meta.asOf)}, may operate under a different legal name, or may not be authorized at all. Always confirm with the official lookup and ask the facility for its certificate before paying. VitalityScout has no commercial relationship with any facility listed here.
+            This directory shows facilities on the dated official list. We may withhold disputed contact details while we verify them. Facility names are shown as the regulator publishes them. A facility that is not listed may have been authorized after {formatAsOf(meta.asOf)}, may operate under a different legal name, or may not be authorized at all. Always confirm with the official lookup and ask the facility for its certificate before paying. VitalityScout has no commercial relationship with any facility listed here.
           </p>
         </div>
       </SidebarShell>
@@ -139,9 +139,15 @@ export function RegistryRows({
                       </p>
                       <p className="text-xs text-gray-500">{r.typeLabel}</p>
                     </div>
-                    <p className="mt-0.5 text-gray-600">{r.address}{r.phone ? ` · ${r.phone}` : ''}</p>
-                    {r.note && <span className="mt-1 mr-2 inline-flex items-center rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800">{r.note}</span>}
-                    {profile && (
+                    {r.historical ? (
+                      <p className="mt-1 text-sm text-amber-900">
+                        Historical entry. We’ve hidden contact details while we check this record.
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 text-gray-600">{r.address}{r.phone ? ` · ${r.phone}` : ''}</p>
+                    )}
+                    {!r.historical && r.note && <span className="mt-1 mr-2 inline-flex items-center rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs font-medium text-green-800">{r.note}</span>}
+                    {!r.historical && profile && (
                       <Link href={`${hubHref}#${clinicAnchor(profile)}`} className="mt-1 inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-800 hover:underline">
                         Researched profile: {profile}
                       </Link>

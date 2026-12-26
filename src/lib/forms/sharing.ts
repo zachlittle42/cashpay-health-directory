@@ -9,7 +9,7 @@ const withId = new Set([
 ]);
 const withName = new Set(['quote_destination_hub_record', 'quote_local_clinic_card']);
 const comparison = new Set([
-  'quote_destination_hub', 'quote_find_handoff', 'quote_floating_bar', 'quote_footer',
+  'quote_price_comparison', 'quote_destination_hub', 'quote_find_handoff', 'quote_floating_bar', 'quote_footer',
   'quote_guide_end', 'quote_guide_top', 'quote_home_hero', 'quote_nav', 'quote_nav_drawer',
   'quote_nav_mobile', 'quote_provider_profile', 'quote_search_results',
 ]);

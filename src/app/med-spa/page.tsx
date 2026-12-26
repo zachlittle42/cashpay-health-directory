@@ -97,6 +97,9 @@ export default function MedSpaHub() {
       {/* Services explainer */}
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-2">Popular Med-Spa Treatments &amp; Costs</h2>
+        <p className="mb-4 text-gray-700">Buying a series of visits?{' '}
+          <Link href="/guides/laser-hair-removal-cost#underarm-prices" className="font-semibold text-blue-700 underline underline-offset-4">Compare underarm laser prices at three NYC clinics.</Link>
+        </p>
         <p className="text-gray-600 mb-8">
           Typical US cash-pay price ranges. Actual cost varies by city, provider, and how much is used —
           always confirm at a consultation.

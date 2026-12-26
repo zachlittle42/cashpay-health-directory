@@ -54,7 +54,7 @@ export default function PrivacyNotice() {
               </p>
               <p className="mt-3">
                 <strong>Clinics.</strong> A quote request is passed to a clinic, with your contact details, only if you tick the box on
-                the form that says it is OK to share it. Leave the box unticked and we do not pass your details to a clinic. An inquiry
+                the form. A clinic-specific choice applies only to that clinic. For comparison help, we ask you to confirm the clinics and details first. Leave the box unticked and we do not pass your details to a clinic. An inquiry
                 is not sent to a provider.
               </p>
               <p className="mt-3">
@@ -138,6 +138,12 @@ export default function PrivacyNotice() {
                 The <Link href="/find" className={LINK}>clinic map</Link> can order clinics by distance when you choose &ldquo;Near
                 me&rdquo;. Your browser asks you first. Your position is used inside your browser to centre the map and sort the list.
                 It is not sent to us.
+              </p>
+              <p className="mt-3">
+                If map analytics are enabled and you have chosen &ldquo;OK&rdquo; on our analytics banner, PostHog can count
+                map loads, filter changes and selections on the map or in the list. These events carry the page path and
+                analytics identifiers without your position, choice of filter or selected clinic. Browser privacy signals
+                and opting out stop these counts.
               </p>
               <p className="mt-3">
                 Your browser loads the map&apos;s images directly from OpenFreeMap. Like any web server, OpenFreeMap receives your IP

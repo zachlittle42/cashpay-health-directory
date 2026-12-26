@@ -34,7 +34,7 @@ export type DeliveryOutcome = 'accepted' | 'not_sent' | 'unconfirmed';
 const sharingLabels: Record<ReportedChoice, string> = {
   internal: 'Scout only.',
   named: 'Listed clinic only.',
-  comparison: 'Clinics that can quote this request.',
+  comparison: 'Comparison help requested. Confirm the clinics and details with the visitor first.',
   hold: 'Hold for review.',
 };
 

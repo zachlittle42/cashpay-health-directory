@@ -661,6 +661,8 @@ test('specified BlueChew and Cost Plus totals include shipping without changing 
 test('comparison guides offer one relevant first handoff without choosing a clinic or destination', () => {
   const { GUIDE_QUOTE_SUBJECTS, COMPARISON_QUOTE_PROMPTS } = load('lib/guide-quote-subjects.ts');
   const expected = {
+    'laser-hair-removal-cost': 'Laser hair removal',
+    'best-longevity-clinics': 'Longevity clinic assessment',
     'bodyspec-vs-dexafit': 'DEXA scan',
     'laser-hair-removal-vs-electrolysis-cost': 'Laser hair removal or electrolysis',
     'dental-implants-abroad-cost-comparison': 'Dental implants',
@@ -680,6 +682,11 @@ test('comparison guides offer one relevant first handoff without choosing a clin
       assert.ok(page.indexOf('Read This First') > 0 && page.indexOf('Read This First') < first, slug);
       assert.ok(page.indexOf('Abroad at a Glance') > 0 && page.indexOf('Abroad at a Glance') < first, slug);
       assert.ok(first < page.indexOf('Why people travel'), slug);
+    } else if (slug === 'laser-hair-removal-cost' || slug === 'best-longevity-clinics') {
+      const prices = page.indexOf(slug === 'laser-hair-removal-cost' ? '<UnderarmComparison />' : 'id="first-year"');
+      assert.ok(prices > 0 && prices < first, slug);
+      assert.match(prompt.body, /[Ww]rit/);
+      assert.ok(first < page.indexOf(slug === 'laser-hair-removal-cost' ? 'id="how-it-works"' : 'id="what"'), slug);
     } else {
       assert.ok(page.indexOf('Quick Comparison') > 0 && page.indexOf('Quick Comparison') < first, slug);
       assert.ok(first < page.indexOf('The Bottom Line'), slug);
@@ -713,10 +720,32 @@ function configuredContact(type, extra = {}) {
   return form;
 }
 
+test('a price report request keeps details internal and requires confirmation before sharing', async () => {
+  const { submitQuoteRequest } = load('lib/forms/actions.ts');
+  const cases = [
+    [{}, 'Scout only.'],
+    [{ share_with_clinics: 'yes' }, 'Comparison help requested. Confirm the clinics and details with the visitor first.'],
+    [{ share_with_clinics: 'yes', clinic_name: 'Example A' }, 'Hold for review.'],
+    [{ share_with_clinics: 'yes', clinic_id: 'c_abcdef' }, 'Hold for review.'],
+  ];
+  for (const [index, [fields, label]] of cases.entries()) {
+    const submission_id = String(index) + id.slice(1);
+    const data = configuredContact('quote_request', { source: 'quote_price_comparison', clinic_name: '', clinic_id: '', submission_id, ...fields });
+    if (index === 0) data.delete('share_with_clinics');
+    assert.deepEqual(await submitQuoteRequest({}, data), { success: true, leadId: submission_id });
+    const { to, text } = sendCalls.at(-1).message;
+    assert.equal(to, 'inbox@example.invalid');
+    assert.ok(text.includes('Source: quote_price_comparison'));
+    assert.ok(text.includes('Clinic sharing: ' + label));
+    assert.equal(text.includes('Comparison help requested. Confirm the clinics and details with the visitor first.'), index === 1);
+    assert.ok(text.includes('Do not forward without separate confirmation.'));
+  }
+});
+
 test('the inbox distinguishes comparison requests, a named listing without an ID and ambiguous context', async () => {
   const { submitQuoteRequest } = load('lib/forms/actions.ts');
   const cases = [
-    ['quote_provider_profile', '', '', 'Clinics that can quote this request.'],
+    ['quote_provider_profile', '', '', 'Comparison help requested. Confirm the clinics and details with the visitor first.'],
     ['quote_destination_hub_record', 'Example A', '', 'Listed clinic only.'],
     ['quote_destination_price_table', 'Example A', '', 'Hold for review.'],
     ['quote_destination_price_table', 'A'.repeat(161), 'c_abcdef', 'Hold for review.'],
