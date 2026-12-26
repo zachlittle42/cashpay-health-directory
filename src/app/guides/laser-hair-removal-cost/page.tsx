@@ -1,3 +1,4 @@
+import UnderarmComparison from './UnderarmComparison';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
@@ -7,9 +8,9 @@ import type { Metadata } from 'next';
 import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Laser Hair Removal Cost (2026): $50-$400 per Session' },
+  title: { absolute: 'Laser Hair Removal Cost by Area and Package (2026)' },
   alternates: { canonical: 'https://vitalityscout.com/guides/laser-hair-removal-cost' },
-  description: 'How much does laser hair removal cost in 2026? About $50-$400 per session and $200-$2,500+ per package by body area, plus why it takes a series of visits.',
+  description: 'Compare laser hair removal prices by body area. See what four, five or six underarm visits cost at three NYC providers and when a package costs less.',
   keywords: ['laser hair removal cost', 'how much does laser hair removal cost', 'laser hair removal price', 'laser hair removal per session', 'Milan Laser cost', 'laser hair removal packages', 'laser hair removal cost by area', 'unlimited laser hair removal'],
 };
 
@@ -32,7 +33,7 @@ export default function LaserHairRemovalCostGuide() {
       }
     },
     datePublished: '2026-06-13',
-    dateModified: '2026-06-13',
+    dateModified: '2026-12-23',
     mainEntityOfPage: 'https://vitalityscout.com/guides/laser-hair-removal-cost',
     articleSection: 'Med Spa Guides',
     keywords: ['laser hair removal', 'laser hair removal cost', 'med spa', 'aesthetics', 'hair removal pricing']
@@ -62,7 +63,7 @@ export default function LaserHairRemovalCostGuide() {
         </div>
 
         {/* Hero */}
-        <section className="bg-gradient-to-b from-purple-50 to-white px-4 py-12">
+        <section className="bg-gradient-to-b from-purple-50 to-white px-4 py-8">
           <div className="mx-auto max-w-4xl">
             <div className="mb-4">
               <span className="rounded-full bg-purple-100 px-3 py-1 text-sm font-medium text-purple-700">
@@ -73,67 +74,22 @@ export default function LaserHairRemovalCostGuide() {
               How Much Does Laser Hair Removal Cost?
             </h1>
             <p className="text-xl text-gray-600">
-              A plain-English look at how laser hair removal pricing works&mdash;per-session vs packages vs &quot;unlimited&quot; plans, typical costs by body area, why it takes a series of treatments, and what drives the final price.
+              A single underarm visit lists for $120 to $300 across three New York City menus. If you use four visits, paying separately costs less at all three. At five, two packages cost less and one ties.
             </p>
-            <p className="mt-4 text-sm text-gray-500">
-              Last updated: June 2026 • 10 min read
+            <p className="mt-3 text-sm text-gray-600">
+              Looking for another area? <a href="#cost-by-area" className="font-semibold text-purple-800 underline">See price estimates by body area</a>
             </p>
           </div>
         </section>
 
-        {/* Important Context */}
-        <div className="bg-yellow-50 border-b-2 border-yellow-200">
-          <div className="mx-auto max-w-4xl px-4 py-6">
-            <div className="flex items-start gap-4">
-              <div className="text-3xl">⚠️</div>
-              <div>
-                <h3 className="font-bold text-yellow-900 text-lg mb-2">Read This First</h3>
-                <p className="text-yellow-800 text-sm">
-                  Every price in this guide is a general estimate that varies widely by body area, your hair and skin type, your provider, and where you live. Laser hair removal is a medical aesthetic procedure&mdash;suitability and settings should be decided by a qualified provider, not by a price chart. This article is informational, not medical advice.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Content */}
-        <article className="mx-auto max-w-4xl px-4 py-12">
-          {/* Quick Facts Box */}
-          <div className="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg p-6 mb-8">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Laser Hair Removal Pricing: Quick Facts</h3>
-            <div className="grid md:grid-cols-3 gap-4 text-sm">
-              <div className="bg-white rounded-lg p-4 border border-gray-200">
-                <div className="font-bold text-purple-600 mb-1">Per-Session Cost</div>
-                <div className="text-gray-900 font-semibold">~$50 - $400 / session</div>
-                <div className="text-gray-600">Varies by body area</div>
-              </div>
-              <div className="bg-white rounded-lg p-4 border border-gray-200">
-                <div className="font-bold text-indigo-600 mb-1">Sessions Needed</div>
-                <div className="text-gray-900 font-semibold">~6 - 8 (then touch-ups)</div>
-                <div className="text-gray-600">Spaced weeks apart</div>
-              </div>
-              <div className="bg-white rounded-lg p-4 border border-gray-200">
-                <div className="font-bold text-amber-600 mb-1">Pricing Models</div>
-                <div className="text-gray-900 font-semibold">Session / Package / Unlimited</div>
-                <div className="text-gray-600">Packages usually cheapest</div>
-              </div>
-            </div>
+        <article className="mx-auto max-w-4xl px-4 pb-12">
+          <UnderarmComparison />
+          <div className="rounded-xl bg-purple-50 p-4 sm:p-5">
+            <h2 className="font-bold text-gray-900">Ask for a written total</h2>
+            <p className="mt-2 text-gray-800">“Can you quote one visit and a package for the same area, including consultation fees and taxes? When do credits expire, what happens if I stop early and how much are touch-ups?”</p>
           </div>
           <GuideQuoteOffer position="top" />
-
-          {/* CTA — money page */}
-          <div className="mb-10 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 p-8 text-center text-white">
-            <h3 className="text-2xl font-bold mb-3">Ready to Compare Real Prices?</h3>
-            <p className="mb-6 text-purple-100">
-              Browse vetted med spas and laser hair removal providers, compare pricing models, and find a qualified provider near you.
-            </p>
-            <Link
-              href="/med-spa"
-              className="inline-block rounded-lg bg-white px-6 py-3 font-semibold text-purple-700 hover:bg-purple-50 transition-colors"
-            >
-              Find med spas &amp; laser providers near you →
-            </Link>
-          </div>
+          <p className="my-6 text-sm text-gray-600">Run a clinic? <Link href="/for-clinics" className="font-semibold text-blue-700 underline">Correct a price with a public menu</Link>.</p>
 
           {/* Table of Contents */}
           <div className="bg-gray-50 rounded-lg p-6 mb-8">
@@ -188,6 +144,7 @@ export default function LaserHairRemovalCostGuide() {
             </div>
 
             <h2 id="cost-by-area" className="text-2xl font-bold text-gray-900 mt-12 mb-6">Typical Cost by Body Area</h2>
+            <p className="mb-4 text-gray-700">These broad estimates can differ from local menus. For example, two of the three <a href="#underarm-prices" className="text-purple-800 underline">NYC underarm prices</a> above exceed the estimated single-session range below.</p>
 
             <p className="text-gray-700 mb-4">
               Cost scales roughly with the size of the area being treated and how long the session takes. Small areas like the upper lip are the most affordable; large areas like full legs or a full back sit at the higher end. The table below shows <strong>general estimates only</strong>&mdash;actual prices vary substantially by provider, region, hair and skin type, and pricing model.

@@ -35,7 +35,8 @@ export default function RequestQuoteButton({
       type="button"
       className={`peer ${VARIANTS[variant]} ${className}`}
       onClick={() => {
-        pushEvent('cta_click', { ctaName: 'request_quote', ctaLocation: placement, ...(subject.clinicId ? { provider_id: subject.clinicId } : {}), ...(subject.clinicName ? { clinic_name: subject.clinicName } : {}) });
+        // Clinic selection belongs to the request. Analytics get only the button placement.
+        pushEvent('cta_click', { ctaName: 'request_quote', ctaLocation: placement });
         onOpen?.();
         open({ source: 'quote_' + placement, ...subject });
       }}

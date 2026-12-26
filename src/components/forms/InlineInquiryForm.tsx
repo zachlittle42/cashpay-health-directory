@@ -21,16 +21,18 @@ const CATEGORY_OPTIONS = [
 
 interface InlineInquiryFormProps {
   defaultCategory?: string;
+  initialQuestion?: string;
   title?: string;
   source: string;
 }
 
 export default function InlineInquiryForm({
   defaultCategory,
+  initialQuestion,
   title = 'Get Personalized Recommendations',
   source,
 }: InlineInquiryFormProps) {
-  const { state, isSubmitting, available, handleFocus, handleSubmit, confirmSeparate } = useContactForm(source, 'inquiry', submitInquiryForm);
+  const { state, isSubmitting, available, handleStart, handleSubmit, confirmSeparate } = useContactForm(source, 'inquiry', submitInquiryForm);
   const id = useId();
 
   if (available === null) {
@@ -49,15 +51,15 @@ export default function InlineInquiryForm({
 
   if (state.success) {
     return (
-      <div className="rounded-xl bg-white p-8 shadow-lg">
+      <div role="status" className="rounded-xl bg-white p-8 shadow-lg">
         <div className="flex flex-col items-center text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
             <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h3 className="text-lg font-bold text-gray-900">Thank you!</h3>
-          <p className="mt-1 text-sm text-gray-600">Your inquiry was sent to the VitalityScout team. This does not book an appointment or send your details to a provider.</p>
+          <h3 className="text-lg font-bold text-gray-900">Question sent</h3>
+          <p className="mt-1 text-sm text-gray-600">Your question was sent to VitalityScout. Watch your email for our reply. No provider received your details and no appointment was booked.</p>
         </div>
       </div>
     );
@@ -68,7 +70,7 @@ export default function InlineInquiryForm({
       <h3 className="text-xl font-bold text-gray-900 mb-6">{title}</h3>
 
       <p className="mb-4 text-sm text-gray-600">Your inquiry goes to our team. Please leave out medical records and other sensitive details.</p>
-      <form onSubmit={handleSubmit} aria-busy={isSubmitting} className="space-y-4">
+      <form onSubmit={(event) => { handleStart(); void handleSubmit(event); }} aria-busy={isSubmitting} className="space-y-4">
         <fieldset disabled={isSubmitting} className="min-w-0 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -81,7 +83,7 @@ export default function InlineInquiryForm({
                 name="name"
                 required
                 placeholder="Your name"
-                onFocus={handleFocus}
+                onChange={handleStart}
                 className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
               />
             </div>
@@ -96,56 +98,65 @@ export default function InlineInquiryForm({
                 name="email"
                 required
                 placeholder="you@example.com"
-                onFocus={handleFocus}
+                onChange={handleStart}
                 className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
               />
             </div>
           </div>
 
-          <div>
-            <label htmlFor={`${id}-category`} className="mb-1 block text-sm font-medium text-gray-700">
-              Category *
-            </label>
-            <select
-              id={`${id}-category`}
-              name="category"
-              required
-              defaultValue={defaultCategory || ''}
-              onFocus={handleFocus}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-            >
-              {CATEGORY_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value} disabled={opt.value === ''}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          {initialQuestion ? (
+            <input type="hidden" name="category" value="other" />
+          ) : (
+            <>
+              <div>
+                <label htmlFor={`${id}-category`} className="mb-1 block text-sm font-medium text-gray-700">
+                  Category *
+                </label>
+                <select
+                  id={`${id}-category`}
+                  name="category"
+                  required
+                  defaultValue={defaultCategory || ''}
+                  onChange={handleStart}
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                >
+                  {CATEGORY_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value} disabled={opt.value === ''}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div>
-            <label htmlFor={`${id}-condition`} className="mb-1 block text-sm font-medium text-gray-700">
-              What condition are you researching? <span className="text-gray-400">(optional)</span>
-            </label>
-            <input
-              id={`${id}-condition`}
-              type="text"
-              name="condition"
-              placeholder="e.g. knee osteoarthritis, weight loss"
-              onFocus={handleFocus}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-            />
-          </div>
+              <div>
+                <label htmlFor={`${id}-condition`} className="mb-1 block text-sm font-medium text-gray-700">
+                  What condition are you researching? <span className="text-gray-400">(optional)</span>
+                </label>
+                <input
+                  id={`${id}-condition`}
+                  type="text"
+                  name="condition"
+                  placeholder="e.g. knee osteoarthritis, weight loss"
+                  onChange={handleStart}
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                />
+              </div>
+            </>
+          )}
 
           <div>
             <label htmlFor={`${id}-message`} className="mb-1 block text-sm font-medium text-gray-700">
-              Message <span className="text-gray-400">(optional)</span>
+              {initialQuestion ? 'Your question *' : <>Message <span className="text-gray-400">(optional)</span></>}
             </label>
             <textarea
               id={`${id}-message`}
               name="message"
-              rows={3}
+              defaultValue={initialQuestion}
+              required={!!initialQuestion}
+              maxLength={initialQuestion ? 2000 : undefined}
+              rows={initialQuestion ? 5 : 3}
               placeholder="Tell us more about what you're looking for..."
-              onFocus={handleFocus}
+              onChange={handleStart}
               className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
             />
           </div>
@@ -167,7 +178,7 @@ export default function InlineInquiryForm({
                 Sending...
               </span>
             ) : (
-              'Send Inquiry'
+              initialQuestion ? 'Send question' : 'Send Inquiry'
             )}
           </button>
         )}

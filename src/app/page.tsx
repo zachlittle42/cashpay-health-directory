@@ -73,6 +73,7 @@ const PHOTO_CREDITS = [
 ];
 
 const FEATURED_GUIDES = [
+  { h: '/guides/laser-hair-removal-cost#underarm-prices', emoji: '🧾', t: 'Laser packages vs. single visits', d: 'Compare six visits at three NYC clinics and see when a package pays off.', c: 'hover:border-blue-400 group-hover:text-blue-700 text-blue-700' },
   { h: '/guides/online-ed-treatment', emoji: '💊', t: 'Compare Online ED Treatment', d: 'Check actual offers, added fees, subscription terms and pharmacy alternatives.', c: 'hover:border-blue-400 group-hover:text-blue-600 text-blue-600' },
   { h: '/guides/glp1-weight-loss-complete-guide', emoji: '💊', t: 'GLP-1 Weight Loss Guide', d: 'How semaglutide works, expected results, and real costs.', c: 'hover:border-blue-400 group-hover:text-blue-600 text-blue-600' },
   { h: '/guides/hair-transplant-turkey-guide', emoji: '💇', t: 'Hair Transplant in Turkey', d: 'Safety checklist, choosing clinics, and what to expect.', c: 'hover:border-purple-400 group-hover:text-purple-600 text-purple-600' },
@@ -246,7 +247,7 @@ export default function Home() {
             All guides <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURED_GUIDES.map((g) => (
             <Link key={g.h} href={g.h} className={`group rounded-2xl border border-gray-200 p-6 transition-all hover:shadow-md ${g.c.split(' ')[0]}`}>
               <div className="mb-3 text-3xl">{g.emoji}</div>

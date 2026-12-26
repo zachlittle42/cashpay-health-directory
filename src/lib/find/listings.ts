@@ -176,7 +176,8 @@ export function finderData(service: ServiceKey): FinderData {
     if (!cities.has(place)) cities.set(place, { place, name: clinic.city, state: clinic.state, page: pages.has(place), center: cityCenters().get(place) });
 
     // A chain's rows for other cities do not belong on this listing.
-    const rows = (byClinic.get(clinic.id) ?? []).filter((p) => appliesIn(p, place));
+    const all = byClinic.get(clinic.id) ?? [];
+    const rows = all.filter((p) => appliesIn(p, place));
     const top = headline(clinic);
     const pin = pinOf(clinic);
     return {
@@ -197,7 +198,10 @@ export function finderData(service: ServiceKey): FinderData {
           const label = p.serviceLabel || names[p.serviceKey];
           return { label: label + qualifier(p, label), price: p.display };
         }),
-      estimate: clinic.priceRange,
+      // Do not relabel the same rejected out-of-market price as an estimate.
+      estimate: service === 'dexa' && !top && all.some((p) =>
+        p.serviceKey === 'dexa-scan' && p.display === clinic.priceRange && !appliesIn(p, place))
+        ? 'Ask for the single-scan price at this location' : clinic.priceRange,
       rating: clinic.rating,
       reviews: clinic.reviewCount,
       reviewSource: clinic.reviewSource,

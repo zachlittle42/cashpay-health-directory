@@ -1,0 +1,21 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const ts = require('typescript');
+const fs = require('node:fs');
+const { rows } = require('../src/data/registries/turkey.json');
+const src = fs.readFileSync('src/lib/registries/contact-review.ts','utf8');
+const code = ts.transpileModule(src, {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+const lib = {};
+require('node:vm').runInNewContext(code,{exports:lib});
+test('Suppress one disputed contact on the public read path, preserving source data and unrelated entries',()=>{
+  const pending = rows.filter(r=>lib.reviewContact(r).historical);
+  assert.equal(pending.length,1);
+  const [row]=pending;
+  assert.equal(row.id,'other-576');
+  assert.ok(row.phone && row.address);
+  const reviewed=lib.reviewContact({...row,id:'new-id'});
+  for(const k of ['phone','address','website','email'])assert.ok(!reviewed[k]);
+  assert.equal(reviewed.historical,true);
+  assert.ok(!lib.reviewContact({...row,regionSlug:'izmir'}).historical);
+  assert.ok(!lib.reviewContact({...row,name:'Unrelated practice'}).historical);
+});

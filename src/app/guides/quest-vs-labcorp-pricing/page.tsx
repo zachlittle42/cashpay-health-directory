@@ -507,6 +507,10 @@ export default function QuestVsLabcorpPricing() {
               <li><strong>Watch add-ons.</strong> Quest&apos;s $6 Physician Service Fee and $79 in-home collection change the all-in total.</li>
             </ul>
 
+            <p className="my-6 leading-relaxed text-gray-700">Comparing a lab order with a membership?{' '}
+              <Link href="/guides/best-longevity-clinics#first-year" className="font-semibold text-blue-700 underline underline-offset-4">See what a year at a longevity clinic includes.</Link>
+            </p>
+
             <h2 id="verdict" className="text-2xl font-bold text-gray-900 mt-12 mb-6">Which to Choose</h2>
 
             <div className="bg-blue-50 rounded-lg p-6 my-8">

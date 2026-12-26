@@ -196,6 +196,14 @@ export const GUIDES_WITH_TOP_OFFER = [
 // These comparisons use the existing guide_top placement and registered
 // service. The prompts never preselect a clinic, country or sharing choice.
 export const COMPARISON_QUOTE_PROMPTS: Readonly<Record<string, { title: string; body: string }>> = {
+  'laser-hair-removal-cost': {
+    title: 'What would a series cost near you?',
+    body: 'Enter your city and ask for single visits and a package in writing, including fees and expiry dates.',
+  },
+  'best-longevity-clinics': {
+    title: 'What would you pay in year one?',
+    body: 'Ask for a written total covering membership, tests and follow-up visits in your city.',
+  },
   'bodyspec-vs-dexafit': {
     title: 'What would a DEXA scan cost near you?',
     body: 'Enter your city and ask for a single scan or a package. The VitalityScout team replies by email.',

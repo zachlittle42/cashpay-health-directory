@@ -1,0 +1,35 @@
+{
+  "checked": "2026-12-23",
+  "locations": [
+    {
+      "metro": "Atlanta", "name": "Live Lean Rx Atlanta", "address": "6100 Lake Forrest Dr NW, Sandy Springs",
+      "clinic": 75, "market": 99, "clinicUrl": "https://liveleanrx.com/locations/atlanta-georgia",
+      "marketUrl": "https://dexascan.com/products/dexa-scan-in-atlanta-ga-lake-forrest-dr?variant=50573819674919",
+      "note": "The clinic lists suite 125. Confirm the suite when you book."
+    },
+    {
+      "metro": "Atlanta", "name": "TY HealthSpan", "address": "2342 Perimeter Park Dr, Chamblee",
+      "clinic": 85, "market": 99, "clinicUrl": "https://tyhealthspan.com/dexa-scan/",
+      "marketUrl": "https://dexascan.com/products/dexa-scan-in-atlanta-ga-perimeter-park-dr?variant=50385815208231",
+      "note": "The clinic describes a provider review. Ask whether both options include it."
+    },
+    {
+      "metro": "Atlanta", "name": "DexaFit Atlanta", "address": "5553 Peachtree Rd, Chamblee",
+      "clinic": 149, "market": 179, "clinicUrl": "https://www.atlanta.dexafit.com/appointments",
+      "marketUrl": "https://dexascan.com/products/dexa-scan-in-chamblee-ga?variant=52093143220519",
+      "note": "The clinic also advertised a $134.10 holiday offer with Fit3D. Check whether it still applies."
+    },
+    {
+      "metro": "Denver", "name": "Live Lean Rx Denver South", "address": "9350 E Arapahoe Rd, Greenwood Village",
+      "clinic": 75, "market": 99, "clinicUrl": "https://liveleanrx.com/locations/denver-south-colorado",
+      "marketUrl": "https://dexascan.com/products/dexa-scan-in-denver-co-arapahoe-rd",
+      "note": "Use the Greenwood Village appointment when comparing prices. Arvada is a different location."
+    },
+    {
+      "metro": "Denver", "name": "Body Fat USA", "address": "1776 S Jackson St, Denver",
+      "clinic": 85, "market": 85, "clinicUrl": "https://bodyfatusa.com/affordable-body-fat-testing",
+      "marketUrl": "https://dexascan.com/products/dexa-scan-in-denver-co-jackson-st",
+      "note": "Both prices exclude a visceral fat estimate. Check which measurements the report includes."
+    }
+  ]
+}

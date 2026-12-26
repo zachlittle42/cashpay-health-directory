@@ -1,3 +1,4 @@
+import DexaPriceLinks from '@/components/DexaPriceLinks';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
@@ -124,6 +125,7 @@ export default function DexaScansHub() {
             </span>
           </div>
           <ServiceMapLink service="dexa" />
+        <DexaPriceLinks />
           <div className="mt-8">
             <Link
               href="/guides/cheapest-dexa-scan"
@@ -238,11 +240,11 @@ export default function DexaScansHub() {
         </p>
 
         <div className="grid gap-6 md:grid-cols-3">
-          <Link href="/dexa-scans" className="block bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow">
+          <Link href="/dexa-scans/booking-prices" className="block bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow">
             <span className="text-3xl mb-3 block">📊</span>
             <h3 className="font-bold text-gray-900 mb-2">DEXA Provider Comparison</h3>
             <p className="text-sm text-gray-600 mb-3">
-              National comparison of DEXA providers, pricing, and what each scan includes.
+              Compare clinic and marketplace prices for a single scan in Atlanta and Denver.
             </p>
             <span className="text-sm font-medium text-blue-600">Compare →</span>
           </Link>

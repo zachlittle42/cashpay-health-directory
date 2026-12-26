@@ -79,7 +79,8 @@ test('finder response preserves every matched local price and excludes alternati
   for (const l of listings) {
     assert.equal(l.price?.label, pricing.getStandardDexaPrice(l.id, l.place)?.display);
   }
-  assert.equal(listings.filter(l => l.price).length, 60);
+  // The reviewed batch contained 60 matches, 15 citing a different market.
+  assert.equal(listings.filter(l => l.price).length, 45);
   assert.equal(listings.filter(l => l.place === 'north-carolina/raleigh').length, 1);
   assert.equal(listings.filter(l => l.place === 'florida/miami').length, 5);
 });
@@ -126,4 +127,43 @@ test('hub campus links resolve to the named lab cards, independently of the nati
   }
   assert.equal(cards.filter(e => e.props.href === 'https://www.dexafit.com').length, 1);
   assert.deepEqual(cards.find(e => e.props.placeLabel === 'the US').props.stats, pricing.getNationalDexaStats());
+});
+
+test('Denver keeps quote access but excludes the San Francisco price, packages and membership', async () => {
+  const { listings } = await finder.GET(undefined, { params: { service: 'dexa' } }).json();
+  const place = 'colorado/denver';
+  const denver = listings.filter(l => l.place === place);
+  const bodySpec = denver.find(l => l.name === 'BodySpec');
+  assert.equal(denver.length, 5);
+  assert.deepEqual(denver.filter(l => l.price).map(l => l.price.amount).sort((a, b) => a - b), [75, 85, 260]);
+  assert.deepEqual(pricing.getCityPricingStats(denver.map(l => l.id), place), { n: 3, low: 75, median: 85, high: 260 });
+  assert.equal(bodySpec.price, undefined);
+  assert.deepEqual(bodySpec.more, []);
+  assert.doesNotMatch(bodySpec.estimate, /\d/);
+  assert.equal(pricing.getDexaMembershipPrice(bodySpec.id, place), undefined);
+  assert.equal(pricing.getStandardDexaAsOf([bodySpec.id], place), undefined);
+  const page = await city.default(props('colorado', 'denver'));
+  const cards = elements(section(page, 'dexa-listings'));
+  assert.ok(cards.some(e => e.props.placement === 'dexa_city_card' && e.props.clinicId === bodySpec.id));
+  const guide = fs.readFileSync(path.join(source, 'app/guides/dexa-scan-cost-denver/page.tsx'), 'utf8');
+  assert.doesNotMatch(guide, /\$(59|39|114)\.95/);
+  assert.match(guide, /Request a local quote/);
+});
+
+test('city-specific price citations stay local while national pages and other local evidence remain usable', async () => {
+  const { listings } = await finder.GET(undefined, { params: { service: 'dexa' } }).json();
+  const sf = listings.filter(l => l.price?.source.endsWith('/dexa-scan-san-francisco'));
+  assert.equal(sf.length, 2);
+  assert.ok(sf.every(l => l.place === 'california/san-francisco' && l.price.amount === 59.95));
+  const chain = sf[0].id;
+  assert.equal(pricing.getStandardDexaPrice(chain, 'new-york/new-york-city').low, 109.95);
+  assert.ok(listings.some(l => l.price?.source.endsWith('/pricing-packages') && l.place !== 'california/san-francisco'));
+  assert.equal(pricing.getClinicPricing(listings.find(l => l.name === 'BodySpec Chicago').id).length, 0);
+  for (const listing of listings.filter(l => l.price)) {
+    const rate = pricing.getStandardDexaPrice(listing.id, listing.place);
+    assert.equal(rate.unit, 'scan');
+    assert.equal(rate.priceType, 'standard');
+    assert.equal(rate.source, 'clinic-site');
+    assert.ok(rate.citation.quote);
+  }
 });

@@ -1,3 +1,4 @@
+import ScreeningTrip from './ScreeningTrip';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
@@ -12,9 +13,9 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 
 const PAGE_PATH = '/guides/korea-health-screening-cost';
 const PAGE_URL = `https://vitalityscout.com${PAGE_PATH}`;
-const PAGE_TITLE = 'Korea Health Screening Cost (2026): Published Check-Up Package Prices at Seoul Hospitals';
+const PAGE_TITLE = 'Korea Health Screening Cost (2026) | Seoul Trip Calculator';
 const PAGE_DESCRIPTION =
-  'What a comprehensive health check-up in Seoul costs in 2026, from published hospital price lists: Seoul National University Hospital from $980, Samsung Medical Center from ₩1.87M, Asan from ₩1.75M, Seoul St. Mary’s from ₩1.3M, KMI specialty packages from ₩800,000. What each tier includes and how to book.';
+  'Compare Seoul hospital screening prices and estimate the cost of travel, an interpreter, follow-up at home and a possible second trip.';
 const PRICES_CHECKED = 'October 30, 2026';
 const KRW = 1330; // won per US dollar used for conversions on this page, noted in the text
 
@@ -128,7 +129,7 @@ const FAQ_ITEMS = [
   {
     question: 'How does that compare with an executive physical in the US?',
     answer:
-      'US executive physicals are typically quoted at $2,500 to $15,000, and the best-known programs price on request. A Korean Intensive package at $2,000 to $3,000 generally includes sedated gastroscopy and colonoscopy, CT imaging and tumor markers, items that are often extra or excluded in US programs. The comparison is only meaningful line by line, so match the Korean package contents against the US quote you were given.',
+      'Compare written prices for the same tests and follow-up care. Include travel, interpretation, any additional visits, time away and the cost of reviewing results with a local clinician. Confirm coverage with your insurer.',
   },
   {
     question: 'What is included in a Korean comprehensive check-up?',
@@ -217,7 +218,7 @@ export default function KoreaHealthScreeningCostGuide() {
     author: { '@type': 'Organization', name: 'VitalityScout research', url: 'https://vitalityscout.com' },
     publisher: { '@type': 'Organization', name: 'VitalityScout' },
     datePublished: '2026-10-30',
-    dateModified: '2026-10-30',
+    dateModified: '2026-12-23',
     mainEntityOfPage: PAGE_URL,
     citation: SOURCES.map((s) => s.url),
   };
@@ -258,26 +259,21 @@ export default function KoreaHealthScreeningCostGuide() {
             </div>
           </div>
 
-          <section className="bg-gradient-to-b from-purple-50 to-white px-4 py-12">
+          <section className="bg-gradient-to-b from-purple-50 to-white px-4 py-8">
             <div className="mx-auto max-w-4xl">
               <div className="mb-4">
                 <span className="rounded-full bg-purple-100 px-3 py-1 text-sm font-medium text-purple-700">South Korea · Prices</span>
               </div>
-              <h1 className="text-4xl font-bold text-gray-900 mb-4">Korea Health Screening Cost (2026): Published Check-Up Package Prices at Seoul Hospitals</h1>
-              <p className="text-xl text-gray-600 mb-6">
-                Korea’s university hospitals publish their check-up menus with prices, which almost no US hospital does. Here are the lists, what each tier includes, and how to book from the US.
+              <h1 className="text-4xl font-bold text-gray-900 mb-4">How much does a health screening trip to Seoul cost?</h1>
+              <p className="aeo-answer text-xl text-gray-700">
+                Seoul National University Hospital lists its Standard screening from $980. Travel, language support and follow-up can change your budget. Try the example below or <a className="font-medium text-purple-800 underline" href="#prices">compare published hospital prices</a>.
               </p>
-              <div className="rounded-lg border-l-4 border-purple-600 bg-purple-50 p-5">
-                <p className="aeo-answer text-base text-gray-800">
-                  <strong>Bottom line:</strong> a comprehensive health check-up in Seoul costs about <strong>$1,000 to $1,500 for an entry package</strong> that already includes a sedated gastroscopy and abdominal ultrasound, <strong>$2,000 to $3,000 for an intensive package</strong> adding colonoscopy, CT and heart or cancer imaging, and <strong>$4,500 to $6,500 for premium programs</strong> with brain MRI, PET-CT and an overnight stay. Seoul National University Hospital prices in dollars for foreigners from $980; Samsung, Asan and Seoul St. Mary’s publish won prices from about ₩1.3 to 1.9 million; KMI’s specialty packages start at ₩300,000. A US executive physical is typically quoted at $2,500 to $15,000 with less imaging included.
-                </p>
-              </div>
-              <p className="mt-4 text-sm font-medium text-gray-700">Prices read from each provider’s published list on {PRICES_CHECKED} &mdash; confirm before booking. Won converted at 1,330 per dollar.</p>
-              <p className="mt-1 text-sm text-gray-500">By VitalityScout research • 11 min read</p>
             </div>
           </section>
 
-          <article className="mx-auto max-w-4xl px-4 py-12">
+          <article className="mx-auto max-w-4xl px-4 pb-12">
+            <ScreeningTrip />
+            <p className="mb-4 text-sm text-gray-600">Hospital comparison checked {PRICES_CHECKED}. Won amounts below use 1,330 won per US dollar. Confirm current prices and exchange rates before booking.</p>
             <div className="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg p-6 mb-8">
               <h3 className="text-lg font-bold text-gray-900 mb-4">Quick comparison: entry package, men</h3>
               <div className="overflow-x-auto">
@@ -374,7 +370,7 @@ export default function KoreaHealthScreeningCostGuide() {
 
             <h2 id="us" className="text-2xl font-bold text-gray-900 mt-12 mb-4">Versus a US executive physical</h2>
             <p className="text-gray-700 mb-4">
-              US executive physical programs are typically quoted at $2,500 to $15,000, and the most prominent ones publish no price at all; Mayo Clinic’s program gives costs on request. More important than the headline is what is inside. A Korean intensive package at $2,000 to $3,000 bundles sedated gastroscopy and colonoscopy, abdominal and chest CT, thyroid and carotid ultrasound and tumor markers; in the US each of those is a separate order, a separate facility fee and often a separate pre-authorization fight. Compare line by line: write down what your US quote includes, then find the Korean tier that matches it. The flight and a few hotel nights, roughly $1,500 to $2,000 from the West Coast, are the real adjustment, which is why a check-up usually makes sense as part of a trip rather than the reason for one.
+              Request a written estimate at home for the same tests, consultation and results review. Ask which services are covered and compare your out-of-pocket cost with the <a href="#trip-cost" className="text-purple-800 underline">Seoul trip budget</a>. An executive physical and a screening package may cover different tests and follow-up care.
             </p>
 
             <h2 id="book" className="text-2xl font-bold text-gray-900 mt-12 mb-4">How to book from the US</h2>

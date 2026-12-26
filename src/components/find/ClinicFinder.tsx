@@ -3,12 +3,14 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { ChevronDown, ExternalLink, LocateFixed, MapPin, Star } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ExternalLink, List as ListIcon, LocateFixed, Map as MapIcon, MapPin, Star } from 'lucide-react';
 import { SERVICES, type City, type FinderData, type Listing, type ServiceKey } from '@/lib/find/types';
+import { trackFinder } from '@/lib/posthog-analytics';
 import { QuoteTopic, useQuote } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { NotVerified, Verified } from '@/components/Verified';
 import type { Box, MapView } from './ClinicMap';
+import { finderPath, readFinderQuery } from './finder-query';
 
 // The map library only runs in a browser, and only this page needs it.
 const ClinicMap = dynamic(() => import('./ClinicMap'), {
@@ -23,9 +25,9 @@ type Sheet = 'peek' | 'half' | 'full';
 const OPEN = { half: '55%', full: 'calc(100% - 0.5rem)' };
 const PAGE = 40;
 
-const CHIP = 'inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ';
+const CHIP = 'inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ';
 const chip = (on: boolean) => CHIP + (on ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400');
-const SELECT = 'h-9 appearance-none rounded-full border border-gray-300 bg-white pr-8 text-[13px] font-semibold text-gray-900 hover:border-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300';
+const SELECT = 'h-11 appearance-none rounded-full border border-gray-300 bg-white pr-8 text-[13px] font-semibold text-gray-900 hover:border-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300';
 
 const money = (amount: number) => '$' + (Number.isInteger(amount) ? amount : amount.toFixed(2));
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -118,7 +120,7 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
             <p className="mt-2 text-xs text-gray-500">
               Read from{' '}
               <a href={l.price.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-700">the clinic&rsquo;s site</a>
-              , checked {l.price.asOf}. Prices change, so confirm before you book.
+              , checked {l.price.asOf}. Ask about extra fees and confirm the total before booking.
             </p>
           ) : (
             <p className="mt-2 text-xs text-gray-500">
@@ -145,13 +147,13 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
           clinicName={l.name}
           service={service.one}
           where={`${l.city}, ${l.state}`}
-          className="px-3 py-1.5 text-[13px] font-semibold"
+          className="min-h-11 px-3 py-1.5 text-[13px] font-semibold"
         />
         <a
           href={l.website}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue-700 hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-blue-700 hover:underline"
         >
           Website <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
@@ -203,11 +205,10 @@ export default function ClinicFinder() {
 
   // Start from the address bar, so a city page can link straight to its map.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const wanted = SERVICES.find((s) => s.key === params.get('service'))?.key ?? 'dexa';
-    const city = params.get('city') ?? '';
+    const { service: wanted, place: city, verifiedOnly: pricedOnly } = readFinderQuery(window.location.search);
     setService(wanted);
-    if (/^[a-z-]+\/[a-z0-9-]+$/.test(city)) {
+    setVerifiedOnly(pricedOnly);
+    if (city) {
       linked.current = true;
       setPlace(city);
     }
@@ -222,17 +223,18 @@ export default function ClinicFinder() {
     return () => media.removeEventListener('change', measure);
   }, [load]);
 
-  // Keep the address bar in step, so the current view can be shared.
-  useEffect(() => {
-    if (!ready) return;
-    const query = [service !== 'dexa' || place ? `service=${service}` : '', place ? `city=${place}` : ''].filter(Boolean).join('&');
-    window.history.replaceState(null, '', '/find' + (query ? '?' + query : ''));
-  }, [ready, service, place]);
-
   const svc = SERVICES.find((s) => s.key === service)!;
   const current = data[service];
   const city = current?.cities.find((c) => c.place === place);
   const where = city ? `${city.name}, ${city.state}` : undefined;
+
+  // Only publish a city slug once it is matched to the selected directory.
+  useEffect(() => {
+    if (!ready || (place && !current)) return;
+    const link = finderPath(service, city, verifiedOnly);
+    const anchor = window.location.hash === '#verified' ? '#verified' : '';
+    window.history.replaceState(null, '', link + anchor);
+  }, [ready, service, place, current, city, verifiedOnly]);
 
   // Choosing a city, or a service while in one, points the map at its clinics.
   useEffect(() => {
@@ -255,7 +257,7 @@ export default function ClinicFinder() {
   }, [current, place]);
 
   const listings = useMemo(() => (current?.listings ?? []).filter((l) => !verifiedOnly || l.price), [current, verifiedOnly]);
-  const pinned = useMemo(() => listings.filter((l) => l.pin), [listings]);
+  const pinned = useMemo(() => listings.filter((l) => l.pin && (!place || l.place === place)), [listings, place]);
   // Clinics per city, under the current filter.
   const counts = useMemo(() => {
     const perCity: Record<string, number> = {};
@@ -339,6 +341,7 @@ export default function ClinicFinder() {
   const pickOnMap = useCallback((key: string | null) => {
     setSelected(key);
     if (key) {
+      trackFinder('finder_pin_selected');
       reveal.current = true;
       setSheet((height) => (height === 'peek' ? 'half' : height));
     }
@@ -380,7 +383,19 @@ export default function ClinicFinder() {
     );
   };
 
+  const togglePrices = () => {
+    trackFinder('finder_filtered');
+    setVerifiedOnly(!verifiedOnly);
+    setSelected(null);
+    setHovered(null);
+    setShown(PAGE);
+    panel.current?.scrollTo({ top: 0 });
+  };
+
   const choose = (next: { service?: ServiceKey; place?: string }) => {
+    if ((next.service && next.service !== service) || (next.place !== undefined && next.place !== place)) {
+      trackFinder('finder_filtered');
+    }
     if (next.service) setService(next.service);
     if (next.place !== undefined) setPlace(next.place);
     setSelected(null);
@@ -404,9 +419,9 @@ export default function ClinicFinder() {
     stage.current?.style.setProperty('--sheet', tall(next));
     setSheet(next);
   };
-  const toggle = () => settle(sheet === 'peek' ? 'half' : 'peek');
+  const toggle = () => settle(sheet === 'peek' ? 'full' : 'peek');
   const onGripDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (wide || !panel.current) return;
+    if (wide || !panel.current || (event.target as Element).closest('button')) return;
     grip.current = { y: event.clientY, height: panel.current.offsetHeight, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -439,7 +454,8 @@ export default function ClinicFinder() {
   }, [current, counts, place]);
 
   const heading = where ? `${svc.many} in ${where}` : overview ? `${svc.many} on the map` : `${svc.many} in this area`;
-  const summary = !current ? (failed ? '' : 'Loading clinics…')
+  const collapsed = !wide && sheet === 'peek';
+  const summary = !current ? (failed ? (collapsed ? 'Clinics could not load. Open List to retry.' : 'Clinics could not load.') : 'Loading clinics…')
     : overview ? `${listings.length} clinics in ${Object.keys(counts).length} cities. Pick a city or zoom in.`
     : `${plural(matches.length, 'clinic')} · ${plural(priced, 'verified price')} · ${plural(placed, 'verified location')}${nearest && you ? ' · nearest first' : ''}`;
   // How much of the map's bottom edge the sheet covers, for centring a pin above it.
@@ -450,8 +466,8 @@ export default function ClinicFinder() {
       <QuoteTopic service={svc.one} where={where} />
 
       {/* Where, then what. One row on a wide screen; on a narrow one the city gets a row of its own. */}
-      <div className="shrink-0 border-b border-gray-200 bg-white xl:flex xl:items-center xl:px-4">
-        <div className="flex items-center gap-2 px-3 pt-2.5 sm:px-4 xl:px-0 xl:py-2.5">
+      <div className="shrink-0 border-b border-gray-200 bg-white sm:flex sm:items-center lg:block xl:flex xl:px-4">
+        <div className="flex min-w-0 items-center gap-2 px-3 pt-2 sm:flex-1 sm:py-2 sm:pr-0 lg:pb-0 xl:flex-none xl:px-0 xl:py-2.5">
           <label className="relative min-w-0 flex-1 sm:max-w-xs xl:flex-none">
             <span className="sr-only">City</span>
             <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" aria-hidden="true" />
@@ -470,17 +486,24 @@ export default function ClinicFinder() {
             Near me
           </button>
         </div>
-        <div className="flex items-center gap-2 overflow-x-auto px-3 py-2.5 [scrollbar-width:none] sm:px-4 xl:min-w-0 xl:flex-1 xl:px-2 [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-2 px-3 py-2 sm:w-[56%] lg:w-full lg:flex-wrap xl:min-w-0 xl:flex-1 xl:px-2">
           <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-gray-200 max-xl:hidden" />
+          <label className="relative min-w-0 flex-1 lg:hidden">
+            <span className="sr-only">Service</span>
+            <select value={service} onChange={(event) => choose({ service: event.target.value as ServiceKey })} className={`${SELECT} w-full pl-3 text-blue-700`}>
+              {SERVICES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" aria-hidden="true" />
+          </label>
           {SERVICES.map((s) => (
-            <button key={s.key} type="button" aria-pressed={s.key === service} onClick={() => choose({ service: s.key })} className={chip(s.key === service)}>
+            <button key={s.key} type="button" aria-pressed={s.key === service} onClick={() => choose({ service: s.key })} className={chip(s.key === service) + ' max-lg:hidden'}>
               {s.label}
               {count(s.key) !== null && <span className={`font-medium ${s.key === service ? 'text-blue-100' : 'text-gray-500'}`}>{count(s.key)}</span>}
             </button>
           ))}
-          <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-gray-200" />
-          <button type="button" aria-pressed={verifiedOnly} onClick={() => setVerifiedOnly(!verifiedOnly)} className={chip(verifiedOnly)}>
-            Verified prices only
+          <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-gray-200 max-lg:hidden" />
+          <button type="button" aria-pressed={verifiedOnly} onClick={togglePrices} className={chip(verifiedOnly) + ' max-lg:px-2.5'}>
+            <span>Verified prices<span className="max-lg:sr-only"> only</span></span>
           </button>
           <label className="relative ml-auto shrink-0">
             <span className="sr-only">Sort</span>
@@ -491,12 +514,13 @@ export default function ClinicFinder() {
                 else if (you) setNearest(true);
                 else locate();
               }}
-              className={`${SELECT} pl-3.5`}
+              className={`${SELECT} pl-3.5 max-lg:w-11 max-lg:p-0 max-lg:text-transparent`}
             >
-              <option value="price">Lowest price first</option>
-              <option value="near">Nearest first</option>
+              <option className="text-gray-900" value="price">Price by service</option>
+              <option className="text-gray-900" value="near">Nearest first</option>
             </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" aria-hidden="true" />
+            <ArrowUpDown className="pointer-events-none absolute inset-0 m-auto h-4 w-4 text-gray-700 lg:hidden" aria-hidden="true" />
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 max-lg:hidden" aria-hidden="true" />
           </label>
         </div>
       </div>
@@ -517,20 +541,22 @@ export default function ClinicFinder() {
             className="sticky top-0 z-10 shrink-0 bg-white px-4 pb-3 pt-2 max-lg:cursor-grab max-lg:touch-none max-lg:rounded-t-2xl lg:pt-5"
           >
             <span aria-hidden="true" className="mx-auto mb-2 block h-1.5 w-10 rounded-full bg-gray-300 lg:hidden" />
-            <h1 className="text-lg font-bold tracking-tight text-gray-900 lg:text-xl">{heading}</h1>
-            <p className="mt-0.5 text-[13px] text-gray-600" role="status">{summary}</p>
-            {/* For a keyboard: the sheet's handle is otherwise pointer-only. */}
+            <h1 className="pr-20 text-base font-bold tracking-tight text-gray-900 lg:pr-0 lg:text-xl">{heading}</h1>
+            <p className="mt-0.5 text-[13px] text-gray-600" role="status">{collapsed && notice ? notice : summary}</p>
             <button
               type="button"
-              onClick={(event) => { if (event.detail === 0) toggle(); }}
-              className="sr-only focus:not-sr-only focus:absolute focus:right-3 focus:top-3 focus:rounded-lg focus:bg-white focus:px-2 focus:py-1 focus:text-xs focus:font-semibold focus:text-blue-700 focus:ring-2 focus:ring-blue-300 lg:hidden"
+              aria-controls="finder-results"
+              aria-expanded={sheet !== 'peek'}
+              aria-label={sheet === 'peek' ? 'Show the list' : 'Show the map'}
+              onClick={toggle}
+              className="absolute right-3 top-1 inline-flex min-h-11 items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3 text-sm font-semibold text-blue-800 focus-visible:ring-2 focus-visible:ring-blue-400 lg:hidden"
             >
-              {sheet === 'peek' ? 'Show the list' : 'Show the map'}
+              {sheet === 'peek' ? <><ListIcon aria-hidden="true" className="h-4 w-4" /> List</> : <><MapIcon aria-hidden="true" className="h-4 w-4" /> Map</>}
             </button>
           </div>
 
           {quote.enabled && (
-            <div ref={offer} className="shrink-0 bg-white px-3 pb-3 lg:sticky lg:bottom-0 lg:order-last lg:mt-auto lg:border-t lg:border-gray-200 lg:px-4 lg:pt-3">
+            <div ref={offer} className={`shrink-0 bg-white px-3 pb-3 lg:sticky lg:bottom-0 lg:order-last lg:mt-auto lg:border-t lg:border-gray-200 lg:px-4 lg:pt-3 ${sheet === 'peek' ? '[@media(max-height:500px)_and_(max-width:1023px)]:hidden' : 'order-last'}`}>
               <div className="flex items-center gap-3 rounded-2xl bg-gray-900 p-3 lg:pl-4">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-white">Rather hand it off?</p>
@@ -544,7 +570,7 @@ export default function ClinicFinder() {
             </div>
           )}
 
-          <div className="shrink-0 grow px-3 pb-4 lg:px-4">
+          <div id="finder-results" className={`shrink-0 grow px-3 pb-4 lg:px-4 ${sheet === 'peek' ? 'max-lg:hidden' : ''}`}>
             {notice && <p role="status" className="mb-3 rounded-lg bg-blue-50 px-3 py-2 text-[13px] text-blue-900">{notice}</p>}
 
             {!current && failed && (
@@ -561,11 +587,12 @@ export default function ClinicFinder() {
 
             {current && !overview && typical && (
               <div className="mb-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">Typical price for {typical.what}</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-600">Published prices for {typical.what}</p>
                 <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
                   <span className="text-2xl font-bold tracking-tight text-gray-900">{money(typical.median)}</span>
-                  <span className="text-[13px] text-gray-600">middle of {typical.n} verified prices, {money(typical.low)} to {money(typical.high)}</span>
+                  <span className="text-[13px] text-gray-600">median of {typical.n} verified prices · {money(typical.low)} to {money(typical.high)}</span>
                 </p>
+                <p className="mt-1 text-xs text-gray-600">{service === 'dexa' ? 'Ask if the scan price covers the report and review.' : 'Check what each price includes and ask about extra fees.'}</p>
               </div>
             )}
 
@@ -578,7 +605,10 @@ export default function ClinicFinder() {
                     service={svc}
                     active={l.key === selected}
                     away={you && l.pin ? miles(you, l.pin) : undefined}
-                    onPick={setSelected}
+                    onPick={(key) => {
+                      if (key) trackFinder('finder_list_selected');
+                      setSelected(key);
+                    }}
                     onHover={setHovered}
                   />
                 ))}
@@ -605,9 +635,10 @@ export default function ClinicFinder() {
               </ul>
             )}
 
-            {current && !overview && list.length === 0 && (
+            {current && (!overview || !cities.length) && list.length === 0 && (
               <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-600">
                 No {svc.many.toLowerCase().replace('dexa', 'DEXA')} listed here{verifiedOnly ? ' with a verified price' : ''}. Zoom out or pick another city.
+                {verifiedOnly && <button type="button" onClick={togglePrices} className="mx-auto mt-2 block min-h-11 font-semibold text-blue-700 underline">Include unverified prices</button>}
               </p>
             )}
 

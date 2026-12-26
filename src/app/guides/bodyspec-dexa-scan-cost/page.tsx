@@ -1,3 +1,4 @@
+import DexaPriceLinks from '@/components/DexaPriceLinks';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
@@ -256,6 +257,7 @@ export default function BodySpecDexaScanCost() {
           </a>{' '}
           before booking.
         </p>
+        <DexaPriceLinks />
       </section>
 
       {/* The mobile-van model */}

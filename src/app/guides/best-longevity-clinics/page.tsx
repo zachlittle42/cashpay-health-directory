@@ -8,9 +8,9 @@ import { buildFAQSchema } from '@/lib/jsonLd';
 import GuideQuoteOffer from '@/components/quote/GuideQuoteOffer';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Best Longevity Clinics & Anti-Aging Companies (2026)' },
+  title: { absolute: 'Longevity Clinic Costs (2026) | First-Year Price Guide' },
   alternates: { canonical: 'https://vitalityscout.com/guides/best-longevity-clinics' },
-  description: 'The best longevity and anti-aging companies in 2026 — what they offer, real membership prices ($149-$25,000+), and evidence vs hype before you buy.',
+  description: 'Compare U.S. longevity clinic costs for baseline bloodwork, diagnostic packages and annual programs. See what to ask for in a written first-year estimate.',
 };
 
 // Real GSC queries we already earn impressions for (anti-aging companies,
@@ -23,8 +23,8 @@ const FAQ_ITEMS = [
     answer: 'There is no single "best" anti-aging company — the right one depends on your budget and what you actually want measured. At the accessible end, biomarker-membership companies like Function Health (around $365/year for 100+ labs) and Lifeforce (about $349 to start, then ~$149/month, founded by Peter Diamandis and Tony Robbins) focus on blood testing and hormone optimization. At the premium imaging end, Fountain Life and Human Longevity, Inc. add whole-body MRI, coronary CT, and genome sequencing, with memberships running roughly $8,000 to $25,000+ per year. All figures are estimates that change often — confirm current pricing directly with each company, and remember none of these are FDA-approved "anti-aging" cures.',
   },
   {
-    question: 'How much do longevity companies and clinics cost?',
-    answer: 'Pricing spans a wide ladder. Biomarker-membership longevity companies are the cheapest entry point — roughly $200 to $500 per year (Superpower ~$199, Function Health ~$365, InsideTracker Ultimate ~$489 as published in 2026). Hormone-optimization platforms like Hone Health run about $25 to $149-$155 per month for membership plus medication. Full-diagnostic longevity clinics with advanced imaging — Fountain Life, Human Longevity — start around $8,000 and reach $25,000+ per year for the top tiers. These are estimates that move with promotions and tiers; verify the current price with the provider.',
+    question: 'How much does a longevity clinic cost in the first year?',
+    answer: 'In December 2026, Next Health listed $350 for Baseline testing and review, Extension Health listed $1,000 for a diagnostic package, and Human Longevity listed $8,500 per year for Executive Health. Only the last price covers an annual program. Ask for a written 12-month total that includes required fees, repeat testing and follow-up visits.',
   },
   {
     question: 'Do longevity and life extension companies actually work?',
@@ -36,7 +36,7 @@ const FAQ_ITEMS = [
   },
   {
     question: 'Is a $20,000 longevity clinic worth it over a $400 testing membership?',
-    answer: 'It depends on what you need. A $400/year biomarker membership (Function, Superpower) gets you broad blood testing and trend tracking — the highest-value, lowest-cost layer for most people. A $20,000+ clinic (Fountain Life APEX, Human Longevity) adds advanced imaging that can catch structural disease blood tests miss, plus concierge physicians. If you have specific risk factors or want full-body imaging, the premium tier can be justified; for general optimization, start with a low-cost membership and a DEXA scan. Prices are estimates — confirm with each provider.',
+    answer: 'A membership and a clinic program can cover very different services. Ask each provider to list the tests, who reviews your results, how many follow-ups are included and the total for 12 months. A higher price or a longer test list cannot establish the benefit for you. Discuss the proposed tests with a qualified clinician.',
   },
   {
     question: 'Are longevity clinic costs HSA or FSA eligible?',
@@ -56,13 +56,36 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
   );
 }
 
+const offers = [
+  {
+    name: 'Next Health Baseline',
+    url: 'https://www.next-health.com/precision-testing',
+    price: '$350', unit: 'Baseline test',
+    includes: 'Bloodwork with a practitioner review and a personal plan.',
+    check: 'Can I buy this test without joining? What does a repeat panel cost?',
+  },
+  {
+    name: 'Extension Health',
+    url: 'https://extension.health/diagnostics/packages/',
+    price: '$1,000', unit: 'Diagnostic package',
+    includes: 'Comprehensive Diagnostics includes bloodwork, DEXA, VO₂ max testing and a physician follow-up two weeks later.',
+    check: 'What would another visit or repeat testing cost after that follow-up?',
+  },
+  {
+    name: 'Human Longevity',
+    url: 'https://www.humanlongevity.com/programs/',
+    price: '$8,500', unit: 'Annual program',
+    includes: 'Executive Health includes whole-body MRI, blood tests and clinician review. The program lists eligibility for people under 65.',
+    check: 'Am I eligible? Which visits and tests repeat within the year?',
+  },
+];
+
 export default function BestLongevityClinics() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
-    name: 'Best Longevity Clinics & Anti-Aging Companies (2026)',
-    description:
-      'A cost-transparency roundup of the leading longevity and anti-aging companies in 2026 — Fountain Life, Human Longevity, Lifeforce, Function Health, Hone Health and more — with real membership pricing, what each includes, and an honest evidence-vs-hype read.',
+    name: 'Longevity Clinic Costs (2026) | First-Year Price Guide',
+    description: metadata.description,
     url: 'https://vitalityscout.com/guides/best-longevity-clinics',
     mainEntity: { '@type': 'FAQPage', '@id': 'https://vitalityscout.com/guides/best-longevity-clinics#faq' },
     inLanguage: 'en-US',
@@ -71,10 +94,10 @@ export default function BestLongevityClinics() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-23',
     citation: [
       { '@type': 'CreativeWork', name: 'Fountain Life — Memberships (CORE, APEX, APEX Family)', url: 'https://www.fountainlife.com/membership' },
-      { '@type': 'CreativeWork', name: 'Human Longevity, Inc. — Executive Health ($8,500 assessment)', url: 'https://www.humanlongevity.com/executive-health/' },
+      ...offers.map(({ name, url }) => ({ '@type': 'CreativeWork', name, url })),
       { '@type': 'CreativeWork', name: 'Lifeforce — Get Started (Diamandis/Robbins longevity membership)', url: 'https://www.mylifeforce.com/landers/start-now' },
       { '@type': 'CreativeWork', name: 'Function Health — Pricing', url: 'https://www.functionhealth.com/pricing' },
       { '@type': 'CreativeWork', name: 'Hone Health — Membership overview (Basic, Plus, Premium)', url: 'https://help.honehealth.com/hc/en-us/articles/32991643445655-Hone-Health-Membership-Overview-Compare-Basic-Plus-Premium-Plans' },
@@ -106,7 +129,7 @@ export default function BestLongevityClinics() {
         </div>
 
         {/* Hero */}
-        <section className="bg-gradient-to-b from-blue-50 to-white px-4 py-12">
+        <section className="bg-gradient-to-b from-blue-50 to-white px-4 py-8">
           <div className="mx-auto max-w-4xl">
             <Link href="/longevity" className="text-sm text-blue-600 hover:underline mb-4 inline-block">
               &larr; Longevity Hub
@@ -119,94 +142,41 @@ export default function BestLongevityClinics() {
             </div>
 
             <h1 className="text-4xl font-bold text-gray-900 mb-4">
-              Best Longevity Clinics &amp; Anti-Aging Companies (2026)
+              What does a longevity clinic cost in the first year?
             </h1>
-
-            <p className="text-xl text-gray-600 mb-6">
-              The longevity industry now runs from $200-a-year blood-testing memberships to
-              $25,000 full-body-imaging clinics. Here is who the named players are, what they
-              actually offer, what it costs, and where the evidence ends and the marketing begins.
-            </p>
-
-            {/* Direct-answer lead: self-contained 40-80 word summary of the head query. */}
-            <div className="rounded-lg border-l-4 border-blue-600 bg-blue-50 p-5">
-              <p className="aeo-answer text-base text-gray-800">
-                <strong>The best longevity and anti-aging companies in 2026 fall into three
-                tiers.</strong> Biomarker memberships (Function Health ~$365/yr, Superpower ~$199/yr,
-                Lifeforce ~$149/mo) are the accessible entry point. Hormone-optimization platforms
-                (Hone Health ~$25-$155/mo) target testosterone and metabolic health. Premium
-                diagnostic clinics (Fountain Life, Human Longevity) add MRI, CT, and genome
-                sequencing for roughly $8,000-$25,000+/yr. None offer an FDA-approved way to extend
-                lifespan. Prices are estimates — verify with each provider. This is information, not
-                medical advice.
-              </p>
-            </div>
-
-            <p className="mt-4 text-sm text-gray-500">
-              Last updated: June 2026 • 12 min read
+            <p className="aeo-answer text-xl text-gray-700">
+              A $350 blood test, a $1,000 diagnostic package and an $8,500 annual program cover different amounts of care. Only the last price covers a year. To compare your actual cost, ask each clinic what you would pay over the same 12 months.
             </p>
           </div>
         </section>
 
-        {/* Content */}
-        <article className="mx-auto max-w-4xl px-4 py-12">
-          {/* Quick three-tier overview */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6 mb-8">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">The three tiers at a glance</h3>
-            <div className="grid md:grid-cols-3 gap-4 text-sm">
-              <div className="bg-white rounded-lg p-4 border border-gray-200">
-                <div className="font-bold text-blue-600 mb-2">Biomarker membership</div>
-                <ul className="space-y-1 text-gray-700">
-                  <li>• ~$200-$500/year (estimate)</li>
-                  <li>• Function, Superpower, Lifeforce</li>
-                  <li>• Blood testing + tracking</li>
-                  <li>• Lowest cost, highest reach</li>
-                </ul>
-              </div>
-              <div className="bg-white rounded-lg p-4 border border-gray-200">
-                <div className="font-bold text-indigo-600 mb-2">Hormone optimization</div>
-                <ul className="space-y-1 text-gray-700">
-                  <li>• ~$25-$155/month (estimate)</li>
-                  <li>• Hone Health, TRT platforms</li>
-                  <li>• Hormones + metabolic care</li>
-                  <li>• Membership + medication</li>
-                </ul>
-              </div>
-              <div className="bg-white rounded-lg p-4 border border-gray-200">
-                <div className="font-bold text-purple-600 mb-2">Premium diagnostics</div>
-                <ul className="space-y-1 text-gray-700">
-                  <li>• ~$8,000-$25,000+/yr (estimate)</li>
-                  <li>• Fountain Life, Human Longevity</li>
-                  <li>• MRI, CT, genome sequencing</li>
-                  <li>• Concierge physicians</li>
-                </ul>
-              </div>
+        <article className="mx-auto max-w-4xl px-4 pb-12">
+          <section aria-labelledby="first-year">
+            <h2 id="first-year" className="text-2xl font-bold tracking-tight text-gray-900">What does each price cover?</h2>
+            <p className="mt-2 text-sm text-gray-600">US cash prices · Provider menus checked <time dateTime="2026-12-23">Dec 23, 2026</time></p>
+            <div className="my-5 grid gap-3 md:grid-cols-3">
+              {offers.map(({ name, price, unit, includes, check, url }) => (
+                <div key={name} className="flex flex-col rounded-2xl border border-blue-100 bg-white p-4">
+                  <h3 className="font-semibold text-blue-800">
+                    <a href={url} className="underline underline-offset-4" rel="noopener noreferrer">{name}</a>
+                  </h3>
+                  <p className="mt-3 text-3xl font-bold tracking-tight text-gray-900">{price}</p>
+                  <p className="font-semibold text-blue-800">{unit}</p>
+                  <p className="py-3 text-gray-700">{includes}</p>
+                  <p className="mt-auto border-t border-gray-200 pt-3 text-sm leading-6 text-gray-700"><strong>Ask</strong> · {check}</p>
+                </div>
+              ))}
             </div>
-          </div>
+            <p className="mb-4 text-sm leading-6 text-gray-600">
+              Prices and terms can change. Compare individual <Link className="text-blue-700 underline" href="/guides/quest-vs-labcorp-pricing">lab prices</Link>, <Link className="text-blue-700 underline" href="/dexa-scans">DEXA scans</Link> and <Link className="text-blue-700 underline" href="/guides/full-body-mri-scan-cost">MRI costs</Link>. Ask a clinician which tests make sense for you.
+            </p>
+            <div className="rounded-xl bg-blue-50 p-4 sm:p-5">
+              <h3 className="font-bold text-gray-900">Ask for a written first-year total</h3>
+              <p className="mt-2 text-gray-800">“What will I pay over 12 months, including enrollment, required membership fees, repeat tests and follow-up visits? Who reviews the results, what costs extra and when does the plan renew?”</p>
+            </div>
+          </section>
           <GuideQuoteOffer position="top" />
-
-          {/* Bottom Line */}
-          <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-8">
-            <h3 className="text-lg font-bold text-gray-900 mb-3">The honest bottom line</h3>
-            <div className="grid md:grid-cols-2 gap-6 text-sm">
-              <div>
-                <div className="font-semibold text-green-700 mb-1">What these companies genuinely deliver:</div>
-                <ul className="text-gray-700 space-y-1">
-                  <li>• Early detection of disease via testing and imaging</li>
-                  <li>• Biomarker trends you can act on</li>
-                  <li>• Concierge-level access to physicians</li>
-                </ul>
-              </div>
-              <div>
-                <div className="font-semibold text-amber-700 mb-1">What none of them can sell you:</div>
-                <ul className="text-gray-700 space-y-1">
-                  <li>• An FDA-approved way to slow or reverse aging</li>
-                  <li>• A proven lifespan-extension treatment</li>
-                  <li>• Guaranteed outcomes from any protocol</li>
-                </ul>
-              </div>
-            </div>
-          </div>
+          <p className="my-6 text-sm text-gray-600">Run a clinic? <Link href="/for-clinics" className="font-semibold text-blue-700 underline">Correct a price with a public menu</Link>.</p>
 
           {/* Table of Contents */}
           <div className="bg-gray-50 rounded-lg p-6 mb-8">
@@ -279,7 +249,7 @@ export default function BestLongevityClinics() {
                   <tr className="bg-gray-50">
                     <td className="border border-gray-300 px-4 py-3 font-medium">Human Longevity, Inc.</td>
                     <td className="border border-gray-300 px-4 py-3">Premium diagnostics</td>
-                    <td className="border border-gray-300 px-4 py-3">Executive Health from ~$8,500; 100+ tiers to ~$25,000</td>
+                    <td className="border border-gray-300 px-4 py-3">Executive Health costs $8,500 per year for eligible members under 65.</td>
                     <td className="border border-gray-300 px-4 py-3">Whole-genome sequencing + MRI heritage (J.C. Venter founded)</td>
                   </tr>
                   <tr>
@@ -333,13 +303,9 @@ export default function BestLongevityClinics() {
 
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">Human Longevity, Inc.</h3>
             <p className="text-gray-700 mb-4">
-              Founded out of the genomics work of J. Craig Venter, Human Longevity, Inc. runs
-              executive-health and &quot;100+&quot; programs that pair whole-genome sequencing with MRI
-              and a broad clinical workup. Its published Executive Health assessment starts around
-              $8,500, with higher 100+ tiers (adding continuous glucose monitoring, liquid-biopsy
-              cancer screening, body-composition MRI, and concierge care) reported up to roughly
-              $19,000, and Health Nucleus packages reaching $25,000 and beyond. As always, the
-              company quotes individualized pricing — verify the current tier cost with them.
+              Executive Health combines imaging and lab work with clinician review.
+              Ask which results the clinician will explain, who arranges any follow-up
+              and what another appointment costs. Check the <a href="#first-year" className="text-blue-700 underline">annual price and age limit</a> before comparing plans.
             </p>
 
             <div className="bg-blue-50 border-l-4 border-blue-400 p-4 my-6">
@@ -502,7 +468,7 @@ export default function BestLongevityClinics() {
             <h3 className="font-semibold text-gray-800 mb-4">Sources &amp; References</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li>• Fountain Life — fountainlife.com/membership (CORE, APEX, APEX Family tiers and included diagnostics)</li>
-              <li>• Human Longevity, Inc. — humanlongevity.com/executive-health (Executive Health assessment ~$8,500; 100+ / Health Nucleus tiers reported higher)</li>
+              <li>• Human Longevity, Inc. — humanlongevity.com/programs (Executive Health annual fee and age limit)</li>
               <li>• Lifeforce — mylifeforce.com (membership model, founders Peter Diamandis &amp; Tony Robbins); pricing via independent provider review</li>
               <li>• Function Health — functionhealth.com/pricing (annual membership, lab counts, 2026 price change)</li>
               <li>• Hone Health — help.honehealth.com (Basic/Plus/Premium membership tiers, hormone assessment, medication pricing)</li>

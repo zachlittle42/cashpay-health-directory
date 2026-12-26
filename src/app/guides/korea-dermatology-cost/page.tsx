@@ -275,6 +275,10 @@ export default function KoreaDermatologyCostGuide() {
               US dermatology practices rarely publish prices, so the honest comparison is against a written US quote. As a rule of thumb from US practice price lists, full-face Thermage or Ultherapy is commonly quoted at $2,500 to $5,000, name-brand Botox at $12 to $20 per unit (roughly $300 to $600 for a few areas), and a series of laser toning sessions at $200 to $500 each. Against that, Seoul publishes Thermage at $1,350 to $2,260, Ultherapy 300 shots at $745 to $1,130, and Korean toxin by the area for under $50. The gap is largest for domestic devices and injectables (Shurink, Korean toxins, Rejuran, Juvelook) and smallest for imported branded products (Allergan, Sculptra), where Korean prices are closer to US levels. A trip is rarely justified by injectables alone; it is justified by a lifting device session plus boosters, or by combining skin care with another procedure.
             </p>
 
+            <p className="my-6 leading-relaxed text-gray-700">Also considering a check-up in Seoul?{' '}
+              <Link href="/guides/korea-health-screening-cost#trip-cost" className="font-semibold text-blue-700 underline underline-offset-4">Estimate the full trip cost, including a possible second visit.</Link>
+            </p>
+
             <h2 id="book" className="text-2xl font-bold text-gray-900 mt-12 mb-4">How to book and plan a skin trip</h2>
             <ol className="list-decimal pl-6 space-y-3 text-gray-700 mb-8">
               <li><strong>Confirm registration.</strong> Any clinic treating foreign patients must be registered on the Medical Korea portal; dermatology clinics are no exception. The lookup takes a minute.</li>

@@ -1,3 +1,4 @@
+import { MapPinned } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
@@ -11,7 +12,7 @@ import { PlaceMapLink } from '@/components/find/MapLinks';
 export const metadata: Metadata = {
   title: { absolute: 'DEXA Scan Cost Atlanta: 2026 Price Guide & Clinics' },
   alternates: { canonical: 'https://vitalityscout.com/guides/dexa-scan-cost-atlanta' },
-  description: 'What a body-composition DEXA scan costs in Atlanta in 2026 — DEXA from $50 in Duluth and $75 at Sandy Springs and Buckhead studios, plus the price spread and how to save.',
+  description: 'Check regular DEXA scan prices in metro Atlanta, from a $50 single visit in Duluth to a $149 visit in Chamblee. Compare fees and membership minimums.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,12 +23,12 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a DEXA scan cost in Atlanta?',
     answer:
-      'A single body-composition DEXA scan in metro Atlanta runs roughly $50 to $150. Basemarks in Duluth lists a single scan at $50, Live Lean Rx in Sandy Springs and Dexa Body in Buckhead both advertise a $75 DEXA scan, and DexaFit Atlanta in Chamblee lists a $40-150 per-scan range. Memberships and packages lower the effective price — Basemarks sells a $20-a-month membership with one scan each month, and Live Lean Rx bundles a DEXA, RMR, and VO2 max into a $275 Longevity package. These are advertised prices that change; confirm current pricing directly with the clinic.',
+      'Regular advertised prices for a single body composition scan range from $50 at Basemarks in Duluth to $149 at DexaFit Atlanta in Chamblee. Live Lean Rx lists $75. Confirm the total and report contents with each provider.',
   },
   {
     question: 'Where is the cheapest DEXA scan in Atlanta?',
     answer:
-      'For one scan bought on its own, Basemarks in Duluth (Gwinnett County, about 20 miles northeast of downtown) publishes the lowest fixed price on this page at $50. Live Lean Rx (Sandy Springs) and Dexa Body (Buckhead) are next at $75. For repeat tracking, Basemarks has a $20-a-month membership with one scan each month and a $120 three-pack, Live Lean Rx offers a two-DEXA path inside its $425 Starting Line package and 15% off any four or more tests, and Dexa Body sells a two-scan package at $125. Cheapest is not always best — also weigh the drive, coaching, and whether you want add-on testing. Verify current pricing with each provider before booking.',
+      'Basemarks lists a $50 single visit, the lowest regular single price on this page. Its $20 monthly membership requires three payments, or $60 minimum, even if you only go once. Verify current terms before booking.',
   },
   {
     question: 'Is a DEXA scan covered by insurance in Atlanta?',
@@ -72,9 +73,9 @@ const ATL_CLINICS = [
     name: 'Basemarks',
     neighborhood: 'Duluth (Gwinnett County) — 2550 Pleasant Hill Rd, Suite 440',
     price: '$50/scan',
-    addOns: 'Membership $20/month (one scan a month); 3-pack $120; RMR $100; VO2 max $100; all three tests $200',
+    addOns: 'Membership costs $20 monthly for at least three months ($60 minimum). Three-scan pack $120.',
     note: 'Owner-run, appointment-only studio in Duluth, about 20 miles northeast of downtown Atlanta. Scans run on a Hologic Horizon Wi under its medical director’s standing order, so no referral is needed, and the report is emailed right after the scan.',
-    website: 'https://basemarks.health/',
+    website: 'https://basemarks.health/pricing',
   },
   {
     name: 'Live Lean Rx Atlanta',
@@ -87,18 +88,18 @@ const ATL_CLINICS = [
   {
     name: 'Dexa Body Atlanta',
     neighborhood: 'Buckhead — 3355 Lenox Rd, Ste 750',
-    price: '$75/scan',
-    addOns: 'RMR $100; VO2 max $150; 2-scan pack $125; dietitian coaching',
+    price: 'Request a local quote',
+    addOns: 'Ask the Buckhead studio what a single visit includes.',
     note: 'Buckhead studio that pairs the DEXA with an in-house registered dietitian and health coaching rather than a scan-and-go model. Also runs a mobile testing unit for corporate-wellness and group bookings.',
     website: 'https://dexabody.com/',
   },
   {
     name: 'DexaFit Atlanta',
     neighborhood: 'Chamblee — 5553 Peachtree Rd, Ste 180',
-    price: '$40-150/scan',
-    addOns: 'VO2 max, RMR; AI-enhanced interactive digital report',
-    note: 'Chamblee body-composition studio delivering an AI-enhanced DEXA with an interactive digital report (visceral fat, ALMI, regional composition, bone density, biological age) rather than a static printout. Roughly 5-7 minute scan.',
-    website: 'https://www.atlanta.dexafit.com/',
+    price: '$149 regular',
+    addOns: 'The holiday offer with Fit3D was $134.10 when checked. Confirm availability.',
+    note: 'Compare the single scan with any current bundle and confirm your report and review options before paying.',
+    website: 'https://www.atlanta.dexafit.com/appointments',
   },
 ];
 
@@ -120,12 +121,12 @@ export default function DexaScanCostAtlanta() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-12-14',
+    dateModified: '2026-12-23',
     citation: [
       { '@type': 'CreativeWork', name: 'Basemarks — Pricing', url: 'https://basemarks.health/pricing' },
       { '@type': 'CreativeWork', name: 'Live Lean Rx — Atlanta location pricing', url: 'https://liveleanrx.com/locations/atlanta-georgia' },
       { '@type': 'CreativeWork', name: 'Dexa Body — Plans & Pricing', url: 'https://dexabody.com/plans-pricing/' },
-      { '@type': 'CreativeWork', name: 'DexaFit Atlanta', url: 'https://www.atlanta.dexafit.com/' },
+      { '@type': 'CreativeWork', name: 'DexaFit Atlanta', url: 'https://www.atlanta.dexafit.com/appointments' },
       { '@type': 'CreativeWork', name: 'BodySpec — DEXA Scan Radiation: How Much Is It', url: 'https://www.bodyspec.com/blog/post/dexa_scan_radiation_how_much_is_it_and_is_it_safe' },
       { '@type': 'CreativeWork', name: 'UCSF Radiology — Why DXA/DEXA beats BMI', url: 'https://radiology.ucsf.edu/blog/dxadexa-beats-bmi-using-x-ray-exam-measure-body-composition-fat-loss' },
       { '@type': 'CreativeWork', name: 'Medicare — Bone mass measurements coverage', url: 'https://www.medicare.gov/coverage/bone-mass-measurements' },
@@ -167,16 +168,26 @@ export default function DexaScanCostAtlanta() {
               query, restating facts detailed below — the extractable answer box. */}
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
-              A body-composition DEXA scan in Atlanta costs roughly{' '}
-              <strong>$50 to $150</strong>. Basemarks in Duluth lists a <strong>$50</strong> single
-              scan; Live Lean Rx in Sandy Springs and Dexa Body in Buckhead both advertise a{' '}
-              <strong>$75</strong> standalone scan; DexaFit Atlanta in Chamblee lists a{' '}
-              <strong>$40-150</strong> per-scan range. Memberships and packages, like Basemarks&apos;
-              $20-a-month plan or Live Lean Rx&apos;s $275 DEXA-plus-RMR-plus-VO2 max bundle, lower
-              the effective price. These are advertised estimates to confirm with the provider.
+              Regular one-visit prices we found range from <strong>$50 to $149</strong>.
+              Basemarks in Duluth lists $50, Live Lean Rx in Sandy Springs $75 and DexaFit Atlanta in Chamblee $149.
+              The $20 monthly Basemarks membership requires three payments, or <strong>$60 minimum</strong>.
+              Confirm prices, discounts and fees before booking.
               This is information, not medical advice.
             </p>
           </div>
+
+          <PlaceMapLink service="dexa" place="georgia/atlanta" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-blue-700">
+            <MapPinned aria-hidden="true" className="h-5 w-5 shrink-0" />
+            Compare Atlanta clinics on the map
+          </PlaceMapLink>
+          <div>
+            <Link href="/dexa-scans/booking-prices#atlanta" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 underline underline-offset-4">
+              Compare clinic and marketplace prices in Atlanta
+            </Link>
+          </div>
+          <p className="mt-2 text-sm text-gray-600">
+            Filter by verified prices or ask for a quote where a price is missing.
+          </p>
 
           <p className="mt-4 text-sm text-gray-500">
             Last updated: December 2026 • 9 min read
@@ -212,7 +223,8 @@ export default function DexaScanCostAtlanta() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates and change frequently. The Basemarks and Live Lean Rx prices were read in December 2026; the other estimates date from June 2026. Confirm current
+          We checked the regular single prices at Basemarks, Live Lean Rx and DexaFit on December 23, 2026.
+          Ask Dexa Body for its current Buckhead rate. Confirm current
           pricing, location, and equipment directly with each clinic before booking. See the full,
           regularly updated list on the{' '}
           <Link href="/dexa-scans/georgia/atlanta" className="text-blue-600 hover:underline">
@@ -228,36 +240,23 @@ export default function DexaScanCostAtlanta() {
 
           <div className="prose prose-lg max-w-none">
             <p>
-              Atlanta&apos;s DEXA market is tighter than coastal cities like New York or LA — BodySpec,
-              the low-cost national chain, lists Atlanta on a waitlist, and the studios cluster between
-              $50 and $150. A few concrete factors explain the spread:
+              Prices depend on what you buy and what each seller includes. Check these four details.
             </p>
             <ul>
               <li>
-                <strong>Standalone scan vs bundled service.</strong> Basemarks lists the scan
-                itself at $50; Live Lean Rx and Dexa Body both list it at $75. DexaFit Atlanta&apos;s $40-150 range reflects how
-                the price moves once you add its AI-enhanced report tier or pair the scan with other
-                testing.
+                <strong>One visit or several tests.</strong> Live Lean Rx lists a $75 scan and a $275 package
+                with RMR and VO2 max testing. Only compare offers that include the tests you intend to buy.
               </li>
               <li>
-                <strong>What comes with the result.</strong> Dexa Body builds an in-house registered
-                dietitian and health coaching into the experience; DexaFit returns an AI-enhanced
-                interactive digital report with visceral fat, ALMI, regional composition, and a
-                biological-age estimate. A bare scan-and-email costs less than a coached readout.
+                <strong>Results.</strong> Ask whether a written report and a results review are included.
               </li>
               <li>
-                <strong>Add-on metabolic testing.</strong> All four studios sell VO2 max and
-                resting metabolic rate (RMR) alongside DEXA — Basemarks at $100 each, Live Lean Rx
-                at RMR $105 / VO2 $125, Dexa Body at RMR $100 / VO2 $150. Stacking tests in one visit raises the ticket but
-                lowers the per-test cost.
+                <strong>Additional costs.</strong> Ask for required charges and optional services on separate lines.
               </li>
               <li>
-                <strong>Packages and repeat tracking.</strong> Per-scan cost drops with volume —
-                Live Lean Rx&apos;s $275 Longevity package folds in RMR and VO2 max, its Starting
-                Line package ($425) includes two scans, and it discounts 15% on four or more tests;
-                Dexa Body sells a two-scan package at $125; Basemarks sells a three-pack at $120
-                and a $20-a-month membership with one scan each month. If you plan to track a cut or bulk over
-                months, package math usually wins.
+                <strong>Membership minimums.</strong> Basemarks lists a $50 single scan.
+                Its <a href="https://basemarks.health/membership" className="text-blue-700 underline" rel="noreferrer">membership</a> costs
+                $20 per month with a three-month minimum. You commit to $60 even if you only use one credit.
               </li>
             </ul>
           </div>
@@ -268,10 +267,8 @@ export default function DexaScanCostAtlanta() {
       <section className="mx-auto max-w-4xl px-4 py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get a DEXA Scan in Atlanta</h2>
         <p className="text-gray-600 mb-6">
-          Four real, currently operating Atlanta-area DEXA providers, spread across Sandy Springs,
-          Buckhead, Chamblee, and Duluth. Three listings were verified against the clinic&apos;s
-          own site in June 2026, with the Live Lean Rx prices re-checked in December 2026;
-          Basemarks was added in December 2026 from its own pricing page.
+          We found regular single prices for three of these four metro locations on December 23, 2026.
+          Contact the Buckhead studio to check what it charges for a single visit.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -302,21 +299,12 @@ export default function DexaScanCostAtlanta() {
           <h2 className="text-2xl font-bold text-gray-900 mb-6">How Atlanta Pricing Compares</h2>
           <div className="prose prose-lg max-w-none">
             <p>
-              Atlanta sits comfortably in the middle of the national DEXA picture. A single
-              body-composition scan in the U.S. runs roughly <strong>$60 to $300</strong> out of
-              pocket — BodySpec anchors the bottom nationally at $59.95
-              per scan in most cities (or $39.95 a month on a membership), while hospital bone-density exams average
-              $300 or more. Atlanta&apos;s independent studios at <strong>$50 to $75</strong> land
-              toward the affordable end of that range.
+              Compare one visit at a time. At the Lake Forrest Drive location, Live Lean Rx listed $75,
+              while the marketplace advertised $99 before discounts. Both numbers can change.
             </p>
             <p>
-              The practical difference from a coastal market: Atlanta has none of the BodySpec stores
-              and mobile stops that LA does (BodySpec lists Atlanta on a waitlist),
-              but its studio prices ($50 in Duluth, $75 in Sandy Springs and Buckhead) sit on
-              either side of BodySpec&apos;s $59.95 and below the typical $99-$179 Manhattan
-              studio scan. A body-comp
-              tracker in Atlanta trades the BodySpec option for a consistently affordable
-              studio scan with coaching or AI reporting built in.
+              <Link className="text-blue-700 underline" href="/dexa-scans/booking-prices#atlanta">Check both source pages</Link>{' '}
+              and ask what the report includes before choosing how to book.
             </p>
           </div>
         </div>
@@ -363,7 +351,7 @@ export default function DexaScanCostAtlanta() {
               <ul className="space-y-3 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>Basemarks</strong> (Duluth) at $50, or $20 a month on its membership with one scan each month</span>
+                  <span><strong>Basemarks</strong> (Duluth) lists $50 for one visit or $20 per month with a $60 minimum.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
@@ -371,7 +359,7 @@ export default function DexaScanCostAtlanta() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-500 mt-1">✓</span>
-                  <span><strong>Dexa Body</strong> (Buckhead) at $75, with a $125 two-scan package for tracking</span>
+                  <span><strong>Dexa Body</strong> (Buckhead) can confirm current local rates and package terms.</span>
                 </li>
               </ul>
             </div>
@@ -487,7 +475,7 @@ export default function DexaScanCostAtlanta() {
             <li>• <a href="https://basemarks.health/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Basemarks — Pricing</a></li>
             <li>• <a href="https://liveleanrx.com/locations/atlanta-georgia" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Live Lean Rx — Atlanta location (pricing & packages)</a></li>
             <li>• <a href="https://dexabody.com/plans-pricing/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Dexa Body — Plans &amp; Pricing</a></li>
-            <li>• <a href="https://www.atlanta.dexafit.com/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">DexaFit Atlanta (services & report)</a></li>
+            <li>• <a href="https://www.atlanta.dexafit.com/appointments" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">DexaFit Atlanta (services & report)</a></li>
             <li>• <a href="https://www.bodyspec.com/blog/post/dexa_scan_radiation_how_much_is_it_and_is_it_safe" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">BodySpec — DEXA Scan Radiation: How Much Is It</a></li>
             <li>• <a href="https://radiology.ucsf.edu/blog/dxadexa-beats-bmi-using-x-ray-exam-measure-body-composition-fat-loss" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">UCSF Radiology — Why DXA/DEXA beats BMI</a></li>
             <li>• <a href="https://www.medicare.gov/coverage/bone-mass-measurements" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Medicare — Bone mass measurements coverage</a></li>

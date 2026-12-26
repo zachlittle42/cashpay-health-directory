@@ -148,7 +148,13 @@ export default function KoreaPlasticSurgeryCostGuide() {
               </Link>.
             </p>
           </div>
-          <GuideQuoteOffer position="top" />
+          <div id="quote-help" className="scroll-mt-24">
+            <GuideQuoteOffer position="top" />
+          </div>
+          <a className="not-prose my-5 block rounded-xl border border-blue-200 bg-blue-50 p-4 no-underline hover:border-blue-500 focus-visible:outline-blue-700" href="/medical-trip-cost.html">
+            <span className="block text-base font-semibold text-blue-900 underline underline-offset-4">Compare the full cost of traveling for care →</span>
+            <span className="mt-1 block text-sm text-slate-700">Include flights, time away, follow-up and a reserve. Try an example or use your own numbers privately.</span>
+          </a>
 
           <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">Korea vs US: the procedure-by-procedure cost table</h2>
           <p>

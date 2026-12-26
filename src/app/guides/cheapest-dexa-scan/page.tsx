@@ -1,3 +1,4 @@
+import DexaPriceLinks from '@/components/DexaPriceLinks';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
@@ -227,6 +228,7 @@ export default function CheapestDexaScan() {
             DEXA scan directory by state and city
           </Link>.
         </p>
+        <DexaPriceLinks />
       </section>
 
       {/* Route 1 — mobile vans */}
