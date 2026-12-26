@@ -59,9 +59,14 @@ export default function OnlineEDTreatmentGuide() {
               <h1 className="max-w-4xl text-3xl font-bold leading-tight text-gray-900 sm:text-4xl">How to Get ED Treatment Online: A 2026 Guide</h1>
               <p className="mt-5 max-w-3xl text-lg text-gray-700">Compare the medication, quantity and full bill before choosing a service. You can use a telehealth delivery plan or have a clinician send a prescription to a separate pharmacy.</p>
               <p className="mt-4 text-sm text-gray-500">By VitalityScout research · Prices checked {ED_VERIFIED_LABEL}</p>
+              <nav aria-label="In this guide" className="mt-4 flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-blue-700">
+                <a href="#platforms" className="inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">Compare the five options ↓</a>
+                <a href="#cost" className="inline-flex min-h-11 items-center underline underline-offset-4">First bill and renewals</a>
+                <a href="#safety" className="inline-flex min-h-11 items-center underline underline-offset-4">Safety checks</a>
+                <a href="#methodology" className="inline-flex min-h-11 items-center underline underline-offset-4">How we checked</a>
+              </nav>
               <div className="mt-6 max-w-3xl rounded-xl border border-blue-200 bg-white p-5">
                 <p className="aeo-answer text-gray-800"><strong>What does it cost?</strong> Public offers range from a pharmacy fill plus a separate consultation to recurring telehealth plans. For example, BlueChew&apos;s {bluechew.quantity}-tablet SIL plan is {edMoney(bluechew.medicationCents + BLUECHEW_STANDARD_SHIPPING_CENTS)} with standard shipping, while a {pharmacy.quantity}-tablet generic sildenafil pharmacy fill is {edMoney(edFillTotal(pharmacy))} before tax and consultation. The strength, formulation and quantity differ; a monthly headline alone cannot tell you which is better value.</p>
-                <a href="#platforms" className="mt-4 inline-flex rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800">Compare the five options ↓</a>
               </div>
               <p className="mt-5 max-w-3xl text-sm text-gray-600">A licensed clinician decides whether a prescription is appropriate and which medication and dose to use. This guide provides research and price comparisons, not a diagnosis or a medical review of your care.</p>
             </div>
@@ -75,7 +80,7 @@ export default function OnlineEDTreatmentGuide() {
               <p className="text-sm text-gray-600">Looking at particular brands? Read <Link href="/guides/hims-vs-ro-cost" className="text-blue-700 underline">Hims vs Ro cost</Link>, the <Link href="/guides/bluechew-cost" className="text-blue-700 underline">BlueChew plan and shipping breakdown</Link>, or <Link href="/guides/sildenafil-cost-without-insurance" className="text-blue-700 underline">sildenafil prices without insurance</Link>.</p>
             </section>
 
-            <section id="cost" className="mt-12 max-w-4xl">
+            <section id="cost" className="mt-12 max-w-4xl scroll-mt-24">
               <h2 className="text-2xl font-bold text-gray-900">Compare what you pay now and at renewal</h2>
               <p className="mt-4 text-gray-700">A provider&apos;s “from” price may require a particular quantity or billing period. Separate an introductory discount from the ongoing price, and compare the same prescribed drug, strength and formulation. More tablets are not automatically a better fit.</p>
               <ol className="mt-4 list-decimal space-y-3 pl-5 text-gray-700">
@@ -121,7 +126,7 @@ export default function OnlineEDTreatmentGuide() {
               {FAQS.map((faq) => <details key={faq.question} className="border-b border-gray-200 py-5"><summary className="cursor-pointer font-semibold text-gray-900">{faq.question}</summary><p className="mt-3 text-gray-700">{faq.answer}</p></details>)}
             </section>
 
-            <section id="methodology" className="mt-12 max-w-4xl rounded-xl bg-gray-50 p-6">
+            <section id="methodology" className="mt-12 max-w-4xl scroll-mt-24 rounded-xl bg-gray-50 p-6">
               <h2 className="text-lg font-bold text-gray-900">How we checked this comparison</h2>
               <p className="mt-3 text-sm leading-relaxed text-gray-700">VitalityScout research checked public provider pricing and policy pages on {ED_VERIFIED_LABEL}, including the live BlueChew plan selector and Cost Plus price calculators. We did not purchase treatments or complete a medical intake. Unknown checkout terms remain labeled; no promotion is assumed. These examples cover common purchasing routes and are not an exhaustive market survey or endorsements. Clinical statements cite FDA and NIDDK materials; no clinician review is claimed.</p>
               <p className="mt-3 text-sm text-gray-700">Each provider row links to its sources. Confirm your final quote, pharmacy, prescription and refill terms with the provider. Read our <Link href="/editorial-policy" className="text-blue-700 underline">editorial and comparison policy</Link> or <Link href="/mens-health" className="text-blue-700 underline">explore the men&apos;s health directory</Link>.</p>

@@ -225,6 +225,10 @@ export default function DexaVsInBodyVsBodPod() {
           directly before booking. Accuracy figures are summarized from the studies cited at the
           foot of this page.
         </p>
+        <p className="mt-3 text-sm text-gray-700">
+          Check the test and the appointment address before comparing prices. For a local example,{' '}
+          <Link href="/guides/dexa-scan-cost-raleigh" className="font-medium text-blue-700 underline underline-offset-2">compare Raleigh InBody prices with DEXA in Cary</Link>.
+        </p>
       </section>
 
       {/* What each measures */}

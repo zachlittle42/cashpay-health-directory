@@ -182,7 +182,9 @@ export default function DexaScansHub() {
         )}
 
         <p className="mt-8 text-sm text-gray-600">
-          Counts include listings that name DEXA as a service. City guides show other body composition tests separately.
+          Counts include listings that name DEXA as a service. City guides show other body composition tests separately.{' '}
+          The <Link href="/guides/dexa-scan-cost-raleigh" className="font-medium text-blue-700 underline underline-offset-2">Raleigh price guide</Link>{' '}
+          lists InBody tests in Raleigh and a DEXA scan in nearby Cary.
         </p>
       </section>
 
