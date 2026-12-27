@@ -29,8 +29,8 @@ const CHECKS = [
   },
   {
     ok: true,
-    term: 'Location verified',
-    means: 'The clinic\u2019s street address matched US Census Bureau address data, so its pin sits at that address.',
+    term: 'Street matched',
+    means: 'The street address matched US Census Bureau data. These pins are approximate. A “Clinic map pin” instead uses the provider’s published coordinates. Confirm the street address and suite before traveling.',
   },
   {
     ok: false,
@@ -60,7 +60,7 @@ export default function FindPage() {
   const faq = [
     {
       question: 'How do I find a cash-pay clinic near me?',
-      answer: 'Open the map, pick a service (DEXA scans, hormone therapy, weight loss or med spa), then choose a city or tap \u201cNear me\u201d to sort clinics by distance. Your location stays in your browser.',
+      answer: 'The map opens with all four clinic types. Narrow it to one service, choose a city or tap \u201cNear me\u201d to sort clinics by distance. Your location stays in your browser.',
     },
     {
       question: 'How many clinics are on the map?',
@@ -72,7 +72,7 @@ export default function FindPage() {
     },
     {
       question: 'What does a pin on the map show?',
-      answer: 'A pin shows the price we read on the clinic\u2019s own site, or \u201cQuote\u201d where we have not verified one. A clinic whose location we could not verify is listed under its city, without a pin.',
+      answer: 'In All types, a pin shows the service. When you select a service, a pin shows the price we read on the clinic\u2019s own site, or \u201cQuote\u201d where we have not verified one. A clinic whose location we could not verify is listed under its city, without a pin.',
     },
     {
       question: 'Which services does the map cover?',
@@ -80,7 +80,7 @@ export default function FindPage() {
     },
     {
       question: 'Does \u201cverified\u201d mean VitalityScout recommends the clinic?',
-      answer: 'No. Verified means we checked the listing against a source: the clinic\u2019s own website for a price, US Census Bureau address data for a location. It does not mean we visited the clinic or vouch for its care.',
+      answer: 'No. Verified means we checked the listing against a source: the clinic\u2019s own website for a price, US Census Bureau address data for a location. Other pins marked “Clinic map pin” are from the provider. It does not mean we visited the clinic or vouch for its care.',
     },
   ];
 
@@ -124,31 +124,31 @@ export default function FindPage() {
         </nav>
         <h2 className="text-2xl font-bold text-gray-900">Every city on the map</h2>
         <p className="mt-2 max-w-3xl text-gray-600">
-          The map plots {pinned.toLocaleString('en-US')} clinics in {cities} US cities. A pin shows a price we read from the
+          The map plots {pinned.toLocaleString('en-US')} clinics in {cities} US cities. Choose a service to see a price we read from the
           clinic&rsquo;s own site, or &ldquo;Quote&rdquo; where we have not verified one. A clinic whose location we could not
-          verify is listed under its city, without a pin. Each city below also has a full guide.
+          verify is listed under its city, without a pin. Choose a city to open its guide or view its clinics on the map.
         </p>
         {services.map((service) => (
-          <div key={service.key} className="mt-8">
-            <h3 className="text-lg font-semibold text-gray-900">
+          <details key={service.key} className="mt-5 rounded-xl border border-gray-200 px-4 py-3">
+            <summary className="cursor-pointer text-base font-semibold text-gray-900">
               {service.many}{' '}
               <span className="text-sm font-normal text-gray-500">
                 ({service.listings.length.toLocaleString('en-US')} listed, {onMap(service).toLocaleString('en-US')} on the map)
               </span>
-            </h3>
+            </summary>
             <ul className="mt-3 flex flex-wrap gap-2">
-              {service.cities.filter((city) => city.page).map((city) => (
+              {service.cities.map((city) => (
                 <li key={city.place}>
-                  <Link
-                    href={`${service.directory}/${city.place}`}
+                  <a
+                    href={city.page ? `${service.directory}/${city.place}` : `/find?service=${service.key}&city=${city.place}`}
                     className="inline-block rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:border-blue-300 hover:text-blue-700"
                   >
                     {city.name}, {city.state}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         ))}
         <h2 id="verified" className="mt-12 scroll-mt-6 text-2xl font-bold text-gray-900">What &ldquo;verified&rdquo; means</h2>
         <p className="mt-2 max-w-3xl text-gray-600">

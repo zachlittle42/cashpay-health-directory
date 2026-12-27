@@ -5,7 +5,7 @@ import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl } from 'maplib
 import 'maplibre-gl/dist/maplibre-gl.css';
 import Supercluster from 'supercluster';
 import { trackFinder } from '@/lib/posthog-analytics';
-import type { Listing } from '@/lib/find/types';
+import type { FinderListing, ServiceKey } from '@/lib/find/types';
 
 // The map draws its tiles in a web worker. The site serves the library's worker file itself
 // (src/app/find/worker): the library's own default address does not survive bundling.
@@ -32,8 +32,18 @@ const LOOKS = {
 const CLUSTER = 'flex h-11 min-w-[2.75rem] lg:h-9 lg:min-w-[2.25rem] cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 px-2 text-sm font-bold text-white shadow-md hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400';
 const YOU = 'h-4 w-4 rounded-full border-2 border-white bg-blue-600 shadow ring-8 ring-blue-600/20';
 
+const category: Record<ServiceKey, string> = {
+  dexa: 'DEXA', hormone: 'Hormone', 'weight-loss': 'Weight loss', 'med-spa': 'Med spa',
+};
+
+function markerText(listing: FinderListing, mixed: boolean) {
+  if (!mixed) return listing.price?.short ?? 'Quote';
+  return listing.alternatives?.length ? `${listing.alternatives.length + 1} types` : category[listing.service];
+}
+
 interface Props {
-  listings: Listing[];               // the ones with a pin
+  mixed: boolean;
+  listings: FinderListing[];               // the ones with a pin
   selected: string | null;
   hovered: string | null;
   you: [number, number] | null;
@@ -43,16 +53,16 @@ interface Props {
   onView: (box: Box, byHand: boolean) => void;
 }
 
-export default function ClinicMap({ listings, selected, hovered, you, view, inset, onSelect, onView }: Props) {
+export default function ClinicMap({ mixed, listings, selected, hovered, you, view, inset, onSelect, onView }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const clusters = useRef<Supercluster<{ key: string }> | null>(null);
-  const byKey = useRef<Record<string, Listing>>({});
+  const byKey = useRef<Record<string, FinderListing>>({});
   const markers = useRef<Record<string, Marker>>({});
   const draw = useRef(() => {});
   // The map's handlers are attached once; they read the latest props from here.
-  const props = useRef({ selected, hovered, inset, onSelect, onView });
-  props.current = { selected, hovered, inset, onSelect, onView };
+  const props = useRef({ mixed, selected, hovered, inset, onSelect, onView });
+  props.current = { mixed, selected, hovered, inset, onSelect, onView };
 
   useEffect(() => {
     const instance = new MapLibre({
@@ -60,7 +70,7 @@ export default function ClinicMap({ listings, selected, hovered, you, view, inse
       style: STYLE,
       bounds: USA,
       fitBoundsOptions: { padding: 24 },
-      minZoom: 2.5,
+      minZoom: 0.75,
       maxZoom: MAX_ZOOM,
       dragRotate: false,
       pitchWithRotate: false,
@@ -101,7 +111,7 @@ export default function ClinicMap({ listings, selected, hovered, you, view, inse
               if (zoom > MAX_ZOOM) props.current.onSelect(index.getLeaves(group.cluster_id, 1)[0].properties.key);
               else instance.flyTo({ center: [lng, lat], zoom, speed: SPEED }, { originalEvent: event });
             })
-            : button(PIN, `${listing!.name}: ${listing!.price?.short ?? 'no verified price'}`, listing!.price?.short ?? 'Quote', () => props.current.onSelect(id));
+            : button(PIN, `${listing!.name}, ${category[listing!.service]}: ${listing!.price?.short ?? 'no verified price'}`, markerText(listing!, props.current.mixed), () => props.current.onSelect(id));
           markers.current[id] = new Marker({ element: made.element }).setLngLat([lng, lat]).addTo(instance);
           // After addTo, which gives every marker the same generic label.
           made.element.setAttribute('aria-label', made.label);
@@ -168,7 +178,7 @@ export default function ClinicMap({ listings, selected, hovered, you, view, inse
     for (const marker of Object.values(markers.current)) marker.remove();
     markers.current = {};
     draw.current();
-  }, [listings]);
+  }, [listings, mixed]);
 
   useEffect(() => {
     draw.current();
@@ -202,9 +212,13 @@ export default function ClinicMap({ listings, selected, hovered, you, view, inse
     const height = instance.getContainer().clientHeight;
     const bottom = Math.min(props.current.inset, Math.max(0, height - 96));
     const gap = Math.min(48, Math.floor((height - bottom) / 4));
+    // Keep the bottom marker above the map attribution even with the list open.
+    const cityBottom = bottom + Math.floor(gap * 1.5);
     const motion = view.jump ? { duration: 0 } : { speed: SPEED };
-    if (view.bounds) instance.fitBounds(view.bounds, { padding: { top: gap * 1.5, bottom: bottom + gap, left: 48, right: 48 }, maxZoom: 13, ...motion });
+    if (view.bounds) instance.fitBounds(view.bounds, { padding: { top: gap * 1.5, bottom: cityBottom, left: 54, right: 54 }, maxZoom: 13, ...motion });
     else if (view.center) instance.flyTo({ center: [view.center[1], view.center[0]], zoom: view.zoom ?? 11, offset: [0, -bottom / 2], ...motion });
+    // The default phone map used to crop both coasts and put southern cities under the sheet.
+    else instance.fitBounds(USA, { padding: { top: gap * 1.3, bottom: bottom + gap / 2, left: 22, right: 22 }, duration: 0 });
   }, [view]);
 
   useEffect(() => {

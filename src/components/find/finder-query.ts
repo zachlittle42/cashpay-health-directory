@@ -1,10 +1,10 @@
-import { SERVICES, type City, type ServiceKey } from '@/lib/find/types';
+import { SERVICES, type City, type FinderFilter } from '@/lib/find/types';
 
 // A shared view is a directory search, never the visitor's position, map bounds or chosen clinic.
 export function readFinderQuery(search: string) {
   const params = new URLSearchParams(search);
   const one = (key: string) => params.getAll(key).length === 1 ? params.get(key) : null;
-  const service = SERVICES.find((s) => s.key === one('service'))?.key ?? 'dexa';
+  const service: FinderFilter = SERVICES.find((s) => s.key === one('service'))?.key ?? 'all';
   const city = one('city') ?? '';
   return {
     service,
@@ -13,9 +13,9 @@ export function readFinderQuery(search: string) {
   };
 }
 
-export function finderPath(service: ServiceKey, city: Pick<City, 'place'> | undefined, verifiedOnly: boolean) {
+export function finderPath(service: FinderFilter, city: Pick<City, 'place'> | undefined, verifiedOnly: boolean) {
   const query = [
-    service !== 'dexa' || city ? `service=${service}` : '',
+    service !== 'all' ? `service=${service}` : '',
     city ? `city=${city.place}` : '',
     verifiedOnly ? 'verified=1' : '',
   ].filter(Boolean).join('&');

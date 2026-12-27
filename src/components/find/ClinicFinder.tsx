@@ -4,12 +4,13 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ArrowUpDown, ChevronDown, ExternalLink, List as ListIcon, LocateFixed, Map as MapIcon, MapPin, Star } from 'lucide-react';
-import { SERVICES, type City, type FinderData, type Listing, type ServiceKey } from '@/lib/find/types';
+import { FILTERS, SERVICES, type City, type FinderData, type FinderFilter, type FinderListing, type Listing, type ServiceKey } from '@/lib/find/types';
 import { trackFinder } from '@/lib/posthog-analytics';
 import { QuoteTopic, useQuote } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { NotVerified, Verified } from '@/components/Verified';
 import type { Box, MapView } from './ClinicMap';
+import { combineFeeds, type ViewData } from './combine';
 import { finderPath, readFinderQuery } from './finder-query';
 
 // The map library only runs in a browser, and only this page needs it.
@@ -18,7 +19,7 @@ const ClinicMap = dynamic(() => import('./ClinicMap'), {
   loading: () => <div className="h-full w-full animate-pulse bg-gray-100" />,
 });
 
-type Service = (typeof SERVICES)[number];
+const serviceInfo = (key: ServiceKey) => SERVICES.find((s) => s.key === key)!;
 // On a phone the list is a sheet over the map, at one of three heights.
 type Sheet = 'peek' | 'half' | 'full';
 // Closed, the sheet is as tall as its title and the hand-off offer. These are its open heights.
@@ -41,30 +42,44 @@ function miles(a: [number, number], b: [number, number]) {
   return 2 * 3958.8 * Math.asin(Math.sqrt(h));
 }
 
-function Card({ listing: l, service, active, away, onPick, onHover }: {
-  listing: Listing;
-  service: Service;
+function Card({ listing, mixed, active, away, onPick, onHover }: {
+  listing: FinderListing;
+  mixed: boolean;
   active: boolean;
   away?: number;
   onPick: (key: string | null) => void;
   onHover: (key: string | null) => void;
 }) {
   const { enabled } = useQuote();
+  const [choice, setChoice] = useState<ServiceKey>();
+  const l = listing.alternatives?.find((offer) => offer.service === choice) ?? listing;
+  const service = serviceInfo(l.service);
   const rows = [...(l.price ? [{ label: l.price.what, price: l.price.label }] : []), ...l.more];
   // The directory's own figure is sometimes a sentence; only a short one fits beside the name.
   const estimate = /\d/.test(l.estimate) && l.estimate.length <= 24 ? l.estimate : '';
 
   return (
     <li
-      id={'find-' + l.key}
-      onMouseEnter={() => onHover(l.key)}
+      id={'find-' + listing.key}
+      onMouseEnter={() => onHover(listing.key)}
       onMouseLeave={() => onHover(null)}
       className={`rounded-xl border bg-white ${active ? 'border-blue-600 ring-4 ring-blue-600/15' : 'border-gray-200 hover:border-gray-300'}`}
     >
+      {mixed && (
+        <div className="flex flex-wrap items-center gap-1 px-4 pt-3 text-xs font-semibold text-blue-800">
+          {listing.alternatives?.length ? [listing, ...listing.alternatives].map((item) => (
+            <button key={item.service} type="button" aria-pressed={item.service === l.service}
+              onClick={() => setChoice(item.service)}
+              className="min-h-11 rounded-lg px-2 underline aria-pressed:bg-blue-50 aria-pressed:no-underline">
+              {serviceInfo(item.service).label}
+            </button>
+          )) : service.label}
+        </div>
+      )}
       <button
         type="button"
         aria-expanded={active}
-        onClick={() => onPick(active ? null : l.key)}
+        onClick={() => onPick(active ? null : listing.key)}
         className="block w-full rounded-xl px-4 pb-2.5 pt-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
       >
         <span className="flex items-start justify-between gap-3">
@@ -90,8 +105,10 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
           {l.price
             ? <Verified className="rounded-full bg-emerald-50 px-2 py-0.5">Price verified {l.price.asOf}</Verified>
             : estimate && <span className="rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-600">Est. {estimate}</span>}
-          {/* A pin on the map is a verified location; the rest are listed under their city only. */}
-          {l.pin ? <Verified>Location verified</Verified> : <NotVerified>Location not verified</NotVerified>}
+          {/* Street matches are approximate. Provider pins have a separate label. */}
+          {l.pinSource === 'clinic' ? <span>Clinic map pin</span>
+            : l.pin ? <Verified>Street matched</Verified> : <NotVerified>Location not verified</NotVerified>}
+          {l.treatment && <span>{l.treatment}</span>}
           {l.price?.note && <span>{l.price.note}</span>}
           {l.rating !== undefined && (
             <span className="inline-flex items-center gap-1">
@@ -134,6 +151,11 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
               , so it is not on the map. Confirm where to go with the clinic.
             </p>
           )}
+          {l.pinSource && (
+            <p className="mt-1 text-xs text-gray-500">
+              {l.pinSource === 'clinic' ? 'Pin from the provider’s map.' : 'Census street match. Pin is approximate.'} Confirm the address before traveling.
+            </p>
+          )}
           {l.reviewSource && l.rating !== undefined && (
             <p className="mt-1 text-xs text-gray-500">Rating from {l.reviewSource}.</p>
           )}
@@ -145,7 +167,7 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
           placement="find_card"
           clinicId={l.id}
           clinicName={l.name}
-          service={service.one}
+          service={l.treatment ?? service.one}
           where={`${l.city}, ${l.state}`}
           className="min-h-11 px-3 py-1.5 text-[13px] font-semibold"
         />
@@ -165,9 +187,9 @@ function Card({ listing: l, service, active, away, onPick, onHover }: {
 export default function ClinicFinder() {
   const quote = useQuote();
   const [ready, setReady] = useState(false);
-  const [service, setService] = useState<ServiceKey>('dexa');
+  const [service, setService] = useState<FinderFilter>('all');
   const [data, setData] = useState<Partial<Record<ServiceKey, FinderData>>>({});
-  const [failed, setFailed] = useState(false);
+  const [failures, setFailures] = useState<Partial<Record<ServiceKey, boolean>>>({});
   const [place, setPlace] = useState('');
   const [you, setYou] = useState<[number, number] | null>(null);
   const [nearest, setNearest] = useState(false);
@@ -199,7 +221,7 @@ export default function ClinicFinder() {
       .then((json: FinderData) => setData((all) => ({ ...all, [key]: json })))
       .catch(() => {
         requested.current[key] = false;
-        setFailed(true);
+        setFailures((prior) => ({ ...prior, [key]: true }));
       });
   }, []);
 
@@ -214,7 +236,7 @@ export default function ClinicFinder() {
     }
     setReady(true);
     // The chosen service first; the rest follow, for the counts on the other tabs.
-    load(wanted);
+    if (wanted !== 'all') load(wanted);
     SERVICES.forEach((s) => load(s.key));
     const media = window.matchMedia('(min-width: 1024px)');
     const measure = () => setWide(media.matches);
@@ -223,25 +245,39 @@ export default function ClinicFinder() {
     return () => media.removeEventListener('change', measure);
   }, [load]);
 
-  const svc = SERVICES.find((s) => s.key === service)!;
-  const current = data[service];
-  const city = current?.cities.find((c) => c.place === place);
+  const svc = FILTERS.find((s) => s.key === service)!;
+  const all = useMemo(() => combineFeeds(data), [data]);
+  const failed = SERVICES.some(({ key }) => (service === 'all' || service === key) && failures[key]);
+  const complete = SERVICES.every(({ key }) => data[key]);
+  const retry = () => {
+    setFailures({});
+    SERVICES.forEach(({ key }) => load(key));
+  };
+  const current = useMemo<ViewData | undefined>(() => {
+    if (service === 'all') return all;
+    const feed = data[service];
+    if (!feed) return;
+    return { cities: feed.cities, listings: feed.listings.map((listing) => ({ ...listing, service })) };
+  }, [all, service, data]);
+  const city = current?.cities.find((c) => c.place === place) ?? all?.cities.find((c) => c.place === place);
   const where = city ? `${city.name}, ${city.state}` : undefined;
 
   // Only publish a city slug once it is matched to the selected directory.
   useEffect(() => {
-    if (!ready || (place && !current)) return;
+    if (!ready || (place && (!current || (!city && !complete)))) return;
     const link = finderPath(service, city, verifiedOnly);
     const anchor = window.location.hash === '#verified' ? '#verified' : '';
     window.history.replaceState(null, '', link + anchor);
-  }, [ready, service, place, current, city, verifiedOnly]);
+  }, [ready, service, place, current, city, verifiedOnly, complete]);
 
   // Choosing a city, or a service while in one, points the map at its clinics.
   useEffect(() => {
     if (!current || !place) return;
+    // A partial response must never erase a deep link to another directory.
+    if (!city && !complete) return;
     const jump = linked.current;
     linked.current = false;
-    const target = current.cities.find((c) => c.place === place);
+    const target = city;
     if (!target) {
       setPlace('');
       return;
@@ -254,9 +290,14 @@ export default function ClinicFinder() {
     } else if (target.center) {
       setView({ center: target.center, zoom: 11, jump });
     }
-  }, [current, place]);
+  }, [current, place, city, complete]);
 
-  const listings = useMemo(() => (current?.listings ?? []).filter((l) => !verifiedOnly || l.price), [current, verifiedOnly]);
+  const listings = useMemo(() => {
+    const rows = current?.listings ?? [];
+    if (!verifiedOnly) return rows;
+    return rows.filter((l) => l.price).map((l) => l.alternatives
+      ? { ...l, alternatives: l.alternatives.filter((item) => item.price) } : l);
+  }, [current, verifiedOnly]);
   const pinned = useMemo(() => listings.filter((l) => l.pin && (!place || l.place === place)), [listings, place]);
   // Clinics per city, under the current filter.
   const counts = useMemo(() => {
@@ -285,6 +326,7 @@ export default function ClinicFinder() {
 
   // Prices compare only within a group (one scan, Botox per unit). This is the group most clinics here price.
   const common = useMemo(() => {
+    if (service === 'all') return null;
     const groups: Record<string, number[]> = {};
     for (const l of matches) {
       if (l.price?.group) (groups[l.price.group] = groups[l.price.group] ?? []).push(l.price.amount);
@@ -300,7 +342,7 @@ export default function ClinicFinder() {
       high: amounts[amounts.length - 1],
       median: amounts.length % 2 ? amounts[mid] : (amounts[mid - 1] + amounts[mid]) / 2,
     };
-  }, [matches]);
+  }, [matches, service]);
   // A typical price needs at least three clinics pricing the same thing.
   const typical = common && common.n >= 3 ? common : null;
 
@@ -310,12 +352,13 @@ export default function ClinicFinder() {
     // By price: the common group first, then the other groups, then clinics without a verified price.
     const rank = (l: Listing) => (!l.price ? 2 : l.price.group === common?.what ? 0 : 1);
     return matches.slice().sort((a, b) => (from ? away(a) - away(b) : 0)
+      || (service === 'all' ? a.service.localeCompare(b.service) : 0)
       || rank(a) - rank(b)
       || (a.price?.group ?? '').localeCompare(b.price?.group ?? '')
       || (a.price?.amount ?? Infinity) - (b.price?.amount ?? Infinity)
       || Number(!a.pin) - Number(!b.pin)
       || a.name.localeCompare(b.name));
-  }, [matches, nearest, you, common]);
+  }, [matches, nearest, you, common, service]);
 
   const picked = selected ? listings.find((l) => l.key === selected) : undefined;
   const visible = overview ? [] : cards.slice(0, shown);
@@ -324,10 +367,10 @@ export default function ClinicFinder() {
   const priced = matches.filter((l) => l.price).length;
   const placed = matches.filter((l) => l.pin).length;
 
-  const count = (key: ServiceKey) => {
-    const set = data[key];
+  const count = (key: FinderFilter) => {
+    const set = key === 'all' ? all : data[key];
     if (!set) return null;
-    return set.listings.filter((l) => (!verifiedOnly || l.price)
+    return set.listings.filter((l) => (place || l.pin) && (!verifiedOnly || l.price)
       && (place ? l.place === place : !box || box.zoom < 7 || inBox(box, l.pin))).length;
   };
 
@@ -392,15 +435,21 @@ export default function ClinicFinder() {
     panel.current?.scrollTo({ top: 0 });
   };
 
-  const choose = (next: { service?: ServiceKey; place?: string }) => {
+  const choose = (next: { service?: FinderFilter; place?: string }) => {
     if ((next.service && next.service !== service) || (next.place !== undefined && next.place !== place)) {
       trackFinder('finder_filtered');
     }
     if (next.service) setService(next.service);
-    if (next.place !== undefined) setPlace(next.place);
+    if (next.place !== undefined) {
+      setPlace(next.place);
+      if (!next.place) setView({});
+    }
+    setHovered(null);
+    panel.current?.scrollTo({ top: 0 });
     setSelected(null);
     setNotice('');
     setShown(PAGE);
+    if (next.place === '') setSheet('peek');
     if (next.place) setSheet((height) => (height === 'peek' ? 'half' : height));
   };
 
@@ -450,14 +499,18 @@ export default function ClinicFinder() {
     for (const c of current?.cities ?? []) {
       if (counts[c.place] || c.place === place) (groups[c.state] = groups[c.state] ?? []).push(c);
     }
+    if (city && !groups[city.state]?.some((c) => c.place === city.place)) {
+      (groups[city.state] = groups[city.state] ?? []).push(city);
+    }
     return Object.entries(groups);
-  }, [current, counts, place]);
+  }, [current, counts, place, city]);
 
   const heading = where ? `${svc.many} in ${where}` : overview ? `${svc.many} on the map` : `${svc.many} in this area`;
   const collapsed = !wide && sheet === 'peek';
   const summary = !current ? (failed ? (collapsed ? 'Clinics could not load. Open List to retry.' : 'Clinics could not load.') : 'Loading clinics…')
-    : overview ? `${listings.length} clinics in ${Object.keys(counts).length} cities. Pick a city or zoom in.`
-    : `${plural(matches.length, 'clinic')} · ${plural(priced, 'verified price')} · ${plural(placed, 'verified location')}${nearest && you ? ' · nearest first' : ''}`;
+    : failed ? 'Some clinics could not load. Open the list to retry.'
+    : overview ? `${pinned.length.toLocaleString('en-US')} mapped clinics in ${new Set(pinned.map((l) => l.place)).size} cities. Pick a city or zoom in.`
+    : `${plural(matches.length, 'clinic')} · ${plural(priced, 'verified price')} · ${plural(placed, 'mapped location')}${nearest && you ? ' · nearest first' : ''}`;
   // How much of the map's bottom edge the sheet covers, for centring a pin above it.
   const inset = wide ? 0 : sheet === 'peek' ? peek : Math.round((stage.current?.clientHeight ?? 700) * 0.55);
 
@@ -472,7 +525,7 @@ export default function ClinicFinder() {
             <span className="sr-only">City</span>
             <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" aria-hidden="true" />
             <select value={city ? place : ''} onChange={(event) => choose({ place: event.target.value })} className={`${SELECT} w-full pl-8`}>
-              <option value="">Anywhere on the map</option>
+              <option value="">All cities</option>
               {states.map(([state, list]) => (
                 <optgroup key={state} label={state}>
                   {list.map((c) => <option key={c.place} value={c.place}>{c.name} ({counts[c.place] ?? 0})</option>)}
@@ -490,15 +543,15 @@ export default function ClinicFinder() {
           <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-gray-200 max-xl:hidden" />
           <label className="relative min-w-0 flex-1 lg:hidden">
             <span className="sr-only">Service</span>
-            <select value={service} onChange={(event) => choose({ service: event.target.value as ServiceKey })} className={`${SELECT} w-full pl-3 text-blue-700`}>
-              {SERVICES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+            <select value={service} onChange={(event) => choose({ service: event.target.value as FinderFilter })} className={`${SELECT} w-full pl-3 text-blue-700`}>
+              {FILTERS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" aria-hidden="true" />
           </label>
-          {SERVICES.map((s) => (
-            <button key={s.key} type="button" aria-pressed={s.key === service} onClick={() => choose({ service: s.key })} className={chip(s.key === service) + ' max-lg:hidden'}>
+          {FILTERS.map((s) => (
+            <button key={s.key} type="button" aria-pressed={s.key === service} onClick={() => choose({ service: s.key })} className={chip(s.key === service) + ' max-lg:hidden lg:px-2.5'}>
               {s.label}
-              {count(s.key) !== null && <span className={`font-medium ${s.key === service ? 'text-blue-100' : 'text-gray-500'}`}>{count(s.key)}</span>}
+              {count(s.key) !== null && <span className={`font-medium ${s.key === service ? 'text-blue-100' : 'text-gray-500'}`}>{count(s.key)?.toLocaleString('en-US')}</span>}
             </button>
           ))}
           <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-gray-200 max-lg:hidden" />
@@ -516,7 +569,7 @@ export default function ClinicFinder() {
               }}
               className={`${SELECT} pl-3.5 max-lg:w-11 max-lg:p-0 max-lg:text-transparent`}
             >
-              <option className="text-gray-900" value="price">Price by service</option>
+              <option className="text-gray-900" value="price">{service === 'all' ? 'By type' : 'Price by service'}</option>
               <option className="text-gray-900" value="near">Nearest first</option>
             </select>
             <ArrowUpDown className="pointer-events-none absolute inset-0 m-auto h-4 w-4 text-gray-700 lg:hidden" aria-hidden="true" />
@@ -556,7 +609,7 @@ export default function ClinicFinder() {
           </div>
 
           {quote.enabled && (
-            <div ref={offer} className={`shrink-0 bg-white px-3 pb-3 lg:sticky lg:bottom-0 lg:order-last lg:mt-auto lg:border-t lg:border-gray-200 lg:px-4 lg:pt-3 ${sheet === 'peek' ? '[@media(max-height:500px)_and_(max-width:1023px)]:hidden' : 'order-last'}`}>
+            <div ref={offer} className={`shrink-0 bg-white px-3 pb-3 lg:sticky lg:bottom-0 lg:order-last lg:mt-auto lg:border-t lg:border-gray-200 lg:px-4 lg:pt-3 ${sheet === 'peek' ? '[@media(max-height:660px)_and_(max-width:1023px)]:hidden' : 'order-last'}`}>
               <div className="flex items-center gap-3 rounded-2xl bg-gray-900 p-3 lg:pl-4">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-white">Rather hand it off?</p>
@@ -573,10 +626,10 @@ export default function ClinicFinder() {
           <div id="finder-results" className={`shrink-0 grow px-3 pb-4 lg:px-4 ${sheet === 'peek' ? 'max-lg:hidden' : ''}`}>
             {notice && <p role="status" className="mb-3 rounded-lg bg-blue-50 px-3 py-2 text-[13px] text-blue-900">{notice}</p>}
 
-            {!current && failed && (
+            {failed && (
               <div className="rounded-xl border border-gray-200 p-4 text-sm text-gray-700">
-                <p>The clinic list did not load.</p>
-                <button type="button" onClick={() => { setFailed(false); load(service); }} className="mt-2 font-semibold text-blue-700 hover:underline">Try again</button>
+                <p>{current ? 'Some clinic types are missing from these results.' : 'The clinic list did not load.'}</p>
+                <button type="button" onClick={retry} className="mt-2 font-semibold text-blue-700 hover:underline">Try again</button>
               </div>
             )}
             {!current && !failed && (
@@ -602,7 +655,7 @@ export default function ClinicFinder() {
                   <Card
                     key={l.key}
                     listing={l}
-                    service={svc}
+                    mixed={service === 'all'}
                     active={l.key === selected}
                     away={you && l.pin ? miles(you, l.pin) : undefined}
                     onPick={(key) => {
@@ -638,6 +691,7 @@ export default function ClinicFinder() {
             {current && (!overview || !cities.length) && list.length === 0 && (
               <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-600">
                 No {svc.many.toLowerCase().replace('dexa', 'DEXA')} listed here{verifiedOnly ? ' with a verified price' : ''}. Zoom out or pick another city.
+                {service !== 'all' && <button type="button" onClick={() => choose({ service: 'all' })} className="mx-auto mt-2 block min-h-11 font-semibold text-blue-700 underline">Show all types</button>}
                 {verifiedOnly && <button type="button" onClick={togglePrices} className="mx-auto mt-2 block min-h-11 font-semibold text-blue-700 underline">Include unverified prices</button>}
               </p>
             )}
@@ -652,7 +706,7 @@ export default function ClinicFinder() {
               </button>
             )}
 
-            {city?.page && (
+            {city?.page && svc.directory && (
               <p className="mt-4 text-[13px]">
                 <Link href={`${svc.directory}/${city.place}`} className="font-semibold text-blue-700 hover:underline">
                   Read the full {city.name} guide: every clinic, what it offers and how prices compare
@@ -668,15 +722,15 @@ export default function ClinicFinder() {
         </section>
 
         <div className="absolute inset-0 lg:relative lg:inset-auto lg:min-w-0 lg:flex-1 max-lg:[&_.maplibregl-ctrl-bottom-right]:bottom-[calc(var(--sheet)+0.25rem)] max-lg:[&_.maplibregl-ctrl-top-right]:hidden">
-          <ClinicMap listings={pinned} selected={selected} hovered={hovered} you={you} view={view} inset={inset} onSelect={pickOnMap} onView={onView} />
+          <ClinicMap mixed={service === 'all'} listings={pinned} selected={selected} hovered={hovered} you={you} view={view} inset={inset} onSelect={pickOnMap} onView={onView} />
           <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs text-gray-700 shadow">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="h-3 w-5 rounded-full border border-gray-400 bg-white" />
-              Price verified
+              {service === 'all' ? 'Has a price' : 'Price verified'}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="h-3 w-5 rounded-full border border-dashed border-gray-500 bg-white" />
-              Price not verified
+              {service === 'all' ? 'Ask for price' : 'Price not verified'}
             </span>
           </div>
         </div>
