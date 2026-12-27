@@ -74,8 +74,14 @@ test('all city routes survive while DEXA actions and maps only reach matching cl
 test('finder response preserves every matched local price and excludes alternatives', async () => {
   const response = finder.GET(undefined, { params: { service: 'dexa' } });
   const { listings } = await response.json();
-  assert.equal(listings.length, 106);
-  assert.deepEqual(listings.map(l => l.place + '/' + l.id).sort(), matching.map(key).sort());
+  const added = require('@/data/geo/finder-locations.json').locations.filter(r => r.service === 'dexa');
+  const directoryRows = listings.filter(l => !l.pinSource);
+  assert.equal(directoryRows.length, 106);
+  assert.deepEqual(directoryRows.map(l => l.place + '/' + l.id).sort(), matching.map(key).sort());
+  assert.equal(listings.length, 106 + added.length);
+  const mapOnly = listings.filter(l => l.pinSource);
+  assert.deepEqual(mapOnly.map(l => [l.id, l.place, l.pin, l.website]), added.map(r => [r.id, r.place, r.pin, r.website]));
+  assert.ok(mapOnly.every(l => !l.price && !l.more.length));
   for (const l of listings) {
     assert.equal(l.price?.label, pricing.getStandardDexaPrice(l.id, l.place)?.display);
   }

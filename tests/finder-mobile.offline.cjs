@@ -46,6 +46,7 @@ async function fixture() {
         return exports;
       }
       deps['@/lib/find/types'] = load((exports, require)=>{ ${toJS(read('src/lib/find/types.ts'))} });
+      deps['./combine'] = load((exports, require)=>{ ${toJS(read('src/components/find/combine.ts'))} });
       deps['./finder-query'] = load((exports, require)=>{ ${toJS(read('src/components/find/finder-query.ts'))} });
       const Finder = load((exports, require)=>{ ${toJS(component)} }).default;
       ReactDOM.createRoot(document.getElementById('root')).render(h(Finder));
@@ -145,6 +146,29 @@ async function run(source) {
       await show();
       await press(btn('Try again'));
       await p.getByText(/1 clinic · 0 verified prices/).waitFor();
+      // Each fixture feed has the same providers. All types must count each
+      // branch once while retaining the correct service for every quote.
+      failNext = true;
+      await p.goto(origin+'/find');
+      await p.getByText(/Some clinics could not load/).waitFor();
+      assert.equal(await p.locator('[data-map] button').count(),5);
+      await show();
+      await press(btn('Try again'));
+      await p.getByText(/5 mapped clinics in 2 cities/).waitFor();
+      assert.equal(p.url(),origin+'/find');
+      if (mobile) assert.equal(await p.getByRole('combobox',{name:'Service'}).inputValue(),'all');
+      else assert.equal(await p.getByRole('button',{name:/All types/}).getAttribute('aria-pressed'),'true');
+      await p.getByRole('combobox',{name:'City'}).selectOption('sample/test');
+      await p.getByText(/4 clinics · 3 verified prices/).waitFor();
+      assert.equal(await p.getByText(/median of/).count(),0);
+      assert.equal(p.url(),origin+'/find?city=sample/test');
+      await press(rows.first().getByRole('button',{name:'Weight loss',exact:true}));
+      await press(rows.first().getByRole('button',{name:'Request a quote'}));
+      assert.equal((await p.evaluate(()=>window.requested)).service,'Weight loss program');
+      if(mobile)await p.getByRole('combobox',{name:'Service'}).selectOption('dexa');
+      else await press(p.getByRole('button',{name:/DEXA scans/}).first());
+      await p.getByText(/median of 3/).waitFor();
+      assert.equal(p.url(),origin+'/find?service=dexa&city=sample/test');
       assert.deepEqual(errors,[]);
       assert.deepEqual(unexpected,[]);
       console.log('PASS',engine.name(),width,height,'filters, reload, list, median, quote props, empty state, privacy, denial, pin, retry');

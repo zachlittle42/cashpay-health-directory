@@ -31,6 +31,8 @@ export interface Listing {
   state: string;
   place: string;           // "texas/austin"
   pin?: [number, number];  // [latitude, longitude]; absent when the address has no confident match
+  pinSource?: 'clinic' | 'census';
+  treatment?: string;      // optional, narrower than the directory category
   price?: ListingPrice;
   more: { label: string; price: string }[];
   estimate: string;        // the directory's own unverified figure
@@ -53,3 +55,10 @@ export interface FinderData {
   listings: Listing[];
   cities: City[];
 }
+
+// "All" is a view over the four existing feeds, never a treatment or a data route.
+export type FinderFilter = ServiceKey | 'all';
+export const ALL_TYPES = { key: 'all', label: 'All types', many: 'Clinics', one: undefined, directory: undefined } as const;
+export const FILTERS = [ALL_TYPES, ...SERVICES] as const;
+export type ServiceListing = Listing & { service: ServiceKey };
+export type FinderListing = ServiceListing & { alternatives?: ServiceListing[] };

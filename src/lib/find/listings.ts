@@ -13,6 +13,7 @@ import { allHormoneClinics, getCitiesWithClinics as getHormoneCitiesWithClinics 
 import { allWeightLossClinics, getWeightLossCitiesWithClinics } from '@/data/weightloss-clinics-index';
 import { allMedspaClinics, getMedspaCitiesWithClinics } from '@/data/medspa-clinics-index';
 import { pinFor } from './pins';
+import additions from '@/data/geo/finder-locations.json';
 import type { City, FinderData, Listing, ListingPrice, ServiceKey } from './types';
 
 /** The fields every directory's clinic has. */
@@ -122,6 +123,12 @@ function middle(points: number[][]): [number, number] {
 const pinOf = (clinic: Clinic) => pinFor(clinic.address);
 const placeOf = (clinic: Clinic) => `${clinic.stateSlug}/${clinic.citySlug}`;
 
+// Additional provider locations are map-only. A location check does not establish
+// a price, a provider relationship or enough editorial material for a city guide.
+function locationPin(row: (typeof additions.locations)[number]): [number, number] {
+  return [row.pin[0], row.pin[1]];
+}
+
 let centers: Map<string, [number, number]> | undefined;
 function cityCenters() {
   if (centers) return centers;
@@ -131,6 +138,9 @@ function cityCenters() {
       const pin = pinOf(clinic);
       if (pin) points.set(placeOf(clinic), [...(points.get(placeOf(clinic)) ?? []), pin]);
     }
+  }
+  for (const row of additions.locations) {
+    points.set(row.place, [...(points.get(row.place) ?? []), locationPin(row)]);
   }
   centers = new Map(Array.from(points, ([place, list]) => [place, middle(list)]));
   return centers;
@@ -155,6 +165,11 @@ export function mapCoverage(service: ServiceKey): MapCoverage {
       const place = placeOf(clinic);
       if (!cities.has(place)) cities.set(place, { place, name: clinic.city, state: clinic.state });
     }
+    for (const row of additions.locations) {
+      if (row.service !== service) continue;
+      pinned += 1;
+      if (!cities.has(row.place)) cities.set(row.place, { place: row.place, name: row.city, state: row.state });
+    }
     found = { pinned, cities: Array.from(cities.values()).sort((a, b) => a.name.localeCompare(b.name)) };
     coverage.set(service, found);
   }
@@ -171,7 +186,13 @@ export function finderData(service: ServiceKey): FinderData {
   }
 
   const cities = new Map<string, City>();
-  const listings = clinics.map((clinic, index): Listing => {
+  const locations = additions.locations.filter((row) => row.service === service);
+  const branches = new Set(locations.map((r) => r.place));
+  // Replace city-only LaserAway placeholders where a street location is now available.
+  const listings = clinics.filter((c) => !(
+    service === 'med-spa' && !c.address && c.id === 'c_80952d7c8c' &&
+    branches.has(placeOf(c)) && locations.some((r) => r.place === placeOf(c) && r.name.startsWith('LaserAway '))
+  )).map((clinic, index): Listing => {
     const place = placeOf(clinic);
     if (!cities.has(place)) cities.set(place, { place, name: clinic.city, state: clinic.state, page: pages.has(place), center: cityCenters().get(place) });
 
@@ -209,6 +230,16 @@ export function finderData(service: ServiceKey): FinderData {
       website: clinic.website,
     };
   });
+
+  for (const loc of locations) {
+    const { id, name, address, city, state, place, website } = loc;
+    if (!cities.has(place)) cities.set(place, { place, name: city, state, page: false, center: cityCenters().get(place) });
+    listings.push({
+      key: service + '-' + id, id, name, address, city, state, place, website,
+      pin: locationPin(loc), pinSource: loc.pinSource === 'Census' ? 'census' : 'clinic',
+      treatment: loc.treatment, more: [], tags: [], estimate: 'Ask this location for a price',
+    });
+  }
 
   return {
     listings,
