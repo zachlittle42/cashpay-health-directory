@@ -161,7 +161,8 @@ test('each confirmed branch joins once across service tabs, including same-chain
     assert.equal(added.length,1,proof.url);
     assert.deepEqual(added[0].pin,found[0].pin);
     assert.equal(added[0].address,proof.address);
-    assert.equal(hasPrice(added[0]),false);
+    assert.equal(added[0].price,undefined);
+    assert.equal(added[0].more.length,officeFees(added[0]).length);
     assert.ok(proof.evidence && proof.treatment && new URL(proof.url).protocol==='https:');
   }
   for(const branch of full){
@@ -200,4 +201,30 @@ test('different identifiers can describe one office while quotes and billing sta
   assert.equal(hasPrice(blue),false);
   assert.doesNotMatch(blue.estimate,/\d/);
   assert.ok(!full.flatMap(offerings).some(l=>['c_71e55efff6','c_435aee376f','c_88d84c8a94','c_cf48a53f58','c_52ab1e4109','c_4d7f22a279'].includes(l.id)));
+});
+
+const scoped=require('@/data/geo/finder-fees.json');
+const {OFFICE_PRICING}=require('@/data/pricing/office-pricing');
+const officeFees = r => scoped.filter(b=>b.id===r.id && b.service===r.service && b.address===r.address && b.place===r.place);
+test('office fees match one original address, treatment, local receipt and billing terms',()=>{
+  const all=full.flatMap(offerings);
+  assert.equal(scoped.length,OFFICE_PRICING.length);
+  assert.ok(scoped.length>0);
+  for(const b of scoped){
+    const matches=all.filter(r=>officeFees(r).includes(b));
+    assert.equal(matches.length,1,b.serviceKey);
+    const row=matches[0];
+    const fees=OFFICE_PRICING.filter(p=>p.clinicId===row.id && p.serviceKey===b.serviceKey);
+    assert.equal(fees.length,1);
+    const p=fees[0];
+    assert.deepEqual(p.places,[row.place]);
+    assert.ok(p.serviceKey.startsWith(row.service+'-office-'));
+    assert.ok(p.currency==='USD' && p.source==='clinic-site' && p.citation.quote && b.note);
+    assert.equal(new URL(p.citation.url).hostname.replace(/^www\./,''),new URL(row.website).hostname.replace(/^www\./,''));
+    const found=row.more.filter(i=>i.label.startsWith(p.serviceLabel) && i.price===p.display &&
+      i.source===p.citation.url && i.note?.includes(b.note) && i.asOf);
+    assert.equal(found.length,1,p.serviceKey);
+    assert.notEqual(row.price?.source,p.citation.url);
+  }
+  assert.ok(!all.some(r=>r.id==='c_2fcf21b20e' && r.address==='8111 Creedmoor Rd, Ste 159'));
 });
