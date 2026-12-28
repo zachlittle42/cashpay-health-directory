@@ -102,7 +102,16 @@ test('finder response preserves every matched local price and excludes alternati
   const mapOnly = listings.filter(l => ids.has(l.id));
   assert.deepEqual(mapOnly.map(l => [l.id, l.place, l.pin, l.website]), added.map(r => [r.id, r.place, r.pin, r.website]));
   const rates = require('@/data/geo/finder-rates').FINDER_PRICING.filter(r => r.serviceKey === 'dexa-scan');
-  assert.ok(mapOnly.every(l => !l.more.length));
+  // Memberships that include a scan are itemized only, never a scan price.
+  const bundles = require('@/data/geo/finder-fees.json').filter(f=>f.service==='dexa');
+  for (const l of mapOnly) {
+    const matches = bundles.filter(f=>f.id===l.id && f.address===l.address && f.place===l.place);
+    assert.equal(l.more.length, matches.length);
+    for(const item of l.more) {
+      assert.ok(/membership including DEXA/i.test(item.label) && /year/.test(item.price));
+      assert.ok(/standalone/i.test(item.note) && item.source && item.asOf && !l.price);
+    }
+  }
   assert.deepEqual(mapOnly.filter(l => l.price).map(l => l.id).sort(), rates.map(r => r.clinicId).sort());
   for (const l of listings) {
     if (l.id==='c_2c5f709c92' && l.place==='texas/austin') {

@@ -18,6 +18,8 @@ const {reviewedOffers, reviewedOffer}=require('@/lib/find/offers');
 const {finderData}=require('@/lib/find/listings');
 const {appliesIn,formatAsOfMonth}=require('@/lib/pricing');
 const {publishHormoneRow}=require('@/lib/hormone-terms');
+const {OFFICE_PRICING}=require('@/data/pricing/office-pricing');
+const scopes=require('@/data/geo/finder-fees.json');
 const stores={dexa:'dexa',hormone:'hormone','med-spa':'medspa','weight-loss':'weightloss'};
 
 for (const [service,store] of Object.entries(stores)) {
@@ -32,7 +34,9 @@ for (const [service,store] of Object.entries(stores)) {
         assert.ok(!unique.has(key),key);
         unique.add(key);
         assert.ok(item.label && item.source && item.asOf && item.price);
-        assert.ok(prices.some(p=>p.clinicId===l.id && appliesIn(p,l.place) && publishHormoneRow(p) &&
+        const local=OFFICE_PRICING.filter(p=>scopes.some(s=>s.id===l.id && s.service===service &&
+          s.address===l.address && s.place===l.place && s.serviceKey===p.serviceKey));
+        assert.ok([...prices,...local].some(p=>p.clinicId===l.id && appliesIn(p,l.place) && publishHormoneRow(p) &&
           p.source==='clinic-site' && p.citation.url===item.source && p.citation.quote.trim() &&
           p.display===item.price && formatAsOfMonth(p.asOf)===item.asOf),l.id+' '+item.label);
       }

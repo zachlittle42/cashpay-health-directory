@@ -1,6 +1,9 @@
 import { addressKey } from '../address-key';
 import type { FinderData, Listing, ServiceKey } from './types';
 import matches from '@/data/geo/finder-office-matches.json';
+import { reviewedOffer } from './offers';
+import { OFFICE_PRICING } from '@/data/pricing/office-pricing';
+import fees from '@/data/geo/finder-fees.json';
 import services from '@/data/geo/finder-services.json';
 
 type Key = Pick<Listing, 'id' | 'place' | 'address'>;
@@ -17,6 +20,8 @@ for (const { place, records } of matches) {
 // Withhold stale branch associations and duplicate practitioner cards at
 // a named practice. Keep other branches and subsequent moves eligible.
 const withdrawn = new Map([
+  // https://optionsmedicalweightloss.com/raleigh-nc-location-closed/
+  ['c_2fcf21b20e', '8111 Creedmoor Rd, Ste 159'],
   ['c_71e55efff6', '17183 I-45 South, Suite 610, Conroe, TX 77385'],
   ['c_435aee376f', '17183 I-45 Suite 610, Shenandoah, TX 77385'],
   ['c_88d84c8a94', '18635 N Eldridge Pkwy Suite 401, Tomball, TX 77377'],
@@ -28,6 +33,30 @@ const withdrawn = new Map([
 type ServiceEvidence = Omit<(typeof services)[number], 'service' | 'from'> & {
   from: ServiceKey; service: ServiceKey;
 };
+
+// Itemized charges are tied to one physical address and treatment. A
+// chain-wide ID, one city or a price at the same pin is insufficient.
+function providerHost(url?: string) {
+  if (!url) return;
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return; }
+}
+
+function attachFees(feeds: Record<ServiceKey, FinderData>) {
+  const index = new Map(OFFICE_PRICING.map(p => [p.clinicId + ':' + p.serviceKey, p]));
+  for (const scope of fees) {
+    const p = index.get(scope.id + ':' + scope.serviceKey);
+    if (!p || p.places?.length !== 1 || p.places[0] !== scope.place ||
+        !p.serviceKey.startsWith(scope.service + '-office-')) continue;
+    const item = reviewedOffer(p, {});
+    if (!item || !item.source.startsWith('https://')) continue;
+    const matches = feeds[scope.service as ServiceKey]?.listings.filter(row =>
+      row.pin && row.id === scope.id && row.place === scope.place && row.address === scope.address);
+    if (matches?.length !== 1) continue;
+    const row = matches[0];
+    if (providerHost(row.website) !== providerHost(item.source)) continue;
+    row.more.push({ ...item, note: [item.note, scope.note].filter(Boolean).join(' · ') });
+  }
+}
 
 // Work from original directory records only. A new service is never evidence
 // for another service and cannot inherit its prices, estimates or quote type.
@@ -67,5 +96,6 @@ export function officeFeeds(raw: Record<ServiceKey, FinderData>): Record<Service
   for (const feed of Object.values(raw)) {
     feed.cities.sort((a, b) => a.state.localeCompare(b.state) || a.name.localeCompare(b.name));
   }
+  attachFees(raw);
   return raw;
 }

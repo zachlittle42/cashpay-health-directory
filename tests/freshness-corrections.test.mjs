@@ -78,7 +78,7 @@ const readStoreRows = (file) => stores.parseStore(fs.readFileSync(file, 'utf8'))
 
 test('merge_to_ts.py writes each real store back byte for byte from its parsed rows', () => {
   const all = stores.loadStores(ROOT);
-  assert.deepEqual(all.map((s) => path.basename(s.file)), ['destination-pricing.ts', 'dexa-pricing.ts', 'hormone-pricing.ts', 'labs-pricing.ts', 'medspa-pricing.ts', 'weightloss-pricing.ts']);
+  assert.deepEqual(all.map((s) => path.basename(s.file)), ['destination-pricing.ts', 'dexa-pricing.ts', 'hormone-pricing.ts', 'labs-pricing.ts', 'medspa-pricing.ts', 'office-pricing.ts', 'weightloss-pricing.ts']);
   for (const s of all) {
     assert.ok(s.parsed, `${s.rel}: ${s.problem}`);
     assert.ok(s.store.rows.length > 50);
