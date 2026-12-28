@@ -76,13 +76,17 @@ test('finder response preserves every matched local price and excludes alternati
   const { listings } = await response.json();
   const added = require('@/data/geo/finder-locations.json').locations.filter(r => r.service === 'dexa');
   const ids = new Set(added.map(r => r.id));
-  const directoryRows = listings.filter(l => !ids.has(l.id));
+  const cross = require('@/data/geo/finder-services.json').filter(r => r.service === 'dexa');
+  const crossRows = listings.filter(l => l.key.startsWith('dexa-also-'));
+  assert.deepEqual(crossRows.map(l=>[l.id,l.address,l.website]),cross.map(r=>[r.id,r.address,r.url]));
+  assert.ok(crossRows.every(l=>!l.price && !l.more.length && l.pin));
+  const directoryRows = listings.filter(l => !ids.has(l.id) && !crossRows.includes(l));
   const held = new Set(['c_a7d94a662b', 'c_76f5ba709f', 'c_5352a3a761', 'c_a008238275', 'c_a9f6748b81', 'c_1640913a49']);
   const expected = matching.filter(c => !held.has(c.id));
   const branch = r => [r.id, r.address || ''].join('/');
   assert.equal(directoryRows.length, 106 - 6);
   assert.deepEqual(directoryRows.map(branch).sort(), expected.map(branch).sort());
-  assert.equal(listings.length, expected.length + added.length);
+  assert.equal(listings.length, expected.length + added.length + cross.length);
   const moved = new Map([['555 12th', 'oakland'], ['3160 De La Cruz', 'santa-clara'],
     ['4020 Fremont Hub', 'fremont'], ['3775 El Camino Real', 'palo-alto']]);
   for (const c of expected) {
@@ -101,11 +105,13 @@ test('finder response preserves every matched local price and excludes alternati
   assert.ok(mapOnly.every(l => !l.more.length));
   assert.deepEqual(mapOnly.filter(l => l.price).map(l => l.id).sort(), rates.map(r => r.clinicId).sort());
   for (const l of listings) {
-    assert.equal(l.price?.label, pricing.getStandardDexaPrice(l.id, l.place)?.display);
+    if (l.id==='c_2c5f709c92' && l.place==='texas/austin') {
+      assert.ok(!l.price && !l.more.length && !/[0-9]/.test(l.estimate));
+    } else assert.equal(l.price?.label, pricing.getStandardDexaPrice(l.id, l.place)?.display);
   }
-  // 45 original matches, minus one placeholder, plus two verified offices.
-  assert.equal(directoryRows.filter(l => l.price).length, 46);
-  assert.equal(listings.filter(l => l.price).length, 46 + rates.length);
+  // 45 original matches, minus one placeholder, plus two verified offices, minus one withdrawn rate in Austin.
+  assert.equal(directoryRows.filter(l => l.price).length, 45);
+  assert.equal(listings.filter(l => l.price).length, 45 + rates.length);
   assert.equal(listings.filter(l => l.place === 'north-carolina/raleigh').length, 1);
   assert.equal(listings.filter(l => l.place === 'florida/miami').length, 5);
 });

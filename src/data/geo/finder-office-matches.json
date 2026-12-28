@@ -1,0 +1,67 @@
+[
+  {
+    "place": "texas/austin",
+    "records": [
+      {
+        "id": "c_2c5f709c92",
+        "address": "3508 Far West Blvd, Suite 130, Austin, TX 78731"
+      },
+      {
+        "id": "c_1e154f8c1a",
+        "address": "3508 Far W Blvd #130, Austin, TX 78731"
+      }
+    ]
+  },
+  {
+    "place": "illinois/chicago",
+    "records": [
+      {
+        "id": "c_6ba480df8b",
+        "address": "5406 W Fullerton Ave"
+      },
+      {
+        "id": "c_8108099108",
+        "address": "5406 W. Fullerton Ave"
+      }
+    ]
+  },
+  {
+    "place": "massachusetts/boston",
+    "records": [
+      {
+        "id": "c_32de72918e",
+        "address": "575 Boylston St, Suite 6E"
+      },
+      {
+        "id": "c_6a4956cdf4",
+        "address": "575 Boylston St, Suite 6E"
+      }
+    ]
+  },
+  {
+    "place": "tennessee/nashville",
+    "records": [
+      {
+        "id": "c_9306c4be76",
+        "address": "4205 Hillsboro Pike, Suite 130"
+      },
+      {
+        "id": "c_35aef305af",
+        "address": "4205 Hillsboro Pike, Suite 130"
+      }
+    ]
+  },
+  {
+    "place": "nevada/las-vegas",
+    "records": [
+      {
+        "id": "c_bb4577d67a",
+        "address": "5375 S Fort Apache Rd, Suites 102 & 103"
+      },
+      {
+        "id": "c_bb4577d67a",
+        "address": "5375 S Fort Apache Rd, Suite 102 & 103"
+      }
+    ]
+  }
+]
