@@ -1,7 +1,7 @@
 // GENERATED — DO NOT HAND-EDIT.
 // Regenerate with scripts/ingest/pricing/merge_to_ts.py from a reviewed batch.
 // Batch: pricing-batch-hormone-national
-// As of: 2026-12-16
+// As of: 2026-12-27
 // Rows: 114
 //
 // Verified per-clinic prices keyed by stable entity id (never slug).
@@ -821,16 +821,16 @@ export const HORMONE_PRICING: ClinicPrice[] = [
     clinicId: "c_7527c34dab",
     serviceKey: "pellet-therapy",
     serviceLabel: "Testosterone Therapy (implanted pellets)",
-    display: "$210/mo",
-    low: 210,
-    high: 210,
+    display: "$220/mo",
+    low: 220,
+    high: 220,
     unit: "month",
     priceType: "standard",
     medsIncluded: true,
     source: "clinic-site",
     confidence: 0.9,
-    asOf: "2026-12-16",
-    citation: { url: "https://www.drvigor.com", quote: "Pellets: $210/month, implanted in clinic" },
+    asOf: "2026-12-27",
+    citation: { url: "https://www.drvigor.com", quote: "Prefer pellets? The Flex TRT program is $220/month, with pellets implanted in clinic." },
   },
   {
     clinicId: "c_7527c34dab",

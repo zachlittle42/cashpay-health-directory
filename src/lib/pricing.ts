@@ -18,8 +18,11 @@ import { dexaScanClinics } from '@/data/dexa-clinics-index';
 import { LABS_PRICING } from '@/data/pricing/labs-pricing';
 import { WEIGHTLOSS_PRICING } from '@/data/pricing/weightloss-pricing';
 import { DESTINATION_PRICING } from '@/data/pricing/destination-pricing';
-import { HORMONE_PRICING } from '@/data/pricing/hormone-pricing';
+import { publishHormoneRow } from './hormone-terms';
+import { HORMONE_PRICING as storedHormonePrices } from '@/data/pricing/hormone-pricing';
 import { MEDSPA_PRICING } from '@/data/pricing/medspa-pricing';
+
+export const HORMONE_PRICING = storedHormonePrices.filter(publishHormoneRow);
 
 export interface CityPricingStats {
   n: number;       // distinct clinics with a standard dexa-scan price
@@ -489,7 +492,7 @@ export function getHormoneConsultFee(clinicId: string): ClinicPrice | undefined 
 export function getTrtProgramRows(): ClinicPrice[] {
   const perClinic = new Map<string, ClinicPrice>();
   for (const p of HORMONE_PRICING) {
-    if (p.serviceKey !== 'trt-program') continue;
+    if (p.serviceKey !== 'trt-program' || p.medsIncluded !== true || (p.high != null && p.high !== p.low)) continue;
     if (p.priceType !== 'standard' || p.unit !== 'month' || typeof p.low !== 'number') continue;
     const cur = perClinic.get(p.clinicId);
     if (cur === undefined || (p.low as number) < (cur.low ?? Infinity)) perClinic.set(p.clinicId, p);
@@ -498,11 +501,11 @@ export function getTrtProgramRows(): ClinicPrice[] {
 }
 
 // National TRT-program aggregate (trt-program only, standard monthly, one price
-// per clinic) for the /guides/trt-cost headline. Returns null when < 1 clinic.
+// per clinic) for the /guides/trt-cost headline. Require 3 comparable clinics.
 export function getTrtProgramStats(): CityPricingStats | null {
   const perClinic = new Map<string, number>();
   for (const p of getTrtProgramRows()) perClinic.set(p.clinicId, p.low as number);
-  return statsFromClinicMap(perClinic);
+  return perClinic.size >= 3 ? statsFromClinicMap(perClinic) : null;
 }
 
 // --- Med-spa / aesthetics per-unit + steady prices ---------------------------

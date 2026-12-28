@@ -50,7 +50,9 @@ const semaAsOf = getGlp1ServiceAsOf('semaglutide-program');
 const tirz = getGlp1ServiceStats('tirzepatide-program');
 const tirzAsOf = getGlp1ServiceAsOf('tirzepatide-program');
 const hormone = getHormoneProgramStats();
-const hormoneAsOf = getHormoneProgramAsOf();
+const hormoneAsOf = hormone.medsIncluded.n >= MIN_N || hormone.medsExtra.n >= MIN_N
+  ? getHormoneProgramAsOf()
+  : undefined;
 const dexa = getNationalDexaStats();
 const dexaAsOf = getStandardDexaAsOf();
 
@@ -173,7 +175,7 @@ function rowsFor(): IndexRow[] {
   push('Tirzepatide program, medication included', 'per month', tirz.medsIncluded, MIN_N, tirzAsOf);
   push('Tirzepatide program, medication billed separately', 'per month', tirz.medsExtra, MIN_SPLIT_N, tirzAsOf);
   push('Hormone therapy program, medication included', 'per month', hormone.medsIncluded, MIN_N, hormoneAsOf);
-  push('Hormone therapy program, medication billed separately', 'per month', hormone.medsExtra, MIN_SPLIT_N, hormoneAsOf);
+  push('Hormone therapy program, medication billed separately', 'per month', hormone.medsExtra, MIN_N, hormoneAsOf);
   if (dexa) push('DEXA body-composition scan', 'per scan', dexa, MIN_N, dexaAsOf);
   if (labsPanels) push('At-home lab panel, starting price', 'per panel', labsPanels, MIN_N, labsPanels.asOf);
   if (labsMemberships) push('At-home lab membership', 'per plan', labsMemberships, MIN_SPLIT_N, labsMemberships.asOf);
@@ -234,7 +236,7 @@ const METHOD_NOTES = [
   {
     term: 'Publication threshold',
     detail:
-      `A measure is published only once at least ${MIN_N} distinct clinics publish a comparable price (${MIN_SPLIT_N} for a membership-only split line). Below that bar the row is dropped rather than reported with a caveat.`,
+      `A measure is published only once at least ${MIN_N} distinct clinics publish a comparable price except for GLP-1 membership fees and lab memberships, which require ${MIN_SPLIT_N}. Both hormone therapy measures require ${MIN_N} clinics each.`,
   },
   {
     term: 'Update cadence',
@@ -285,7 +287,7 @@ export default function PriceIndexPage() {
     '@id': `${URL}#dataset`,
     name: 'VitalityScout Cash-Pay Price Index',
     description:
-      'Median cash-pay prices for GLP-1 weight-loss programs, hormone therapy programs, DEXA body-composition scans, and at-home lab testing, computed from prices published on clinic and provider websites.',
+      'Median cash prices for services with enough comparable clinic or provider quotes to meet the publication threshold.',
     url: URL,
     inLanguage: 'en-US',
     isAccessibleForFree: true,
@@ -311,7 +313,7 @@ export default function PriceIndexPage() {
     '@type': 'MedicalWebPage',
     name: 'Cash-Pay Health Price Index',
     description:
-      'Verified median cash-pay prices for GLP-1 programs, hormone therapy, DEXA scans, and at-home lab testing across US clinics that publish pricing.',
+      'Compare published cash prices for health services and see how many clinics contributed to each median.',
     url: URL,
     inLanguage: 'en-US',
     medicalAudience: { '@type': 'MedicalAudience', audienceType: 'Patient' },
@@ -339,10 +341,9 @@ export default function PriceIndexPage() {
             </p>
             <h1 className="mt-3 text-4xl font-bold text-gray-900">Cash-Pay Health Price Index</h1>
             <p className="mt-4 text-lg text-gray-700">
-              What US clinics actually charge people who pay out of pocket. Every figure below is a{' '}
-              <strong>median of prices published on clinic websites</strong>, one representative price
-              per clinic, dated to the month it was verified. Medians, not averages, because a handful
-              of concierge programs would otherwise move the headline number.
+              Compare <strong>cash prices published by US clinics</strong>. Each clinic contributes
+              one price per measure. We show the median, the full range and the number of clinics
+              behind each figure. Your own quote may differ.
             </p>
             <dl className="mt-6 grid gap-4 border-t border-gray-200 pt-6 sm:grid-cols-3">
               <div>
@@ -384,7 +385,7 @@ export default function PriceIndexPage() {
               appears in more than one form at a clinic is counted once.
             </p>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className={HEADLINE_CARDS.length >= 3 ? 'grid gap-4 sm:grid-cols-3' : 'grid gap-4 sm:grid-cols-2'}>
               {HEADLINE_CARDS.map((row) => (
                 <div key={row.measure} className="rounded-lg border border-gray-200 bg-white p-5">
                   <div className="text-xs font-medium uppercase tracking-wide text-gray-500">{row.measure}</div>
@@ -511,45 +512,39 @@ export default function PriceIndexPage() {
           </section>
 
           {/* Hormone therapy */}
-          {hormone.medsIncluded.n >= MIN_N && (
-            <section id="hormone" className="mt-14 scroll-mt-24">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Hormone therapy programs</h2>
+          <section id="hormone" className="mt-14 scroll-mt-24">
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Hormone therapy programs</h2>
+            <p className="mb-4 text-gray-700">
+              We compare monthly fees that include medication separately from fees that leave
+              the pharmacy bill to you. Each group needs at least {MIN_N} comparable clinics.
+            </p>
+            {hormone.medsIncluded.n >= MIN_N && (
               <p className="mb-4 text-gray-700">
-                Monthly testosterone and hormone-therapy program prices, split on the same
-                medication-included rule as the GLP-1 measures. Across {hormone.medsIncluded.n} clinics
-                publishing an all-in monthly price, the median is{' '}
-                {formatPrice(hormone.medsIncluded.median)}/mo, ranging from{' '}
+                With medication included, the median is {formatPrice(hormone.medsIncluded.median)}/mo
+                across {hormone.medsIncluded.n} clinics. Prices range from{' '}
                 {formatPrice(hormone.medsIncluded.low)} to {formatPrice(hormone.medsIncluded.high)}/mo.
-                {hormone.medsExtra.n >= MIN_SPLIT_N && (
-                  <>
-                    {' '}Membership-only fees, where the medication is billed separately, run a{' '}
-                    {formatPrice(hormone.medsExtra.median)}/mo median across {hormone.medsExtra.n}{' '}
-                    clinics.
-                  </>
-                )}
               </p>
-              <p className="mb-4 text-sm text-gray-600">
-                This is the thinnest pool in the index. Most hormone clinics publish no price at all
-                and quote only after a paid consult, which means the visible market skews toward
-                value-positioned programs.
-                {hormone.unknown.n > 0 && (
-                  <>
-                    {' '}Another {hormone.unknown.n} clinic{hormone.unknown.n === 1 ? '' : 's'} posted a
-                    monthly price without stating medication inclusion; those are excluded from both
-                    medians.
-                  </>
-                )}
+            )}
+            {hormone.medsExtra.n >= MIN_N && (
+              <p className="mb-4 text-gray-700">
+                With medication billed separately, the median fee is{' '}
+                {formatPrice(hormone.medsExtra.median)}/mo across {hormone.medsExtra.n} clinics.
               </p>
-              <p className="text-sm text-gray-600">
-                See the clinics behind these figures in the{' '}
-                <Link href="/hormone-therapy" className="text-blue-600 hover:underline">
-                  hormone therapy directory
-                </Link>{' '}
-                or the{' '}
-                <Link href="/trt" className="text-blue-600 hover:underline">TRT hub</Link>.
+            )}
+            {hormone.medsIncluded.n < MIN_N && hormone.medsExtra.n < MIN_N && (
+              <p className="mb-4 text-gray-700">
+                Neither group has enough comparable prices to report a median yet.
               </p>
-            </section>
-          )}
+            )}
+            <p className="text-sm text-gray-600">
+              Check setup charges and monthly fees in the{' '}
+              <Link href="/guides/trt-cost" className="text-blue-600 hover:underline">TRT cost guide</Link>{' '}
+              or browse the{' '}
+              <Link href="/hormone-therapy" className="text-blue-600 hover:underline">
+                hormone therapy directory
+              </Link>.
+            </p>
+          </section>
 
           {/* DEXA */}
           {dexa && (

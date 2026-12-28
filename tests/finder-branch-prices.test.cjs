@@ -103,3 +103,36 @@ test('online offices have no patient address, and appointments use the current b
     assert.notEqual(row.officeUrl,row.website);
   }
 });
+
+test('hormone comparisons exclude memberships, ambiguous fees, examples and unmatched offices', () => {
+  const {getHormoneProgramPrice, getTrtProgramRows, getTrtProgramStats} = require('@/lib/pricing');
+  const list = finderData('hormone').listings;
+  const ids = [
+    'c_e3f3791f99','c_dbf5b98885','c_7b2ccf9fe7','c_d331924a63','c_3c5395f8fe','c_90b9a439e7',
+    'c_c76eeebb3a','c_7527c34dab','c_1f080fb89e','c_40eb4d7a81','c_cab9e6dd5a','c_ce03e9a5d7',
+  ];
+  const row = id => list.find(x => x.id === id);
+  for (const id of ids) {
+    const l = row(id);
+    assert.equal(l.price, undefined, id);
+    assert.equal(getHormoneProgramPrice(id), undefined, id);
+    assert.doesNotMatch(l.estimate, /\d/);
+    assert.match(l.terms.url, /^https:\/\//);
+    assert.doesNotMatch(JSON.stringify(l.more), /\$147|\$13\/draw|\$159|\$217|\$35\/mo|\$109|\$199|\$200\/mo|\$210|\$349/);
+  }
+  for (const id of ['c_e3f3791f99','c_dbf5b98885','c_7b2ccf9fe7','c_c76eeebb3a']) {
+    assert.equal(row(id).address, undefined);
+    assert.equal(row(id).pin, undefined);
+  }
+  const allure = row('c_6bf70e6eb3');
+  assert.equal(allure.price.amount, 199);
+  assert.match(allure.terms.note, /one-time \$99/);
+  assert.match(row('c_7527c34dab').terms.note, /start at \$189.*\$220\/month/);
+  assert.match(row('c_90b9a439e7').terms.note, /\$109 per vial.*\$209 per vial/);
+  assert.match(row('c_3c5395f8fe').terms.note, /\$700.*\$250\/month.*six months/);
+  assert.match(row('c_40eb4d7a81').terms.note, /\$329 every six months/);
+  assert.doesNotMatch(row('c_ce03e9a5d7').terms.note, /\d/);
+  assert.ok(row('c_ce03e9a5d7').terms.other.url.endsWith('/faq'));
+  assert.ok(!getTrtProgramRows().some(p => ids.includes(p.clinicId)));
+  if (getTrtProgramRows().length < 3) assert.equal(getTrtProgramStats(), null);
+});

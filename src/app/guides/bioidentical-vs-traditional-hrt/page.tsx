@@ -425,7 +425,7 @@ export default function BioidenticalVsTraditionalHrt() {
 
             <h3 className="text-xl font-semibold text-gray-900 mt-8 mb-4">Related guides</h3>
             <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-6">
-              <li><strong>Testosterone specifics:</strong> our upcoming <Link href="/guides/trt-cost" className="text-purple-600 hover:underline">TRT cost index</Link> and the <Link href="/guides/best-online-trt-clinics" className="text-purple-600 hover:underline">best online TRT clinics</Link> guide.</li>
+              <li><strong>Testosterone specifics:</strong> our <Link href="/guides/trt-cost" className="text-purple-600 hover:underline">TRT cost guide</Link> and the <Link href="/guides/best-online-trt-clinics" className="text-purple-600 hover:underline">best online TRT clinics</Link> guide.</li>
               <li><strong>Menopause care:</strong> see <Link href="/guides/online-menopause-treatment" className="text-purple-600 hover:underline">online menopause treatment</Link> options.</li>
               <li><strong>Pellet pricing:</strong> our <Link href="/guides/hormone-pellet-therapy-cost" className="text-purple-600 hover:underline">hormone pellet therapy cost guide</Link>.</li>
               <li><strong>Browse clinics:</strong> the <Link href="/hormone-therapy" className="text-purple-600 hover:underline">hormone therapy directory</Link>, <Link href="/trt" className="text-purple-600 hover:underline">TRT listings</Link>, or <Link href="/guides" className="text-purple-600 hover:underline">all health guides</Link>.</li>

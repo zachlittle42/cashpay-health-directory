@@ -37,13 +37,13 @@ const FAQ_ITEMS = [
   {
     question: 'How much does hormone replacement therapy cost per month?',
     answer: hrtMedianLabel
-      ? `Across the clinics that publish a monthly hormone-program price, VitalityScout verified a median of ${hrtMedianLabel}/mo. National telehealth HRT and TRT programs commonly run about $99–$249/mo, and local clinics often more. The spread reflects what is bundled: a membership-only fee bills the medication separately, while an all-in program folds the hormones, supplies, and visits into one number. Most clinics quote only after a consult, so confirm the current figure and what it includes before committing.`
-      : 'National telehealth HRT and TRT programs commonly run about $99–$249/mo, and local clinics often more, depending on what is bundled. A membership-only fee bills the medication separately, while an all-in program folds the hormones, supplies, and visits into one number. Most clinics quote only after a consult, so confirm the current figure and what it includes before committing.',
+      ? `The median for monthly programs that include medication is ${hrtMedianLabel}. Ask whether setup, visits and lab work cost extra.`
+      : 'Some clinics charge a monthly membership and bill medication, labs and visits separately. Ask for an itemized first-year total with the initial assessment and required follow-ups.',
   },
   {
     question: 'How much does testosterone therapy cost?',
     answer:
-      'TRT (testosterone replacement, most common in men) and broader HRT (estrogen, progesterone, and testosterone optimization, common in perimenopause and menopause) overlap on price. Standard telehealth TRT commonly runs about $99–$249/mo; comprehensive HRT and bioidentical-pellet protocols can run higher because more hormones and in-office procedures are involved. Labs are frequently an added cost either way, and a low membership fee that excludes medication can cost more all-in than a mid-priced all-inclusive program. See our verified TRT cost breakdown for the per-clinic table.',
+      'Ask for the cost of medication, consultations and lab work over the same period. A vial can cover several weeks, while pellet programs may charge per insertion or per month. Our TRT cost guide shows how to compare these fees.',
   },
   {
     question: 'How do I find hormone replacement therapy near me?',
@@ -145,8 +145,8 @@ export default function HormoneTherapyHub() {
             Testosterone therapy for men, HRT for women in perimenopause and menopause, and comprehensive
             hormone optimization. Compare local clinics by state or national telehealth.
             {hrtMedianLabel
-              ? ` VitalityScout verified a ${hrtMedianLabel}/mo median across the clinics that publish a monthly program price. Most publish none.`
-              : ' Most clinics publish no price at all and quote only after a consult.'}
+              ? ` VitalityScout verified a ${hrtMedianLabel}/mo median across monthly programs that include medication.`
+              : ' Confirm the full cost with each clinic, including any additional fees.'}
           </p>
           <div className="flex flex-wrap justify-center gap-4 text-sm">
             <span className="bg-purple-100 text-purple-800 px-4 py-2 rounded-full font-medium">

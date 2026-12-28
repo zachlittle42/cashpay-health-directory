@@ -3,10 +3,10 @@
 // as JSON from /find/data/<service>.
 
 import type { ClinicPrice, PriceType } from '@/lib/pricing-types';
-import { appliesIn, formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows, getStandardDexaPrice } from '@/lib/pricing';
+import { HORMONE_PRICING, appliesIn, formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows, getStandardDexaPrice } from '@/lib/pricing';
 import { FINDER_PRICING, FINDER_PRICE_NOTES } from '@/data/geo/finder-rates';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
-import { HORMONE_PRICING } from '@/data/pricing/hormone-pricing';
+import { getHormoneTerms } from '@/lib/hormone-terms';
 import { WEIGHTLOSS_PRICING } from '@/data/pricing/weightloss-pricing';
 import { MEDSPA_PRICING } from '@/data/pricing/medspa-pricing';
 import { dexaScanClinics, getDexaCitiesWithClinics } from '@/data/dexa-clinics-index';
@@ -238,6 +238,7 @@ export function finderData(service: ServiceKey): FinderData {
       pin,
       pinSource: office ? 'clinic' : undefined,
       price,
+      terms: service === 'hormone' ? getHormoneTerms(clinic.id) : undefined,
       more: rows
         .filter((p) => p !== top?.row && names[p.serviceKey])
         .sort((a, b) => ORDER.indexOf(a.priceType) - ORDER.indexOf(b.priceType))

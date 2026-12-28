@@ -5,6 +5,7 @@ import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
+import { getHormoneTerms } from '@/lib/hormone-terms';
 import HormonePriceBadge from '@/components/HormonePriceBadge';
 import LocationCheck from '@/components/LocationCheck';
 import { PriceNotVerified } from '@/components/Verified';
@@ -214,7 +215,7 @@ export default async function CityHormoneTherapy({ params }: Props) {
                 </div>
 
                 <div className="md:text-right md:min-w-[200px]">
-                  {getHormoneProgramPrice(clinic.id) ? (
+                  {getHormoneProgramPrice(clinic.id) || getHormoneTerms(clinic.id) ? (
                     <div className="mb-1">
                       <HormonePriceBadge clinicId={clinic.id} />
                     </div>
