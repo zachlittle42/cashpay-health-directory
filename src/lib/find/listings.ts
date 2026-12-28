@@ -2,7 +2,7 @@
 // prices and the geocoded coordinates. Server-only: the browser gets the result
 // as JSON from /find/data/<service>.
 
-import type { ClinicPrice, PriceType } from '@/lib/pricing-types';
+import type { ClinicPrice } from '@/lib/pricing-types';
 import { HORMONE_PRICING, appliesIn, formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows, getStandardDexaPrice } from '@/lib/pricing';
 import { FINDER_PRICING, FINDER_PRICE_NOTES } from '@/data/geo/finder-rates';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
@@ -14,6 +14,8 @@ import { allHormoneClinics, getCitiesWithClinics as getHormoneCitiesWithClinics 
 import { allWeightLossClinics, getWeightLossCitiesWithClinics } from '@/data/weightloss-clinics-index';
 import { allMedspaClinics, getMedspaCitiesWithClinics } from '@/data/medspa-clinics-index';
 import { isHeldScan, locateOffice, reviewedOffice } from './reviewed-locations';
+import { officeFeeds } from './offices';
+import { reviewedOffers } from './offers';
 import { pinFor } from './pins';
 import additions from '@/data/geo/finder-locations.json';
 import type { City, FinderData, Listing, ListingPrice, ServiceKey } from './types';
@@ -28,6 +30,8 @@ interface Clinic {
   stateSlug: string;
   citySlug: string;
   priceRange: string;
+  services?: string[];
+  scanTypes?: string[];
   website: string;
   rating?: number;
   reviewCount?: number;
@@ -38,7 +42,7 @@ interface Directory<C extends Clinic> {
   clinics: C[];
   prices: ClinicPrice[];
   citiesWithPages: (stateSlug: string) => { citySlug: string }[];
-  // The priced services worth listing on a card. The "other" catch-alls are left out.
+  // Generic labels for named services. Other items need a specific treatment label.
   names: Record<string, string>;
   headline: (clinic: C) => { row: ClinicPrice; what?: string } | undefined;
   tags: (clinic: C) => (string | false | undefined)[];
@@ -87,11 +91,6 @@ const DIRECTORIES: Record<ServiceKey, Directory<Clinic>> = {
 };
 
 const SHORT_UNIT: Record<string, string> = { month: '/mo', quarter: '/qtr', unit: '/unit', syringe: '/syringe' };
-// An intro, "from" or members-only price is only ever shown with its qualifier.
-const QUALIFIER: Partial<Record<PriceType, string>> = { intro: ' (intro offer)', floor: ' (starting price)', member: ' (member price)' };
-const ORDER: PriceType[] = ['standard', 'per-unit', 'range', 'package', 'member', 'floor', 'intro'];
-// Most member rates already say so in their own label.
-const qualifier = (row: ClinicPrice, label: string) => (row.priceType === 'member' && /member/i.test(label) ? '' : QUALIFIER[row.priceType] ?? '');
 
 // A published fee is useful only for the branch, product and unit it names.
 // Do not turn a membership, trial, consultation or package into a single rate.
@@ -176,16 +175,10 @@ export function mapCoverage(service: ServiceKey): MapCoverage {
   if (!found) {
     const cities = new Map<string, MapCoverage['cities'][number]>();
     let pinned = 0;
-    for (const clinic of DIRECTORIES[service].clinics) {
-      if (!pinOf(clinic)) continue;
-      pinned += 1;
-      const place = placeOf(clinic);
-      if (!cities.has(place)) cities.set(place, { place, name: clinic.city, state: clinic.state });
-    }
-    for (const row of additions.locations) {
-      if (row.service !== service) continue;
-      pinned += 1;
-      if (!cities.has(row.place)) cities.set(row.place, { place: row.place, name: row.city, state: row.state });
+    for (const row of finderData(service).listings) {
+      if (!row.pin) continue;
+      pinned++;
+      cities.set(row.place, { place: row.place, name: row.city, state: row.state });
     }
     found = { pinned, cities: Array.from(cities.values()).sort((a, b) => a.name.localeCompare(b.name)) };
     coverage.set(service, found);
@@ -193,7 +186,14 @@ export function mapCoverage(service: ServiceKey): MapCoverage {
   return found;
 }
 
-export function finderData(service: ServiceKey): FinderData {
+const treatmentNames: Record<string, string> = {
+  trt: 'TRT', hrt: 'HRT', thyroid: 'Thyroid care', growth_hormone: 'Growth hormone',
+  bioidentical: 'Bioidentical hormones', peptides: 'Peptides', glp1: 'GLP-1',
+  semaglutide: 'Semaglutide', tirzepatide: 'Tirzepatide', phentermine: 'Phentermine',
+  nutrition: 'Nutrition', medical_supervision: 'Medical supervision', body_composition: 'Body composition',
+};
+
+function directoryFeed(service: ServiceKey): FinderData {
   const { clinics, prices, citiesWithPages, names, headline, tags } = DIRECTORIES[service];
   const byClinic = new Map<string, ClinicPrice[]>();
   for (const row of prices) byClinic.set(row.clinicId, [...(byClinic.get(row.clinicId) ?? []), row]);
@@ -215,11 +215,29 @@ export function finderData(service: ServiceKey): FinderData {
 
     // A chain's rows for other cities do not belong on this listing.
     const all = byClinic.get(clinic.id) ?? [];
-    const rows = all.filter((p) => appliesIn(p, place));
-    const top = headline(clinic);
+    // The Austin DEXA page no longer lists its old scan and package fees.
+    // Metro bills in stages. No single month represents the program.
+    const held = clinic.id === 'c_2c5f709c92' && service === 'dexa' && place === 'texas/austin';
+    const staged = clinic.id === 'c_8108099108' && service === 'weight-loss';
+    const rows = held ? [] : all.filter((p) => appliesIn(p, place));
+    const top = held || staged ? undefined : headline(clinic);
     const pin = pinOf(clinic);
     const office = reviewedOffice(clinic);
     const price = top && toPrice(service, names, top);
+    const more = reviewedOffers(rows, names, top?.row);
+    if (staged) {
+      // This provider publishes a sequence of prices. Keep the original
+      // citation and display on every step and keep unrelated add-ons last.
+      const steps = ['$300 first month', '$400/mo', '$500/mo (5th month)'];
+      const position = (item: Listing['more'][number]) => {
+        const order = steps.indexOf(item.price);
+        return order < 0 ? steps.length : order;
+      };
+      more.sort((a,b) => position(a) - position(b));
+      for (const item of more) {
+        if (item.price === '$400/mo') item.label += ' (after month one, before month five)';
+      }
+    }
     // Each reviewed BodySpec office publishes this single-scan offer in its
     // own page data. Keep the normal price gate and any future rate changes.
     if (office && service === 'dexa' && price?.amount === 59.95 &&
@@ -239,16 +257,10 @@ export function finderData(service: ServiceKey): FinderData {
       pinSource: office ? 'clinic' : undefined,
       price,
       terms: service === 'hormone' ? getHormoneTerms(clinic.id) : undefined,
-      more: rows
-        .filter((p) => p !== top?.row && names[p.serviceKey])
-        .sort((a, b) => ORDER.indexOf(a.priceType) - ORDER.indexOf(b.priceType))
-        .slice(0, 5)
-        .map((p) => {
-          const label = p.serviceLabel || names[p.serviceKey];
-          return { label: label + qualifier(p, label), price: p.display };
-        }),
+      more,
+      treatments: (clinic.services ?? clinic.scanTypes)?.map(key => treatmentNames[key] ?? key),
       // Do not relabel the same rejected out-of-market price as an estimate.
-      estimate: service === 'dexa' && !top && all.some((p) =>
+      estimate: held || staged ? 'Confirm current fees' : service === 'dexa' && !top && all.some((p) =>
         p.serviceKey === 'dexa-scan' && p.display === clinic.priceRange && !appliesIn(p, place))
         ? 'Ask for the single-scan price at this location' : clinic.priceRange,
       rating: clinic.rating,
@@ -275,4 +287,15 @@ export function finderData(service: ServiceKey): FinderData {
     listings,
     cities: Array.from(cities.values()).sort((a, b) => a.state.localeCompare(b.state) || a.name.localeCompare(b.name)),
   };
+}
+
+// Assemble all categories together so a service-specific link and the combined
+// map see the same office set, even if only one response has reached the phone.
+export function finderData(service: ServiceKey): FinderData {
+  return officeFeeds({
+    dexa: directoryFeed('dexa'),
+    hormone: directoryFeed('hormone'),
+    'med-spa': directoryFeed('med-spa'),
+    'weight-loss': directoryFeed('weight-loss'),
+  })[service];
 }

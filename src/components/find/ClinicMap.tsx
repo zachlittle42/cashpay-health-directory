@@ -5,7 +5,7 @@ import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl } from 'maplib
 import 'maplibre-gl/dist/maplibre-gl.css';
 import Supercluster from 'supercluster';
 import { trackFinder } from '@/lib/posthog-analytics';
-import type { FinderListing, ServiceKey } from '@/lib/find/types';
+import { hasPrice, priceCount, type FinderListing, type ServiceKey } from '@/lib/find/types';
 
 // The map draws its tiles in a web worker. The site serves the library's worker file itself
 // (src/app/find/worker): the library's own default address does not survive bundling.
@@ -37,7 +37,9 @@ const category: Record<ServiceKey, string> = {
 };
 
 function markerText(listing: FinderListing, mixed: boolean) {
-  if (!mixed) return listing.price?.short ?? 'Quote';
+  if (!mixed) return listing.price?.short ?? (hasPrice(listing)
+    ? priceCount(listing) === 1 ? '1 fee' : priceCount(listing) + ' fees'
+    : 'Quote');
   return listing.alternatives?.length ? `${listing.alternatives.length + 1} types` : category[listing.service];
 }
 
@@ -111,14 +113,14 @@ export default function ClinicMap({ mixed, listings, selected, hovered, you, vie
               if (zoom > MAX_ZOOM) props.current.onSelect(index.getLeaves(group.cluster_id, 1)[0].properties.key);
               else instance.flyTo({ center: [lng, lat], zoom, speed: SPEED }, { originalEvent: event });
             })
-            : button(PIN, `${listing!.name}, ${category[listing!.service]}: ${listing!.price?.short ?? 'no verified price'}`, markerText(listing!, props.current.mixed), () => props.current.onSelect(id));
+            : button(PIN, `${listing!.name}, ${category[listing!.service]}: ${listing!.price?.short ?? (hasPrice(listing!) ? 'verified fees' : 'no verified price')}`, markerText(listing!, props.current.mixed), () => props.current.onSelect(id));
           markers.current[id] = new Marker({ element: made.element }).setLngLat([lng, lat]).addTo(instance);
           // After addTo, which gives every marker the same generic label.
           made.element.setAttribute('aria-label', made.label);
         }
         if (listing) {
           const element = markers.current[id].getElement();
-          const look = id === props.current.selected ? 'selected' : id === props.current.hovered ? 'hovered' : listing.price ? 'verified' : 'quote';
+          const look = id === props.current.selected ? 'selected' : id === props.current.hovered ? 'hovered' : hasPrice(listing) ? 'verified' : 'quote';
           const was = element.dataset.look as keyof typeof LOOKS | undefined;
           if (was !== look) {
             // classList, not className: the map library keeps its own classes on the marker.

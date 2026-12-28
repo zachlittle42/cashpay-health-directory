@@ -4,13 +4,13 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ArrowUpDown, ChevronDown, ExternalLink, List as ListIcon, LocateFixed, Map as MapIcon, MapPin, Star } from 'lucide-react';
-import { FILTERS, SERVICES, type City, type FinderData, type FinderFilter, type FinderListing, type Listing, type ServiceKey } from '@/lib/find/types';
+import { checkedItems, hasPrice, priceCount, FILTERS, SERVICES, type City, type FinderData, type FinderFilter, type FinderListing, type Listing, type ServiceKey } from '@/lib/find/types';
 import { trackFinder } from '@/lib/posthog-analytics';
 import { QuoteTopic, useQuote } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { NotVerified, Verified } from '@/components/Verified';
 import type { Box, MapView } from './ClinicMap';
-import { combineFeeds, type ViewData } from './combine';
+import { combineFeeds, verifiedListings, type ViewData } from './combine';
 import { finderPath, readFinderQuery } from './finder-query';
 
 // The map library only runs in a browser, and only this page needs it.
@@ -52,9 +52,15 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
 }) {
   const { enabled } = useQuote();
   const [choice, setChoice] = useState<ServiceKey>();
+  const [showAll, setShowAll] = useState(false);
   const l = listing.alternatives?.find((offer) => offer.service === choice) ?? listing;
   const service = serviceInfo(l.service);
-  const rows = [...(l.price ? [{ label: l.price.what, price: l.price.label }] : []), ...l.more];
+  const items = checkedItems(l);
+  const rows: Listing['more'] = [
+    ...(l.price ? [{ label: l.price.what, price: l.price.label, source: l.price.source, asOf: l.price.asOf, note: l.price.note }] : []),
+    ...items,
+  ];
+  const feeOnly = !l.price && items.length > 0;
   // The directory's own figure is sometimes a sentence; only a short one fits beside the name.
   const estimate = /\d/.test(l.estimate) && l.estimate.length <= 24 ? l.estimate : '';
 
@@ -66,12 +72,14 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
       className={`rounded-xl border bg-white ${active ? 'border-blue-600 ring-4 ring-blue-600/15' : 'border-gray-200 hover:border-gray-300'}`}
     >
       {mixed && (
-        <div className="flex flex-wrap items-center gap-1 px-4 pt-3 text-xs font-semibold text-blue-800">
+        <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3 text-xs font-semibold text-blue-800">
           {listing.alternatives?.length ? [listing, ...listing.alternatives].map((item) => (
-            <button key={item.service} type="button" aria-pressed={item.service === l.service}
-              onClick={() => setChoice(item.service)}
-              className="min-h-11 rounded-lg px-2 underline aria-pressed:bg-blue-50 aria-pressed:no-underline">
+            <button key={item.service} type="button" aria-label={serviceInfo(item.service).label} aria-pressed={item.service === l.service}
+              onClick={() => { setChoice(item.service); setShowAll(false); }}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 aria-pressed:border-blue-600 aria-pressed:bg-blue-50">
+              {hasPrice(item) && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-600" />}
               {serviceInfo(item.service).label}
+              {hasPrice(item) && <span className="text-emerald-800">{plural(priceCount(item), 'price')}</span>}
             </button>
           )) : service.label}
         </div>
@@ -87,12 +95,14 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
             <span className="block text-[15px] font-bold leading-snug text-gray-900">{l.name}</span>
             <span className="mt-0.5 block text-[13px] leading-snug text-gray-600">{l.address || `${l.city}, ${l.state}`}</span>
           </span>
-          <span className="shrink-0 text-right">
+          <span className="max-w-[42%] shrink-0 break-words text-right">
             {l.price ? (
               <>
                 <span className="block text-lg font-bold leading-6 tracking-tight text-gray-900">{l.price.short}</span>
                 <span className="block max-w-[9rem] text-xs text-gray-600">{l.price.what}</span>
               </>
+            ) : feeOnly ? (
+              <span className="block text-sm font-semibold leading-6 text-emerald-800">{plural(items.length, 'fee')}</span>
             ) : (
               <>
                 <span className="block text-sm font-semibold leading-6 text-gray-700">Quote</span>
@@ -104,6 +114,7 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
         <span className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-gray-600">
           {l.price
             ? <Verified className="rounded-full bg-emerald-50 px-2 py-0.5">Price verified {l.price.asOf}</Verified>
+            : feeOnly ? <Verified>Price verified by item</Verified>
             : estimate && <span className="rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-600">Est. {estimate}</span>}
           {/* Street matches are approximate. Provider pins have a separate label. */}
           {l.pinSource === 'clinic' ? <span>Clinic map pin</span>
@@ -119,20 +130,51 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
           {away !== undefined && <span>{away < 10 ? away.toFixed(1) : Math.round(away)} mi away</span>}
           {l.tags.map((tag) => <span key={tag}>{tag}</span>)}
         </span>
+        {feeOnly && !active && (
+          <span className="mt-2 block rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[13px] leading-5 text-emerald-950">
+            <span className="flex flex-wrap justify-between gap-x-2">
+              <span className="min-w-0 break-words">{items[0].label}</span>
+              <strong>{items[0].price}</strong>
+            </span>
+            {items[0].note && <span className="block text-xs leading-5">{items[0].note}</span>}
+            {items.length > 1 && <span className="text-xs font-semibold">View {items.length} fees</span>}
+          </span>
+        )}
+        {!active && l.price && items.length > 0 && <span className="mt-1.5 block text-xs font-medium text-blue-700">View {rows.length} prices</span>}
         {l.terms && <span className="mt-2 block text-[13px] leading-5 text-gray-700">{l.terms.note}</span>}
       </button>
 
       {active && (
         <div className="mx-4 mb-3 border-t border-gray-100 pt-2.5 text-[13px] text-gray-700">
+          {l.treatments?.length ? (
+            <p className="mb-2 leading-5"><span className="font-semibold text-gray-900">Listed services</span> · {l.treatments.join(' · ')}</p>
+          ) : null}
           {rows.length > 0 && (
-            <dl>
-              {rows.map((row, index) => (
-                <div key={index} className="flex items-baseline justify-between gap-4 border-b border-gray-100 py-1.5">
-                  <dt className={index === 0 && l.price ? 'font-semibold text-gray-900' : ''}>{row.label}</dt>
-                  <dd className={`text-right ${index === 0 && l.price ? 'font-semibold text-gray-900' : ''}`}>{row.price}</dd>
-                </div>
-              ))}
-            </dl>
+            <>
+              <p className="font-semibold text-gray-900">Verified prices for {service.label.toLowerCase().replace('dexa', 'DEXA')}</p>
+              {feeOnly && <p className="mt-1 text-xs leading-5">Each fee covers the named item only. Ask for a total before booking.</p>}
+              <dl className="divide-y divide-gray-100">
+                {(showAll ? rows : rows.slice(0, 5)).map((row, index) => (
+                  <div key={index} className="py-2">
+                    <dt className="break-words font-medium text-gray-800">{row.label}</dt>
+                    <dd>
+                      <div className="flex flex-wrap items-center justify-between gap-x-3">
+                        <strong className="break-words text-base text-gray-950">{row.price}</strong>
+                        <a className="inline-flex min-h-10 items-center text-xs font-medium text-blue-700 underline underline-offset-2"
+                          target="_blank" rel="noopener noreferrer" href={row.source}>Clinic source · {row.asOf}</a>
+                      </div>
+                      {row.note && <p className="text-xs leading-5 text-gray-600">{row.note}</p>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {rows.length > 5 && (
+                <button type="button" className="min-h-11 text-sm font-semibold text-blue-700 underline"
+                  aria-pressed={showAll} onClick={() => setShowAll(!showAll)}>
+                  {showAll ? 'Show fewer fees' : 'Show all ' + rows.length + ' fees'}
+                </button>
+              )}
+            </>
           )}
           {l.terms && (
             <div className="mt-1 flex flex-wrap gap-x-4 text-sm font-medium text-blue-700">
@@ -140,16 +182,13 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
               {l.terms.other && <a className="inline-flex min-h-11 items-center underline" target="_blank" rel="noopener noreferrer" href={l.terms.other.url}>{l.terms.other.label}</a>}
             </div>
           )}
-          {l.price ? (
-            <p className="mt-2 text-xs text-gray-500">
-              Read from{' '}
-              <a href={l.price.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-700">the clinic&rsquo;s site</a>
-              , checked {l.price.asOf}. Ask about extra fees and confirm the total before booking.
-            </p>
-          ) : (
-            <p className="mt-2 text-xs text-gray-500">
-              {l.terms ? '' : rows.length > 0 ? 'These are the prices we could verify. ' : 'We have not verified a price here yet. '}
-              {/\d/.test(l.estimate) && <>The directory&rsquo;s estimate: </>}{l.estimate}.{enabled && ' Request a quote and we follow up by email.'}
+          {l.price && <p className="mt-1 text-xs leading-5 text-gray-600">Ask about extra fees and confirm the total before booking.</p>}
+          {!rows.length && (
+            <p className="mt-2 text-xs leading-5 text-gray-600">
+              {l.terms ? 'Ask the clinic to confirm your total.' : (
+                <>We have not verified a price here yet. {/\d/.test(l.estimate) && <>The directory&rsquo;s estimate is {l.estimate}.</>}</>
+              )}
+              {enabled && ' Request a quote and we follow up by email.'}
             </p>
           )}
           {!l.pin && (
@@ -311,8 +350,7 @@ export default function ClinicFinder() {
   const listings = useMemo(() => {
     const rows = current?.listings ?? [];
     if (!verifiedOnly) return rows;
-    return rows.filter((l) => l.price).map((l) => l.alternatives
-      ? { ...l, alternatives: l.alternatives.filter((item) => item.price) } : l);
+    return verifiedListings(rows);
   }, [current, verifiedOnly]);
   const pinned = useMemo(() => listings.filter((l) => l.pin && (!place || l.place === place)), [listings, place]);
   // Clinics per city, under the current filter.
@@ -366,7 +404,7 @@ export default function ClinicFinder() {
     const from = nearest ? you : null;
     const away = (l: Listing) => (from && l.pin ? miles(from, l.pin) : Infinity);
     // By price: the common group first, then the other groups, then clinics without a verified price.
-    const rank = (l: Listing) => (!l.price ? 2 : l.price.group === common?.what ? 0 : 1);
+    const rank = (l: Listing) => (!l.price ? hasPrice(l) ? 2 : 3 : l.price.group === common?.what ? 0 : 1);
     return matches.slice().sort((a, b) => (from ? away(a) - away(b) : 0)
       || (service === 'all' ? a.service.localeCompare(b.service) : 0)
       || rank(a) - rank(b)
@@ -380,13 +418,14 @@ export default function ClinicFinder() {
   const visible = overview ? [] : cards.slice(0, shown);
   // A clinic picked on the map is shown even when the list would not include it.
   const list = picked && !visible.includes(picked) ? [picked, ...visible] : visible;
-  const priced = matches.filter((l) => l.price).length;
+  const priced = matches.reduce((n, l) => n + priceCount(l)
+    + (l.alternatives?.reduce((total, alt) => total + priceCount(alt), 0) ?? 0), 0);
   const placed = matches.filter((l) => l.pin).length;
 
   const count = (key: FinderFilter) => {
     const set = key === 'all' ? all : data[key];
     if (!set) return null;
-    return set.listings.filter((l) => (place || l.pin) && (!verifiedOnly || l.price)
+    return set.listings.filter((l) => (place || l.pin) && (!verifiedOnly || hasPrice(l))
       && (place ? l.place === place : !box || box.zoom < 7 || inBox(box, l.pin))).length;
   };
 
@@ -745,7 +784,7 @@ export default function ClinicFinder() {
           <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs text-gray-700 shadow">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="h-3 w-5 rounded-full border border-gray-400 bg-white" />
-              {service === 'all' ? 'Has a price' : 'Price verified'}
+              {service === 'all' ? 'Has verified pricing' : 'Price verified'}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="h-3 w-5 rounded-full border border-dashed border-gray-500 bg-white" />

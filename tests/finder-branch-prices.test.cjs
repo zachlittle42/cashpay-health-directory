@@ -43,7 +43,11 @@ test('each rate has one matching physical branch, public source, exact amount, d
     assert.equal(r.unit,unit);
     assert.equal(r.priceType,type);
     assert.equal(loc.service,service);
-    const match=feeds.filter(l=>l.id===loc.id);
+    // A physical branch may now also have unpriced services. Only the
+    // sourced treatment may expose this rate.
+    const sameOffice=feeds.filter(l=>l.id===loc.id);
+    assert.ok(sameOffice.filter(l=>l.service!==service).every(l=>!l.price && l.more.length===0));
+    const match=sameOffice.filter(l=>l.service===service);
     assert.equal(match.length,1);
     const price=match[0].price;
     assert.equal(price.group,group);
@@ -135,4 +139,65 @@ test('hormone comparisons exclude memberships, ambiguous fees, examples and unma
   assert.ok(row('c_ce03e9a5d7').terms.other.url.endsWith('/faq'));
   assert.ok(!getTrtProgramRows().some(p => ids.includes(p.clinicId)));
   if (getTrtProgramRows().length < 3) assert.equal(getTrtProgramStats(), null);
+});
+
+const {combineFeeds,verifiedListings} = require('@/components/find/combine');
+const {SERVICES,hasPrice} = require('@/lib/find/types');
+const allFeeds = Object.fromEntries(SERVICES.map(({key}) => [key, finderData(key)]));
+const full = combineFeeds(allFeeds).listings;
+const offerings = branch => [branch,...(branch.alternatives||[])];
+
+test('each confirmed branch joins once across service tabs, including same-chain offices', () => {
+  const additions = require('@/data/geo/finder-services.json');
+  const all = full.flatMap(offerings);
+  assert.equal(new Set(all.map(r=>r.key)).size,all.length);
+  assert.equal(all.filter(r=>r.key.includes('-also-')).length,additions.length);
+  for (const proof of additions) {
+    const found = full.filter(l=>offerings(l).some(r=>r.id===proof.id && r.place===proof.place &&
+      r.address===proof.address && r.service===proof.from));
+    assert.equal(found.length,1,proof.url);
+    const list=offerings(found[0]);
+    const added=list.filter(r=>r.service===proof.service && r.website===proof.url);
+    assert.equal(added.length,1,proof.url);
+    assert.deepEqual(added[0].pin,found[0].pin);
+    assert.equal(added[0].address,proof.address);
+    assert.equal(hasPrice(added[0]),false);
+    assert.ok(proof.evidence && proof.treatment && new URL(proof.url).protocol==='https:');
+  }
+  for(const branch of full){
+    const list=offerings(branch);
+    assert.equal(new Set(list.map(l=>l.service)).size,list.length);
+    assert.ok(list.every(i=>i.place===branch.place));
+    assert.equal(hasPrice(branch),list.some(hasPrice));
+  }
+});
+
+test('the price filter uses each service’s receipt without leaking prices across services', () => {
+  const checked = verifiedListings(full);
+  assert.deepEqual(checked.map(r=>r.key),full.filter(r=>offerings(r).some(hasPrice)).map(r=>r.key));
+  for(const r of checked)assert.ok(offerings(r).every(hasPrice));
+  const vigor = checked.find(l=>l.id==='c_7527c34dab');
+  assert.equal(vigor.price,undefined);
+  assert.ok(vigor.more.some(i=>i.price==='$220/mo' && i.source.includes('drvigor.com')));
+  assert.equal(hasPrice({...vigor,more:[{price:'$30',label:'Missing receipt'}]}),false);
+  const office = full.find(l=>l.id==='c_34050bc1492c');
+  assert.equal(offerings(office).length,3);
+  assert.equal(offerings(office).filter(hasPrice).length,1);
+  assert.equal(offerings(checked.find(l=>l.key===office.key)).length,1);
+  assert.equal(office.price.what,'Botox');
+  assert.deepEqual(offerings(office).map(r=>r.id),Array(3).fill(office.id));
+});
+
+test('different identifiers can describe one office while quotes and billing stay service specific', () => {
+  const clinic=full.find(l=>l.id==='c_8108099108');
+  assert.equal(clinic.service,'weight-loss');
+  assert.equal(clinic.price,undefined);
+  assert.deepEqual(clinic.more.slice(0,3).map(i=>i.price),['$300 first month','$400/mo','$500/mo (5th month)']);
+  assert.equal(clinic.alternatives[0].id,'c_6ba480df8b');
+  assert.equal(clinic.alternatives[0].service,'hormone');
+  assert.equal(hasPrice(clinic.alternatives[0]),false);
+  const blue=allFeeds.dexa.listings.find(l=>l.id==='c_2c5f709c92');
+  assert.equal(hasPrice(blue),false);
+  assert.doesNotMatch(blue.estimate,/\d/);
+  assert.ok(!full.flatMap(offerings).some(l=>['c_71e55efff6','c_435aee376f','c_88d84c8a94','c_cf48a53f58','c_52ab1e4109','c_4d7f22a279'].includes(l.id)));
 });

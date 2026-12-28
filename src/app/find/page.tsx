@@ -21,12 +21,12 @@ const CHECKS = [
   {
     ok: true,
     term: 'Price verified',
-    means: 'We read the price on the clinic\u2019s own website. The card links to that page and shows the month we read it. The headline is what one visit costs anyone; membership plans and members-only rates are listed under it, with their label. Where a clinic publishes only a membership, that fee leads and is marked as a membership.',
+    means: 'We checked a specific fee on the provider’s own site. Expand the clinic to see the item, billing unit, source and month checked. A lab fee, membership or starting price covers only the item shown. We compare regular prices for the same service and unit separately.',
   },
   {
     ok: false,
     term: 'Price not verified',
-    means: 'We have not found a published price for this clinic. Any figure shown is the directory\u2019s estimate, so ask the clinic.',
+    means: 'We do not have a verified fee for this service at this office. The clinic may list other fees or provide a personalized quote. Estimates are excluded from verified prices.',
   },
   {
     ok: true,
@@ -65,15 +65,15 @@ export default function FindPage() {
     },
     {
       question: 'How many clinics are on the map?',
-      answer: `The map plots ${pinned.toLocaleString('en-US')} clinics in ${cities} US cities: ${perService.slice(0, -1).join(', ')} and ${perService[perService.length - 1]}. A clinic listed under two services is counted under each, and once in the total.`,
+      answer: `The map plots ${pinned.toLocaleString('en-US')} clinics in ${cities} US cities: ${perService.slice(0, -1).join(', ')} and ${perService[perService.length - 1]}. A clinic offering several services appears in each relevant category and counts once in the total.`,
     },
     {
       question: 'Where do the prices on the map come from?',
-      answer: 'A price marked \u201cPrice verified\u201d was read on the clinic\u2019s own website. The card links to that page and shows the month we read it. \u201cPrice not verified\u201d means we have not found a published price, and any figure shown is the directory\u2019s estimate.',
+      answer: 'Each verified item links to the clinic’s website and shows when we checked it. The verified prices filter includes offices with at least one checked fee in the selected category. A single fee may cover only part of your care.',
     },
     {
       question: 'What does a pin on the map show?',
-      answer: 'In All types, a pin shows the service. When you select a service, a pin shows the price we read on the clinic\u2019s own site, or \u201cQuote\u201d where we have not verified one. A clinic whose location we could not verify is listed under its city, without a pin.',
+      answer: 'Each pin represents one clinic location. In All types, a pin shows the service or the number of service categories. Select the clinic and switch categories to see its fees. A service pin shows a regular price, a count of individual fees or Quote. Clinics without a matched address appear in city lists only.',
     },
     {
       question: 'Which services does the map cover?',
@@ -125,9 +125,8 @@ export default function FindPage() {
         </nav>
         <h2 className="text-2xl font-bold text-gray-900">Every city on the map</h2>
         <p className="mt-2 max-w-3xl text-gray-600">
-          The map plots {pinned.toLocaleString('en-US')} clinics in {cities} US cities. Choose a service to see a price we read from the
-          clinic&rsquo;s own site, or &ldquo;Quote&rdquo; where we have not verified one. A clinic whose location we could not
-          verify is listed under its city, without a pin. Choose a city to open its guide or view its clinics on the map.
+          The map plots {pinned.toLocaleString('en-US')} clinics in {cities} US cities. Open a clinic to switch services, see individual fees and check the source for each price.
+          Clinics without a confirmed location appear in the city list only. Choose a city to open its guide or view its clinics on the map.
         </p>
         {services.map((service) => (
           <details key={service.key} className="mt-5 rounded-xl border border-gray-200 px-4 py-3">
@@ -153,7 +152,7 @@ export default function FindPage() {
         ))}
         <h2 id="verified" className="mt-12 scroll-mt-6 text-2xl font-bold text-gray-900">What &ldquo;verified&rdquo; means</h2>
         <p className="mt-2 max-w-3xl text-gray-600">
-          Every clinic carries two checks, on the map and on its city page: its price and its location.
+          Location applies to the office. Price verification applies to each service or fee shown.
         </p>
         <dl className="mt-5 grid max-w-5xl gap-3 sm:grid-cols-2">
           {CHECKS.map((check) => (

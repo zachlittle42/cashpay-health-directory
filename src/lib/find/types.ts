@@ -35,7 +35,9 @@ export interface Listing {
   treatment?: string;      // optional, narrower than the directory category
   price?: ListingPrice;
   terms?: import('../hormone-terms').HormoneTerms;
-  more: { label: string; price: string }[];
+  more: { label: string; price: string; source?: string; asOf?: string; note?: string }[];
+  treatments?: string[];   // directory services, independent of price evidence
+  office?: string;         // reviewed physical match across different records
   estimate: string;        // the directory's own unverified figure
   rating?: number;
   reviews?: number;
@@ -64,3 +66,17 @@ export const ALL_TYPES = { key: 'all', label: 'All types', many: 'Clinics', one:
 export const FILTERS = [ALL_TYPES, ...SERVICES] as const;
 export type ServiceListing = Listing & { service: ServiceKey };
 export type FinderListing = ServiceListing & { alternatives?: ServiceListing[] };
+
+// A component makes the clinic discoverable. It never becomes a comparable
+// program total. Estimates, unlinked terms and legacy rows without proof fail closed.
+export function checkedItems(l: Listing) {
+  return (l.more ?? []).filter(item => item.asOf && item.price && item.label && item.source && /^https?:\/\//.test(item.source));
+}
+
+export function priceCount(l: Listing) {
+  return Number(Boolean(l.price)) + checkedItems(l).length;
+}
+
+export function hasPrice(l: Listing) {
+  return Boolean(l.price) || checkedItems(l).length > 0;
+}

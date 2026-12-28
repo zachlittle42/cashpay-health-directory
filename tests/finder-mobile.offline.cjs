@@ -160,7 +160,8 @@ async function run(source) {
       if (mobile) assert.equal(await p.getByRole('combobox',{name:'Service'}).inputValue(),'all');
       else assert.equal(await p.getByRole('button',{name:/All types/}).getAttribute('aria-pressed'),'true');
       await p.getByRole('combobox',{name:'City'}).selectOption('sample/test');
-      await p.getByText(/4 clinics · 3 verified prices/).waitFor();
+      // The 3 priced offices each expose one price in all four fixture services.
+      await p.getByText(/4 clinics · 12 verified prices/).waitFor();
       assert.equal(await p.getByText(/median of/).count(),0);
       assert.equal(p.url(),origin+'/find?city=sample/test');
       await press(rows.first().getByRole('button',{name:'Weight loss',exact:true}));
