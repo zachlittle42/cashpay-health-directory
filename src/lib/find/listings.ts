@@ -217,7 +217,10 @@ function directoryFeed(service: ServiceKey): FinderData {
     const all = byClinic.get(clinic.id) ?? [];
     // The Austin DEXA page no longer lists its old scan and package fees.
     // Metro bills in stages. No single month represents the program.
-    const held = clinic.id === 'c_2c5f709c92' && service === 'dexa' && place === 'texas/austin';
+    // W8MD separates insurance-dependent and self-pay prices. Use only
+    // the specific self-pay receipts matched to Brooklyn's current suite.
+    const held = (clinic.id === 'c_2c5f709c92' && service === 'dexa' && place === 'texas/austin')
+      || (clinic.id === 'c_a20523d888' && service === 'weight-loss' && place === 'new-york/new-york-city');
     const staged = clinic.id === 'c_8108099108' && service === 'weight-loss';
     const rows = held ? [] : all.filter((p) => appliesIn(p, place));
     const top = held || staged ? undefined : headline(clinic);
@@ -278,7 +281,7 @@ function directoryFeed(service: ServiceKey): FinderData {
     listings.push({
       key: service + '-' + id, id, name, address, city, state, place, website,
       officeUrl: loc.officeUrl,
-      pin: locationPin(loc), pinSource: loc.pinSource === 'Census' ? 'census' : 'clinic',
+      pin: locationPin(loc), pinSource: /^(Census|https:\/\/(geosearch\.planninglabs\.nyc|gis\.atlantaga\.gov)\/)/.test(loc.pinSource) ? 'census' : 'clinic',
       price, treatment: price?.what ?? loc.treatment, more: [], tags: [], estimate: 'Ask this location for a price',
     });
   }

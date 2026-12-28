@@ -20,6 +20,9 @@ for (const { place, records } of matches) {
 // Withhold stale branch associations and duplicate practitioner cards at
 // a named practice. Keep other branches and subsequent moves eligible.
 const withdrawn = new Map([
+  // The old Upper West Side link redirects to a locator that no longer
+  // lists Columbus Avenue. Withhold that pin pending branch confirmation.
+  ['c_b23a5a58f6', '665 Columbus Ave'],
   // https://optionsmedicalweightloss.com/raleigh-nc-location-closed/
   ['c_2fcf21b20e', '8111 Creedmoor Rd, Ste 159'],
   ['c_71e55efff6', '17183 I-45 South, Suite 610, Conroe, TX 77385'],

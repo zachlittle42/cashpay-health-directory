@@ -228,3 +228,27 @@ test('office fees match one original address, treatment, local receipt and billi
   }
   assert.ok(!all.some(r=>r.id==='c_2fcf21b20e' && r.address==='8111 Creedmoor Rd, Ste 159'));
 });
+
+test('metro office fees respect individual terms and do not follow a chain to a different address',()=>{
+  const all=full.flatMap(offerings);
+  const branch=(place,service,name)=>all.find(r=>r.place===place && r.service===service && name.test(r.name));
+  const downtown = 'new-york/new-york-city';
+  const manhattan=branch(downtown,'weight-loss',/DexaFit NY/);
+  assert.ok(manhattan.pin && !hasPrice(manhattan));
+  for (const place of ['new-york/bellmore','new-york/stony-brook']) {
+    const glp=branch(place,'weight-loss',/Prefusion/);
+    assert.ok(glp.more.some(i=>i.price.includes('$299/month') && i.price.includes('3 months')));
+    const scan=branch(place,'dexa',/Prefusion/);
+    assert.deepEqual(scan.pin,glp.pin);
+    assert.ok(scan.more.some(i=>i.price==='$179/scan'));
+    assert.ok(!scan.more.some(i=>i.price.includes('299')));
+  }
+  const brooklyn=branch(downtown,'weight-loss',/W8MD/);
+  assert.ok(brooklyn.pin && brooklyn.address.includes('Suite L3'));
+  assert.deepEqual(brooklyn.more.map(i=>i.price).sort(),['From $59.99/week','From $69.99/week']);
+  const spring=branch('georgia/atlanta','weight-loss',/Atlanta Medical Institute/);
+  assert.ok(spring.pin && !spring.price && spring.more.some(i=>i.price==='$99 once'));
+  assert.ok(!hasPrice(branch('georgia/sugar-hill','hormone',/Tactus/)));
+  const nearby = full.filter(r=>r.address && r.address.startsWith('2786 ') && r.address.includes('Decatur'));
+  assert.ok(nearby.some(r=>r.address.includes('230')) && nearby.some(r=>r.address.includes('260')));
+});
