@@ -41,6 +41,7 @@ export interface Listing {
   reviewSource?: string;
   tags: string[];
   website: string;
+  officeUrl?: string;
 }
 
 export interface City {

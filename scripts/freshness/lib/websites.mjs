@@ -4,8 +4,9 @@
 //
 // A clinic's website is read from scripts/ingest/id_map.json (the id-minting file that
 // mint_ids.py --check guards: a website for every clinic id) and
-// scripts/ingest/pricing/destination-id-map.json (the destination clinics). When neither file
-// can be read, or a clinic id is in neither, only the stored address's host and the host it
+// scripts/ingest/pricing/destination-id-map.json (the destination clinics). Finder branches
+// use their own 12-hex registry in src/data/geo/finder-locations.json. When no registry
+// can be read, or a clinic id has no website, only the stored address's host and the host it
 // now lands on are allowed (fail closed).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,6 +43,24 @@ export function clinicSites(root) {
       if (!sites.has(id)) sites.set(id, new Set());
       sites.get(id).add(h);
     }
+  }
+  const finder = 'src/data/geo/finder-locations.json';
+  const branchFile = path.join(root, finder);
+  if (fs.existsSync(branchFile)) {
+    try {
+      const { locations } = JSON.parse(fs.readFileSync(branchFile, 'utf8'));
+      if (!Array.isArray(locations)) throw new Error('missing locations array');
+      files.push(finder);
+      const branchHosts = new Map();
+      for (const r of locations) {
+        if (!/^c_[0-9a-f]{12}$/.test(r?.id) || typeof r.website !== 'string') continue;
+        const host = hostKeyOf(r.website);
+        if (!host || SELF_HOSTS.test(host)) continue;
+        if (branchHosts.has(r.id)) throw new Error('duplicate finder ID');
+        branchHosts.set(r.id, host);
+      }
+      for (const [id, host] of branchHosts) sites.set(id, new Set([host]));
+    } catch (e) { problems.push('finder location registry: ' + e.message); }
   }
   return { sites, files, problems };
 }

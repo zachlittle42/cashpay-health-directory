@@ -75,18 +75,37 @@ test('finder response preserves every matched local price and excludes alternati
   const response = finder.GET(undefined, { params: { service: 'dexa' } });
   const { listings } = await response.json();
   const added = require('@/data/geo/finder-locations.json').locations.filter(r => r.service === 'dexa');
-  const directoryRows = listings.filter(l => !l.pinSource);
-  assert.equal(directoryRows.length, 106);
-  assert.deepEqual(directoryRows.map(l => l.place + '/' + l.id).sort(), matching.map(key).sort());
-  assert.equal(listings.length, 106 + added.length);
-  const mapOnly = listings.filter(l => l.pinSource);
+  const ids = new Set(added.map(r => r.id));
+  const directoryRows = listings.filter(l => !ids.has(l.id));
+  const held = new Set(['c_a7d94a662b', 'c_76f5ba709f', 'c_5352a3a761', 'c_a008238275', 'c_a9f6748b81', 'c_1640913a49']);
+  const expected = matching.filter(c => !held.has(c.id));
+  const branch = r => [r.id, r.address || ''].join('/');
+  assert.equal(directoryRows.length, 106 - 6);
+  assert.deepEqual(directoryRows.map(branch).sort(), expected.map(branch).sort());
+  assert.equal(listings.length, expected.length + added.length);
+  const moved = new Map([['555 12th', 'oakland'], ['3160 De La Cruz', 'santa-clara'],
+    ['4020 Fremont Hub', 'fremont'], ['3775 El Camino Real', 'palo-alto']]);
+  for (const c of expected) {
+    const l = directoryRows.find(r => branch(r) === branch(c) && (r.address || r.place === c.stateSlug + '/' + c.citySlug));
+    const move = [...moved].find(([prefix]) => c.address?.startsWith(prefix));
+    if (move) {
+      assert.equal(l.place, 'california/' + move[1]);
+      assert.equal(l.pinSource, 'clinic');
+      assert.equal(l.price?.amount, 59.95);
+      assert.ok(l.pin && l.website.startsWith('https://www.bodyspec.com/scan-me/'));
+    } else assert.equal(l.place + '/' + l.id, key(c));
+  }
+  const mapOnly = listings.filter(l => ids.has(l.id));
   assert.deepEqual(mapOnly.map(l => [l.id, l.place, l.pin, l.website]), added.map(r => [r.id, r.place, r.pin, r.website]));
-  assert.ok(mapOnly.every(l => !l.price && !l.more.length));
+  const rates = require('@/data/geo/finder-rates').FINDER_PRICING.filter(r => r.serviceKey === 'dexa-scan');
+  assert.ok(mapOnly.every(l => !l.more.length));
+  assert.deepEqual(mapOnly.filter(l => l.price).map(l => l.id).sort(), rates.map(r => r.clinicId).sort());
   for (const l of listings) {
     assert.equal(l.price?.label, pricing.getStandardDexaPrice(l.id, l.place)?.display);
   }
-  // The reviewed batch contained 60 matches, 15 citing a different market.
-  assert.equal(listings.filter(l => l.price).length, 45);
+  // 45 original matches, minus one placeholder, plus two verified offices.
+  assert.equal(directoryRows.filter(l => l.price).length, 46);
+  assert.equal(listings.filter(l => l.price).length, 46 + rates.length);
   assert.equal(listings.filter(l => l.place === 'north-carolina/raleigh').length, 1);
   assert.equal(listings.filter(l => l.place === 'florida/miami').length, 5);
 });
@@ -158,7 +177,12 @@ test('Denver keeps quote access but excludes the San Francisco price, packages a
 
 test('city-specific price citations stay local while national pages and other local evidence remain usable', async () => {
   const { listings } = await finder.GET(undefined, { params: { service: 'dexa' } }).json();
-  const sf = listings.filter(l => l.price?.source.endsWith('/dexa-scan-san-francisco'));
+  const sf = listings.filter(l => pricing.getStandardDexaPrice(l.id, l.place)?.citation.url.endsWith('/dexa-scan-san-francisco'));
+  assert.ok(sf.every(l => l.price.source === l.website && l.website.includes('/scan-me/')));
+  const specific = listings.filter(l => l.website.includes('bodyspec.com/scan-me/bodyspec_') && l.pinSource === 'clinic');
+  assert.equal(specific.length,7);
+  assert.equal(new Set(specific.map(l => l.price.source)).size,7);
+  assert.ok(specific.every(l => l.website === l.price.source && l.price.amount === 59.95));
   assert.equal(sf.length, 2);
   assert.ok(sf.every(l => l.place === 'california/san-francisco' && l.price.amount === 59.95));
   const chain = sf[0].id;

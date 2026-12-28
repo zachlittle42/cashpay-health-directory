@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
+import { combineFeeds } from '@/components/find/combine';
 import ClinicFinder from '@/components/find/ClinicFinder';
 import { NotVerified, Verified } from '@/components/Verified';
 import { finderData } from '@/lib/find/listings';
@@ -50,8 +51,8 @@ export const metadata: Metadata = {
 export default function FindPage() {
   const services = SERVICES.map((service) => ({ ...service, ...finderData(service.key) }));
   // One clinic can be listed under two services: count each clinic at each address once.
-  const pinned = new Set(services.flatMap((service) =>
-    service.listings.filter((listing) => listing.pin).map((listing) => `${listing.id} ${listing.address}`))).size;
+  const combined = combineFeeds(Object.fromEntries(services.map(feed => [feed.key, feed])));
+  const pinned = combined?.listings.filter(listing => listing.pin).length ?? 0;
   const cities = new Set(services.flatMap((service) => service.cities.filter((city) => city.center).map((city) => city.place))).size;
   const onMap = (service: (typeof services)[number]) => service.listings.filter((listing) => listing.pin).length;
   const perService = services.map((service) => `${onMap(service).toLocaleString('en-US')} ${midSentence(service.many)}`);
