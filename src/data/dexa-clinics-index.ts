@@ -35,7 +35,10 @@ export const allDexaClinics: DexaClinic[] = [
   ...arizonaDexaClinics,
   ...washingtonDcDexaClinics,
   ...georgiaDexaClinics,
-  ...illinoisDexaClinics,
+  // BZ now publishes its own rate. Keep its original marketplace-based ID.
+  ...illinoisDexaClinics.map(c => c.id === 'c_e75774da63'
+    ? { ...c, website: 'https://www.bzlongevity.com/service-page/dexa-scan-body-composition-scan' }
+    : c),
   ...massachusettsDexaClinics,
   ...washingtonDexaClinics,
   ...coloradoDexaClinics,

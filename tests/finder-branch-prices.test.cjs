@@ -252,3 +252,30 @@ test('metro office fees respect individual terms and do not follow a chain to a 
   const nearby = full.filter(r=>r.address && r.address.startsWith('2786 ') && r.address.includes('Decatur'));
   assert.ok(nearby.some(r=>r.address.includes('230')) && nearby.some(r=>r.address.includes('260')));
 });
+
+test('Chicago and Triangle keep office, service and conditional fee boundaries', () => {
+  const rows = service => finderData(service).listings;
+  const office = (service, id) => rows(service).find(x => x.id === id);
+  const bz = office('dexa', 'c_e75774da63');
+  assert.ok(bz.pin && bz.address.startsWith('1747 N Elston'));
+  assert.deepEqual(bz.more.map(o => o.price).sort(), ['$350/package', '$99/scan']);
+  assert.ok(bz.more.every(o => new URL(o.source).hostname === 'www.bzlongevity.com'));
+  assert.equal(bz.website, bz.more.find(o => o.price === '$99/scan').source);
+  const cary = office('dexa', 'c_d07a0297b7');
+  assert.deepEqual(cary.treatments, ['DEXA']);
+  const split = cary.more.filter(o => /RMR|VO2/.test(o.price));
+  assert.equal(split.length, 4);
+  assert.ok(split.every(o => o.note.includes('1107 Capital Blvd')));
+  assert.equal(office('weight-loss','c_2935bfe9cf').more.length, 0);
+  assert.ok(!rows('weight-loss').some(x => x.key === 'weight-loss-333' || x.id === 'c_c19ed97e80'));
+  assert.equal(office('weight-loss', 'c_8108099108').key, 'weight-loss-336');
+  const wellness = office('hormone', 'c_f0fd03a8db');
+  assert.ok(wellness.pin && wellness.more.some(o => o.price === '$489/visit'));
+  assert.equal(office('weight-loss',wellness.id).more.length, 0);
+  const better = office('weight-loss','c_9d1b2feca3');
+  assert.ok(better.more.some(o => o.label.includes('3-month') && o.price === '$390/month'));
+  assert.ok(better.more.every(o => /virtual/i.test(o.note)));
+  const durham = rows('dexa').filter(x => x.place === 'north-carolina/durham');
+  assert.equal(durham.length, 2);
+  assert.deepEqual(durham.flatMap(x => x.more.map(o => o.price)), ['$129/scan']);
+});
