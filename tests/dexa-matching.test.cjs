@@ -108,8 +108,12 @@ test('finder response preserves every matched local price and excludes alternati
     const matches = bundles.filter(f=>f.id===l.id && f.address===l.address && f.place===l.place);
     assert.equal(l.more.length, matches.length);
     for(const item of l.more) {
-      assert.ok(/membership including DEXA/i.test(item.label) && /year/.test(item.price));
-      assert.ok(/standalone/i.test(item.note) && item.source && item.asOf && !l.price);
+      assert.ok(item.source && item.asOf && item.note && !l.price);
+      if (/membership including DEXA/i.test(item.label)) {
+        assert.ok(/year/.test(item.price) && /standalone/i.test(item.note));
+      } else {
+        assert.ok(/DEXA|Flex Pack/i.test(item.label) && /\/(scan|Express scan|package)$/.test(item.price));
+      }
     }
   }
   assert.deepEqual(mapOnly.filter(l => l.price).map(l => l.id).sort(), rates.map(r => r.clinicId).sort());

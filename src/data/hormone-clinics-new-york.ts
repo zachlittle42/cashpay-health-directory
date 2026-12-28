@@ -98,7 +98,7 @@ export const newYorkHormoneClinics: HormoneClinic[] = [
     id: "c_11dcb3a7db",
     name: "SoHo Men's Health",
     slug: "soho-mens-health",
-    address: "11 Broadway, Suite 570",
+    address: "11 Broadway, Suite 570, New York, NY 10004",
     city: "New York City",
     state: "New York",
     stateSlug: "new-york",
