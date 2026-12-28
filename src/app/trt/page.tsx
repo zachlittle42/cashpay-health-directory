@@ -18,15 +18,12 @@ import { getStatesWithClinics } from '@/data/hormone-clinics-index';
 
 const URL = 'https://vitalityscout.com/trt';
 
-// Verified national TRT-program pricing, computed over the store (never
-// hardcoded). Powers the direct-answer lead + the verified-cost block.
 const stats = getTrtProgramStats();
 const asOf = getHormoneProgramAsOf();
 const asOfLabel = asOf ? formatAsOfMonth(asOf, true) : '2026';
-const medianLabel = stats ? formatPrice(stats.median) : '—';
-const lowLabel = stats ? formatPrice(stats.low) : '—';
-const highLabel = stats ? formatPrice(stats.high) : '—';
-const nLabel = stats ? stats.n : 0;
+const priceSummary = stats && stats.n >= 3
+  ? `The median monthly program fee was ${formatPrice(stats.median)} across ${stats.n} comparable clinics in our sample (${formatPrice(stats.low)} to ${formatPrice(stats.high)}, checked ${asOfLabel}).`
+  : 'We have fewer than three comparable monthly TRT prices, so we cannot report a median.';
 
 export const metadata: Metadata = {
   title: {
@@ -34,8 +31,7 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: URL },
   description:
-    `Testosterone replacement therapy explained: who qualifies, how online TRT clinics work, and what it costs. ` +
-    `VitalityScout verified a ${medianLabel}/mo median across TRT clinics that publish a price. Compare national telehealth providers or find an in-person clinic by state.`,
+    'Learn who qualifies for testosterone replacement therapy, how online clinics work and which fees to check. Explore telehealth providers and local TRT clinics.',
 };
 
 // Featured telehealth providers first, then the rest in source order.
@@ -46,10 +42,7 @@ const orderedProviders = [...trtProviders].sort(
 const FAQ_ITEMS = [
   {
     question: 'How much does TRT cost per month?',
-    answer:
-      `Across the ${nLabel} clinics that actually publish a monthly testosterone-therapy price, VitalityScout verified a median of ${medianLabel}/mo (range ${lowLabel}–${highLabel}/mo, verified ${asOfLabel}). ` +
-      'National telehealth programs commonly land near $99–$249/mo. The spread reflects what is bundled: a membership-only fee bills the medication separately, while an all-in program folds the testosterone, supplies, and visits into one number. ' +
-      'Most clinics post no price and quote only after a paid consult, so confirm the current figure and what it includes before committing. See the full TRT cost breakdown for the per-clinic table.',
+    answer: `${priceSummary} Ask for two figures before you enroll. What will you pay to start, and what will you pay in a typical month including medication, lab work and follow-up visits?`,
   },
   {
     question: 'Who is a candidate for testosterone replacement therapy?',
@@ -72,14 +65,12 @@ const FAQ_ITEMS = [
   {
     question: 'Is telehealth TRT or a local clinic better?',
     answer:
-      'Telehealth is usually the lower-friction, lower-cost path for standard testosterone replacement: home labs, video visits, and medication shipped to you. Local hormone clinics make sense when you want in-person exams, pellet insertion, or more complex optimization. ' +
-      'Many men start with telehealth and move to a local clinic only if they need hands-on procedures. Compare national providers below or browse in-person clinics by state.',
+      'Telehealth can reduce travel for appointments. Local clinics can offer in-person exams and procedures. Check what each provider can do in your state and compare the full costs of visits, labs and medication.',
   },
   {
-    question: 'Why do so few TRT clinics publish their prices?',
+    question: 'How can I compare two TRT quotes?',
     answer:
-      'Pricing is a lead-generation lever. Many hormone clinics keep the monthly number off the site so you book a consult, where a longer commitment is easier to sell. ' +
-      'The clinics that do publish tend to be the value-positioned ones competing on price, so the posted market you can see skews lower than the consult-gated market you cannot. Get more than one quote before committing.',
+      'Ask each clinic for an itemized six-month estimate. Include setup, required visits, blood tests, medication and supplies. Check whether the monthly rate requires prepayment or changes after an introductory period.',
   },
 ];
 
@@ -91,7 +82,7 @@ export default function TrtHub() {
     '@type': 'MedicalWebPage',
     name: 'TRT (Testosterone Replacement Therapy): Cost, Online Clinics & How It Works',
     description:
-      'National guide to testosterone replacement therapy — candidacy, how online TRT clinics work, verified monthly cost, and how to find in-person clinics by state.',
+      'National guide to testosterone replacement therapy — candidacy, how online TRT clinics work, how to compare program fees, and how to find in-person clinics by state.',
     url: URL,
     inLanguage: 'en-US',
     medicalAudience: { '@type': 'MedicalAudience', audienceType: 'Patient' },
@@ -155,16 +146,11 @@ export default function TrtHub() {
             <h1 className="mb-4 text-4xl font-bold text-gray-900">
               TRT: Testosterone Replacement Therapy Cost, Online Clinics &amp; How It Works
             </h1>
-            {/* Direct-answer lead (<=80 words) — anchored on the verified median */}
             <p className="aeo-answer text-lg text-gray-700">
               Testosterone replacement therapy (TRT) restores testosterone in men with diagnosed
-              hypogonadism — low levels confirmed on two morning blood tests plus symptoms. Online TRT
-              clinics run labs and ship medication from home. Across clinics that publish a monthly
-              price, VitalityScout verified a <strong>median of {medianLabel}/mo</strong> (range{' '}
-              {lowLabel}&ndash;{highLabel}/mo), though most quote only after a consult. Compare national
-              telehealth providers below, or see the{' '}
+              hypogonadism — low levels confirmed on two morning blood tests plus symptoms. Compare providers below or learn how to account for setup fees, lab work and medication in our{' '}
               <Link href="/guides/trt-cost" className="text-purple-700 hover:underline">
-                full TRT cost breakdown
+                TRT cost guide
               </Link>.
             </p>
           </div>
@@ -184,37 +170,15 @@ export default function TrtHub() {
           {/* Verified cost */}
           <section id="cost" className="scroll-mt-24">
             <h2 className="mb-2 text-2xl font-bold text-gray-900">What TRT costs per month</h2>
-            {stats && stats.n >= 3 ? (
-              <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-5 space-y-2">
-                <p className="text-lg font-semibold text-gray-900">
-                  Verified TRT program cost: {medianLabel}/mo median{' '}
-                  <span className="font-normal text-gray-600">
-                    (range {lowLabel}&ndash;{highLabel}/mo, n={nLabel} clinics that publish a monthly
-                    price, verified {asOfLabel})
-                  </span>
-                </p>
-                <p className="text-sm text-gray-600">
-                  This is VitalityScout verified pricing — every figure extracted from a clinic&apos;s
-                  own website, stored with the source quote and date. National telehealth programs
-                  commonly run $99&ndash;$249/mo. A membership-only fee (medication billed separately)
-                  and an all-in program (medication included) are different products at the same
-                  headline number, so read what each price covers. See the{' '}
-                  <Link href="/guides/trt-cost" className="text-purple-700 hover:underline">
-                    per-clinic verified TRT cost table
-                  </Link>.
-                </p>
-                <PriceEstimateDisclaimer />
-              </div>
-            ) : (
-              <p className="mb-4 text-gray-700">
-                National telehealth TRT programs commonly run $99&ndash;$249/mo depending on what is
-                bundled. See the{' '}
-                <Link href="/guides/trt-cost" className="text-purple-700 hover:underline">
-                  verified TRT cost breakdown
-                </Link>{' '}
-                for the per-clinic table.
-              </p>
-            )}
+            <p className="mb-3 text-gray-700">{priceSummary}</p>
+            <p className="mb-4 text-gray-700">
+              A monthly membership may cover access to a clinician while leaving you to pay the pharmacy
+              separately. Ask about the initial evaluation and the cost of repeat tests. See the{' '}
+              <Link href="/guides/trt-cost" className="text-purple-700 hover:underline">
+                TRT program fees and setup costs
+              </Link>.
+            </p>
+            {stats && stats.n >= 3 && <PriceEstimateDisclaimer />}
           </section>
 
           {/* What TRT treats + candidacy */}
@@ -417,7 +381,7 @@ export default function TrtHub() {
           <div className="mt-12 rounded-lg border border-gray-200 bg-gray-50 p-6">
             <h3 className="mb-3 font-bold text-gray-900">Related TRT resources</h3>
             <ul className="space-y-1 text-sm text-blue-700">
-              <li><Link href="/guides/trt-cost" className="hover:underline">TRT cost: verified per-clinic monthly prices</Link></li>
+              <li><Link href="/guides/trt-cost" className="hover:underline">TRT program fees and setup costs</Link></li>
               <li><Link href="/guides/trt-testosterone-therapy" className="hover:underline">Complete TRT guide: symptoms, options, what to expect</Link></li>
               <li><Link href="/guides/best-online-trt-clinics" className="hover:underline">Best online TRT clinics compared</Link></li>
               <li><Link href="/guides/bioidentical-vs-traditional-hrt" className="hover:underline">Bioidentical vs traditional HRT: the cost difference</Link></li>

@@ -61,7 +61,7 @@ export const coloradoHormoneClinics: HormoneClinic[] = [
     stateSlug: "colorado",
     citySlug: "denver",
     services: ["bioidentical", "hrt", "trt"],
-    priceRange: "$150-400/month",
+    priceRange: "Ask for current fees",
     website: "https://cunninghamclinic.com/",
     phone: "720-650-4660",
     description: "A Denver hormone practice that delivers bioidentical hormone replacement primarily through BioTE pellets, with testosterone pellets for men and estrogen-progesterone-testosterone balancing for women. Pellet placements are sized from blood work and typically last three to five months, and the clinic pairs hormone care with medical weight loss and aesthetics.",

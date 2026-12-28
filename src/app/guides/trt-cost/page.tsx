@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import Footer from '@/components/Footer';
-import PriceEstimateDisclaimer from '@/components/PriceEstimateDisclaimer';
+import { getHormoneTerms } from '@/lib/hormone-terms';
 import { buildFAQSchema } from '@/lib/jsonLd';
 import {
   getTrtProgramRows,
@@ -20,19 +20,17 @@ const URL = 'https://vitalityscout.com/guides/trt-cost';
 const stats = getTrtProgramStats();
 const asOf = getHormoneProgramAsOf();
 const asOfLabel = asOf ? formatAsOfMonth(asOf, true) : '2026';
-const medianLabel = stats ? formatPrice(stats.median) : '—';
-const lowLabel = stats ? formatPrice(stats.low) : '—';
-const highLabel = stats ? formatPrice(stats.high) : '—';
-const nLabel = stats ? stats.n : 0;
+const priceSummary = stats && stats.n >= 3
+  ? `The median monthly program fee was ${formatPrice(stats.median)} across ${stats.n} comparable clinics in our sample (${formatPrice(stats.low)} to ${formatPrice(stats.high)}, checked ${asOfLabel}).`
+  : 'We have fewer than three comparable monthly TRT prices, so we cannot report a median.';
 
 export const metadata: Metadata = {
   title: {
-    absolute: `TRT Cost (2026): Verified Testosterone Therapy Prices — ${medianLabel}/mo Median`,
+    absolute: 'TRT Cost (2026): Monthly Fees, Setup and Medication',
   },
   alternates: { canonical: URL },
   description:
-    `Verified monthly TRT programs run a median of ${medianLabel}/mo across the ${nLabel} clinics that publish a price. ` +
-    'Most clinics gate the number behind a consult — here are the per-clinic prices that are actually posted, quoted from each clinic site and dated.',
+    'Learn how to read a testosterone therapy quote. Check the monthly fee, one-time setup cost, medication, lab work and follow-up visits before you enroll.',
 };
 
 // id -> directory clinic (name, city, and its city directory URL)
@@ -41,22 +39,17 @@ const CLINIC_BY_ID = new Map(allHormoneClinics.map((c) => [c.id, c]));
 const FAQ_ITEMS = [
   {
     question: 'How much does TRT cost per month?',
-    answer:
-      `Across the ${nLabel} clinics we found that actually publish a monthly testosterone-therapy price, the median is ${medianLabel}/mo, ranging from ${lowLabel} to ${highLabel}/mo. ` +
-      'The spread reflects what is bundled: a membership-only fee bills the medication separately, while an all-in program folds the testosterone, supplies, and visits into one number. ' +
-      'Most clinics do not post a price at all and quote it only after a paid consult. Confirm the current price and exactly what it includes with the clinic before you commit.',
+    answer: `${priceSummary} Ask for two figures before you enroll. What will you pay to start, and what will you pay in a typical month including medication, lab work and follow-up visits?`,
   },
   {
-    question: 'Why do so few TRT clinics publish their prices?',
+    question: 'How can I compare two TRT quotes?',
     answer:
-      'Pricing is a lead-generation lever. Many hormone clinics keep the monthly number off the site so you have to book a consult, where an in-person quote and a longer commitment are easier to sell. ' +
-      'The clinics that do publish tend to be the value-positioned ones competing on price. That means the posted market you can see skews lower than the consult-gated market you cannot — a reason to get more than one quote.',
+      'Ask each clinic for an itemized six-month estimate. Include setup, required visits, blood tests, medication and supplies. Check whether the monthly rate requires prepayment or changes after an introductory period.',
   },
   {
     question: 'What is included in a TRT monthly price?',
     answer:
-      'It varies. Some programs are membership-only (you pay for provider access and labs, and buy the medication separately at a pharmacy). Others are all-in and include the testosterone, injection supplies, and follow-up visits. ' +
-      'Lab work — the initial hormone panel and periodic re-checks — is often an added cost either way. We tag each price below with whether the medication is included so a membership fee is never mistaken for an all-in price.',
+      'Some fees cover provider access alone. Others also cover testosterone and follow-up care. Check whether the price includes your first blood tests, repeat tests, injection supplies and shipping.',
   },
   {
     question: 'Is cheaper TRT worse?',
@@ -72,13 +65,13 @@ export default function TrtCostPage() {
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'TRT Cost: Verified Monthly Testosterone Therapy Prices',
+    headline: 'TRT Cost: Monthly Fees, Setup and Medication',
     description:
-      'Verified per-clinic monthly TRT program prices, quoted from clinic websites and dated.',
+      'How to compare published monthly TRT fees, startup costs and what each program covers.',
     author: { '@type': 'Organization', name: 'VitalityScout' },
     publisher: { '@type': 'Organization', name: 'VitalityScout' },
     datePublished: '2026-07-21',
-    dateModified: '2026-07-21',
+    dateModified: '2026-12-27',
     mainEntityOfPage: URL,
   };
   const faqSchema = { ...buildFAQSchema(FAQ_ITEMS), '@id': `${URL}#faq`, url: URL };
@@ -112,144 +105,75 @@ export default function TrtCostPage() {
             <div className="mb-3 flex items-center gap-3">
               <span className="text-3xl">💪</span>
               <span className="rounded-full bg-purple-100 px-3 py-1 text-sm font-medium text-purple-700">
-                Verified Prices
+                Cost Guide
               </span>
             </div>
             <h1 className="mb-4 text-4xl font-bold text-gray-900">
-              TRT Cost: What Testosterone Therapy Actually Runs Per Month
+              What does testosterone therapy cost?
             </h1>
-            {/* Direct-answer lead — leads with the computed median stat */}
             <p className="text-lg text-gray-700">
-              Verified monthly{' '}
-              <Link href="/trt" className="text-purple-700 hover:underline">testosterone-therapy programs</Link>{' '}
-              run a <strong>median of {medianLabel}/mo</strong> across the {nLabel} clinics that actually
-              publish a price (range {lowLabel}&ndash;{highLabel}/mo, verified {asOfLabel}). The gap is
-              what&apos;s bundled: membership-only fees bill the medication separately; all-in programs
-              fold it in. Most clinics post no price and quote it only after a paid consult. Every
-              price below is quoted from the clinic&apos;s own site and dated.
+              To compare <Link href="/trt" className="text-purple-700 hover:underline">TRT</Link> programs,
+              separate your first bill from your ongoing costs. A clinic may charge a setup fee for the
+              initial exam and labs, then bill a monthly fee for treatment.
             </p>
           </div>
         </section>
 
         <article className="mx-auto max-w-4xl px-4 py-10">
-          {/* Verified stat block */}
-          {stats && stats.n >= 3 && (
-            <div className="mb-8 rounded-lg border border-gray-200 bg-gray-50 p-5 space-y-2">
-              <p className="text-lg font-semibold text-gray-900">
-                Verified TRT program cost: {medianLabel}/mo median{' '}
-                <span className="font-normal text-gray-600">
-                  (range {lowLabel}&ndash;{highLabel}/mo, n={nLabel} clinics that publish a monthly
-                  price, verified {asOfLabel})
-                </span>
-              </p>
-              <p className="text-sm text-gray-600">
-                Membership-only prices (medication billed separately) and all-in prices (medication
-                included) are both shown below and tagged, so the two are never conflated.
-              </p>
-              <PriceEstimateDisclaimer />
-            </div>
-          )}
-
-          {/* The consult-gated honesty note */}
-          <div className="mb-10 rounded-lg border border-purple-200 bg-purple-50 p-6">
-            <h2 className="mb-2 text-xl font-bold text-gray-900">
-              The published minority prices what the majority hides
-            </h2>
-            <p className="text-sm text-gray-700">
-              Most hormone clinics keep their monthly price off the website and reveal it only after a
-              paid consult — pricing is a sales lever, not a disclosure. The handful of clinics that do
-              post a number are usually the value-positioned ones competing on price, which means the
-              market you can see here skews lower than the consult-gated market you can&apos;t. Treat
-              this table as a floor for what to expect, and get more than one quote before you commit.
-            </p>
-          </div>
-
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Verified TRT prices by clinic</h2>
-          <p className="mb-4 text-gray-600">
-            Clinics with a monthly testosterone-program price published on their own website. Each row
-            links to its source. &quot;Meds included&quot; folds the medication into the price;
-            &quot;plus medication&quot; is a membership fee billed separately from the drug.
-          </p>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b-2 border-gray-200 text-left text-gray-600">
-                  <th className="px-3 py-2 font-semibold">Clinic</th>
-                  <th className="px-3 py-2 font-semibold">Location</th>
-                  <th className="px-3 py-2 font-semibold">Monthly price</th>
-                  <th className="px-3 py-2 font-semibold">Medication</th>
-                  <th className="px-3 py-2 font-semibold">Source</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((p) => {
-                  const clinic = CLINIC_BY_ID.get(p.clinicId);
-                  const medsTag =
-                    p.medsIncluded === true
-                      ? 'meds included'
-                      : p.medsIncluded === false
-                        ? 'plus medication'
-                        : 'not stated';
-                  return (
-                    <tr key={`${p.clinicId}-${p.display}`} className="border-b border-gray-100">
-                      <td className="px-3 py-2 font-medium text-gray-900">
-                        {clinic ? clinic.name : 'Clinic'}
-                      </td>
-                      <td className="px-3 py-2 text-gray-600">
-                        {clinic ? (
-                          <Link
-                            href={`/hormone-therapy/${clinic.stateSlug}/${clinic.citySlug}`}
-                            className="text-purple-700 hover:underline"
-                          >
-                            {clinic.city}, {clinic.state}
-                          </Link>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                      <td className="px-3 py-2 font-semibold text-green-700">{p.display}</td>
-                      <td className="px-3 py-2 text-gray-600">{medsTag}</td>
-                      <td className="px-3 py-2 text-gray-500">
-                        <a
-                          href={p.citation.url}
-                          target="_blank"
-                          rel="noopener noreferrer nofollow"
-                          className="text-blue-600 hover:underline"
-                        >
-                          clinic site &middot; {formatAsOfMonth(p.asOf)}
-                        </a>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <h2 className="mb-2 text-2xl font-bold text-gray-900">Published TRT program fees</h2>
+          <p className="mb-4 text-gray-600">{priceSummary}</p>
+          <div className="space-y-4">
+            {rows.map((p) => {
+              const clinic = CLINIC_BY_ID.get(p.clinicId);
+              const terms = getHormoneTerms(p.clinicId);
+              return (
+                <section key={p.clinicId} className="rounded-lg border border-purple-200 bg-purple-50 p-5">
+                  <h3 className="text-lg font-bold text-gray-900">{clinic?.name ?? 'TRT program'}</h3>
+                  {clinic && (
+                    <Link
+                      href={`/hormone-therapy/${clinic.stateSlug}/${clinic.citySlug}`}
+                      className="text-sm text-purple-700 hover:underline"
+                    >
+                      {clinic.city}, {clinic.state}
+                    </Link>
+                  )}
+                  <p className="mt-3 text-gray-800">
+                    <strong className="text-xl">{p.display}</strong>{' '}
+                    {p.medsIncluded === true ? 'with medication' : p.medsIncluded === false
+                      ? 'plus medication' : '(medication coverage unspecified)'}
+                  </p>
+                  {terms?.note && <p className="mt-1 text-gray-800">{terms.note}</p>}
+                  <a
+                    href={terms?.url ?? p.citation.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="mt-3 inline-block text-sm text-purple-700 hover:underline"
+                  >
+                    Clinic pricing &middot; checked {formatAsOfMonth(p.asOf, true)}
+                  </a>
+                </section>
+              );
+            })}
+            {rows.length === 0 && (
+              <p className="text-gray-700">No monthly program currently meets our criteria.</p>
+            )}
           </div>
 
           {/* Methodology */}
           <h2 className="mb-2 mt-12 text-2xl font-bold text-gray-900">Methodology</h2>
           <div className="rounded-lg border border-gray-200 bg-white p-5 text-sm text-gray-700 space-y-2">
             <p>
-              <strong>What we verified.</strong> Every price here was extracted from the clinic&apos;s
-              own public website, stored with the verbatim source quote and the date captured, and
-              linked back to that source. Verified {asOfLabel}.
+              We check each clinic&apos;s public pricing page and link to it with the date we checked.
+              A clinic may change its fees after that date.
             </p>
             <p>
-              <strong>The median</strong> ({medianLabel}/mo, n={nLabel}) counts only steady-state
-              monthly testosterone-program prices: one representative (cheapest) price per clinic,
-              priced per month. First-month intro hooks, &quot;from&quot; floors, and multi-month
-              prepay packages are excluded so a promotional number never distorts the typical cost.
+              We use one regular monthly TRT program fee per clinic. We exclude introductory offers,
+              starting prices and prepaid packages. Setup charges are separate from the monthly fee.
+              We publish a median only when at least three clinics offer comparable prices.
             </p>
             <p>
-              <strong>Membership vs all-in.</strong> A membership-only fee (medication billed
-              separately) and an all-in program (medication included) are different products at the
-              same headline number, so each row is tagged. A membership fee is never counted as if it
-              were an all-in price.
-            </p>
-            <p>
-              <strong>Coverage caveat.</strong> This reflects the clinics that publish a price, not the
-              whole market. Most clinics quote only after a consult, and those prices are not captured
-              here — see the note above.
+              These examples cover the clinics we could verify. They cannot tell you what other
+              clinics charge or what your own treatment will cost.
             </p>
             <p className="text-gray-500">
               Prices change and this is not medical advice. TRT requires bloodwork, a licensed

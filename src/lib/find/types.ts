@@ -34,6 +34,7 @@ export interface Listing {
   pinSource?: 'clinic' | 'census';
   treatment?: string;      // optional, narrower than the directory category
   price?: ListingPrice;
+  terms?: import('../hormone-terms').HormoneTerms;
   more: { label: string; price: string }[];
   estimate: string;        // the directory's own unverified figure
   rating?: number;

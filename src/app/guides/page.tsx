@@ -1634,16 +1634,16 @@ const guides = [
   {
     slug: 'trt-testosterone-therapy',
     title: 'TRT Guide: Complete Testosterone Replacement Therapy Explained',
-    description: 'Symptoms of low T, treatment options, costs ($150-250/mo), benefits, risks, and how to get started with online TRT clinics.',
+    description: 'Symptoms of low T, treatment options, treatment costs, benefits, risks, and how to get started with online TRT clinics.',
     category: 'Telehealth',
     readTime: '15 min',
     icon: '💪',
   },
   {
     slug: 'trt-cost',
-    title: 'TRT Cost (2026): Verified Testosterone Therapy Prices',
+    title: 'TRT Cost (2026): Monthly Fees, Setup and Medication',
     description:
-      'Verified monthly TRT programs — the median across clinics that publish a price, what membership-only vs all-in quotes include, and why most clinics gate the number behind a consult.',
+      'How to compare a monthly testosterone therapy fee with your first bill, including setup, medication, lab work and follow-up visits.',
     category: 'Cost Guide',
     readTime: '11 min',
     icon: '💪',

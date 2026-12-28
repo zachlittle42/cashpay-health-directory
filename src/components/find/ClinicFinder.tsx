@@ -119,6 +119,7 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
           {away !== undefined && <span>{away < 10 ? away.toFixed(1) : Math.round(away)} mi away</span>}
           {l.tags.map((tag) => <span key={tag}>{tag}</span>)}
         </span>
+        {l.terms && <span className="mt-2 block text-[13px] leading-5 text-gray-700">{l.terms.note}</span>}
       </button>
 
       {active && (
@@ -133,6 +134,12 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
               ))}
             </dl>
           )}
+          {l.terms && (
+            <div className="mt-1 flex flex-wrap gap-x-4 text-sm font-medium text-blue-700">
+              <a className="inline-flex min-h-11 items-center underline" target="_blank" rel="noopener noreferrer" href={l.terms.url}>Clinic details</a>
+              {l.terms.other && <a className="inline-flex min-h-11 items-center underline" target="_blank" rel="noopener noreferrer" href={l.terms.other.url}>{l.terms.other.label}</a>}
+            </div>
+          )}
           {l.price ? (
             <p className="mt-2 text-xs text-gray-500">
               Read from{' '}
@@ -141,7 +148,7 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
             </p>
           ) : (
             <p className="mt-2 text-xs text-gray-500">
-              {rows.length > 0 ? 'These are the prices we could verify. ' : 'We have not verified a price here yet. '}
+              {l.terms ? '' : rows.length > 0 ? 'These are the prices we could verify. ' : 'We have not verified a price here yet. '}
               {/\d/.test(l.estimate) && <>The directory&rsquo;s estimate: </>}{l.estimate}.{enabled && ' Request a quote and we follow up by email.'}
             </p>
           )}
