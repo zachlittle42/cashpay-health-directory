@@ -50,7 +50,7 @@ export const northCarolinaHormoneClinics: HormoneClinic[] = [
     id: "c_f0fd03a8db",
     name: "Hormone Wellness MD",
     slug: "hormone-wellness-md",
-    address: "211 East Six Forks Road, Building A, Suite 120",
+    address: "211 East Six Forks Road, Building A, Suite 120, Raleigh, NC 27609",
     city: "Raleigh",
     state: "North Carolina",
     stateSlug: "north-carolina",

@@ -220,7 +220,10 @@ function directoryFeed(service: ServiceKey): FinderData {
     // W8MD separates insurance-dependent and self-pay prices. Use only
     // the specific self-pay receipts matched to Brooklyn's current suite.
     const held = (clinic.id === 'c_2c5f709c92' && service === 'dexa' && place === 'texas/austin')
-      || (clinic.id === 'c_a20523d888' && service === 'weight-loss' && place === 'new-york/new-york-city');
+      || (clinic.id === 'c_a20523d888' && service === 'weight-loss' && place === 'new-york/new-york-city')
+      // Local participation in chain promotions is unconfirmed. The Chicago
+      // three-month virtual plan is separate from an in-office monthly fee.
+      || (service === 'weight-loss' && ['c_2935bfe9cf', 'c_9d1b2feca3'].includes(clinic.id));
     const staged = clinic.id === 'c_8108099108' && service === 'weight-loss';
     const rows = held ? [] : all.filter((p) => appliesIn(p, place));
     const top = held || staged ? undefined : headline(clinic);
@@ -228,6 +231,13 @@ function directoryFeed(service: ServiceKey): FinderData {
     const office = reviewedOffice(clinic);
     const price = top && toPrice(service, names, top);
     const more = reviewedOffers(rows, names, top?.row);
+    if (service === 'dexa' && clinic.id === 'c_d07a0297b7') {
+      for (const offer of more) {
+        if (/RMR|VO2/i.test(offer.price)) {
+          offer.note = 'DEXA in Cary. RMR and VO2 Max at 1107 Capital Blvd, Raleigh.';
+        }
+      }
+    }
     if (staged) {
       // This provider publishes a sequence of prices. Keep the original
       // citation and display on every step and keep unrelated add-ons last.
@@ -249,7 +259,8 @@ function directoryFeed(service: ServiceKey): FinderData {
       price.asOf = formatAsOfMonth('2026-12-27');
     }
     return {
-      key: `${service}-${index}`,
+      // Retire the closed South Loop office's key without shifting deep links.
+      key: `${service}-${service === 'weight-loss' && index >= 333 ? index + 1 : index}`,
       id: clinic.id,
       name: clinic.name,
       address: clinic.address || undefined,
