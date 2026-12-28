@@ -4,6 +4,7 @@
 
 import type { ClinicPrice, PriceType } from '@/lib/pricing-types';
 import { appliesIn, formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows, getStandardDexaPrice } from '@/lib/pricing';
+import { FINDER_PRICING, FINDER_PRICE_NOTES } from '@/data/geo/finder-rates';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
 import { HORMONE_PRICING } from '@/data/pricing/hormone-pricing';
 import { WEIGHTLOSS_PRICING } from '@/data/pricing/weightloss-pricing';
@@ -12,6 +13,7 @@ import { dexaScanClinics, getDexaCitiesWithClinics } from '@/data/dexa-clinics-i
 import { allHormoneClinics, getCitiesWithClinics as getHormoneCitiesWithClinics } from '@/data/hormone-clinics-index';
 import { allWeightLossClinics, getWeightLossCitiesWithClinics } from '@/data/weightloss-clinics-index';
 import { allMedspaClinics, getMedspaCitiesWithClinics } from '@/data/medspa-clinics-index';
+import { isHeldScan, locateOffice, reviewedOffice } from './reviewed-locations';
 import { pinFor } from './pins';
 import additions from '@/data/geo/finder-locations.json';
 import type { City, FinderData, Listing, ListingPrice, ServiceKey } from './types';
@@ -47,7 +49,7 @@ const directory = <C extends Clinic>(value: Directory<C>) => value as unknown as
 
 const DIRECTORIES: Record<ServiceKey, Directory<Clinic>> = {
   dexa: directory({
-    clinics: dexaScanClinics,
+    clinics: dexaScanClinics.filter(c => !isHeldScan(c)).map(locateOffice),
     prices: DEXA_PRICING,
     citiesWithPages: getDexaCitiesWithClinics,
     names: { 'dexa-scan': 'DEXA scan', membership: 'Membership', 'body-comp-package': 'Package', 'rmr-test': 'RMR test', 'vo2max-test': 'VO2 max test' },
@@ -64,7 +66,7 @@ const DIRECTORIES: Record<ServiceKey, Directory<Clinic>> = {
     tags: (c) => [c.menOnly && 'Men', c.womenOnly && 'Women', c.telehealth && 'Telehealth'],
   }),
   'weight-loss': directory({
-    clinics: allWeightLossClinics,
+    clinics: allWeightLossClinics.map(locateOffice),
     prices: WEIGHTLOSS_PRICING,
     citiesWithPages: getWeightLossCitiesWithClinics,
     names: { 'semaglutide-program': 'Semaglutide program', 'tirzepatide-program': 'Tirzepatide program', 'glp1-program': 'GLP-1 program', 'weight-loss-program': 'Weight loss program', 'consult-fee': 'Consultation' },
@@ -90,6 +92,21 @@ const QUALIFIER: Partial<Record<PriceType, string>> = { intro: ' (intro offer)',
 const ORDER: PriceType[] = ['standard', 'per-unit', 'range', 'package', 'member', 'floor', 'intro'];
 // Most member rates already say so in their own label.
 const qualifier = (row: ClinicPrice, label: string) => (row.priceType === 'member' && /member/i.test(label) ? '' : QUALIFIER[row.priceType] ?? '');
+
+// A published fee is useful only for the branch, product and unit it names.
+// Do not turn a membership, trial, consultation or package into a single rate.
+const branchRates = new Map(FINDER_PRICING.map(row => [row.clinicId, row]));
+function branchPrice(service: ServiceKey, id: string, place: string): ListingPrice | undefined {
+  const row = branchRates.get(id);
+  if (!row || row.places?.length !== 1 || row.places[0] !== place || row.source !== 'clinic-site'
+      || !row.citation.quote || !row.citation.url.startsWith('https://') || row.currency !== 'USD'
+      || !row.low || row.low <= 0 || row.high !== row.low) return;
+  const scan = service === 'dexa' && row.serviceKey === 'dexa-scan' && row.unit === 'scan' && row.priceType === 'standard';
+  const botox = service === 'med-spa' && row.serviceKey === 'botox-per-unit' && row.unit === 'unit' && row.priceType === 'per-unit';
+  if (!scan && !botox) return;
+  const price = toPrice(service, DIRECTORIES[service].names, { row });
+  return { ...price, note: FINDER_PRICE_NOTES[id] };
+}
 
 function toPrice(service: ServiceKey, names: Record<string, string>, { row, what }: { row: ClinicPrice; what?: string }): ListingPrice {
   const amount = row.low as number;
@@ -120,7 +137,7 @@ function middle(points: number[][]): [number, number] {
   return [mid(points.map((p) => p[0])), mid(points.map((p) => p[1]))];
 }
 
-const pinOf = (clinic: Clinic) => pinFor(clinic.address);
+const pinOf = (clinic: Clinic) => reviewedOffice(clinic)?.pin ?? pinFor(clinic.address);
 const placeOf = (clinic: Clinic) => `${clinic.stateSlug}/${clinic.citySlug}`;
 
 // Additional provider locations are map-only. A location check does not establish
@@ -201,6 +218,15 @@ export function finderData(service: ServiceKey): FinderData {
     const rows = all.filter((p) => appliesIn(p, place));
     const top = headline(clinic);
     const pin = pinOf(clinic);
+    const office = reviewedOffice(clinic);
+    const price = top && toPrice(service, names, top);
+    // Each reviewed BodySpec office publishes this single-scan offer in its
+    // own page data. Keep the normal price gate and any future rate changes.
+    if (office && service === 'dexa' && price?.amount === 59.95 &&
+        top?.row.asOf === '2026-12-07' && office.website.startsWith('https://www.bodyspec.com/scan-me/')) {
+      price.source = office.website;
+      price.asOf = formatAsOfMonth('2026-12-27');
+    }
     return {
       key: `${service}-${index}`,
       id: clinic.id,
@@ -210,7 +236,8 @@ export function finderData(service: ServiceKey): FinderData {
       state: clinic.state,
       place,
       pin,
-      price: top && toPrice(service, names, top),
+      pinSource: office ? 'clinic' : undefined,
+      price,
       more: rows
         .filter((p) => p !== top?.row && names[p.serviceKey])
         .sort((a, b) => ORDER.indexOf(a.priceType) - ORDER.indexOf(b.priceType))
@@ -234,10 +261,12 @@ export function finderData(service: ServiceKey): FinderData {
   for (const loc of locations) {
     const { id, name, address, city, state, place, website } = loc;
     if (!cities.has(place)) cities.set(place, { place, name: city, state, page: false, center: cityCenters().get(place) });
+    const price = branchPrice(service, id, place);
     listings.push({
       key: service + '-' + id, id, name, address, city, state, place, website,
+      officeUrl: loc.officeUrl,
       pin: locationPin(loc), pinSource: loc.pinSource === 'Census' ? 'census' : 'clinic',
-      treatment: loc.treatment, more: [], tags: [], estimate: 'Ask this location for a price',
+      price, treatment: price?.what ?? loc.treatment, more: [], tags: [], estimate: 'Ask this location for a price',
     });
   }
 

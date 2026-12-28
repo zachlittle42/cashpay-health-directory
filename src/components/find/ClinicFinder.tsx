@@ -147,8 +147,11 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
           )}
           {!l.pin && (
             <p className="mt-1 text-xs text-gray-500">
-              {l.address ? 'This address did not match a mapped street address' : 'We have no street address for this clinic'}
-              , so it is not on the map. Confirm where to go with the clinic.
+              {!l.address && l.tags.includes('Telehealth')
+                ? 'Telehealth visits are available. We could not verify an in-person office here. Confirm online availability in your state.'
+                : l.address
+                  ? 'This address did not match a mapped street address. Confirm where to go with the clinic.'
+                  : 'We have no street address for this clinic. Confirm where to go before visiting.'}
             </p>
           )}
           {l.pinSource && (
@@ -179,6 +182,12 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
         >
           Website <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
+        {l.officeUrl && (
+          <a href={l.officeUrl} target="_blank" rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-blue-700 hover:underline">
+            Office details <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        )}
       </div>
     </li>
   );
@@ -376,9 +385,12 @@ export default function ClinicFinder() {
 
   const onView = useCallback((next: Box, byHand: boolean) => {
     setBox(next);
-    setShown(PAGE);
-    // Moving the map by hand turns "this city" into "this part of the map".
-    if (byHand) setPlace('');
+    // Opening a card recenters the map. Keep the expanded list intact when
+    // that happens. A manual pan starts a new search of the visible area.
+    if (byHand) {
+      setShown(PAGE);
+      setPlace('');
+    }
   }, []);
 
   const pickOnMap = useCallback((key: string | null) => {

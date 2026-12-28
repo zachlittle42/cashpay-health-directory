@@ -54,7 +54,7 @@ test('the default view is all types, while a DEXA-only link stays specific', () 
 });
 
 test('combined clinics preserve services, price context and branches without double-counting the same provider', () => {
-  const {combineFeeds} = load('components/find/combine.ts', {'@/lib/find/types': types});
+  const {combineFeeds} = load('components/find/combine.ts', {'@/lib/find/types': types, '@/lib/address-key': load('lib/address-key.ts')});
   const city={place:'colorado/denver',page:true,state:'Colorado',name:'Denver'};
   const clinic={id:'a',place:city.place,address:'1 Pine',key:'dexa-0'};
   const other={...clinic,key:'weight-loss-0',price:{amount:95}};
@@ -71,4 +71,13 @@ test('combined clinics preserve services, price context and branches without dou
   assert.equal(view.listings[0].alternatives[0].price,undefined);
   assert.deepEqual(a.listings,[clinic]);
   assert.deepEqual(view,combineFeeds({dexa:a,'weight-loss':b}));
+  const offices = combineFeeds({dexa:a, hormone:{cities:[city], listings:[
+    {...clinic, key:'hormone-0', address:'1 Pine, United States'},
+    {...clinic, key:'hormone-1', address:'1 Pine, Suite 201, United States'},
+    {...clinic, key:'hormone-2', address:'1 Pine', place:'colorado/aurora'}
+  ]}});
+  assert.equal(offices.listings.length,3);
+  assert.equal(offices.listings[0].alternatives[0].service,'hormone');
+  assert.equal(offices.listings[1].address,'1 Pine, Suite 201, United States');
+  assert.equal(offices.listings[2].place,'colorado/aurora');
 });

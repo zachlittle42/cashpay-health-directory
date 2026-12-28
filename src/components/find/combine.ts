@@ -1,3 +1,4 @@
+import { addressKey } from '@/lib/address-key';
 import { SERVICES, type City, type FinderData, type FinderListing, type ServiceKey } from '@/lib/find/types';
 
 export type Feeds = Partial<Record<ServiceKey, FinderData>>;
@@ -16,7 +17,7 @@ export function combineFeeds(data: Feeds): ViewData | undefined {
       if (!existing?.center) cities.set(city.place, { ...city, page: false });
     }
     for (const item of feed.listings) {
-      const id = JSON.stringify([item.id, item.place, item.address || '']);
+      const id = JSON.stringify([item.id, item.place, addressKey(item.address || '')]);
       const entry = { ...item, service };
       const previous = locations.get(id);
       if (!previous) locations.set(id, entry);

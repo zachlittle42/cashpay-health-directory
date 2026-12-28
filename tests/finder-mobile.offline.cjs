@@ -46,6 +46,7 @@ async function fixture() {
         return exports;
       }
       deps['@/lib/find/types'] = load((exports, require)=>{ ${toJS(read('src/lib/find/types.ts'))} });
+      deps['@/lib/address-key'] = load((exports, require)=>{ ${toJS(read('src/lib/address-key.ts'))} });
       deps['./combine'] = load((exports, require)=>{ ${toJS(read('src/components/find/combine.ts'))} });
       deps['./finder-query'] = load((exports, require)=>{ ${toJS(read('src/components/find/finder-query.ts'))} });
       const Finder = load((exports, require)=>{ ${toJS(component)} }).default;
