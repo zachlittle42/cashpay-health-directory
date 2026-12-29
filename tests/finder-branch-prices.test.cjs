@@ -279,3 +279,40 @@ test('Chicago and Triangle keep office, service and conditional fee boundaries',
   assert.equal(durham.length, 2);
   assert.deepEqual(durham.flatMap(x => x.more.map(o => o.price)), ['$129/scan']);
 });
+
+test('review holds keep regional examples and mismatched treatments out of the finder and aggregates', () => {
+  const {getClinicPricing, getGlp1ProgramPrice, getGlp1ProgramStats} = require('@/lib/pricing');
+  const clinic = (category, id) => finderData(category).listings.find(x => x.id === id);
+  const md = clinic('weight-loss', 'c_ac0c1f7877');
+  assert.equal(md.price, undefined);
+  assert.equal(getGlp1ProgramPrice(md.id), undefined);
+  assert.equal(getGlp1ProgramStats([md.id]).medsIncluded.n, 0);
+  assert.equal(md.more.length, 2);
+  assert.ok(getClinicPricing(md.id).every(p => p.serviceLabel.startsWith('Phentermine ')));
+  assert.match(md.more.find(p => p.price === '$110 first month').note, /in person/i);
+  assert.doesNotMatch(JSON.stringify(md), /retatrutide|\$275|\$85|\$95/i);
+  const beach = clinic('weight-loss', 'c_da354c2eb2');
+  assert.equal(beach.price, undefined);
+  assert.deepEqual(beach.more.map(p => p.price), ['from $30/week']);
+  assert.match(beach.more[0].note, /non-GLP-1/);
+  const clinicMA = clinic('hormone','c_8594d48462');
+  assert.deepEqual(getClinicPricing(clinicMA.id), []);
+  assert.equal(clinicMA.price, undefined);
+  assert.equal(clinicMA.more.length, 0);
+  assert.match(clinicMA.terms.note, /regional estimate/);
+  assert.equal(clinicMA.address, undefined);
+  for (const row of [clinic('hormone','c_0b31e99b65'),clinic('weight-loss','c_110c6a6fa8'),clinic('weight-loss','c_4cfdd91f27')]) {
+    assert.ok(!row.pin && !row.address && !row.price && !row.more.length);
+  }
+  for (const id of ['c_9cddf9951a','c_644e0110d3','c_f0ff647e83','c_e3615aee65']) {
+    const office = clinic('weight-loss',id);
+    assert.equal(office.price, undefined);
+    assert.deepEqual(office.more, []);
+    assert.doesNotMatch(office.estimate, /\$/);
+  }
+  assert.equal(clinic('hormone','c_0b31e99b65').more.length, 0);
+  assert.equal(clinic('weight-loss','c_51ac147390').price?.amount,250);
+  assert.equal(clinic('weight-loss','c_51ac147390').more.length,0);
+  assert.equal(clinic('weight-loss','c_4cfdd91f27').more.length,0);
+  assert.equal(clinic('weight-loss','c_e7df9af803').more.length,0);
+});

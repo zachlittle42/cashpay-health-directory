@@ -2005,25 +2005,43 @@ export default function GuidesIndex() {
       <SidebarShell>
 
       {/* Hero */}
-      <section className="bg-gradient-to-b from-blue-50 to-white px-4 py-16">
+      <section className="bg-gradient-to-b from-blue-50 to-white px-4 py-6 sm:py-16">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-3">
             Health & Wellness Guides
           </h1>
-          <p className="text-xl text-gray-600">
-            Evidence-based guides to help you make informed decisions about cash-pay health services.
+          <p className="text-base sm:text-xl text-gray-600">
+            Compare costs and see what’s included before you book.
           </p>
         </div>
       </section>
 
+      <aside aria-labelledby="dexa-price-check" className="mx-auto max-w-6xl px-4">
+        <Link
+          href="/dexa-scans/booking-prices"
+          prefetch={false}
+          className="group block rounded-xl border border-blue-200 bg-blue-50 p-4 hover:border-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 sm:p-6"
+        >
+          <h2 id="dexa-price-check" className="text-xl font-bold text-gray-900">
+            DEXA prices near Atlanta and Denver
+          </h2>
+          <p className="mt-2 max-w-2xl text-gray-700">
+            See what a clinic and a marketplace charge for the same body composition scan.
+          </p>
+          <span className="mt-3 inline-block font-semibold text-blue-700 underline underline-offset-4">
+            Compare five locations <span aria-hidden="true">→</span>
+          </span>
+        </Link>
+      </aside>
+
       {/* Guides Grid */}
       <section className="mx-auto max-w-6xl px-4 py-12">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {guides.map((guide) => (
             <Link
               key={guide.slug}
               href={`/guides/${guide.slug}`}
-              className="group block rounded-lg border-2 border-gray-200 p-6 hover:border-blue-400 hover:shadow-lg transition-all"
+              className="group block min-w-0 [overflow-wrap:anywhere] rounded-lg border-2 border-gray-200 p-6 hover:border-blue-400 hover:shadow-lg transition-all"
             >
               <div className="flex items-start justify-between mb-3">
                 <span className="text-3xl">{guide.icon}</span>

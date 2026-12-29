@@ -3,11 +3,10 @@
 // as JSON from /find/data/<service>.
 
 import type { ClinicPrice } from '@/lib/pricing-types';
-import { HORMONE_PRICING, appliesIn, formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows, getStandardDexaPrice } from '@/lib/pricing';
+import { HORMONE_PRICING, WEIGHTLOSS_PRICING, appliesIn, formatAsOfMonth, formatPrice, getGlp1ProgramPrice, getHormoneProgramPrice, getMedspaClinicBadgeRows, getStandardDexaPrice } from '@/lib/pricing';
 import { FINDER_PRICING, FINDER_PRICE_NOTES } from '@/data/geo/finder-rates';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
 import { getHormoneTerms } from '@/lib/hormone-terms';
-import { WEIGHTLOSS_PRICING } from '@/data/pricing/weightloss-pricing';
 import { MEDSPA_PRICING } from '@/data/pricing/medspa-pricing';
 import { dexaScanClinics, getDexaCitiesWithClinics } from '@/data/dexa-clinics-index';
 import { allHormoneClinics, getCitiesWithClinics as getHormoneCitiesWithClinics } from '@/data/hormone-clinics-index';
@@ -231,6 +230,14 @@ function directoryFeed(service: ServiceKey): FinderData {
     const office = reviewedOffice(clinic);
     const price = top && toPrice(service, names, top);
     const more = reviewedOffers(rows, names, top?.row);
+    if (service === 'weight-loss' && clinic.id === 'c_da354c2eb2') {
+      for (const offer of more) offer.note = 'Starting price for a non-GLP-1 program. Confirm what is included.';
+    }
+    if (service === 'weight-loss' && clinic.id === 'c_ac0c1f7877') {
+      for (const offer of more) {
+        if (/intro offer/i.test(offer.label)) offer.note = 'In person only for new patients or those restarting after three months. Confirm eligibility and availability.';
+      }
+    }
     if (service === 'dexa' && clinic.id === 'c_d07a0297b7') {
       for (const offer of more) {
         if (/RMR|VO2/i.test(offer.price)) {

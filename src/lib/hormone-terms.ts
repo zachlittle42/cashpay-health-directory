@@ -1,9 +1,18 @@
 import type { ClinicPrice } from './pricing-types';
 
-// Reviewed against provider pages on 2026-12-27. These fee explanations
+// Reviewed against saved provider pages on December 27–28, 2026. These fee explanations
 // never supply the verified amount, date or a value for comparisons.
 export type HormoneTerms = { note: string; url: string; other?: { label: string; url: string } };
 const terms: Record<string, HormoneTerms> = {
+  c_0b31e99b65: {
+    note: 'Confirm local hormone fees separately from seasonal wellness and cosmetic packages.',
+    url: 'http://www.lvwell.com/',
+  },
+  // Dec 28 review. The Boston-area example is not an office quote.
+  c_8594d48462: {
+    note: 'The site gives a regional estimate. Confirm location, visit charges, testing and medication costs.',
+    url: 'https://regenerisboston.com/regenerative-medicine/bioidentical-hormone-replacement/',
+  },
   c_e3f3791f99: {
     note: 'The Texas virtual membership is separate. Confirm the Austin office and its in-person fees before booking.',
     url: 'https://hormonesbydesign.com/location/austin/',
