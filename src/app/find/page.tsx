@@ -3,6 +3,9 @@ import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import { combineFeeds } from '@/components/find/combine';
+import internationalOffices from '@/data/international/offices.json';
+import internationalAreas from '@/data/international/areas.json';
+import { mainPins, type Office, type Area } from '@/lib/find/international';
 import ClinicFinder from '@/components/find/ClinicFinder';
 import { NotVerified, Verified } from '@/components/Verified';
 import { finderData } from '@/lib/find/listings';
@@ -49,6 +52,7 @@ export const metadata: Metadata = {
 };
 
 export default function FindPage() {
+  const abroad = mainPins(internationalOffices as Office[], internationalAreas as Area[]);
   const services = SERVICES.map((service) => ({ ...service, ...finderData(service.key) }));
   // One clinic can be listed under two services: count each clinic at each address once.
   const combined = combineFeeds(Object.fromEntries(services.map(feed => [feed.key, feed])));
@@ -113,7 +117,7 @@ export default function FindPage() {
       {/* The map and its list fill the screen under the header, like an app. h-screen is for browsers without dvh. */}
       <div className="flex h-screen flex-col supports-[height:100dvh]:h-dvh">
         <Navigation />
-        <ClinicFinder />
+        <ClinicFinder abroad={abroad} />
       </div>
 
       {/* The same clinics as plain links, for anyone (or anything) not using the map. */}
@@ -123,7 +127,11 @@ export default function FindPage() {
           <span>/</span>
           <span className="text-gray-900">Clinic map</span>
         </nav>
-        <h2 className="text-2xl font-bold text-gray-900">Every city on the map</h2>
+        <h2 className="text-2xl font-bold text-gray-900">Explore the map</h2>
+        <p className="mt-3 text-gray-700">
+          <Link className="font-semibold text-blue-700 hover:underline" href="/find/international" prefetch={false}>Browse international clinics</Link>
+          {' '}for {abroad.length} locations with sourced pins, address-only listings and separate public registers. Select All types to see international pins on this map.
+        </p>
         <p className="mt-2 max-w-3xl text-gray-600">
           The map plots {pinned.toLocaleString('en-US')} clinics in {cities} US cities. Open a clinic to switch services, see individual fees and check the source for each price.
           Clinics without a confirmed location appear in the city list only. Choose a city to open its guide or view its clinics on the map.

@@ -55,7 +55,7 @@ test('fee filters cannot borrow a fee from another procedure or city', () => {
 
 test('registry pin IDs are traceable, distinct, nonhistorical and separate from offices', () => {
   const mx = require('../src/data/registries/mexico.json').rows;
-  const co = require('../src/data/registries/colombia.json').rows;
+  assert.ok(!points.QRSMP002300);
   const ids = new Set(mx.filter(r => !r.historical).map(r => r.id));
   assert.ok(Object.keys(points).length > 0);
   for (const [id, [lat, lon]] of Object.entries(points)) {
@@ -63,7 +63,29 @@ test('registry pin IDs are traceable, distinct, nonhistorical and separate from 
     assert.ok(!areas.some(a => a.center[0] === lat && a.center[1] === lon));
   }
   assert.equal(new Set(Object.values(points).map(String)).size, Object.keys(points).length);
+  const pairs = new Set();
   for (const o of offices.filter(o => o.registryId)) {
-    assert.ok(co.some(r => r.id === o.registryId && !r.historical));
+    const a = areas.find(place => place.key === o.area);
+    const r = require('../src/data/registries/' + a.country + '.json').rows.filter(r => r.id === o.registryId);
+    assert.equal(r.length, 1);
+    assert.ok(!r[0].historical && r[0].regionSlug === a.region && (!a.district || r[0].district === a.district));
+    assert.ok(!['other-576', 'QRSMP002300'].includes(o.registryId));
+    assert.ok(!pairs.has(a.country + o.registryId));
+    pairs.add(a.country + o.registryId);
+    if (a.country === 'mexico') assert.deepEqual(o.pin, points[o.registryId]);
+  }
+});
+
+test('main map uses one card per located office and no unreviewed registry points', () => {
+  const pins = lib.mainPins(offices, areas);
+  assert.equal(pins.length, offices.filter(o => o.pin).length);
+  assert.equal(pins.length, new Set(pins.map(p => p.key)).size);
+  assert.equal(pins.filter(p => p.priced).length, offices.filter(o => o.pin && o.services.some(s => s.price)).length);
+  for (const cc of ['south-korea', 'turkey', 'mexico']) {
+    assert.ok(pins.some(p => p.registered && areas.some(a => a.key === p.area && a.country === cc)));
+  }
+  const o = offices.find(o => o.pin);
+  for (const missing of ['pinSource','website','checked','pin']) {
+    assert.deepEqual(lib.mainPins([{...o, [missing]: undefined}], areas), []);
   }
 });

@@ -9,7 +9,11 @@ const coords = points as unknown as Record<string, Point>;
 export const markets = areas as Area[];
 
 function records(a: Area) {
-  return a.region ? rowsFor(a.country, a.region).filter(r => !r.historical && (!a.district || r.district === a.district)) : [];
+  return a.region ? rowsFor(a.country, a.region).filter(r =>
+    !r.historical && (!a.district || r.district === a.district)
+    // Exclude the site from discovery until current status can be reconciled.
+    && !(a.country === 'mexico' && r.id === 'QRSMP002300')
+  ) : [];
 }
 
 export function catalog(): Area[] {

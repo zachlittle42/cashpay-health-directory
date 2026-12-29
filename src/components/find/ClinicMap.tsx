@@ -52,7 +52,7 @@ export interface PlaceMarker {
   pin: [number, number];
   marker: string;
   description: string;
-  style: 'city' | 'office' | 'registry';
+  style: 'city' | 'office' | 'registry' | 'verified' | 'quote';
 }
 type Location = FinderListing | PlaceMarker;
 

@@ -51,7 +51,8 @@ function readScope(areas: Area[], offices: Office[]): Scope {
     service: !registry && Object.hasOwn(treatments, service) ? service : '', priced: !registry && q.get('prices') === '1' };
 }
 
-function RecordList({ place, choose, selected, select, rows, limit, more }: {
+function RecordList({ place, choose, selected, select, rows, limit, more, links, query }: {
+  links: Map<string, string>; query: string;
   place: Area; choose: (value: string) => void; selected: string; select: (key: string) => void;
   rows: PublicRecord[]; limit: number; more: () => void;
 }) {
@@ -65,7 +66,7 @@ function RecordList({ place, choose, selected, select, rows, limit, more }: {
       </div>
     </div>
     <label className="mb-3 block"><span className="sr-only">Search registry</span>
-      <input type="search" key={place.key} onChange={e => choose(e.target.value)} className={control} placeholder="Name, district or facility type" />
+      <input type="search" value={query} key={place.key} onChange={e => choose(e.target.value)} className={control} placeholder="Name, district or facility type" />
     </label>
     {rows.slice(0, limit).map((r, i) => (
       <article id={'row-' + r.id} key={r.id} className={card(selected === r.id)}>
@@ -76,6 +77,8 @@ function RecordList({ place, choose, selected, select, rows, limit, more }: {
         <p className="mt-1 text-sm">{r.type} · {r.district}</p>
         {r.address && <p className={small}>{r.address}</p>}
         <p className={small}>Registry ID {r.id}</p>
+        {links.has(r.id) && <div><Link className={action} prefetch={false}
+          href={`/find/international?city=${place.key}&site=${links.get(r.id)}`}>View clinic services and sources →</Link></div>}
         {r.pin && <button className={action} onClick={() => select(r.id)}>Locate registry entry <MapPin className="h-4 w-4" /></button>}
       </article>
     ))}
@@ -106,6 +109,8 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
   const groups = useMemo(() => areas.filter(a => !country || a.country === country).map(a => ({
     area: a, count: registry ? a.registry?.count || 0 : filtered.filter(o => o.area === a.key).length,
   })).filter(g => g.count), [areas, country, filtered, registry]);
+  const links = useMemo(() => new Map(offices.flatMap(o =>
+    o.area === city && o.registryId ? [[o.registryId, o.id] as const] : [])), [offices, city]);
   const records = useMemo(() => {
     if (!registry || packet?.city !== city) return [];
     const needle = normalize(query);
@@ -124,7 +129,24 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
   }, []);
 
   useEffect(() => {
-    const restore = () => { setScope(readScope(areas, offices)); reset(); };
+    const restore = () => {
+      const next = readScope(areas, offices);
+      setScope(next);
+      reset();
+      const id = new URLSearchParams(window.location.search).get('site');
+      if (!next.city || !id) return;
+      if (next.registry) {
+        if (offices.some(o => o.registryId === id && o.area === next.city)) setQuery(id);
+        return;
+      }
+      const match = matching(offices, next.country, next.city, next.service, next.priced, areas).find(o => o.id === id);
+      if (!match) return;
+      setSelected(match.id);
+      requestAnimationFrame(() => {
+        const row = document.getElementById('row-' + match.id), panel = list.current;
+        if (row && panel) panel.scrollTop += row.getBoundingClientRect().top - panel.getBoundingClientRect().top - 10;
+      });
+    };
     restore();
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
@@ -278,7 +300,7 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
             </div>}
             {place && registry && !busy && (failed
               ? <Link className={action} href={`/destinations/${place.country}/directory/${place.region}`}>Open the regional directory</Link>
-              : <RecordList place={place} rows={records} selected={selected} select={select} limit={limit}
+              : <RecordList links={links} query={query} place={place} rows={records} selected={selected} select={select} limit={limit}
                   choose={q => { setSelected(''); setLimit(30); setQuery(q); }} more={() => setLimit(limit + 30)} />)}
             {place && !registry && <>
               <p className={small + ' mb-3'}>Sources confirm website details only. Ask the clinic about current fees, availability and qualifications.</p>
@@ -288,7 +310,10 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
                   {o.name}
                 </h3>
                 <p className="mt-2 text-sm text-slate-700">{o.address}</p>
-                {o.registryId && <p className={small}>Also in the public registry · ID {o.registryId}</p>}
+                {o.registryId && place.registry && <Link className={action} prefetch={false}
+                  href={`/find/international?source=registry&city=${place.key}&site=${encodeURIComponent(o.registryId)}`}>
+                  Registry match · {o.registryId} →
+                </Link>}
                 <div className="flex flex-wrap gap-x-3">
                   <Source href={o.website}>Clinic website</Source>
                   {o.pin ? <button onClick={() => select(o.id)} className={action}>Show {o.campus ? 'campus' : 'on map'} <MapPin size={15}/></button>

@@ -59,3 +59,30 @@ export function matching(offices: Office[], country: string, city: string, servi
     (!service || s.key === service) && (!priced || Boolean(s.price && s.priceUrl))
   ));
 }
+
+// The main map only receives offices with individual point evidence.
+// Keep currencies and price units out of the US median and sort order.
+export interface MappedOffice {
+  key: string;
+  area: string;
+  city: string;
+  nation: string;
+  name: string;
+  address: string;
+  pin: Point;
+  services: string;
+  priced: boolean;
+  registered: boolean;
+}
+
+export function mainPins(offices: Office[], areas: Area[]): MappedOffice[] {
+  return offices.flatMap(o => {
+    const a = areas.find(item => item.key === o.area);
+    if (!o.pin || !o.pinSource || !a || !o.website || !o.checked || !o.services.length) return [];
+    return [{
+      key: 'intl-' + o.id, area: o.area, city: a.city, nation: a.nation, name: o.name, address: o.address, pin: o.pin,
+      services: Array.from(new Set(o.services.map(s => treatments[s.key]))).join(' · '),
+      priced: o.services.some(s => Boolean(s.price && s.priceUrl)), registered: Boolean(o.registryId),
+    }];
+  });
+}

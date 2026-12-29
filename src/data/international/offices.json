@@ -52,7 +52,8 @@
       36.857909,
       30.755564
     ],
-    "pinSource": "https://dentakay.com/location/antalya-clinic"
+    "pinSource": "https://dentakay.com/location/antalya-clinic",
+    "registryId": "other-206"
   },
   {
     "name": "Dentgroup Antalya Lara",
@@ -384,7 +385,8 @@
       35.155169,
       129.059364
     ],
-    "pinSource": "https://www.busandentalclinic.com/"
+    "pinSource": "https://www.busandentalclinic.com/",
+    "registryId": "M-2026-02-08-709264"
   },
   {
     "name": "CS Dental Hospital - Seomyeon",
@@ -400,6 +402,28 @@
     ],
     "area": "busan",
     "id": "ced07b904822"
+  },
+  {
+    "name": "Pusan National University Hospital - Health Promotion Center",
+    "address": "179 Gudeok-ro, Seo-gu, Busan 49241, South Korea",
+    "website": "https://health.pnuh.or.kr/health/information/on-your-way-here.do",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Basic health examination",
+        "url": "https://health.pnuh.or.kr/health/program/program-specific-guidance.do"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "68a3d64d8478",
+    "area": "busan",
+    "pin": [
+      35.10054,
+      129.01855
+    ],
+    "pinSource": "https://mapcarta.com/W471349526",
+    "registryId": "M-2009-02-01-1332",
+    "campus": true
   },
   {
     "name": "Reset Dental Clinic",
@@ -419,7 +443,8 @@
       35.15795,
       129.054086
     ],
-    "pinSource": "https://www.reset-dental.com/en/"
+    "pinSource": "https://www.reset-dental.com/en/",
+    "registryId": "M-2025-02-05-09410"
   },
   {
     "name": "She’s Plastic Surgery Clinic",
@@ -435,6 +460,27 @@
     ],
     "area": "busan",
     "id": "8277f48a14c3"
+  },
+  {
+    "name": "Hospital Joya Cancún",
+    "address": "Blvd. Kukulcan Km. 13, Zona Hotelera, Cancún, Quintana Roo 77500, Mexico",
+    "website": "https://hospitaljoya.com/hospitales/hospital-joya-cancun/",
+    "services": [
+      {
+        "key": "other",
+        "label": "CT scans and diagnostic imaging",
+        "url": "https://hospitaljoya.com/hospitales/hospital-joya-cancun/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "f7ca845ca72f",
+    "area": "cancun",
+    "pin": [
+      21.103936,
+      -86.764932
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "QRSMP002592"
   },
   {
     "name": "Prime Advanced Dentistry",
@@ -593,6 +639,32 @@
     "pinSource": "https://www.amdentalcr.com/en/dental-implants-costa-rica"
   },
   {
+    "name": "Hospital San Javier Guadalajara",
+    "address": "Av. Pablo Casals 640, Prados de Providencia, Guadalajara, Jalisco 44670, Mexico",
+    "website": "https://sanjavier.com.mx/guadalajara/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Echocardiography and stress testing",
+        "url": "https://sanjavier.com.mx/servicios/otros-servicios/cardiologia-diagnostica/"
+      },
+      {
+        "key": "screening",
+        "label": "Medical checkups",
+        "url": "https://sanjavier.com.mx/services/other-services/medical-check-ups/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "b002f9f01bac",
+    "area": "guadalajara",
+    "pin": [
+      20.688133,
+      -103.389673
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "JCSMP000033"
+  },
+  {
     "name": "Acıbadem Altunizade Hospital",
     "address": "Altunizade Mah. Yurtcan Sok. No:1, Üsküdar, İstanbul, Türkiye",
     "website": "https://acibademinternational.com/hospital/altunizade-hospital/",
@@ -611,6 +683,146 @@
       29.045844
     ],
     "pinSource": "https://acibademinternational.com/hospital/altunizade-hospital/"
+  },
+  {
+    "name": "Acıbadem Atakent University Hospital",
+    "address": "Halkalı Merkez Mah. Turgut Özal Bulvarı No:16, Küçükçekmece, 34303 İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/atakent-hospital/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology",
+        "url": "https://acibademinternational.com/hospital/atakent-hospital/"
+      },
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://acibademinternational.com/hospital/atakent-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "4a02dc285d3d",
+    "area": "istanbul",
+    "pin": [
+      41.034853,
+      28.778873
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/atakent-hospital/",
+    "registryId": "hospital-192"
+  },
+  {
+    "name": "Acıbadem Ataşehir Hospital",
+    "address": "Atatürk Mah. Turgut Özal Bulvarı A Blok No:11, Ataşehir, 34642 İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/atasehir-hospital/",
+    "services": [
+      {
+        "key": "bariatric",
+        "label": "Bariatric surgery",
+        "url": "https://acibademinternational.com/hospital/atasehir-hospital/"
+      },
+      {
+        "key": "cardiac",
+        "label": "Cardiovascular surgery",
+        "url": "https://acibademinternational.com/hospital/atasehir-hospital/"
+      },
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://acibademinternational.com/hospital/atasehir-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "55af612637c0",
+    "area": "istanbul",
+    "pin": [
+      40.994504,
+      29.126615
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/atasehir-hospital/",
+    "registryId": "hospital-222"
+  },
+  {
+    "name": "Acıbadem Bakırköy Hospital",
+    "address": "Halit Ziya Uşaklıgil Cad. No:1, Bakırköy, İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/bakirkoy-hospital/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Adult and pediatric cardiology",
+        "url": "https://acibademinternational.com/hospital/bakirkoy-hospital/"
+      },
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://acibademinternational.com/hospital/bakirkoy-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "b3760099398a",
+    "area": "istanbul",
+    "pin": [
+      40.977585,
+      28.873094
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/bakirkoy-hospital/",
+    "registryId": "hospital-223"
+  },
+  {
+    "name": "Acıbadem Maslak Hospital",
+    "address": "Büyükdere Cad. No:40, Maslak, Sarıyer, 34457 İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/maslak-hospital/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology",
+        "url": "https://acibademinternational.com/hospital/maslak-hospital/"
+      },
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://acibademinternational.com/hospital/maslak-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "804c5d750f4e",
+    "area": "istanbul",
+    "pin": [
+      41.127308,
+      29.024628
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/maslak-hospital/",
+    "registryId": "hospital-230"
+  },
+  {
+    "name": "Acıbadem Taksim Hospital",
+    "address": "İnönü Mah. Nizamiye Cad. No:1-9, Şişli, İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/taksim-hospital/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology",
+        "url": "https://acibademinternational.com/hospital/taksim-hospital/"
+      },
+      {
+        "key": "orthopedic",
+        "label": "Orthopedics and traumatology",
+        "url": "https://acibademinternational.com/hospital/taksim-hospital/"
+      },
+      {
+        "key": "dental",
+        "label": "Hospital dental care",
+        "url": "https://acibademinternational.com/hospital/taksim-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "f19f44f3dcca",
+    "area": "istanbul",
+    "pin": [
+      41.041739,
+      28.982731
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/taksim-hospital/",
+    "registryId": "hospital-231"
   },
   {
     "name": "Cosmedica Clinic",
@@ -633,7 +845,8 @@
       41.074291,
       29.020025
     ],
-    "pinSource": "https://cosmedica.com/contact/"
+    "pinSource": "https://cosmedica.com/contact/",
+    "registryId": "medical-center-57"
   },
   {
     "name": "Hermest Hair Clinic – Kadıköy",
@@ -653,7 +866,8 @@
       40.975982,
       29.041958
     ],
-    "pinSource": "https://www.hermestclinic.com/contact-us/"
+    "pinSource": "https://www.hermestclinic.com/contact-us/",
+    "registryId": "other-1099"
   },
   {
     "name": "Liv Hospital Ulus",
@@ -688,7 +902,8 @@
       41.06086,
       29.0285
     ],
-    "pinSource": "https://mapcarta.com/W403552357"
+    "pinSource": "https://mapcarta.com/W403552357",
+    "registryId": "hospital-276"
   },
   {
     "name": "Medipol Mega University Hospital",
@@ -916,6 +1131,32 @@
     "registryId": "050012442401"
   },
   {
+    "name": "Hospital Angeles Clínica Londres",
+    "address": "Durango 50, Roma Norte, Cuauhtémoc, Ciudad de México 06700, Mexico",
+    "website": "https://hospitalangeles.com/clinicalondres/servicios/unidad-integral-de-diagnostico-check-up",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Preventive health checkups",
+        "url": "https://hospitalangeles.com/clinicalondres/servicios/unidad-integral-de-diagnostico-check-up"
+      },
+      {
+        "key": "cardiac",
+        "label": "Electrocardiograms and stress tests",
+        "url": "https://hospitalangeles.com/clinicalondres/servicios/unidad-de-fisiologia-cardiovascular"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "0003a22a3bca",
+    "area": "mexico-city",
+    "pin": [
+      19.4218,
+      -99.156935
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "DFSMP001000"
+  },
+  {
     "name": "Ingenes Ciudad de México",
     "address": "Carretera México–Toluca 5420, piso 5, El Yaqui, Cuajimalpa, Ciudad de México 05320, Mexico",
     "website": "https://ingenes.com/sobre-nosotros/sucursales/ciudad-mexico/",
@@ -934,6 +1175,27 @@
       -99.28643
     ],
     "pinSource": "https://ingenes.com/sobre-nosotros/sucursales/ciudad-mexico/"
+  },
+  {
+    "name": "Doctors Hospital",
+    "address": "Ecuador 2331, Balcones de Galerías, Monterrey, Nuevo León 64620, Mexico",
+    "website": "https://doctorshospital.mx/ubicacion-2/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiovascular imaging",
+        "url": "https://doctorshospital.mx/cardiologia/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "6e9974b7631c",
+    "area": "monterrey",
+    "pin": [
+      25.68448,
+      -100.3564
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "NLSMP001085"
   },
   {
     "name": "Clínica Boyd",
@@ -1094,6 +1356,100 @@
     "pinSource": "https://regiony.kurzy.cz/katastr/a22547142/"
   },
   {
+    "name": "Hospital CMQ City Center",
+    "address": "Basilio Badillo 365, Col. Emiliano Zapata, Puerto Vallarta, Jalisco 48380, Mexico",
+    "website": "https://hospitalcmq.com/hospitals/cmq-city-center/",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Minor fracture care and casting",
+        "url": "https://hospitalcmq.com/hospitals/cmq-city-center/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "385fe9ebb03e",
+    "area": "puerto-vallarta",
+    "pin": [
+      20.602914,
+      -105.233418
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "JCSMP001792"
+  },
+  {
+    "name": "Hospital CMQ Premiere",
+    "address": "Av. Francisco Villa 1749, Puerto Vallarta, Jalisco 48313, Mexico",
+    "website": "https://hospitalcmq.com/contact/",
+    "services": [
+      {
+        "key": "bariatric",
+        "label": "Bariatric surgery",
+        "url": "https://hospitalcmq.com/hospitals/cmq-premiere/"
+      },
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://hospitalcmq.com/hospitals/cmq-premiere/"
+      },
+      {
+        "key": "orthopedic",
+        "label": "Orthopedic surgery",
+        "url": "https://hospitalcmq.com/hospitals/cmq-premiere/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "f5ff597888e4",
+    "area": "puerto-vallarta",
+    "pin": [
+      20.646998,
+      -105.220071
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "JCSMP001783"
+  },
+  {
+    "name": "Hospiten Puerto Vallarta",
+    "address": "Blvd. Francisco Medina Ascencio 3970, Villa Las Flores, Puerto Vallarta, Jalisco 48335, Mexico",
+    "website": "https://hospiten.com/en/hospitals/hospiten-puerto-vallarta",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology consultations",
+        "url": "https://hospiten.com/en/hospitals/hospiten-puerto-vallarta"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "49f7946044d0",
+    "area": "puerto-vallarta",
+    "pin": [
+      20.671853,
+      -105.249733
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "JCSMP005090"
+  },
+  {
+    "name": "Hospital Angeles Centro Sur",
+    "address": "Blvd. Bernardo Quintana Arrioja 9670, Centro Sur, Santiago de Querétaro, Querétaro 76090, Mexico",
+    "website": "https://hospitalangeles.com/centro-sur/servicios/clinica-de-diagnostico-y-check-up",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Preventive medical checkups",
+        "url": "https://hospitalangeles.com/centro-sur/servicios/clinica-de-diagnostico-y-check-up"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "c874f1635a4a",
+    "area": "queretaro",
+    "pin": [
+      20.563323,
+      -100.358304
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "QTSMP002916"
+  },
+  {
     "name": "Hospital Clínica Bíblica - Sede Central",
     "address": "Avenidas 14 y 16, calles Central y Primera, San José, Costa Rica",
     "website": "https://www.clinicabiblica.com/es-cr/es/servicios/servicios-24-7/laboratorio-clinico/laboratorio",
@@ -1205,7 +1561,8 @@
       127.10961
     ],
     "pinSource": "https://mapcarta.com/W503505209",
-    "campus": true
+    "campus": true,
+    "registryId": "M-2009-01-01-0357"
   },
   {
     "name": "Delight Dermatology Clinic",
@@ -1221,6 +1578,28 @@
     ],
     "area": "seoul",
     "id": "9dd621b375f8"
+  },
+  {
+    "name": "Eunpyeong St. Mary’s Hospital",
+    "address": "1021 Tongil-ro, Eunpyeong-gu, Seoul 03312, South Korea",
+    "website": "https://www.cmcep.or.kr/hospitalguide.total_checkup.sp",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Comprehensive health screening",
+        "url": "https://www.cmcep.or.kr/hospitalguide.total_checkup.sp"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "91788152b9f8",
+    "area": "seoul",
+    "pin": [
+      37.63351,
+      126.91611
+    ],
+    "pinSource": "https://mapcarta.com/ko/W896706032",
+    "registryId": "M-2021-01-02-6137",
+    "campus": true
   },
   {
     "name": "Forever Plastic Surgery & Dermatology - Gangnam",
@@ -1247,6 +1626,50 @@
     ],
     "area": "seoul",
     "id": "8c130f8b2b33"
+  },
+  {
+    "name": "Kangbuk Samsung Hospital - Musculoskeletal Center",
+    "address": "29 Saemunan-ro, Jongno-gu, Seoul 03181, South Korea",
+    "website": "https://main.kbsmc.co.kr/main/contents.do?idx=20485",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Knee replacement and arthroscopic surgery",
+        "url": "https://main.kbsmc.co.kr/main/center/view.do?mc_idx=5"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "4adcd2033eea",
+    "area": "seoul",
+    "pin": [
+      37.56823,
+      126.9678
+    ],
+    "pinSource": "https://mapcarta.com/W463187627",
+    "registryId": "M-2010-01-01-1560",
+    "campus": true
+  },
+  {
+    "name": "Konkuk University Medical Center - Healthcare Center",
+    "address": "120-1 Neungdong-ro, Gwangjin-gu, Seoul 05030, South Korea",
+    "website": "https://www.kuh.ac.kr/english/guide/directions.do",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Comprehensive health examination",
+        "url": "https://www.kuh.ac.kr/hcenter/eng/main.do"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "9c479cd10fa5",
+    "area": "seoul",
+    "pin": [
+      37.54069,
+      127.07223
+    ],
+    "pinSource": "https://mapcarta.com/W551588568",
+    "registryId": "M-2009-01-01-0034",
+    "campus": true
   },
   {
     "name": "Kwangdong Hospital - Global Health Checkup Center",
@@ -1285,7 +1708,8 @@
       127.085472
     ],
     "pinSource": "https://en.wikipedia.org/wiki/Samsung_Medical_Center",
-    "campus": true
+    "campus": true,
+    "registryId": "M-2009-01-01-0078"
   },
   {
     "name": "Seoul National University Hospital - Gangnam Center",
@@ -1300,7 +1724,35 @@
       }
     ],
     "area": "seoul",
-    "id": "80f56e687fb1"
+    "id": "80f56e687fb1",
+    "pin": [
+      37.50002,
+      127.03653
+    ],
+    "pinSource": "https://mapcarta.com/W117823787",
+    "registryId": "M-2009-01-08-0281"
+  },
+  {
+    "name": "Seoul St. Mary’s Hospital - Health Promotion Center",
+    "address": "222 Banpo-daero, Seocho-gu, Seoul 06591, South Korea",
+    "website": "https://healthcare.cmcseoul.or.kr/en/introduce/sub02.do",
+    "services": [
+      {
+        "key": "screening",
+        "label": "International Basic health screening",
+        "url": "https://healthcare.cmcseoul.or.kr/en/personal/sub01_01.do"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "aa3c4e094a8b",
+    "area": "seoul",
+    "pin": [
+      37.50172,
+      127.00476
+    ],
+    "pinSource": "https://mapcarta.com/W184583238",
+    "registryId": "M-2009-01-01-0382",
+    "campus": true
   },
   {
     "name": "Snow Global Clinic",
@@ -1331,6 +1783,70 @@
     ],
     "area": "seoul",
     "id": "3c2070554b7b"
+  },
+  {
+    "name": "Yeouido St. Mary’s Hospital",
+    "address": "10 63-ro, Yeongdeungpo-gu, Seoul 07345, South Korea",
+    "website": "https://www.cmcsungmo.or.kr/en.aboutus.map.sp",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Personalized health screening consultation",
+        "url": "https://www.cmcsungmo.or.kr/hospitalguide.total_checkup.sp"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "e4ce1947d185",
+    "area": "seoul",
+    "pin": [
+      37.51817,
+      126.93652
+    ],
+    "pinSource": "https://mapcarta.com/W385228660",
+    "registryId": "M-2020-01-02-5875",
+    "campus": true
+  },
+  {
+    "name": "Hospital Angeles Tijuana",
+    "address": "Av. Paseo de los Héroes 10999, Zona Urbana Río Tijuana, Tijuana, Baja California 22010, Mexico",
+    "website": "https://hospitalangeles.com/tijuana/servicios/unidad-integral-de-diagnostico-check-up",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Preventive checkups and diagnostic testing",
+        "url": "https://hospitalangeles.com/tijuana/servicios/unidad-integral-de-diagnostico-check-up"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "269567ca7062",
+    "area": "tijuana",
+    "pin": [
+      32.518038,
+      -117.007876
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "BCSMP000286"
+  },
+  {
+    "name": "LIMARP",
+    "address": "Blvd. Agua Caliente 4558, Int. 601, Aviación, Tijuana, Baja California 22014, Mexico",
+    "website": "https://www.limarp.com/en/contact/",
+    "services": [
+      {
+        "key": "bariatric",
+        "label": "Bariatric surgery",
+        "url": "https://www.limarp.com/en/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "95d4d86a825b",
+    "area": "tijuana",
+    "pin": [
+      32.513092,
+      -117.007612
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "BCSMP005261"
   },
   {
     "name": "Makeover Dental Studio",
@@ -1372,5 +1888,47 @@
       -117.012681
     ],
     "pinSource": "https://www.newagedental.mx/prices/"
+  },
+  {
+    "name": "Obesity Control Center",
+    "address": "Paseo de los Héroes 9111, Suite 100, Zona Urbana Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://www.obesitycontrolcenter.com/patient-info/",
+    "services": [
+      {
+        "key": "bariatric",
+        "label": "Gastric sleeve and gastric bypass surgery",
+        "url": "https://www.obesitycontrolcenter.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "0e916fb80e6f",
+    "area": "tijuana",
+    "pin": [
+      32.53094,
+      -117.026677
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "BCSMP008003"
+  },
+  {
+    "name": "Tijuana Eye Center",
+    "address": "Ignacio Comonfort 9350, Int. 105, Zona Urbana Río Tijuana, Tijuana, Baja California 22010, Mexico",
+    "website": "https://clinicadeojosdetijuana.com/",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Cataract surgery",
+        "url": "https://clinicadeojosdetijuana.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "b59499d633f7",
+    "area": "tijuana",
+    "pin": [
+      32.528861,
+      -117.024879
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "BCSMP007636"
   }
 ]

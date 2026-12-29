@@ -9,7 +9,8 @@ import { trackFinder } from '@/lib/posthog-analytics';
 import { QuoteTopic, useQuote } from '@/components/quote/QuoteProvider';
 import RequestQuoteButton from '@/components/quote/RequestQuoteButton';
 import { NotVerified, Verified } from '@/components/Verified';
-import type { Box, MapView } from './ClinicMap';
+import type { MappedOffice } from '@/lib/find/international';
+import type { Box, MapView, PlaceMarker } from './ClinicMap';
 import { combineFeeds, verifiedListings, type ViewData } from './combine';
 import { finderPath, readFinderQuery } from './finder-query';
 
@@ -239,7 +240,10 @@ function Card({ listing, mixed, active, away, onPick, onHover }: {
   );
 }
 
-export default function ClinicFinder() {
+const EMPTY: MappedOffice[] = [];
+
+export default function ClinicFinder({ abroad = EMPTY }: { abroad?: MappedOffice[] } = {}) {
+  const [destination, setDestination] = useState('');
   const quote = useQuote();
   const [ready, setReady] = useState(false);
   const [service, setService] = useState<FinderFilter>('all');
@@ -315,7 +319,8 @@ export default function ClinicFinder() {
     return { cities: feed.cities, listings: feed.listings.map((listing) => ({ ...listing, service })) };
   }, [all, service, data]);
   const city = current?.cities.find((c) => c.place === place) ?? all?.cities.find((c) => c.place === place);
-  const where = city ? `${city.name}, ${city.state}` : undefined;
+  const abroadCity = abroad.find(o => o.area === destination);
+  const where = abroadCity ? `${abroadCity.city}, ${abroadCity.nation}` : city ? `${city.name}, ${city.state}` : undefined;
 
   // Only publish a city slug once it is matched to the selected directory.
   useEffect(() => {
@@ -353,6 +358,19 @@ export default function ClinicFinder() {
     return verifiedListings(rows);
   }, [current, verifiedOnly]);
   const pinned = useMemo(() => listings.filter((l) => l.pin && (!place || l.place === place)), [listings, place]);
+  const international = useMemo(() => service === 'all' && !place
+    ? abroad.filter(o => (!verifiedOnly || o.priced) && (!destination || o.area === destination)) : [],
+    [abroad, destination, service, place, verifiedOnly]);
+  const mapped = useMemo(() => {
+    const extra: PlaceMarker[] = international.map(o => ({
+      key: o.key, name: o.name, pin: o.pin, marker: o.priced ? 'Fees' : 'Quote',
+      description: `${o.name}, ${o.city}, ${o.nation}. ${o.services}`, style: o.priced ? 'verified' : 'quote',
+    }));
+    return destination ? extra : [...pinned, ...extra];
+  }, [pinned, international, destination]);
+  const destinations = useMemo(() => abroad.filter((o, i) => abroad.findIndex(a => a.area === o.area) === i)
+    .sort((a, b) => a.nation.localeCompare(b.nation) || a.city.localeCompare(b.city)), [abroad]);
+  const nearby = international.filter(o => destination || o.key === selected || (box && box.zoom >= 5 && inBox(box, o.pin)));
   // Clinics per city, under the current filter.
   const counts = useMemo(() => {
     const perCity: Record<string, number> = {};
@@ -362,16 +380,17 @@ export default function ClinicFinder() {
 
   // In a city: its clinics. Otherwise: the clinics in the part of the map on screen.
   const matches = useMemo(() => {
+    if (destination) return [];
     if (place) return listings.filter((l) => l.place === place);
     if (!box || !current) return [];
     const centers: Record<string, [number, number] | undefined> = {};
     for (const c of current.cities) centers[c.place] = c.center;
     // A clinic without a pin is listed when its city is on screen.
     return listings.filter((l) => (l.pin ? inBox(box, l.pin) : box.zoom >= 8 && inBox(box, centers[l.place])));
-  }, [listings, place, box, current]);
+  }, [listings, place, box, current, destination]);
 
   // Zoomed out, a list of every clinic helps nobody: offer the cities instead.
-  const overview = !place && (!box || box.zoom < 7 || matches.length > 60);
+  const overview = !destination && !place && (!box || box.zoom < 7 || matches.length > 60);
   const cities = useMemo(() => {
     const listed = (current?.cities ?? []).filter((c) => counts[c.place]);
     const onScreen = box && box.zoom >= 5 ? listed.filter((c) => inBox(box, c.center)) : [];
@@ -423,9 +442,11 @@ export default function ClinicFinder() {
   const placed = matches.filter((l) => l.pin).length;
 
   const count = (key: FinderFilter) => {
+    if (destination) return key === 'all' ? international.length : null;
     const set = key === 'all' ? all : data[key];
     if (!set) return null;
-    return set.listings.filter((l) => (place || l.pin) && (!verifiedOnly || hasPrice(l))
+    const extras = key === 'all' ? international.filter(o => !box || box.zoom < 7 || inBox(box, o.pin)).length : 0;
+    return extras + set.listings.filter((l) => (place || l.pin) && (!verifiedOnly || hasPrice(l))
       && (place ? l.place === place : !box || box.zoom < 7 || inBox(box, l.pin))).length;
   };
 
@@ -436,6 +457,7 @@ export default function ClinicFinder() {
     if (byHand) {
       setShown(PAGE);
       setPlace('');
+      setDestination('');
     }
   }, []);
 
@@ -469,6 +491,7 @@ export default function ClinicFinder() {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const here: [number, number] = [coords.latitude, coords.longitude];
+        setDestination('');
         setYou(here);
         setNearest(true);
         setPlace('');
@@ -497,6 +520,8 @@ export default function ClinicFinder() {
     if ((next.service && next.service !== service) || (next.place !== undefined && next.place !== place)) {
       trackFinder('finder_filtered');
     }
+    if (destination && next.service && next.service !== 'all') setView({});
+    if (next.place !== undefined || (next.service && next.service !== 'all')) setDestination('');
     if (next.service) setService(next.service);
     if (next.place !== undefined) {
       setPlace(next.place);
@@ -510,6 +535,19 @@ export default function ClinicFinder() {
     if (next.place === '') setSheet('peek');
     if (next.place) setSheet((height) => (height === 'peek' ? 'half' : height));
   };
+
+  function chooseCity(value: string) {
+    if (!value.startsWith('intl:')) { choose({ place: value }); return; }
+    const area = value.slice(5);
+    const rows = abroad.filter(o => o.area === area);
+    if (!rows.length) return;
+    choose({ place: '', service: 'all' });
+    setDestination(area);
+    setSheet('half');
+    const lat = rows.map(o => o.pin[0]), lon = rows.map(o => o.pin[1]);
+    if (rows.length === 1) setView({ center: rows[0].pin, zoom: 13, jump: true });
+    else setView({ bounds: [[Math.min(...lon), Math.min(...lat)], [Math.max(...lon), Math.max(...lat)]], jump: true });
+  }
 
   // The closed sheet shows its title and the hand-off offer, however the title wraps.
   useEffect(() => {
@@ -567,7 +605,9 @@ export default function ClinicFinder() {
   const collapsed = !wide && sheet === 'peek';
   const summary = !current ? (failed ? (collapsed ? 'Clinics could not load. Open List to retry.' : 'Clinics could not load.') : 'Loading clinics…')
     : failed ? 'Some clinics could not load. Open the list to retry.'
-    : overview ? `${pinned.length.toLocaleString('en-US')} mapped clinics in ${new Set(pinned.map((l) => l.place)).size} cities. Pick a city or zoom in.`
+    : destination || (nearby.length && !matches.length) ? `${plural(nearby.length, 'international clinic')} · Select a clinic for details.`
+    : overview ? `${mapped.length.toLocaleString('en-US')} mapped clinics in ${new Set([...pinned.map(l => l.place), ...international.map(o => o.area)]).size} cities. Pick a city or zoom in.`
+    : nearby.length ? `${plural(placed, 'US location')} · ${plural(nearby.length, 'international location')}`
     : `${plural(matches.length, 'clinic')} · ${plural(priced, 'verified price')} · ${plural(placed, 'mapped location')}${nearest && you ? ' · nearest first' : ''}`;
   // How much of the map's bottom edge the sheet covers, for centring a pin above it.
   const inset = wide ? 0 : sheet === 'peek' ? peek : Math.round((stage.current?.clientHeight ?? 700) * 0.55);
@@ -582,8 +622,11 @@ export default function ClinicFinder() {
           <label className="relative min-w-0 flex-1 sm:max-w-xs xl:flex-none">
             <span className="sr-only">City</span>
             <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600 max-[374px]:hidden sm:max-[820px]:hidden" aria-hidden="true" />
-            <select value={city ? place : ''} onChange={(event) => choose({ place: event.target.value })} className={`${SELECT} w-full pl-8 max-[374px]:pl-3 sm:max-[820px]:pl-3`}>
+            <select value={destination ? 'intl:' + destination : city ? place : ''} onChange={event => chooseCity(event.target.value)} className={`${SELECT} w-full pl-8 max-[374px]:pl-3 sm:max-[820px]:pl-3`}>
               <option value="">All cities</option>
+              {service === 'all' && destinations.length > 0 && <optgroup label="International">
+                {destinations.map(o => <option key={o.area} value={'intl:' + o.area}>{o.city}, {o.nation}</option>)}
+              </optgroup>}
               {states.map(([state, list]) => (
                 <optgroup key={state} label={state}>
                   {list.map((c) => <option key={c.place} value={c.place}>{c.name} ({counts[c.place] ?? 0})</option>)}
@@ -710,6 +753,22 @@ export default function ClinicFinder() {
               </div>
             )}
 
+            {nearby.length > 0 && (
+              <ul className="mb-3 space-y-2.5">
+                {nearby.map(o => <li key={o.key} id={'find-' + o.key}
+                  className={'rounded-2xl border p-4 ' + (selected === o.key ? 'border-blue-600 bg-blue-50' : 'border-gray-200')}>
+                  <div className="text-xs font-semibold text-teal-800">{o.city}, {o.nation}{o.registered && ' · Registry matched'}</div>
+                  <button className="min-h-11 text-left text-base font-bold text-gray-900" onClick={() => pickOnMap(o.key)}>{o.name}</button>
+                  <p className="text-sm text-gray-600">{o.address}</p>
+                  <p className="mt-2 text-sm font-medium text-gray-800">{o.services}</p>
+                  <Link prefetch={false} className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline"
+                    href={`/find/international?city=${o.area}&site=${o.key.slice(5)}`}>
+                    {o.priced ? 'View services, fees and sources' : 'View services and sources'} →
+                  </Link>
+                </li>)}
+              </ul>
+            )}
+
             {list.length > 0 && (
               <ul className="space-y-2.5">
                 {list.map((l) => (
@@ -729,7 +788,7 @@ export default function ClinicFinder() {
               </ul>
             )}
 
-            {current && overview && (
+            {current && overview && (!nearby.length || matches.length > 0) && (
               <ul className={`grid grid-cols-2 gap-2 ${list.length ? 'mt-4' : ''}`}>
                 {cities.map((c) => (
                   <li key={c.place}>
@@ -749,7 +808,7 @@ export default function ClinicFinder() {
               </ul>
             )}
 
-            {current && (!overview || !cities.length) && list.length === 0 && (
+            {current && (!overview || !cities.length) && list.length === 0 && !nearby.length && (
               <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-600">
                 No {svc.many.toLowerCase().replace('dexa', 'DEXA')} listed here{verifiedOnly ? ' with a verified price' : ''}. Zoom out or pick another city.
                 {service !== 'all' && <button type="button" onClick={() => choose({ service: 'all' })} className="mx-auto mt-2 block min-h-11 font-semibold text-blue-700 underline">Show all types</button>}
@@ -783,7 +842,7 @@ export default function ClinicFinder() {
         </section>
 
         <div className="absolute inset-0 lg:relative lg:inset-auto lg:min-w-0 lg:flex-1 max-lg:[&_.maplibregl-ctrl-bottom-right]:bottom-[calc(var(--sheet)+0.25rem)] max-lg:[&_.maplibregl-ctrl-top-right]:hidden">
-          <ClinicMap mixed={service === 'all'} listings={pinned} selected={selected} hovered={hovered} you={you} view={view} inset={inset} onSelect={pickOnMap} onView={onView} />
+          <ClinicMap mixed={service === 'all'} listings={mapped} selected={selected} hovered={hovered} you={you} view={view} inset={inset} onSelect={pickOnMap} onView={onView} />
           <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs text-gray-700 shadow">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="h-3 w-5 rounded-full border border-gray-400 bg-white" />
