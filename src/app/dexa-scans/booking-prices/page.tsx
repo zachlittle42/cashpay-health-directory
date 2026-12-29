@@ -47,7 +47,7 @@ export default function BookingPrices() {
   return (
     <main className="min-h-screen bg-white">
       <Navigation />
-      <SidebarShell mobileAtTop>
+      <SidebarShell>
         <QuoteTopic service="DEXA scan" />
         <article data-comparison-quote className="mx-auto max-w-3xl px-4 py-5 text-slate-900 sm:px-8 lg:py-12">
           <Link className={link + ' text-sm'} href="/dexa-scans">← DEXA directory</Link>

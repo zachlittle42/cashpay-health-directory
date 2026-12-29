@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { NavTree } from './SidebarNav';
 import Link from 'next/link';
 import { LogoMark } from '@/components/Logo';
 import SearchAutocomplete from '@/components/SearchAutocomplete';
@@ -17,6 +19,21 @@ const UTILITY_LINKS = [
 
 export default function Navigation() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname() || '/';
+  const closeMenu = () => menu.current?.close();
+
+  useEffect(() => {
+    const drawer = menu.current;
+    if (!mobileOpen || !drawer) return;
+    // Release the modal when rotating to the desktop sidebar.
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onResize = () => { if (desktop.matches) drawer.close(); };
+    drawer.showModal();
+    onResize();
+    desktop.addEventListener('change', onResize);
+    return () => desktop.removeEventListener('change', onResize);
+  }, [mobileOpen]);
 
   return (
     <nav className="sticky top-0 z-40 border-b border-gray-200 bg-white">
@@ -31,11 +48,11 @@ export default function Navigation() {
         </Link>
 
         {/* Utility bar — spans the content column */}
-        <div className="flex flex-1 items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-1 items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
           {/* Logo for mobile (no sidebar logo block) */}
           <Link href="/" className="flex items-center gap-2 lg:hidden">
             <LogoMark className="h-6 w-auto text-blue-600" />
-            <span className="text-lg font-bold tracking-tight text-gray-900">VitalityScout</span>
+            <span className="text-base min-[400px]:text-lg font-bold tracking-tight text-gray-900">VitalityScout</span>
           </Link>
 
           {/* Search (desktop) */}
@@ -55,50 +72,55 @@ export default function Navigation() {
           </div>
 
           {/* Mobile: search + menu */}
-          <div className="ml-auto flex items-center gap-1 lg:hidden">
-            <RequestQuoteButton placement="nav_mobile" className="whitespace-nowrap px-3 py-2 text-sm font-semibold max-[339px]:hidden">
-              <span className="min-[375px]:hidden">Quote</span>
-              <span className="max-[374px]:hidden">Get a quote</span>
+          <div className="ml-auto flex items-center lg:hidden">
+            <RequestQuoteButton placement="nav_mobile" className="min-h-11 whitespace-nowrap px-3 py-2 text-sm font-semibold max-[339px]:hidden">
+              <span className="min-[400px]:hidden">Quote</span>
+              <span className="max-[399px]:hidden">Get a quote</span>
             </RequestQuoteButton>
-            <Link href="/search" aria-label="Search" className="rounded-md p-2 text-gray-500 hover:bg-gray-100">
+            <Link href="/search" aria-label="Search" className="rounded-md p-3 text-gray-500 hover:bg-gray-100">
               <Search className="h-5 w-5" />
             </Link>
-            <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="rounded-md p-2 text-gray-700 hover:bg-gray-100">
+            <button onClick={() => setMobileOpen(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={mobileOpen} className="-mr-1 inline-flex h-11 w-11 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100">
               <Menu className="h-5 w-5" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile drawer — utility links only (categories live in the sidebar drawer) */}
+      {/* Keep categories inside the header menu, clear of cards and the quote bar. */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <div className="absolute right-0 top-0 h-full w-72 max-w-[85vw] overflow-y-auto bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-              <span className="font-bold text-gray-900">Menu</span>
-              <button onClick={() => setMobileOpen(false)} aria-label="Close menu">
-                <X className="h-5 w-5 text-gray-500" />
+        <dialog
+          ref={menu}
+          aria-label="Browse"
+          onClose={() => setMobileOpen(false)}
+          onClick={(e) => { if (e.target === e.currentTarget) closeMenu(); }}
+          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-black/40"
+        >
+          <div className="ml-auto h-full w-80 max-w-[90vw] overflow-y-auto overscroll-contain bg-white pb-[env(safe-area-inset-bottom)] shadow-xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-2">
+              <span className="font-bold text-gray-900">Browse</span>
+              <button type="button" onClick={closeMenu} aria-label="Close menu" className="-mr-2 rounded-md p-3 hover:bg-gray-100">
+                <X className="h-5 w-5 text-gray-600" />
               </button>
             </div>
-            <nav className="px-2 py-2">
-              <RequestQuoteButton placement="nav_drawer" onOpen={() => setMobileOpen(false)} className="mb-2 block w-full px-4 py-2.5 text-sm font-semibold" />
+            <nav aria-label="Quick links" className="grid grid-cols-2 gap-1 p-3">
+              <RequestQuoteButton placement="nav_drawer" onOpen={closeMenu} className="col-span-2 mb-1 min-h-11 px-4 py-2 text-sm font-semibold" />
               {[...UTILITY_LINKS, { href: '/search', label: 'Search' }].map((l) => (
                 <Link
                   key={l.href}
                   href={l.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50"
+                  onClick={closeMenu}
+                  className="flex min-h-11 items-center rounded-lg bg-gray-50 px-3 text-sm font-medium text-gray-800 hover:bg-gray-100"
                 >
                   {l.label}
                 </Link>
               ))}
-              <p className="mt-2 px-3 py-2 text-xs text-gray-400">
-                Browse all categories from the Browse button at the bottom-left.
-              </p>
             </nav>
+            <div className="border-t border-gray-200 px-2">
+              <NavTree pathname={pathname} onNavigate={closeMenu} />
+            </div>
           </div>
-        </div>
+        </dialog>
       )}
     </nav>
   );
