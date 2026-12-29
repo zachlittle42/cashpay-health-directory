@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { ArrowUpDown, ChevronDown, ExternalLink, List as ListIcon, LocateFixed, Map as MapIcon, MapPin, Star } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ExternalLink, Globe2, List as ListIcon, LocateFixed, Map as MapIcon, MapPin, Star } from 'lucide-react';
 import { checkedItems, hasPrice, priceCount, FILTERS, SERVICES, type City, type FinderData, type FinderFilter, type FinderListing, type Listing, type ServiceKey } from '@/lib/find/types';
 import { trackFinder } from '@/lib/posthog-analytics';
 import { QuoteTopic, useQuote } from '@/components/quote/QuoteProvider';
@@ -581,8 +581,8 @@ export default function ClinicFinder() {
         <div className="flex min-w-0 items-center gap-2 px-3 pt-2 sm:flex-1 sm:py-2 sm:pr-0 lg:pb-0 xl:flex-none xl:px-0 xl:py-2.5">
           <label className="relative min-w-0 flex-1 sm:max-w-xs xl:flex-none">
             <span className="sr-only">City</span>
-            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" aria-hidden="true" />
-            <select value={city ? place : ''} onChange={(event) => choose({ place: event.target.value })} className={`${SELECT} w-full pl-8`}>
+            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600 max-[374px]:hidden sm:max-[820px]:hidden" aria-hidden="true" />
+            <select value={city ? place : ''} onChange={(event) => choose({ place: event.target.value })} className={`${SELECT} w-full pl-8 max-[374px]:pl-3 sm:max-[820px]:pl-3`}>
               <option value="">All cities</option>
               {states.map(([state, list]) => (
                 <optgroup key={state} label={state}>
@@ -592,10 +592,13 @@ export default function ClinicFinder() {
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" aria-hidden="true" />
           </label>
-          <button type="button" onClick={locate} className={chip(false)}>
+          <button type="button" onClick={locate} className={chip(false) + ' max-[374px]:gap-1 max-[374px]:px-2 sm:max-[820px]:px-2'}>
             <LocateFixed className="h-4 w-4 text-blue-600" aria-hidden="true" />
             Near me
           </button>
+          <Link href="/find/international" prefetch={false} className="inline-flex min-h-11 shrink-0 items-center gap-1 px-1 text-sm font-semibold text-blue-700 hover:underline">
+            <Globe2 className="hidden h-4 w-4 min-[390px]:block sm:max-[820px]:hidden" aria-hidden="true" /> Abroad
+          </Link>
         </div>
         <div className="flex items-center gap-2 px-3 py-2 sm:w-[56%] lg:w-full lg:flex-wrap xl:min-w-0 xl:flex-1 xl:px-2">
           <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-gray-200 max-xl:hidden" />

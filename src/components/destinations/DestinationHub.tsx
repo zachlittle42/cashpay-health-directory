@@ -208,6 +208,7 @@ export default function DestinationHub({ dossier, providers }: { dossier: Destin
           <div className="mx-auto max-w-5xl">
             <p className="text-sm font-semibold text-purple-700">{d.flag} Medical tourism guide · Facts checked {d.verifiedLabel}</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">{d.heroTitle}</h1>
+            {registry && <Link prefetch={false} className="inline-flex min-h-11 items-center py-2 text-sm font-semibold text-purple-700 hover:underline" href={`/find/international?country=${d.slug}`}>Explore clinics on the map →</Link>}
             <div id="quick-answer" className="mt-5 rounded-2xl border border-purple-200 bg-white p-5 shadow-sm sm:p-6">
               <p className="text-xs font-bold uppercase tracking-wide text-purple-700">Quick answer</p>
               <p className="mt-2 text-base leading-relaxed text-gray-800 sm:text-lg">{d.quickAnswer}</p>

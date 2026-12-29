@@ -63,6 +63,7 @@ export function RegistryFrame({
         <div className="px-4 pt-6">
           <div className="mx-auto max-w-5xl">
             <JourneyRail currentPath={dirHref} destinationSlug={config.slug} />
+            <Link prefetch={false} className="inline-flex min-h-11 items-center py-2 text-sm font-semibold text-purple-700 hover:underline" href={`/find/international?source=registry&country=${config.slug}`}>Browse public records by area →</Link>
           </div>
         </div>
 

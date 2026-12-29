@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import internationalAreas from '@/data/international/areas.json';
 import Navigation from '@/components/Navigation';
 import SidebarShell from '@/components/SidebarShell';
 import { notFound } from 'next/navigation';
@@ -973,6 +974,9 @@ export default function DestinationPage({
             </div>
           </div>
           <p className="text-lg text-gray-600">{destination.heroDescription}</p>
+          {internationalAreas.some(a => a.country === params.destination) && (
+            <Link prefetch={false} className="inline-flex min-h-11 items-center py-2 text-sm font-semibold text-purple-700 hover:underline" href={`/find/international?country=${params.destination}`}>Explore clinics on the map →</Link>
+          )}
 
           {/* Stats */}
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
