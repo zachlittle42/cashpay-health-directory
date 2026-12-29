@@ -415,5 +415,951 @@
       77.2148
     ],
     "geo": 1261481
+  },
+  {
+    "city": "Águas Lindas de Goiás",
+    "key": "aguas-lindas-de-goias",
+    "geo": 6316328,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -15.76194,
+      -48.28167
+    ]
+  },
+  {
+    "city": "Alvorada",
+    "key": "alvorada",
+    "geo": 3454865,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -30.00018,
+      -51.07632
+    ]
+  },
+  {
+    "city": "Manaus",
+    "key": "manaus",
+    "geo": 3663517,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -3.10194,
+      -60.025
+    ]
+  },
+  {
+    "city": "Amparo",
+    "key": "amparo",
+    "geo": 3472311,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.70111,
+      -46.76444
+    ]
+  },
+  {
+    "city": "Atibaia",
+    "key": "atibaia",
+    "geo": 3471335,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.11694,
+      -46.55028
+    ]
+  },
+  {
+    "city": "Serrinha",
+    "key": "serrinha",
+    "geo": 3447690,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -11.66417,
+      -39.0075
+    ]
+  },
+  {
+    "city": "Barueri",
+    "key": "barueri",
+    "geo": 3470353,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.51056,
+      -46.87611
+    ]
+  },
+  {
+    "city": "Bauru",
+    "key": "bauru",
+    "geo": 3470279,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.31472,
+      -49.06056
+    ]
+  },
+  {
+    "city": "Bertioga",
+    "key": "bertioga",
+    "geo": 3470052,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.85444,
+      -46.13861
+    ]
+  },
+  {
+    "city": "Bragança Paulista",
+    "key": "braganca-paulista",
+    "geo": 3469092,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.9527,
+      -46.54418
+    ]
+  },
+  {
+    "city": "Cabo Frio",
+    "key": "cabo-frio",
+    "geo": 3468615,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.88717,
+      -42.02622
+    ]
+  },
+  {
+    "city": "Caçapava",
+    "key": "cacapava",
+    "geo": 3468562,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.10083,
+      -45.70694
+    ]
+  },
+  {
+    "city": "Caldas Novas",
+    "key": "caldas-novas",
+    "geo": 3468100,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -17.74431,
+      -48.62789
+    ]
+  },
+  {
+    "city": "Caraguatatuba",
+    "key": "caraguatatuba",
+    "geo": 3467081,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.62028,
+      -45.41306
+    ]
+  },
+  {
+    "city": "Carapicuíba",
+    "key": "carapicuiba",
+    "geo": 3466998,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.52272,
+      -46.835
+    ]
+  },
+  {
+    "city": "Cariacica",
+    "key": "cariacica",
+    "geo": 3466954,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -20.26389,
+      -40.42
+    ]
+  },
+  {
+    "city": "Cataguases",
+    "key": "cataguases",
+    "geo": 3466698,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -21.38917,
+      -42.69667
+    ]
+  },
+  {
+    "city": "Cianorte",
+    "key": "cianorte",
+    "geo": 3466174,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.66333,
+      -52.605
+    ]
+  },
+  {
+    "city": "Colombo",
+    "key": "colombo",
+    "geo": 3465927,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -25.29167,
+      -49.22417
+    ]
+  },
+  {
+    "city": "Cubatão",
+    "key": "cubatao",
+    "geo": 3465059,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.895,
+      -46.42528
+    ]
+  },
+  {
+    "city": "Diadema",
+    "key": "diadema",
+    "geo": 3464739,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.68611,
+      -46.62278
+    ]
+  },
+  {
+    "city": "Dourados",
+    "key": "dourados",
+    "geo": 3464460,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.22111,
+      -54.80556
+    ]
+  },
+  {
+    "city": "Embu Guaçu",
+    "key": "embu-guacu",
+    "geo": 3464304,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.83222,
+      -46.81139
+    ]
+  },
+  {
+    "city": "Fortaleza",
+    "key": "fortaleza",
+    "geo": 3399415,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -3.71722,
+      -38.54306
+    ]
+  },
+  {
+    "city": "Franca",
+    "key": "franca",
+    "geo": 3463011,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -20.53861,
+      -47.40083
+    ]
+  },
+  {
+    "city": "Goiânia",
+    "key": "goiania",
+    "geo": 3462377,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -16.67861,
+      -49.25389
+    ]
+  },
+  {
+    "city": "Guarujá",
+    "key": "guaruja",
+    "geo": 3461789,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.99306,
+      -46.25639
+    ]
+  },
+  {
+    "city": "Guarulhos",
+    "key": "guarulhos",
+    "geo": 3461786,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.46278,
+      -46.53333
+    ]
+  },
+  {
+    "city": "Ijuí",
+    "key": "ijui",
+    "geo": 3461444,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -28.38778,
+      -53.91472
+    ]
+  },
+  {
+    "city": "Ilha Solteira",
+    "key": "ilha-solteira",
+    "geo": 3461411,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -20.43278,
+      -51.3425
+    ]
+  },
+  {
+    "city": "Itaquaquecetuba",
+    "key": "itaquaquecetuba",
+    "geo": 3460644,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.48611,
+      -46.34833
+    ]
+  },
+  {
+    "city": "Jacareí",
+    "key": "jacarei",
+    "geo": 3460370,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.30528,
+      -45.96583
+    ]
+  },
+  {
+    "city": "Jundiaí",
+    "key": "jundiai",
+    "geo": 3459462,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.18639,
+      -46.88417
+    ]
+  },
+  {
+    "city": "São Mateus",
+    "key": "sao-mateus",
+    "geo": 6318546,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.60583,
+      -46.47889
+    ]
+  },
+  {
+    "city": "Maringá",
+    "key": "maringa",
+    "geo": 3457671,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.42528,
+      -51.93861
+    ]
+  },
+  {
+    "city": "Mauá",
+    "key": "maua",
+    "geo": 3457381,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.66778,
+      -46.46139
+    ]
+  },
+  {
+    "city": "Pouso Alegre",
+    "key": "pouso-alegre",
+    "geo": 3452525,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.23,
+      -45.93639
+    ]
+  },
+  {
+    "city": "Mogi das Cruzes",
+    "key": "mogi-das-cruzes",
+    "geo": 3457001,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.52278,
+      -46.18833
+    ]
+  },
+  {
+    "city": "Cuiabá",
+    "key": "cuiaba",
+    "geo": 3465038,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -15.59611,
+      -56.09667
+    ]
+  },
+  {
+    "city": "Muriaé",
+    "key": "muriae",
+    "geo": 3456500,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -21.13056,
+      -42.36639
+    ]
+  },
+  {
+    "city": "Natal",
+    "key": "natal",
+    "geo": 3394023,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -5.795,
+      -35.20944
+    ]
+  },
+  {
+    "city": "Nilópolis",
+    "key": "nilopolis",
+    "geo": 3456290,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.8075,
+      -43.41389
+    ]
+  },
+  {
+    "city": "Niterói",
+    "key": "niteroi",
+    "geo": 3456283,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.88333,
+      -43.10361
+    ]
+  },
+  {
+    "city": "Nova Friburgo",
+    "key": "nova-friburgo",
+    "geo": 3456166,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.28194,
+      -42.53111
+    ]
+  },
+  {
+    "city": "Osasco",
+    "key": "osasco",
+    "geo": 3455775,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.5325,
+      -46.79167
+    ]
+  },
+  {
+    "city": "Paranaguá",
+    "key": "paranagua",
+    "geo": 3455070,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -25.51626,
+      -48.52537
+    ]
+  },
+  {
+    "city": "Parnamirim",
+    "key": "parnamirim",
+    "geo": 3392998,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -5.91556,
+      -35.26278
+    ]
+  },
+  {
+    "city": "São Vicente",
+    "key": "sao-vicente",
+    "geo": 3448136,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.96306,
+      -46.39194
+    ]
+  },
+  {
+    "city": "Pelotas",
+    "key": "pelotas",
+    "geo": 3454244,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -31.76997,
+      -52.34101
+    ]
+  },
+  {
+    "city": "Peruíbe",
+    "key": "peruibe",
+    "geo": 3454061,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -24.32,
+      -46.99833
+    ]
+  },
+  {
+    "city": "Poá",
+    "key": "poa",
+    "geo": 3453406,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.52806,
+      -46.34472
+    ]
+  },
+  {
+    "city": "Porto Alegre",
+    "key": "porto-alegre",
+    "geo": 3452925,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -30.03283,
+      -51.23019
+    ]
+  },
+  {
+    "city": "São José dos Pinhais",
+    "key": "sao-jose-dos-pinhais",
+    "geo": 3448632,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -25.5302,
+      -49.20836
+    ]
+  },
+  {
+    "city": "Praia Grande",
+    "key": "praia-grande",
+    "geo": 3452465,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -24.00583,
+      -46.40278
+    ]
+  },
+  {
+    "city": "Ribeirão Preto",
+    "key": "ribeirao-preto",
+    "geo": 3451328,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -21.1775,
+      -47.81028
+    ]
+  },
+  {
+    "city": "Rio Grande da Serra",
+    "key": "rio-grande-da-serra",
+    "geo": 3451134,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.74417,
+      -46.39833
+    ]
+  },
+  {
+    "city": "Araruama",
+    "key": "araruama",
+    "geo": 3471715,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.87278,
+      -42.34306
+    ]
+  },
+  {
+    "city": "Duque de Caxias",
+    "key": "duque-de-caxias",
+    "geo": 3464374,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.78556,
+      -43.31167
+    ]
+  },
+  {
+    "city": "TERESÓPOLIS",
+    "key": "teresopolis",
+    "geo": 3446606,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.4167,
+      -42.97822
+    ]
+  },
+  {
+    "city": "Rolândia",
+    "key": "rolandia",
+    "geo": 3450964,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.30972,
+      -51.36917
+    ]
+  },
+  {
+    "city": "Caxias do Sul",
+    "key": "caxias-do-sul",
+    "geo": 3466537,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -29.16806,
+      -51.17944
+    ]
+  },
+  {
+    "city": "Santa Isabel",
+    "key": "santa-isabel",
+    "geo": 3450188,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.31556,
+      -46.22139
+    ]
+  },
+  {
+    "city": "Santana de Parnaíba",
+    "key": "santana-de-parnaiba",
+    "geo": 3449948,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.44417,
+      -46.91778
+    ]
+  },
+  {
+    "city": "Santo André",
+    "key": "santo-andre",
+    "geo": 3449701,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.66389,
+      -46.53833
+    ]
+  },
+  {
+    "city": "Santos",
+    "key": "santos",
+    "geo": 3449433,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.96083,
+      -46.33361
+    ]
+  },
+  {
+    "city": "São Caetano do Sul",
+    "key": "sao-caetano-do-sul",
+    "geo": 3449324,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.62306,
+      -46.55111
+    ]
+  },
+  {
+    "city": "São Carlos",
+    "key": "sao-carlos",
+    "geo": 3449319,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.0175,
+      -47.89083
+    ]
+  },
+  {
+    "city": "São José do Rio Preto",
+    "key": "sao-jose-do-rio-preto",
+    "geo": 3448639,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -20.81972,
+      -49.37944
+    ]
+  },
+  {
+    "city": "São Roque",
+    "key": "sao-roque",
+    "geo": 3448300,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.52917,
+      -47.13528
+    ]
+  },
+  {
+    "city": "Sarandi",
+    "key": "sarandi",
+    "geo": 3447998,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.44361,
+      -51.87389
+    ]
+  },
+  {
+    "city": "São Bernardo do Campo",
+    "key": "sao-bernardo-do-campo",
+    "geo": 3449344,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.69389,
+      -46.565
+    ]
+  },
+  {
+    "city": "Itapema",
+    "key": "itapema",
+    "geo": 3460740,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -27.09028,
+      -48.61139
+    ]
+  },
+  {
+    "city": "Aracaju",
+    "key": "aracaju",
+    "geo": 3471872,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -10.91111,
+      -37.07167
+    ]
+  },
+  {
+    "city": "Senador Canedo",
+    "key": "senador-canedo",
+    "geo": 3447854,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -16.70806,
+      -49.09306
+    ]
+  },
+  {
+    "city": "São José dos Campos",
+    "key": "sao-jose-dos-campos",
+    "geo": 3448636,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.17944,
+      -45.88694
+    ]
+  },
+  {
+    "city": "Sorocaba",
+    "key": "sorocaba",
+    "geo": 3447399,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.50167,
+      -47.45806
+    ]
+  },
+  {
+    "city": "Sumaré",
+    "key": "sumare",
+    "geo": 3447259,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.82194,
+      -47.26694
+    ]
+  },
+  {
+    "city": "Suzano",
+    "key": "suzano",
+    "geo": 3447212,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.5425,
+      -46.31083
+    ]
+  },
+  {
+    "city": "Brasília",
+    "key": "brasilia",
+    "geo": 3469058,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -15.77972,
+      -47.92972
+    ]
+  },
+  {
+    "city": "TATUÍ",
+    "key": "tatui",
+    "geo": 3446692,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.35556,
+      -47.85694
+    ]
+  },
+  {
+    "city": "Taubaté",
+    "key": "taubate",
+    "geo": 3446682,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.02639,
+      -45.55528
+    ]
+  },
+  {
+    "city": "Timon",
+    "key": "timon",
+    "geo": 3386361,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -5.09417,
+      -42.83667
+    ]
+  },
+  {
+    "city": "Uberlândia",
+    "key": "uberlandia",
+    "geo": 3445831,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -18.91861,
+      -48.27722
+    ]
+  },
+  {
+    "city": "Valinhos",
+    "key": "valinhos",
+    "geo": 3445578,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -22.97056,
+      -46.99583
+    ]
+  },
+  {
+    "city": "Vila Velha",
+    "key": "vila-velha",
+    "geo": 3445026,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -20.32972,
+      -40.2925
+    ]
+  },
+  {
+    "city": "Votorantim",
+    "key": "votorantim",
+    "geo": 3444866,
+    "country": "brazil",
+    "nation": "Brazil",
+    "center": [
+      -23.54667,
+      -47.43778
+    ]
   }
 ]

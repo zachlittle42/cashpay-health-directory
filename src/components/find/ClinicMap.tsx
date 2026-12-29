@@ -15,6 +15,7 @@ setWorkerUrl('/find/worker');
 const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const USA: [[number, number], [number, number]] = [[-125, 24.5], [-66.5, 49.5]];
 const MAX_ZOOM = 17;
+const SITE_ZOOM = 19;
 // Twice the library's flying speed: coast to coast in under two seconds.
 const SPEED = 2.4;
 
@@ -94,7 +95,7 @@ export default function ClinicMap({ world = false, unit = 'clinics', mixed, list
       renderWorldCopies: !world,
       fitBoundsOptions: { padding: 24 },
       minZoom: world ? -1 : 0.75,
-      maxZoom: MAX_ZOOM,
+      maxZoom: world ? SITE_ZOOM : MAX_ZOOM,
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
@@ -131,7 +132,7 @@ export default function ClinicMap({ world = false, unit = 'clinics', mixed, list
             ? button(CLUSTER, `${group.point_count} ${props.current.unit} here. Zoom in.`, String(group.point_count), (event) => {
               const zoom = index.getClusterExpansionZoom(group.cluster_id);
               // Clinics at one address never separate: open the first instead.
-              if (zoom > MAX_ZOOM) props.current.onSelect(index.getLeaves(group.cluster_id, 1)[0].properties.key);
+              if (zoom > (world ? SITE_ZOOM : MAX_ZOOM)) props.current.onSelect(index.getLeaves(group.cluster_id, 1)[0].properties.key);
               else instance.flyTo({ center: [lng, lat], zoom, speed: SPEED }, { originalEvent: event });
             })
             : button(PIN, ...label(listing!, props.current.mixed), () => props.current.onSelect(id));
@@ -221,16 +222,20 @@ export default function ClinicMap({ world = false, unit = 'clinics', mixed, list
       .some((feature) => feature.properties.key === selected);
     // From far out, go to street level; otherwise only as close as it takes.
     let zoom = instance.getZoom() < 9 ? 12 : instance.getZoom();
-    while (zoom < 16 && !alone(zoom)) zoom = Math.floor(zoom) + 1;
+    while (zoom < (world ? SITE_ZOOM : 16) && !alone(zoom)) zoom = Math.floor(zoom) + 1;
     const { x, y } = instance.project([lng, lat]);
     const { clientWidth, clientHeight } = instance.getContainer();
     const inSight = x > 48 && x < clientWidth - 48 && y > 48 && y < clientHeight - props.current.inset - 48;
     if (!inSight || zoom > instance.getZoom()) instance.flyTo({ center: [lng, lat], zoom, offset: [0, -props.current.inset / 2], speed: SPEED });
-  }, [selected]);
+  }, [selected, world]);
 
   useEffect(() => {
     const instance = map.current;
     if (!instance) return;
+    // A world pin or direct link can open a city and select a clinic together.
+    // Do not pan back to the city after focusing its individual site.
+    const focus = props.current.selected;
+    if (world && focus && byKey.current[focus]?.pin) return;
     // On short screens a fixed padding plus the open list can exceed the
     // entire map, so leave room for visible pins before fitting a city.
     const height = instance.getContainer().clientHeight;
@@ -239,11 +244,14 @@ export default function ClinicMap({ world = false, unit = 'clinics', mixed, list
     // Keep the bottom marker above the map attribution even with the list open.
     const cityBottom = bottom + Math.floor(gap * 1.5);
     const motion = view.jump ? { duration: 0 } : { speed: SPEED };
-    if (view.bounds) instance.fitBounds(view.bounds, { padding: { top: gap * 1.5, bottom: cityBottom, left: 54, right: 54 }, maxZoom: 13, ...motion });
+    const padding = world
+      ? { top: Math.min(gap, 27), bottom: Math.min(cityBottom, 53), left: 32, right: 32 }
+      : { top: gap * 1.5, bottom: cityBottom, left: 54, right: 54 };
+    if (view.bounds) instance.fitBounds(view.bounds, { padding, maxZoom: 13, ...motion });
     else if (view.center) instance.flyTo({ center: [view.center[1], view.center[0]], zoom: view.zoom ?? 11, offset: [0, -bottom / 2], ...motion });
     // The default phone map used to crop both coasts and put southern cities under the sheet.
     else instance.fitBounds(USA, { padding: { top: gap * 1.3, bottom: bottom + gap / 2, left: 22, right: 22 }, duration: 0 });
-  }, [view]);
+  }, [view, world]);
 
   useEffect(() => {
     const instance = map.current;

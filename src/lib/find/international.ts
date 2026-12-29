@@ -9,7 +9,7 @@ export interface Area {
   geo: number;
   region?: string;
   district?: string;
-  registry?: { count: number; date: string; source: string; name: string; region: string };
+  registry?: { mapped: number; count: number; date: string; source: string; name: string; region: string };
 }
 
 export const treatments = {
@@ -29,6 +29,7 @@ export interface Office {
   pin?: Point;
   pinSource?: string;
   campus?: boolean;
+  locatorName?: string;
   registryId?: string;
   services: {
     key: keyof typeof treatments;
@@ -84,5 +85,17 @@ export function mainPins(offices: Office[], areas: Area[]): MappedOffice[] {
       services: Array.from(new Set(o.services.map(s => treatments[s.key]))).join(' · '),
       priced: o.services.some(s => Boolean(s.price && s.priceUrl)), registered: Boolean(o.registryId),
     }];
+  });
+}
+
+// Local-only search. Never include a clinic search term in URLs or telemetry.
+export function searchOffices(rows: Office[], areas: Area[], text: string) {
+  const parts = normalize(text).split(/\s+/).filter(Boolean);
+  if (!parts.length) return rows;
+  const lookup = new Map(areas.map(a => [a.key, a.city + ' ' + a.nation]));
+  return rows.filter(o => {
+    const haystack = normalize([o.name, o.address, o.registryId, lookup.get(o.area),
+      ...o.services.map(s => s.label + ' ' + treatments[s.key])].join(' '));
+    return parts.every(part => haystack.includes(part));
   });
 }

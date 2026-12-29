@@ -89,3 +89,36 @@ test('main map uses one card per located office and no unreviewed registry point
     assert.deepEqual(lib.mainPins([{...o, [missing]: undefined}], areas), []);
   }
 });
+
+test('Bogotá points identify a single public site, apart from the main office layer', () => {
+  const bog = require('../src/data/international/bogota-points.json');
+  const r = require('../src/data/registries/colombia.json').rows;
+  const ids = new Set(r.filter(x => x.regionSlug === 'bogota-d-c' && !x.historical).map(x => x.id));
+  for (const [key,[lat, lon]] of Object.entries(bog)) {
+    assert.ok(ids.has(key) && lat > 4.45 && lat < 4.86 && lon > -74.23 && lon < -73.97);
+  }
+  assert.equal(new Set(Object.values(bog).map(String)).size, Object.keys(bog).length);
+  const matches = offices.filter(o => o.area === 'bogota' && bog[o.registryId]);
+  assert.ok(matches.length && matches.length < Object.keys(bog).length);
+  for (const o of matches) assert.deepEqual(bog[o.registryId], o.pin);
+});
+
+test('typed search finds city, office, treatment and street without hiding address-only entries', () => {
+  const rows = lib.searchOffices(offices, areas, 'sao paulo dental');
+  assert.ok(rows.length > 20);
+  assert.ok(rows.some(o => o.locatorName && o.name.includes(o.locatorName)));
+  assert.equal(lib.searchOffices(offices, areas, '').length, offices.length);
+  assert.equal(lib.searchOffices(offices, areas, 'xxx-no-site-0123456789').length, 0);
+  assert.ok(lib.searchOffices(offices, areas, 'Tambre madrid').some(o => !o.pin));
+  assert.ok(lib.searchOffices(offices, areas, 'Bogota 163A').some(o => o.name.includes('LaCardio')));
+  assert.equal(lib.searchOffices(offices, areas, 'BCSMP007636').length, 1);
+});
+
+test('Brazilian locator records carry intact postal codes and never infer treatment prices', () => {
+  const rows = offices.filter(o => o.locatorName && o.name.startsWith('Sorridents'));
+  assert.ok(rows.length);
+  for (const o of rows) {
+    assert.match(o.address, /\b\d{5}-\d{3}, Brazil$/);
+    assert.ok(o.services.every(s => s.key === 'dental' && !s.price));
+  }
+});
