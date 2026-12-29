@@ -1,0 +1,419 @@
+[
+  {
+    "key": "seoul",
+    "country": "south-korea",
+    "city": "Seoul",
+    "nation": "South Korea",
+    "center": [
+      37.566,
+      126.9784
+    ],
+    "geo": 1835848,
+    "region": "seoul"
+  },
+  {
+    "key": "busan",
+    "country": "south-korea",
+    "city": "Busan",
+    "nation": "South Korea",
+    "center": [
+      35.10168,
+      129.03004
+    ],
+    "geo": 1838524,
+    "region": "busan"
+  },
+  {
+    "key": "incheon",
+    "country": "south-korea",
+    "city": "Incheon",
+    "nation": "South Korea",
+    "center": [
+      37.45646,
+      126.70515
+    ],
+    "geo": 1843564,
+    "region": "incheon"
+  },
+  {
+    "key": "los-algodones",
+    "country": "mexico",
+    "city": "Los Algodones",
+    "nation": "Mexico",
+    "center": [
+      32.7,
+      -114.76667
+    ],
+    "geo": 4018798
+  },
+  {
+    "key": "tijuana",
+    "country": "mexico",
+    "city": "Tijuana",
+    "nation": "Mexico",
+    "center": [
+      32.5027,
+      -117.00371
+    ],
+    "geo": 3981609,
+    "region": "baja-california",
+    "district": "Tijuana"
+  },
+  {
+    "key": "cancun",
+    "country": "mexico",
+    "city": "Cancún",
+    "nation": "Mexico",
+    "center": [
+      21.17429,
+      -86.84656
+    ],
+    "geo": 3531673,
+    "region": "quintana-roo",
+    "district": "Benito Juarez"
+  },
+  {
+    "key": "mexico-city",
+    "country": "mexico",
+    "city": "Mexico City",
+    "nation": "Mexico",
+    "center": [
+      19.42847,
+      -99.12766
+    ],
+    "geo": 3530597,
+    "region": "ciudad-de-mexico"
+  },
+  {
+    "key": "queretaro",
+    "country": "mexico",
+    "city": "Querétaro",
+    "nation": "Mexico",
+    "center": [
+      20.58806,
+      -100.38806
+    ],
+    "geo": 3991164,
+    "region": "queretaro",
+    "district": "Queretaro"
+  },
+  {
+    "key": "monterrey",
+    "country": "mexico",
+    "city": "Monterrey",
+    "nation": "Mexico",
+    "center": [
+      25.68435,
+      -100.31721
+    ],
+    "geo": 3995465,
+    "region": "nuevo-leon",
+    "district": "Monterrey"
+  },
+  {
+    "key": "guadalajara",
+    "country": "mexico",
+    "city": "Guadalajara",
+    "nation": "Mexico",
+    "center": [
+      20.67738,
+      -103.34749
+    ],
+    "geo": 4005539,
+    "region": "jalisco",
+    "district": "Guadalajara"
+  },
+  {
+    "key": "puerto-vallarta",
+    "country": "mexico",
+    "city": "Puerto Vallarta",
+    "nation": "Mexico",
+    "center": [
+      20.617,
+      -105.23018
+    ],
+    "geo": 3991328,
+    "region": "jalisco",
+    "district": "Puerto Vallarta"
+  },
+  {
+    "key": "istanbul",
+    "country": "turkey",
+    "city": "Istanbul",
+    "nation": "Turkey",
+    "center": [
+      41.01384,
+      28.94966
+    ],
+    "geo": 745044,
+    "region": "istanbul"
+  },
+  {
+    "key": "antalya",
+    "country": "turkey",
+    "city": "Antalya",
+    "nation": "Turkey",
+    "center": [
+      36.90812,
+      30.69556
+    ],
+    "geo": 323777,
+    "region": "antalya"
+  },
+  {
+    "key": "ankara",
+    "country": "turkey",
+    "city": "Ankara",
+    "nation": "Turkey",
+    "center": [
+      39.91987,
+      32.85427
+    ],
+    "geo": 323786,
+    "region": "ankara"
+  },
+  {
+    "key": "izmir",
+    "country": "turkey",
+    "city": "Izmir",
+    "nation": "Turkey",
+    "center": [
+      38.41273,
+      27.13838
+    ],
+    "geo": 311046,
+    "region": "izmir"
+  },
+  {
+    "key": "bangkok",
+    "country": "thailand",
+    "city": "Bangkok",
+    "nation": "Thailand",
+    "center": [
+      13.75398,
+      100.50144
+    ],
+    "geo": 1609350,
+    "region": "bangkok"
+  },
+  {
+    "key": "phuket",
+    "country": "thailand",
+    "city": "Phuket",
+    "nation": "Thailand",
+    "center": [
+      7.89059,
+      98.3981
+    ],
+    "geo": 1151254,
+    "region": "phuket"
+  },
+  {
+    "key": "chiang-mai",
+    "country": "thailand",
+    "city": "Chiang Mai",
+    "nation": "Thailand",
+    "center": [
+      18.79038,
+      98.98468
+    ],
+    "geo": 1153671,
+    "region": "chiang-mai"
+  },
+  {
+    "key": "bogota",
+    "country": "colombia",
+    "city": "Bogotá",
+    "nation": "Colombia",
+    "center": [
+      4.60971,
+      -74.08175
+    ],
+    "geo": 3688689,
+    "region": "bogota-d-c"
+  },
+  {
+    "key": "medellin",
+    "country": "colombia",
+    "city": "Medellín",
+    "nation": "Colombia",
+    "center": [
+      6.245,
+      -75.57151
+    ],
+    "geo": 3674962,
+    "region": "antioquia",
+    "district": "Medellín"
+  },
+  {
+    "key": "cali",
+    "country": "colombia",
+    "city": "Cali",
+    "nation": "Colombia",
+    "center": [
+      3.43054,
+      -76.5199
+    ],
+    "geo": 3687925,
+    "region": "valle-del-cauca",
+    "district": "Cali"
+  },
+  {
+    "key": "cartagena",
+    "country": "colombia",
+    "city": "Cartagena",
+    "nation": "Colombia",
+    "center": [
+      10.39817,
+      -75.49328
+    ],
+    "geo": 3687238,
+    "region": "bolivar",
+    "district": "Cartagena"
+  },
+  {
+    "key": "barranquilla",
+    "country": "colombia",
+    "city": "Barranquilla",
+    "nation": "Colombia",
+    "center": [
+      10.96854,
+      -74.78132
+    ],
+    "geo": 3689147,
+    "region": "atlantico",
+    "district": "Barranquilla"
+  },
+  {
+    "key": "barcelona",
+    "country": "spain",
+    "city": "Barcelona",
+    "nation": "Spain",
+    "center": [
+      41.38879,
+      2.15899
+    ],
+    "geo": 3128760
+  },
+  {
+    "key": "madrid",
+    "country": "spain",
+    "city": "Madrid",
+    "nation": "Spain",
+    "center": [
+      40.4165,
+      -3.70256
+    ],
+    "geo": 3117735
+  },
+  {
+    "key": "alicante",
+    "country": "spain",
+    "city": "Alicante",
+    "nation": "Spain",
+    "center": [
+      38.34517,
+      -0.48149
+    ],
+    "geo": 2521978
+  },
+  {
+    "key": "sao-paulo",
+    "country": "brazil",
+    "city": "São Paulo",
+    "nation": "Brazil",
+    "center": [
+      -23.5475,
+      -46.63611
+    ],
+    "geo": 3448439
+  },
+  {
+    "key": "rio-de-janeiro",
+    "country": "brazil",
+    "city": "Rio de Janeiro",
+    "nation": "Brazil",
+    "center": [
+      -22.90642,
+      -43.18223
+    ],
+    "geo": 3451190
+  },
+  {
+    "key": "san-jose",
+    "country": "costa-rica",
+    "city": "San José",
+    "nation": "Costa Rica",
+    "center": [
+      9.93388,
+      -84.08489
+    ],
+    "geo": 3621849
+  },
+  {
+    "key": "escazu",
+    "country": "costa-rica",
+    "city": "Escazú",
+    "nation": "Costa Rica",
+    "center": [
+      9.91887,
+      -84.13989
+    ],
+    "geo": 3623787
+  },
+  {
+    "key": "prague",
+    "country": "czech-republic",
+    "city": "Prague",
+    "nation": "Czech Republic",
+    "center": [
+      50.08804,
+      14.42076
+    ],
+    "geo": 3067696
+  },
+  {
+    "key": "panama-city",
+    "country": "panama",
+    "city": "Panama City",
+    "nation": "Panama",
+    "center": [
+      8.9936,
+      -79.51973
+    ],
+    "geo": 3703443
+  },
+  {
+    "key": "budapest",
+    "country": "hungary",
+    "city": "Budapest",
+    "nation": "Hungary",
+    "center": [
+      47.49835,
+      19.04045
+    ],
+    "geo": 3054643
+  },
+  {
+    "key": "delhi",
+    "country": "india",
+    "city": "Delhi",
+    "nation": "India",
+    "center": [
+      28.65195,
+      77.23149
+    ],
+    "geo": 1273294
+  },
+  {
+    "key": "new-delhi",
+    "country": "india",
+    "city": "New Delhi",
+    "nation": "India",
+    "center": [
+      28.62137,
+      77.2148
+    ],
+    "geo": 1261481
+  }
+]

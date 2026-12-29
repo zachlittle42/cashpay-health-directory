@@ -24,6 +24,9 @@ export interface MapView { bounds?: [[number, number], [number, number]]; center
 
 const PIN = 'flex h-9 lg:h-7 cursor-pointer items-center whitespace-nowrap rounded-full border px-2.5 text-[13px] font-bold tracking-tight shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 ';
 const LOOKS = {
+  city: 'border-white bg-blue-800 text-white hover:bg-blue-600',
+  registry: 'border-slate-600 bg-white text-slate-800 hover:bg-gray-100',
+  office: 'border-white bg-teal-800 text-white hover:bg-teal-600',
   verified: 'border-gray-300 bg-white text-gray-900 hover:border-gray-900',
   quote: 'border-dashed border-gray-500 bg-white text-gray-600 hover:border-gray-900 hover:text-gray-900',
   hovered: 'border-gray-900 bg-gray-900 text-white',
@@ -43,9 +46,26 @@ function markerText(listing: FinderListing, mixed: boolean) {
   return listing.alternatives?.length ? `${listing.alternatives.length + 1} types` : category[listing.service];
 }
 
+export interface PlaceMarker {
+  key: string;
+  name: string;
+  pin: [number, number];
+  marker: string;
+  description: string;
+  style: 'city' | 'office' | 'registry' | 'verified' | 'quote';
+}
+type Location = FinderListing | PlaceMarker;
+
+function label(l: Location, mixed: boolean): [string, string] {
+  if ('marker' in l) return [l.description, l.marker];
+  return [`${l.name}, ${category[l.service]}: ${l.price?.short ?? (hasPrice(l) ? 'verified fees' : 'no verified price')}`, markerText(l, mixed)];
+}
+
 interface Props {
+  world?: boolean;
+  unit?: 'areas' | 'records' | 'clinics';
   mixed: boolean;
-  listings: FinderListing[];               // the ones with a pin
+  listings: Location[];               // the ones with a pin
   selected: string | null;
   hovered: string | null;
   you: [number, number] | null;
@@ -55,24 +75,25 @@ interface Props {
   onView: (box: Box, byHand: boolean) => void;
 }
 
-export default function ClinicMap({ mixed, listings, selected, hovered, you, view, inset, onSelect, onView }: Props) {
+export default function ClinicMap({ world = false, unit = 'clinics', mixed, listings, selected, hovered, you, view, inset, onSelect, onView }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const clusters = useRef<Supercluster<{ key: string }> | null>(null);
-  const byKey = useRef<Record<string, FinderListing>>({});
+  const byKey = useRef<Record<string, Location>>({});
   const markers = useRef<Record<string, Marker>>({});
   const draw = useRef(() => {});
   // The map's handlers are attached once; they read the latest props from here.
-  const props = useRef({ mixed, selected, hovered, inset, onSelect, onView });
-  props.current = { mixed, selected, hovered, inset, onSelect, onView };
+  const props = useRef({ unit, mixed, selected, hovered, inset, onSelect, onView });
+  props.current = { unit, mixed, selected, hovered, inset, onSelect, onView };
 
   useEffect(() => {
     const instance = new MapLibre({
       container: container.current!,
       style: STYLE,
-      bounds: USA,
+      bounds: world ? [[-118, -25], [130, 49]] : USA,
+      renderWorldCopies: !world,
       fitBoundsOptions: { padding: 24 },
-      minZoom: 0.75,
+      minZoom: world ? -1 : 0.75,
       maxZoom: MAX_ZOOM,
       dragRotate: false,
       pitchWithRotate: false,
@@ -107,20 +128,21 @@ export default function ClinicMap({ mixed, listings, selected, hovered, you, vie
         live[id] = true;
         if (!markers.current[id]) {
           const made = group
-            ? button(CLUSTER, `${group.point_count} clinics here. Zoom in.`, String(group.point_count), (event) => {
+            ? button(CLUSTER, `${group.point_count} ${props.current.unit} here. Zoom in.`, String(group.point_count), (event) => {
               const zoom = index.getClusterExpansionZoom(group.cluster_id);
               // Clinics at one address never separate: open the first instead.
               if (zoom > MAX_ZOOM) props.current.onSelect(index.getLeaves(group.cluster_id, 1)[0].properties.key);
               else instance.flyTo({ center: [lng, lat], zoom, speed: SPEED }, { originalEvent: event });
             })
-            : button(PIN, `${listing!.name}, ${category[listing!.service]}: ${listing!.price?.short ?? (hasPrice(listing!) ? 'verified fees' : 'no verified price')}`, markerText(listing!, props.current.mixed), () => props.current.onSelect(id));
+            : button(PIN, ...label(listing!, props.current.mixed), () => props.current.onSelect(id));
           markers.current[id] = new Marker({ element: made.element }).setLngLat([lng, lat]).addTo(instance);
           // After addTo, which gives every marker the same generic label.
           made.element.setAttribute('aria-label', made.label);
         }
         if (listing) {
           const element = markers.current[id].getElement();
-          const look = id === props.current.selected ? 'selected' : id === props.current.hovered ? 'hovered' : hasPrice(listing) ? 'verified' : 'quote';
+          const look = id === props.current.selected ? 'selected' : id === props.current.hovered ? 'hovered' :
+            'marker' in listing ? listing.style : hasPrice(listing) ? 'verified' : 'quote';
           const was = element.dataset.look as keyof typeof LOOKS | undefined;
           if (was !== look) {
             // classList, not className: the map library keeps its own classes on the marker.
@@ -154,7 +176,7 @@ export default function ClinicMap({ mixed, listings, selected, hovered, you, vie
     instance.once('load', () => {
       if (map.current !== instance) return;
       report();
-      trackFinder('finder_rendered');
+      if (!world) trackFinder('finder_rendered');
     });
     instance.on('click', () => props.current.onSelect(null));
 
@@ -165,7 +187,7 @@ export default function ClinicMap({ mixed, listings, selected, hovered, you, vie
       map.current = null;
       markers.current = {};
     };
-  }, []);
+  }, [world]);
 
   useEffect(() => {
     // Clinics too close to tell apart share one counted marker, at every zoom.
@@ -180,7 +202,7 @@ export default function ClinicMap({ mixed, listings, selected, hovered, you, vie
     for (const marker of Object.values(markers.current)) marker.remove();
     markers.current = {};
     draw.current();
-  }, [listings, mixed]);
+  }, [listings, mixed, world, unit]);
 
   useEffect(() => {
     draw.current();

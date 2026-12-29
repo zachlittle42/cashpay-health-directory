@@ -94,6 +94,9 @@ export default function Page() {
                   <a href="#destinations" className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">
                     Browse destinations
                   </a>
+                  <Link href="/find/international" prefetch={false} className="inline-flex items-center rounded-full border border-purple-300 bg-white px-5 py-3 text-sm font-semibold text-purple-700 hover:bg-purple-50">
+                    Explore clinic map
+                  </Link>
                 </div>
               </div>
               <div className="rounded-2xl border border-gray-200 bg-white/80 p-6 shadow-sm backdrop-blur">

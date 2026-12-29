@@ -1,0 +1,1934 @@
+[
+  {
+    "name": "Instituto Bernabeu Alicante",
+    "address": "Av. de la Albufereta 31, 03016 Alicante, Spain",
+    "website": "https://www.institutobernabeu.com/es/centro/alicante/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "Assisted reproduction",
+        "url": "https://www.institutobernabeu.com/es/centro/alicante/"
+      }
+    ],
+    "area": "alicante",
+    "id": "aa1dfae36116",
+    "pin": [
+      38.36538,
+      -0.45716
+    ],
+    "pinSource": "https://mapcarta.com/es/W1226151711"
+  },
+  {
+    "name": "DentaTur Antalya",
+    "address": "Çağlayan, Barınaklar Blv. No:16, 07230 Muratpaşa, Antalya, Türkiye",
+    "website": "https://dentatur.com/contact/antalya/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "All-on-4 implants and dental veneers",
+        "url": "https://dentatur.com/contact/antalya/"
+      }
+    ],
+    "area": "antalya",
+    "id": "cf96d3818819"
+  },
+  {
+    "name": "Dentakay Antalya",
+    "address": "Fener Mah. 47/D, 07160 Muratpaşa, Antalya, Türkiye",
+    "website": "https://dentakay.com/location/antalya-clinic",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://dentakay.com/location/antalya-clinic"
+      }
+    ],
+    "area": "antalya",
+    "id": "8979b340d18b",
+    "pin": [
+      36.857909,
+      30.755564
+    ],
+    "pinSource": "https://dentakay.com/location/antalya-clinic",
+    "registryId": "other-206"
+  },
+  {
+    "name": "Dentgroup Antalya Lara",
+    "address": "Güzeloba Mah. Barınaklar Bulvarı No:130/B, Muratpaşa, Antalya, Türkiye",
+    "website": "https://dentgroup.com.tr/en/antalya-lara-dental-clinic",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Teeth whitening and general dental care",
+        "url": "https://dentgroup.com.tr/en/antalya-lara-dental-clinic"
+      }
+    ],
+    "area": "antalya",
+    "id": "0a35ad88c33a"
+  },
+  {
+    "name": "BFC Dental - Bangna",
+    "address": "347 Bangna-Trad Road, Bang Na Nuea, Bangkok 10260, Thailand",
+    "website": "https://thailanddentalimplantcenter.com/locations/bfc-dental-bangna/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Full-arch dental implants",
+        "url": "https://thailanddentalimplantcenter.com/locations/bfc-dental-bangna/"
+      }
+    ],
+    "area": "bangkok",
+    "id": "052fb99ad4eb",
+    "pin": [
+      13.670976,
+      100.621337
+    ],
+    "pinSource": "https://thailanddentalimplantcenter.com/locations/bfc-dental-bangna/"
+  },
+  {
+    "name": "Bangkok International Dental Center - Ratchada",
+    "address": "157, 159 Soi Ratchadaphisek 7, Ratchadaphisek Road, Din Daeng, Bangkok 10400, Thailand",
+    "website": "https://bangkokdentalcenter.com/dental-clinics-contacts/thailand-dental-map/bangkok-international-dental-center/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and implant crowns",
+        "url": "https://bangkokdentalcenter.com/about-us/dental-implant-center/"
+      }
+    ],
+    "area": "bangkok",
+    "id": "41317722d183",
+    "pin": [
+      13.772905,
+      100.573107
+    ],
+    "pinSource": "https://bangkokdentalcenter.com/dental-clinics-contacts/thailand-dental-map/bangkok-international-dental-center/"
+  },
+  {
+    "name": "Bangkok International Dental Center - Siam Paragon",
+    "address": "Room 232, 2nd Floor, North Colonnade, 991 Siam Paragon Mall, Rama 1 Road, Pathumwan, Bangkok 10330, Thailand",
+    "website": "https://bangkokdentalcenter.com/dental-clinics-contacts/thailand-dental-map/siam-paragon/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental consultations and panoramic X-rays",
+        "url": "https://bangkokdentalcenter.com/patient-info/bangkok-dental-center-floors/"
+      }
+    ],
+    "area": "bangkok",
+    "id": "ba2352d7db99",
+    "pin": [
+      13.747285,
+      100.53503
+    ],
+    "pinSource": "https://bangkokdentalcenter.com/dental-clinics-contacts/thailand-dental-map/siam-paragon/"
+  },
+  {
+    "name": "Bumrungrad International Hospital - Fertility Center",
+    "address": "2nd Floor, North Wing, Building B, 33 Sukhumvit 3, Wattana, Bangkok 10110, Thailand",
+    "website": "https://www.bumrungrad.com/en/centers/fertility-ivf-center-bangkok-thailand",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "IVF treatment",
+        "url": "https://www.bumrungrad.com/en/centers/fertility-ivf-center-bangkok-thailand"
+      }
+    ],
+    "area": "bangkok",
+    "id": "32e495251f0d"
+  },
+  {
+    "name": "DBN Infertility Clinic",
+    "address": "999/9 Rama 9 Road, Suan Luang, Bangkok 10250, Thailand",
+    "website": "https://dbnfertility.com/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "IVF, ICSI and egg freezing",
+        "url": "https://dbnfertility.com/"
+      }
+    ],
+    "area": "bangkok",
+    "id": "36e45e4d7842",
+    "pin": [
+      13.7413,
+      100.6269
+    ],
+    "pinSource": "https://dbnfertility.com/"
+  },
+  {
+    "name": "Prime Fertility Clinic",
+    "address": "22nd Floor, Pearl Bangkok Building, 1177 Phahonyothin Road, Phaya Thai, Bangkok 10400, Thailand",
+    "website": "https://www.primefertilitycenter.com/en/contact-en/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "IVF and ICSI",
+        "url": "https://www.primefertilitycenter.com/en/services-en/ivf-icsi-en/"
+      }
+    ],
+    "area": "bangkok",
+    "id": "924793545c75"
+  },
+  {
+    "name": "Siam Fertility Clinic",
+    "address": "18th Floor, 1015 One Origin Sanampao Building, Phayathai, Bangkok 10400, Thailand",
+    "website": "https://www.siamfertility.com/contact",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "IVF, ICSI and preimplantation genetic testing",
+        "url": "https://www.siamfertility.com/contact"
+      }
+    ],
+    "area": "bangkok",
+    "id": "09ba06eb0aa6"
+  },
+  {
+    "name": "Barcelona IVF",
+    "address": "Escoles Pies 103, 08017 Barcelona, Spain",
+    "website": "https://barcelonaivf.com/en/contact",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://barcelonaivf.com/en/treatments/assisted-reproduction/in-vitro-fertilisation"
+      }
+    ],
+    "area": "barcelona",
+    "id": "cbb41a64212e",
+    "pin": [
+      41.40419,
+      2.126718
+    ],
+    "pinSource": "https://barcelonaivf.com/en/contact"
+  },
+  {
+    "name": "Eugin Barcelona",
+    "address": "Carrer de Balmes 236, 08006 Barcelona, Spain",
+    "website": "https://www.eugin.co.uk/barcelona/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "Assisted reproduction and egg donation",
+        "url": "https://www.eugin.co.uk/barcelona/"
+      }
+    ],
+    "area": "barcelona",
+    "id": "22956cccff15"
+  },
+  {
+    "name": "Reproclinic",
+    "address": "Carrer del Comte d’Urgell 46, 08011 Barcelona, Spain",
+    "website": "https://reproclinic.com/contacts",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "IVF treatment",
+        "url": "https://reproclinic.com/contacts"
+      }
+    ],
+    "area": "barcelona",
+    "id": "3d9f0e9f6fc8"
+  },
+  {
+    "name": "Burbano Dental Studio",
+    "address": "Carrera 17 #89-31, Edificio Gaia, Oficina 706, Chicó, Bogotá, Colombia",
+    "website": "https://burbanodentalstudio.com/en/contact",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Porcelain veneers",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 600 per tooth",
+        "note": "International starting price for 1–14 teeth. Full-smile packages have separate pricing.",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices"
+      }
+    ],
+    "area": "bogota",
+    "id": "abdf7e96ce07",
+    "pin": [
+      4.675061,
+      -74.054774
+    ],
+    "pinSource": "https://burbanodentalstudio.com/en/contact",
+    "registryId": "110014284601"
+  },
+  {
+    "name": "Cliniderma",
+    "address": "Carrera 19A #82-85, Country Medical Center, Bogotá, Colombia",
+    "website": "https://cliniderma.co/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Clinical and laser dermatology",
+        "url": "https://cliniderma.co/"
+      }
+    ],
+    "area": "bogota",
+    "id": "a8b92303d5b2",
+    "pin": [
+      4.670165,
+      -74.058731
+    ],
+    "pinSource": "https://cliniderma.co/",
+    "registryId": "110012900301"
+  },
+  {
+    "name": "Implantcenter Budapest",
+    "address": "Margit krt. 67, 1024 Budapest, Hungary",
+    "website": "https://implantcenter.hu/kapcsolat/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Panoramic dental X-ray",
+        "url": "https://implantcenter.hu/ar-lista/",
+        "price": "HUF 11,000 per panoramic X-ray",
+        "note": "Indicative standalone imaging charge on the Hungarian fee schedule. Confirm applicability and separate consultation fees.",
+        "priceUrl": "https://implantcenter.hu/ar-lista/"
+      }
+    ],
+    "area": "budapest",
+    "id": "5c9b2bfe1f92"
+  },
+  {
+    "name": "Kreativ Dental",
+    "address": "Vezér utca 100, 1141 Budapest, Hungary",
+    "website": "https://kreativdentalclinic.eu/hu/kreativ-dental-magyarorszag-kapcsolat-reszletek",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Cone-beam dental CT",
+        "url": "https://kreativdentalclinic.eu/en/dental-prices",
+        "price": "EUR 120 per scan",
+        "note": "English fee table lists cone-beam CT separately. No discount assumed. Confirm current charges for additional care.",
+        "priceUrl": "https://kreativdentalclinic.eu/en/dental-prices"
+      }
+    ],
+    "area": "budapest",
+    "id": "b6a91d83fc7c",
+    "pin": [
+      47.51529,
+      19.13335
+    ],
+    "pinSource": "https://mapcarta.com/N5961412854"
+  },
+  {
+    "name": "Medicare Dental Clinic Budapest",
+    "address": "Eiffel Square, Teréz krt. 55–57, 1062 Budapest, Hungary",
+    "website": "https://www.mdentalclinic.eu/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "NeoDent implant placement",
+        "url": "https://www.mdentalclinic.eu/prices",
+        "price": "EUR 636 per implant including surgical fee",
+        "note": "EUR 381 implant plus EUR 255 surgery. Confirm separate crown, abutment, scans and any ancillary care.",
+        "priceUrl": "https://www.mdentalclinic.eu/prices"
+      }
+    ],
+    "area": "budapest",
+    "id": "6005946c254a"
+  },
+  {
+    "name": "VitalEurope Budapest",
+    "address": "Nagyszőlős utca 11–15, 1113 Budapest, Hungary",
+    "website": "https://www.vitaleurope.hu/budapest-klinika/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental CT imaging and professional cleaning",
+        "url": "https://www.vitaleurope.co.uk/help/budapest-hq/"
+      }
+    ],
+    "area": "budapest",
+    "id": "4c4dcdda6e44"
+  },
+  {
+    "name": "Baro Dental Clinic - Seomyeon",
+    "address": "5th Floor, SJ Medical Building, 698-1 Jungang-daero, Busanjin-gu, Busan 47295, South Korea",
+    "website": "https://www.busandentalclinic.com/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Standard DIO implant",
+        "url": "https://www.busandentalclinic.com/implants",
+        "price": "From KRW 800,000 per tooth",
+        "note": "Includes fixture, custom abutment and crown. Bone graft or sinus lift costs extra if needed.",
+        "priceUrl": "https://www.busandentalclinic.com/implants"
+      }
+    ],
+    "area": "busan",
+    "id": "3fc078eb1329",
+    "pin": [
+      35.155169,
+      129.059364
+    ],
+    "pinSource": "https://www.busandentalclinic.com/",
+    "registryId": "M-2026-02-08-709264"
+  },
+  {
+    "name": "CS Dental Hospital - Seomyeon",
+    "address": "3rd Floor, 15 Seomyeon-ro 68beon-gil, Busanjin-gu, Busan, South Korea",
+    "website": "https://www.busandentist.com/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Orthodontic treatment",
+        "url": "https://www.busandentist.com/"
+      }
+    ],
+    "area": "busan",
+    "id": "ced07b904822"
+  },
+  {
+    "name": "Pusan National University Hospital - Health Promotion Center",
+    "address": "179 Gudeok-ro, Seo-gu, Busan 49241, South Korea",
+    "website": "https://health.pnuh.or.kr/health/information/on-your-way-here.do",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Basic health examination",
+        "url": "https://health.pnuh.or.kr/health/program/program-specific-guidance.do"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "68a3d64d8478",
+    "area": "busan",
+    "pin": [
+      35.10054,
+      129.01855
+    ],
+    "pinSource": "https://mapcarta.com/W471349526",
+    "registryId": "M-2009-02-01-1332",
+    "campus": true
+  },
+  {
+    "name": "Reset Dental Clinic",
+    "address": "Floors 12–13, J-Lynn Medical Building, 753 Gaya-daero, Busanjin-gu, Busan, South Korea",
+    "website": "https://www.reset-dental.com/en/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and orthodontics",
+        "url": "https://www.reset-dental.com/en/"
+      }
+    ],
+    "area": "busan",
+    "id": "21288434cae2",
+    "pin": [
+      35.15795,
+      129.054086
+    ],
+    "pinSource": "https://www.reset-dental.com/en/",
+    "registryId": "M-2025-02-05-09410"
+  },
+  {
+    "name": "She’s Plastic Surgery Clinic",
+    "address": "Floors 6–8, She’s Building, 8-1 Gudeok-ro, Jung-gu, Busan, South Korea",
+    "website": "https://www.shesps.com/eng/html/02_introduce/04.php",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Rhinoplasty",
+        "url": "https://www.shesps.com/eng/html/03_plastic/01.php?category_idx=5"
+      }
+    ],
+    "area": "busan",
+    "id": "8277f48a14c3"
+  },
+  {
+    "name": "Hospital Joya Cancún",
+    "address": "Blvd. Kukulcan Km. 13, Zona Hotelera, Cancún, Quintana Roo 77500, Mexico",
+    "website": "https://hospitaljoya.com/hospitales/hospital-joya-cancun/",
+    "services": [
+      {
+        "key": "other",
+        "label": "CT scans and diagnostic imaging",
+        "url": "https://hospitaljoya.com/hospitales/hospital-joya-cancun/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "f7ca845ca72f",
+    "area": "cancun",
+    "pin": [
+      21.103936,
+      -86.764932
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "QRSMP002592"
+  },
+  {
+    "name": "Prime Advanced Dentistry",
+    "address": "Blvd. Kukulcan km 7.9, Punta Cancún, Zona Hotelera, Cancún, Quintana Roo 77500, Mexico",
+    "website": "https://primeadvanceddentistry.com/prices/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Full-arch restoration on four implants",
+        "url": "https://primeadvanceddentistry.com/prices/",
+        "price": "From USD 10,000 per arch",
+        "note": "One arch. Confirm the prosthesis, number of visits, and costs for travel and other procedures.",
+        "priceUrl": "https://primeadvanceddentistry.com/prices/"
+      }
+    ],
+    "area": "cancun",
+    "id": "a530918c82f2",
+    "pin": [
+      21.134562,
+      -86.755794
+    ],
+    "pinSource": "https://primeadvanceddentistry.com/prices/"
+  },
+  {
+    "name": "Centre for Sight - Ashok Vihar",
+    "address": "B2/6, Ashok Vihar, Phase II, Delhi 110052, India",
+    "website": "https://www.centreforsight.net/eye-hospitals-in-india/delhi/ashok-vihar",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Cataract surgery and LASIK",
+        "url": "https://www.centreforsight.net/eye-hospitals-in-india/delhi/ashok-vihar"
+      }
+    ],
+    "area": "delhi",
+    "id": "96499e74efb0"
+  },
+  {
+    "name": "Centre for Sight - Preet Vihar",
+    "address": "F-14, Vikas Marg, Preet Vihar, opposite Metro Gate 2, New Delhi 110092, India",
+    "website": "https://www.centreforsight.net/eye-hospitals-in-india/delhi/preet-vihar",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Cataract surgery and LASIK",
+        "url": "https://www.centreforsight.net/eye-hospitals-in-india/delhi/preet-vihar"
+      }
+    ],
+    "area": "delhi",
+    "id": "29d0d609dbca"
+  },
+  {
+    "name": "Eye7 Eye Hospitals - Daryaganj",
+    "address": "4802/24, Bharat Ram Road, Daryaganj, New Delhi 110002, India",
+    "website": "https://www.eye7.in/daryaganj/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Cataract and LASIK consultations",
+        "url": "https://www.eye7.in/daryaganj/"
+      }
+    ],
+    "area": "delhi",
+    "id": "72256559caf7",
+    "pin": [
+      28.642082,
+      77.243555
+    ],
+    "pinSource": "https://www.eye7.in/daryaganj/"
+  },
+  {
+    "name": "Eye7 Eye Hospitals - Shaheen Bagh",
+    "address": "G-4/1, 40 Feet Road, Shaheen Bagh, Okhla, New Delhi 110025, India",
+    "website": "https://www.eye7.in/shaheen-bagh/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Cataract and refractive surgery consultations",
+        "url": "https://www.eye7.in/shaheen-bagh/"
+      }
+    ],
+    "area": "delhi",
+    "id": "b3a447601a7b",
+    "pin": [
+      28.542984,
+      77.300441
+    ],
+    "pinSource": "https://www.eye7.in/shaheen-bagh/"
+  },
+  {
+    "name": "Indira IVF - Lajpat Nagar",
+    "address": "1st Floor, B-24, Lala Lajpat Rai Marg, Lajpat Nagar II, New Delhi 110024, India",
+    "website": "https://www.indiraivf.com/new-delhi/best-ivf-center-in-lajpat-nagar",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "IVF, ICSI and IUI",
+        "url": "https://www.indiraivf.com/new-delhi/best-ivf-center-in-lajpat-nagar"
+      }
+    ],
+    "area": "delhi",
+    "id": "9f3b49a14d4e",
+    "pin": [
+      28.57309,
+      77.238041
+    ],
+    "pinSource": "https://www.indiraivf.com/new-delhi/best-ivf-center-in-lajpat-nagar"
+  },
+  {
+    "name": "Indira IVF - Patel Nagar",
+    "address": "1/14, Block 1, West Patel Nagar, opposite Metro Pillar 199, New Delhi 110008, India",
+    "website": "https://www.indiraivf.com/new-delhi/best-ivf-center-in-patel-nagar",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "IVF treatment",
+        "url": "https://www.indiraivf.com/new-delhi/best-ivf-center-in-patel-nagar"
+      }
+    ],
+    "area": "delhi",
+    "id": "e10e998e5836",
+    "pin": [
+      28.646967,
+      77.166383
+    ],
+    "pinSource": "https://www.indiraivf.com/new-delhi/best-ivf-center-in-patel-nagar"
+  },
+  {
+    "name": "AM Dental Clinic",
+    "address": "Centro Comercial Distrito Cuatro, Medical Offices Wing, piso 3, oficina 10, Escazú, San José, Costa Rica",
+    "website": "https://www.amdentalcr.com/en/dental-implants-costa-rica",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implant with healing abutment and crown",
+        "url": "https://www.amdentalcr.com/en/dental-implants-costa-rica",
+        "price": "USD 1,800 per restored tooth",
+        "note": "Includes placement, healing abutment and crown. Grafting, sinus lifts and sedation are quoted separately.",
+        "priceUrl": "https://www.amdentalcr.com/en/dental-implants-costa-rica"
+      }
+    ],
+    "area": "escazu",
+    "id": "d06093c21a50",
+    "pin": [
+      9.940207,
+      -84.155267
+    ],
+    "pinSource": "https://www.amdentalcr.com/en/dental-implants-costa-rica"
+  },
+  {
+    "name": "Hospital San Javier Guadalajara",
+    "address": "Av. Pablo Casals 640, Prados de Providencia, Guadalajara, Jalisco 44670, Mexico",
+    "website": "https://sanjavier.com.mx/guadalajara/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Echocardiography and stress testing",
+        "url": "https://sanjavier.com.mx/servicios/otros-servicios/cardiologia-diagnostica/"
+      },
+      {
+        "key": "screening",
+        "label": "Medical checkups",
+        "url": "https://sanjavier.com.mx/services/other-services/medical-check-ups/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "b002f9f01bac",
+    "area": "guadalajara",
+    "pin": [
+      20.688133,
+      -103.389673
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "JCSMP000033"
+  },
+  {
+    "name": "Acıbadem Altunizade Hospital",
+    "address": "Altunizade Mah. Yurtcan Sok. No:1, Üsküdar, İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/altunizade-hospital/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology",
+        "url": "https://acibademinternational.com/hospital/altunizade-hospital/"
+      }
+    ],
+    "area": "istanbul",
+    "id": "b9ebc2768647",
+    "pin": [
+      41.018928,
+      29.045844
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/altunizade-hospital/"
+  },
+  {
+    "name": "Acıbadem Atakent University Hospital",
+    "address": "Halkalı Merkez Mah. Turgut Özal Bulvarı No:16, Küçükçekmece, 34303 İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/atakent-hospital/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology",
+        "url": "https://acibademinternational.com/hospital/atakent-hospital/"
+      },
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://acibademinternational.com/hospital/atakent-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "4a02dc285d3d",
+    "area": "istanbul",
+    "pin": [
+      41.034853,
+      28.778873
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/atakent-hospital/",
+    "registryId": "hospital-192"
+  },
+  {
+    "name": "Acıbadem Ataşehir Hospital",
+    "address": "Atatürk Mah. Turgut Özal Bulvarı A Blok No:11, Ataşehir, 34642 İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/atasehir-hospital/",
+    "services": [
+      {
+        "key": "bariatric",
+        "label": "Bariatric surgery",
+        "url": "https://acibademinternational.com/hospital/atasehir-hospital/"
+      },
+      {
+        "key": "cardiac",
+        "label": "Cardiovascular surgery",
+        "url": "https://acibademinternational.com/hospital/atasehir-hospital/"
+      },
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://acibademinternational.com/hospital/atasehir-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "55af612637c0",
+    "area": "istanbul",
+    "pin": [
+      40.994504,
+      29.126615
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/atasehir-hospital/",
+    "registryId": "hospital-222"
+  },
+  {
+    "name": "Acıbadem Bakırköy Hospital",
+    "address": "Halit Ziya Uşaklıgil Cad. No:1, Bakırköy, İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/bakirkoy-hospital/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Adult and pediatric cardiology",
+        "url": "https://acibademinternational.com/hospital/bakirkoy-hospital/"
+      },
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://acibademinternational.com/hospital/bakirkoy-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "b3760099398a",
+    "area": "istanbul",
+    "pin": [
+      40.977585,
+      28.873094
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/bakirkoy-hospital/",
+    "registryId": "hospital-223"
+  },
+  {
+    "name": "Acıbadem Maslak Hospital",
+    "address": "Büyükdere Cad. No:40, Maslak, Sarıyer, 34457 İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/maslak-hospital/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology",
+        "url": "https://acibademinternational.com/hospital/maslak-hospital/"
+      },
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://acibademinternational.com/hospital/maslak-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "804c5d750f4e",
+    "area": "istanbul",
+    "pin": [
+      41.127308,
+      29.024628
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/maslak-hospital/",
+    "registryId": "hospital-230"
+  },
+  {
+    "name": "Acıbadem Taksim Hospital",
+    "address": "İnönü Mah. Nizamiye Cad. No:1-9, Şişli, İstanbul, Türkiye",
+    "website": "https://acibademinternational.com/hospital/taksim-hospital/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology",
+        "url": "https://acibademinternational.com/hospital/taksim-hospital/"
+      },
+      {
+        "key": "orthopedic",
+        "label": "Orthopedics and traumatology",
+        "url": "https://acibademinternational.com/hospital/taksim-hospital/"
+      },
+      {
+        "key": "dental",
+        "label": "Hospital dental care",
+        "url": "https://acibademinternational.com/hospital/taksim-hospital/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "f19f44f3dcca",
+    "area": "istanbul",
+    "pin": [
+      41.041739,
+      28.982731
+    ],
+    "pinSource": "https://acibademinternational.com/hospital/taksim-hospital/",
+    "registryId": "hospital-231"
+  },
+  {
+    "name": "Cosmedica Clinic",
+    "address": "Esentepe, Kore Şehitleri Cd. No:2/1, 34394 Şişli, İstanbul, Türkiye",
+    "website": "https://cosmedica.com/contact/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Sapphire FUE hair transplant",
+        "url": "https://cosmedica.com/price/",
+        "price": "From EUR 2,550 per package up to 4,000 grafts",
+        "note": "Provider lists accommodation, local transfers and a next-day check. Up to 6,000 grafts costs EUR 900 extra. Final quote depends on assessment.",
+        "priceUrl": "https://cosmedica.com/price/"
+      }
+    ],
+    "area": "istanbul",
+    "id": "17d5cd0784ae",
+    "pin": [
+      41.074291,
+      29.020025
+    ],
+    "pinSource": "https://cosmedica.com/contact/",
+    "registryId": "medical-center-57"
+  },
+  {
+    "name": "Hermest Hair Clinic – Kadıköy",
+    "address": "Fenerbahçe, Cavit Çıtak Sk. No:10, 34734 Kadıköy, İstanbul, Türkiye",
+    "website": "https://www.hermestclinic.com/contact-us/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Hair transplantation",
+        "url": "https://www.hermestclinic.com/contact-us/"
+      }
+    ],
+    "area": "istanbul",
+    "id": "ff9fe2086b6e",
+    "pin": [
+      40.975982,
+      29.041958
+    ],
+    "pinSource": "https://www.hermestclinic.com/contact-us/",
+    "registryId": "other-1099"
+  },
+  {
+    "name": "Liv Hospital Ulus",
+    "address": "Ahmet Adnan Saygun Cad., Canan Sok. No:5, 34340 İstanbul, Türkiye",
+    "website": "https://www.livhospital.com/en/liv-hospital-ulus",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology and cardiovascular surgery",
+        "url": "https://www.livhospital.com/en/liv-hospital-ulus"
+      },
+      {
+        "key": "screening",
+        "label": "Health checkups",
+        "url": "https://www.livhospital.com/en/liv-hospital-ulus"
+      },
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.livhospital.com/en/liv-hospital-ulus"
+      },
+      {
+        "key": "dental",
+        "label": "Hospital dental care",
+        "url": "https://www.livhospital.com/en/liv-hospital-ulus"
+      }
+    ],
+    "area": "istanbul",
+    "id": "7cd170dd120a",
+    "pin": [
+      41.06086,
+      29.0285
+    ],
+    "pinSource": "https://mapcarta.com/W403552357",
+    "registryId": "hospital-276"
+  },
+  {
+    "name": "Medipol Mega University Hospital",
+    "address": "TEM Avrupa Otoyolu Göztepe Çıkışı No:1, 34214 Bağcılar, İstanbul, Türkiye",
+    "website": "https://medipolglobal.com/hospitals/medipol-mega-university-hospital",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiovascular care",
+        "url": "https://medipolglobal.com/hospitals/medipol-mega-university-hospital"
+      },
+      {
+        "key": "dental",
+        "label": "Hospital dental care",
+        "url": "https://medipolglobal.com/hospitals/medipol-mega-university-hospital"
+      },
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://medipolglobal.com/hospitals/medipol-mega-university-hospital"
+      },
+      {
+        "key": "eye",
+        "label": "Hospital eye care",
+        "url": "https://medipolglobal.com/hospitals/medipol-mega-university-hospital"
+      }
+    ],
+    "area": "istanbul",
+    "id": "1def0d25daa6"
+  },
+  {
+    "name": "Smile Hair Clinic",
+    "address": "Tatlısu, Alptekin Cd. No:15, 34774 Ümraniye, İstanbul, Türkiye",
+    "website": "https://www.smilehairclinic.com/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Hair transplantation",
+        "url": "https://www.smilehairclinic.com/"
+      }
+    ],
+    "area": "istanbul",
+    "id": "094ef7ba4091",
+    "pin": [
+      40.997309,
+      29.137397
+    ],
+    "pinSource": "https://www.smilehairclinic.com/"
+  },
+  {
+    "name": "CLIA Dental",
+    "address": "Calle 2 #102, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://www.cliadental.com/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Computer-guided dental implant surgery",
+        "url": "https://www.cliadental.com/"
+      }
+    ],
+    "area": "los-algodones",
+    "id": "8d7271e7c5c1",
+    "pin": [
+      32.717368,
+      -114.729097
+    ],
+    "pinSource": "https://www.cliadental.com/"
+  },
+  {
+    "name": "DDS Algodones",
+    "address": "Calle 3ra y Av. Internacional, Suite 3, Los Algodones, Baja California, Mexico",
+    "website": "https://www.ddsalgodones.com/services",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Root canal treatment",
+        "url": "https://www.ddsalgodones.com/services",
+        "price": "USD 300 per tooth",
+        "note": "Initial treatment only. Retreatment and restorative work are priced separately.",
+        "priceUrl": "https://www.ddsalgodones.com/services"
+      }
+    ],
+    "area": "los-algodones",
+    "id": "9d97f47bab07"
+  },
+  {
+    "name": "Dental Algodones",
+    "address": "Fresno St, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://dentalalgodones.com/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implant treatment",
+        "url": "https://dentalalgodones.com/"
+      }
+    ],
+    "area": "los-algodones",
+    "id": "f30e92c3a761",
+    "pin": [
+      32.715716,
+      -114.726816
+    ],
+    "pinSource": "https://dentalalgodones.com/"
+  },
+  {
+    "name": "Dental Solutions Algodones",
+    "address": "Calle Tercera 160, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://dentalsolutionsalgodones.com/price-list/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Standard titanium implant",
+        "url": "https://dentalsolutionsalgodones.com/price-list/",
+        "price": "USD 950 per implant",
+        "note": "Implant only. Crown and abutment listed separately. Card payments add 4%.",
+        "priceUrl": "https://dentalsolutionsalgodones.com/price-list/"
+      }
+    ],
+    "area": "los-algodones",
+    "id": "9a4c09363ac1",
+    "pin": [
+      32.71628,
+      -114.730436
+    ],
+    "pinSource": "https://dentalsolutionsalgodones.com/price-list/"
+  },
+  {
+    "name": "St. Thomas Dental Center",
+    "address": "Calle 2 No. 125, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://www.sttdentalmexico.com/locations/los-algodones-office/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and root canal therapy",
+        "url": "https://www.sttdentalmexico.com/locations/los-algodones-office/"
+      }
+    ],
+    "area": "los-algodones",
+    "id": "4f9edbe9b42c",
+    "pin": [
+      32.716449,
+      -114.729178
+    ],
+    "pinSource": "https://www.sttdentalmexico.com/locations/los-algodones-office/"
+  },
+  {
+    "name": "Clínica Tambre Madrid",
+    "address": "Calle Tambre 8, 28002 Madrid, Spain",
+    "website": "https://www.clinicatambre.com/en/contact",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://www.clinicatambre.com/instalaciones"
+      }
+    ],
+    "area": "madrid",
+    "id": "2dcb13d012e7"
+  },
+  {
+    "name": "Capiltech",
+    "address": "Calle 7 #39-290, Clínica Medellín, Sede El Poblado, Medellín, Colombia",
+    "website": "https://capiltech.co/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Scalp hair transplantation",
+        "url": "https://capiltech.co/",
+        "price": "From COP 6,500,000 per procedure",
+        "note": "Starting rate for a scalp transplant. Graft count and any additional services require a quote.",
+        "priceUrl": "https://capiltech.co/"
+      }
+    ],
+    "area": "medellin",
+    "id": "5820901cbf54",
+    "pin": [
+      6.206819,
+      -75.571063
+    ],
+    "pinSource": "https://capiltech.co/"
+  },
+  {
+    "name": "Clínica Clofán - Ciudad del Río",
+    "address": "Carrera 48 No. 19A-40, Edificio Torre Médica, Ciudad del Río, Medellín, Colombia",
+    "website": "https://www.clofan.com/sede-medellin",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Specialist eye examinations and diagnostics",
+        "url": "https://www.clofan.com/sede-medellin"
+      }
+    ],
+    "area": "medellin",
+    "id": "a5047f31221d",
+    "pin": [
+      6.223235,
+      -75.574882
+    ],
+    "pinSource": "https://www.clofan.com/sede-medellin"
+  },
+  {
+    "name": "DHI Medellín - El Poblado",
+    "address": "Carrera 43A #1-50, San Fernando Plaza, piso 2, local 1-10, Medellín, Colombia",
+    "website": "https://dhicolombia.com.co/sedes/medellin/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Hair restoration consultations",
+        "url": "https://dhicolombia.com.co/sedes/medellin/"
+      }
+    ],
+    "area": "medellin",
+    "id": "2fea4435581f",
+    "registryId": "050012442401"
+  },
+  {
+    "name": "Hospital Angeles Clínica Londres",
+    "address": "Durango 50, Roma Norte, Cuauhtémoc, Ciudad de México 06700, Mexico",
+    "website": "https://hospitalangeles.com/clinicalondres/servicios/unidad-integral-de-diagnostico-check-up",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Preventive health checkups",
+        "url": "https://hospitalangeles.com/clinicalondres/servicios/unidad-integral-de-diagnostico-check-up"
+      },
+      {
+        "key": "cardiac",
+        "label": "Electrocardiograms and stress tests",
+        "url": "https://hospitalangeles.com/clinicalondres/servicios/unidad-de-fisiologia-cardiovascular"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "0003a22a3bca",
+    "area": "mexico-city",
+    "pin": [
+      19.4218,
+      -99.156935
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "DFSMP001000"
+  },
+  {
+    "name": "Ingenes Ciudad de México",
+    "address": "Carretera México–Toluca 5420, piso 5, El Yaqui, Cuajimalpa, Ciudad de México 05320, Mexico",
+    "website": "https://ingenes.com/sobre-nosotros/sucursales/ciudad-mexico/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "IVF and fertility preservation",
+        "url": "https://ingenes.com/sobre-nosotros/sucursales/ciudad-mexico/"
+      }
+    ],
+    "area": "mexico-city",
+    "id": "6f8329bd9b89",
+    "pin": [
+      19.36282,
+      -99.28643
+    ],
+    "pinSource": "https://ingenes.com/sobre-nosotros/sucursales/ciudad-mexico/"
+  },
+  {
+    "name": "Doctors Hospital",
+    "address": "Ecuador 2331, Balcones de Galerías, Monterrey, Nuevo León 64620, Mexico",
+    "website": "https://doctorshospital.mx/ubicacion-2/",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiovascular imaging",
+        "url": "https://doctorshospital.mx/cardiologia/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "6e9974b7631c",
+    "area": "monterrey",
+    "pin": [
+      25.68448,
+      -100.3564
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "NLSMP001085"
+  },
+  {
+    "name": "Clínica Boyd",
+    "address": "Calle 50 y Avenida Venezuela, Ciudad de Panamá, Panama",
+    "website": "https://clinicaboyd.com/contacto/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Laser vision correction",
+        "url": "https://clinicaboyd.com/servicios/cirugia-refractiva/"
+      }
+    ],
+    "area": "panama-city",
+    "id": "babdd050e411",
+    "pin": [
+      8.978319,
+      -79.529976
+    ],
+    "pinSource": "https://clinicaboyd.com/contacto/"
+  },
+  {
+    "name": "Panamá Sonríe - Vía Israel",
+    "address": "Plaza Sunset Strip, Vía Israel, piso 1, local 126, Ciudad de Panamá, Panama",
+    "website": "https://panamasonrie.com/en/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and ceramic veneers",
+        "url": "https://panamasonrie.com/en/"
+      }
+    ],
+    "area": "panama-city",
+    "id": "5df2891721b2",
+    "pin": [
+      8.980394,
+      -79.515705
+    ],
+    "pinSource": "https://panamasonrie.com/en/"
+  },
+  {
+    "name": "The Panama Clinic",
+    "address": "Pacific Center, Torre B, Calle Ramón H. Jurado, Ciudad de Panamá, Panama",
+    "website": "https://thepanamaclinic.com/centros-y-servicios/plan-de-chequeo-ejecutivo/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Executive medical checkups",
+        "url": "https://thepanamaclinic.com/centros-y-servicios/plan-de-chequeo-ejecutivo/"
+      }
+    ],
+    "area": "panama-city",
+    "id": "06b6120ff5f2"
+  },
+  {
+    "name": "Phuket Dental Signature - Patong",
+    "address": "189 Rat-U-Thit 200 Road, Patong, Kathu, Phuket 83150, Thailand",
+    "website": "https://bangkokdentalcenter.com/dental-clinics-contacts/thailand-dental-map/phuket-dental/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Implants, crowns and dental bridges",
+        "url": "https://bangkokdentalcenter.com/dental-clinics-contacts/thailand-dental-map/phuket-dental/"
+      }
+    ],
+    "area": "phuket",
+    "id": "8390a9026183",
+    "pin": [
+      7.890448,
+      98.297539
+    ],
+    "pinSource": "https://bangkokdentalcenter.com/dental-clinics-contacts/thailand-dental-map/phuket-dental/"
+  },
+  {
+    "name": "Europe IVF",
+    "address": "Evropská 859/115, 160 00 Praha 6, Czech Republic",
+    "website": "https://europeivf.com/en/contact/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "IVF with own or donated eggs",
+        "url": "https://europeivf.com/en/contact/"
+      }
+    ],
+    "area": "prague",
+    "id": "ffa94375f330",
+    "pin": [
+      50.095759,
+      14.348412
+    ],
+    "pinSource": "https://europeivf.com/cz/od-1-1-2022-najdete-kliniku-europe-ivf-na-nove-adrese/"
+  },
+  {
+    "name": "GENNET Prague 1",
+    "address": "Na Poříčí 26, 110 00 Praha 1, Czech Republic",
+    "website": "https://www.gennet.cz/en/clinics-and-contacts/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://www.gennet.cz/en/practical-info/"
+      }
+    ],
+    "area": "prague",
+    "id": "472a23452ebf",
+    "pin": [
+      50.089711,
+      14.433943
+    ],
+    "pinSource": "https://regiony.kurzy.cz/katastr/a21708720/"
+  },
+  {
+    "name": "IVF CUBE",
+    "address": "Evropská 423/178, 160 00 Praha 6, Czech Republic",
+    "website": "https://ivf-cube.eu/en/contact/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "In vitro fertilization",
+        "url": "https://ivf-cube.eu/en/"
+      }
+    ],
+    "area": "prague",
+    "id": "bffdbe6d1343",
+    "pin": [
+      50.095291,
+      14.338479
+    ],
+    "pinSource": "https://regiony.kurzy.cz/katastr/o25092936/mapa/"
+  },
+  {
+    "name": "Prague Fertility Centre",
+    "address": "Poliklinika Vysočany, Sokolovská 810/304, 190 00 Praha 9, Czech Republic",
+    "website": "https://www.pragueivf.com/en/contacts",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "Complete IVF cycle",
+        "url": "https://www.pragueivf.com/en/get-to-know-pfc/treatment-prices",
+        "price": "From EUR 2,500 per cycle",
+        "note": "Includes cycle planning, ultrasound, egg retrieval, sperm preparation, 48-hour embryo culture and transfer. Stimulation medication, general anesthesia, STI tests and advanced laboratory methods extra.",
+        "priceUrl": "https://www.pragueivf.com/en/get-to-know-pfc/treatment-prices"
+      }
+    ],
+    "area": "prague",
+    "id": "b55da8b413bf",
+    "pin": [
+      50.108271,
+      14.494527
+    ],
+    "pinSource": "https://regiony.kurzy.cz/katastr/a22547142/"
+  },
+  {
+    "name": "Hospital CMQ City Center",
+    "address": "Basilio Badillo 365, Col. Emiliano Zapata, Puerto Vallarta, Jalisco 48380, Mexico",
+    "website": "https://hospitalcmq.com/hospitals/cmq-city-center/",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Minor fracture care and casting",
+        "url": "https://hospitalcmq.com/hospitals/cmq-city-center/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "385fe9ebb03e",
+    "area": "puerto-vallarta",
+    "pin": [
+      20.602914,
+      -105.233418
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "JCSMP001792"
+  },
+  {
+    "name": "Hospital CMQ Premiere",
+    "address": "Av. Francisco Villa 1749, Puerto Vallarta, Jalisco 48313, Mexico",
+    "website": "https://hospitalcmq.com/contact/",
+    "services": [
+      {
+        "key": "bariatric",
+        "label": "Bariatric surgery",
+        "url": "https://hospitalcmq.com/hospitals/cmq-premiere/"
+      },
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://hospitalcmq.com/hospitals/cmq-premiere/"
+      },
+      {
+        "key": "orthopedic",
+        "label": "Orthopedic surgery",
+        "url": "https://hospitalcmq.com/hospitals/cmq-premiere/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "f5ff597888e4",
+    "area": "puerto-vallarta",
+    "pin": [
+      20.646998,
+      -105.220071
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "JCSMP001783"
+  },
+  {
+    "name": "Hospiten Puerto Vallarta",
+    "address": "Blvd. Francisco Medina Ascencio 3970, Villa Las Flores, Puerto Vallarta, Jalisco 48335, Mexico",
+    "website": "https://hospiten.com/en/hospitals/hospiten-puerto-vallarta",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology consultations",
+        "url": "https://hospiten.com/en/hospitals/hospiten-puerto-vallarta"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "49f7946044d0",
+    "area": "puerto-vallarta",
+    "pin": [
+      20.671853,
+      -105.249733
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "JCSMP005090"
+  },
+  {
+    "name": "Hospital Angeles Centro Sur",
+    "address": "Blvd. Bernardo Quintana Arrioja 9670, Centro Sur, Santiago de Querétaro, Querétaro 76090, Mexico",
+    "website": "https://hospitalangeles.com/centro-sur/servicios/clinica-de-diagnostico-y-check-up",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Preventive medical checkups",
+        "url": "https://hospitalangeles.com/centro-sur/servicios/clinica-de-diagnostico-y-check-up"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "c874f1635a4a",
+    "area": "queretaro",
+    "pin": [
+      20.563323,
+      -100.358304
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "QTSMP002916"
+  },
+  {
+    "name": "Hospital Clínica Bíblica - Sede Central",
+    "address": "Avenidas 14 y 16, calles Central y Primera, San José, Costa Rica",
+    "website": "https://www.clinicabiblica.com/es-cr/es/servicios/servicios-24-7/laboratorio-clinico/laboratorio",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology evaluation",
+        "url": "https://www.clinicabiblica.com/es/sedes/central-san-jose"
+      },
+      {
+        "key": "screening",
+        "label": "Preventive medical checkups",
+        "url": "https://www.clinicabiblica.com/es/sedes/central-san-jose"
+      }
+    ],
+    "area": "san-jose",
+    "id": "16c88a142381"
+  },
+  {
+    "name": "New Smile Costa Rica",
+    "address": "Avenida 2, calles 36–38, San José, Costa Rica",
+    "website": "https://newsmilecostarica.com/contact/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://newsmilecostarica.com/dental-treatments/"
+      }
+    ],
+    "area": "san-jose",
+    "id": "c13bd16c43ef",
+    "pin": [
+      9.934688,
+      -84.095813
+    ],
+    "pinSource": "https://newsmilecostarica.com/contact/"
+  },
+  {
+    "name": "Avenues São Paulo",
+    "address": "Rua Eça de Queiroz, 488, Vila Mariana, São Paulo, SP 04011-032, Brazil",
+    "website": "https://br.avenues.life/sao-paulo/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "Fertility care and on-site embryology",
+        "url": "https://br.avenues.life/sao-paulo/"
+      }
+    ],
+    "area": "sao-paulo",
+    "id": "88137184e7a4"
+  },
+  {
+    "name": "Clínica Paulista de Saúde Ocular",
+    "address": "Av. Brigadeiro Faria Lima, 2894, Jardim Paulistano, São Paulo, SP, Brazil",
+    "website": "https://www.oftalmologiafarialima.com.br/cirurgia-de-catarata",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Cataract surgery and lens implants",
+        "url": "https://www.oftalmologiafarialima.com.br/cirurgia-de-catarata"
+      }
+    ],
+    "area": "sao-paulo",
+    "id": "ec46b8c34383"
+  },
+  {
+    "name": "Hcor - Bloco A",
+    "address": "Rua Desembargador Eliseu Guilherme, 147, Bloco A, Paraíso, São Paulo, SP, Brazil",
+    "website": "https://www.hcor.com.br/sobre-o-hcor/unidades/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Echocardiography and cardiac stress testing",
+        "url": "https://www.hcor.com.br/sobre-o-hcor/unidades/"
+      }
+    ],
+    "area": "sao-paulo",
+    "id": "22206bb99196",
+    "pin": [
+      -23.573023,
+      -46.643607
+    ],
+    "pinSource": "https://www.hcor.com.br/sobre-o-hcor/unidades/"
+  },
+  {
+    "name": "Asan Medical Center - Health Screening and Promotion Center",
+    "address": "4th Floor, New Building, 88 Olympic-ro 43-gil, Songpa-gu, Seoul 05505, South Korea",
+    "website": "https://health.amc.seoul.kr/en/about/directions",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Essential A health check-up",
+        "url": "https://health.amc.seoul.kr/en/program",
+        "price": "KRW 1,980,000 per Essential A check-up",
+        "note": "Displayed program rate. Tests vary by age and sex. The fee in effect on the examination date applies.",
+        "priceUrl": "https://health.amc.seoul.kr/en/program"
+      }
+    ],
+    "area": "seoul",
+    "id": "568a5903d363",
+    "pin": [
+      37.52648,
+      127.10961
+    ],
+    "pinSource": "https://mapcarta.com/W503505209",
+    "campus": true,
+    "registryId": "M-2009-01-01-0357"
+  },
+  {
+    "name": "Delight Dermatology Clinic",
+    "address": "4th Floor, Building B, 509 Gangnam-daero, Seocho-gu, Seoul 06536, South Korea",
+    "website": "https://www.seouldermatologyclinic.com/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Pico laser toning",
+        "url": "https://www.seouldermatologyclinic.com/pico-toning-korea"
+      }
+    ],
+    "area": "seoul",
+    "id": "9dd621b375f8"
+  },
+  {
+    "name": "Eunpyeong St. Mary’s Hospital",
+    "address": "1021 Tongil-ro, Eunpyeong-gu, Seoul 03312, South Korea",
+    "website": "https://www.cmcep.or.kr/hospitalguide.total_checkup.sp",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Comprehensive health screening",
+        "url": "https://www.cmcep.or.kr/hospitalguide.total_checkup.sp"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "91788152b9f8",
+    "area": "seoul",
+    "pin": [
+      37.63351,
+      126.91611
+    ],
+    "pinSource": "https://mapcarta.com/ko/W896706032",
+    "registryId": "M-2021-01-02-6137",
+    "campus": true
+  },
+  {
+    "name": "Forever Plastic Surgery & Dermatology - Gangnam",
+    "address": "5th Floor, Patio9, 742 Nonhyeon-ro, Gangnam-gu, Seoul, South Korea",
+    "website": "https://picolaserkorea.com/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Pico laser toning",
+        "url": "https://picolaserkorea.com/",
+        "price": "KRW 79,000 per session",
+        "note": "VAT excluded.",
+        "priceUrl": "https://picolaserkorea.com/"
+      },
+      {
+        "key": "cosmetic",
+        "label": "Buried-suture double eyelid surgery",
+        "url": "https://picolaserkorea.com/treatments/eyelid-surgery/",
+        "price": "From KRW 1,500,000 per procedure",
+        "note": "Buried-suture method only. VAT excluded.",
+        "priceUrl": "https://picolaserkorea.com/treatments/eyelid-surgery/"
+      }
+    ],
+    "area": "seoul",
+    "id": "8c130f8b2b33"
+  },
+  {
+    "name": "Kangbuk Samsung Hospital - Musculoskeletal Center",
+    "address": "29 Saemunan-ro, Jongno-gu, Seoul 03181, South Korea",
+    "website": "https://main.kbsmc.co.kr/main/contents.do?idx=20485",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Knee replacement and arthroscopic surgery",
+        "url": "https://main.kbsmc.co.kr/main/center/view.do?mc_idx=5"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "4adcd2033eea",
+    "area": "seoul",
+    "pin": [
+      37.56823,
+      126.9678
+    ],
+    "pinSource": "https://mapcarta.com/W463187627",
+    "registryId": "M-2010-01-01-1560",
+    "campus": true
+  },
+  {
+    "name": "Konkuk University Medical Center - Healthcare Center",
+    "address": "120-1 Neungdong-ro, Gwangjin-gu, Seoul 05030, South Korea",
+    "website": "https://www.kuh.ac.kr/english/guide/directions.do",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Comprehensive health examination",
+        "url": "https://www.kuh.ac.kr/hcenter/eng/main.do"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "9c479cd10fa5",
+    "area": "seoul",
+    "pin": [
+      37.54069,
+      127.07223
+    ],
+    "pinSource": "https://mapcarta.com/W551588568",
+    "registryId": "M-2009-01-01-0034",
+    "campus": true
+  },
+  {
+    "name": "Kwangdong Hospital - Global Health Checkup Center",
+    "address": "B2, B1 and 1st Floor, 612 Bongeunsa-ro, Gangnam-gu, Seoul, South Korea",
+    "website": "https://www.kwangdong-hospital.com/programs/premium-checkup",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Premium Orange base check-up",
+        "url": "https://www.kwangdong-hospital.com/programs/premium-checkup",
+        "price": "KRW 1,000,000–1,100,000 per base check-up",
+        "note": "Range covers the men’s and women’s options. Optional modules cost extra. Scheduling and insurance may affect the final charge.",
+        "priceUrl": "https://www.kwangdong-hospital.com/programs/premium-checkup"
+      }
+    ],
+    "area": "seoul",
+    "id": "f655f86bc609"
+  },
+  {
+    "name": "Samsung Medical Center - Health Promotion Center",
+    "address": "81 Irwon-ro, Gangnam-gu, Seoul 06351, South Korea",
+    "website": "https://samsunghospital.com/en/health-promotion-center/screening-process.do",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Preventive health screening",
+        "url": "https://samsunghospital.com/en/health-promotion-center/screening-process.do"
+      }
+    ],
+    "area": "seoul",
+    "id": "4a2f034fd902",
+    "pin": [
+      37.488167,
+      127.085472
+    ],
+    "pinSource": "https://en.wikipedia.org/wiki/Samsung_Medical_Center",
+    "campus": true,
+    "registryId": "M-2009-01-01-0078"
+  },
+  {
+    "name": "Seoul National University Hospital - Gangnam Center",
+    "address": "Floors 38–40, Gangnam Finance Center, 152 Teheran-ro, Gangnam-gu, Seoul 06236, South Korea",
+    "website": "https://en-healthcare.snuh.org/en/web/main/contents/EN-01-01",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Medical check-up programs",
+        "url": "https://en-healthcare.snuh.org/en/web/main/bbs/enfaq/list"
+      }
+    ],
+    "area": "seoul",
+    "id": "80f56e687fb1",
+    "pin": [
+      37.50002,
+      127.03653
+    ],
+    "pinSource": "https://mapcarta.com/W117823787",
+    "registryId": "M-2009-01-08-0281"
+  },
+  {
+    "name": "Seoul St. Mary’s Hospital - Health Promotion Center",
+    "address": "222 Banpo-daero, Seocho-gu, Seoul 06591, South Korea",
+    "website": "https://healthcare.cmcseoul.or.kr/en/introduce/sub02.do",
+    "services": [
+      {
+        "key": "screening",
+        "label": "International Basic health screening",
+        "url": "https://healthcare.cmcseoul.or.kr/en/personal/sub01_01.do"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "aa3c4e094a8b",
+    "area": "seoul",
+    "pin": [
+      37.50172,
+      127.00476
+    ],
+    "pinSource": "https://mapcarta.com/W184583238",
+    "registryId": "M-2009-01-01-0382",
+    "campus": true
+  },
+  {
+    "name": "Snow Global Clinic",
+    "address": "5th Floor, 8 Gangnam-daero 69-gil, Seocho-gu, Seoul, South Korea",
+    "website": "https://gangnam-snow.co.kr/en/location",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "PicoSure laser toning for pigmentation",
+        "url": "https://gangnam-snow.co.kr/en/pages/info-pigmentation"
+      }
+    ],
+    "area": "seoul",
+    "id": "709131c5106e"
+  },
+  {
+    "name": "WJ Wonjin Plastic Surgery Hospital",
+    "address": "Pagoda Tower, 419 Gangnam-daero, Seocho-gu, Seoul, South Korea",
+    "website": "https://www.k-wonjin.co.kr/hospitalinfo/location",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Rhinoplasty",
+        "url": "https://www.wonjinbeauty.com/en/rhinoplasty/rhinoplasty_system.php"
+      }
+    ],
+    "area": "seoul",
+    "id": "3c2070554b7b"
+  },
+  {
+    "name": "Yeouido St. Mary’s Hospital",
+    "address": "10 63-ro, Yeongdeungpo-gu, Seoul 07345, South Korea",
+    "website": "https://www.cmcsungmo.or.kr/en.aboutus.map.sp",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Personalized health screening consultation",
+        "url": "https://www.cmcsungmo.or.kr/hospitalguide.total_checkup.sp"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "e4ce1947d185",
+    "area": "seoul",
+    "pin": [
+      37.51817,
+      126.93652
+    ],
+    "pinSource": "https://mapcarta.com/W385228660",
+    "registryId": "M-2020-01-02-5875",
+    "campus": true
+  },
+  {
+    "name": "Hospital Angeles Tijuana",
+    "address": "Av. Paseo de los Héroes 10999, Zona Urbana Río Tijuana, Tijuana, Baja California 22010, Mexico",
+    "website": "https://hospitalangeles.com/tijuana/servicios/unidad-integral-de-diagnostico-check-up",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Preventive checkups and diagnostic testing",
+        "url": "https://hospitalangeles.com/tijuana/servicios/unidad-integral-de-diagnostico-check-up"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "269567ca7062",
+    "area": "tijuana",
+    "pin": [
+      32.518038,
+      -117.007876
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "BCSMP000286"
+  },
+  {
+    "name": "LIMARP",
+    "address": "Blvd. Agua Caliente 4558, Int. 601, Aviación, Tijuana, Baja California 22014, Mexico",
+    "website": "https://www.limarp.com/en/contact/",
+    "services": [
+      {
+        "key": "bariatric",
+        "label": "Bariatric surgery",
+        "url": "https://www.limarp.com/en/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "95d4d86a825b",
+    "area": "tijuana",
+    "pin": [
+      32.513092,
+      -117.007612
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "BCSMP005261"
+  },
+  {
+    "name": "Makeover Dental Studio",
+    "address": "Frida Kahlo 10410, Torre Quatro, piso 1, oficina 106, Zona Urbana Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://makeoverdentalstudio.com.mx/prices/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Handmade porcelain veneers",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 550 per tooth",
+        "note": "Provider confirms pricing by written estimate after examination and imaging.",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/"
+      }
+    ],
+    "area": "tijuana",
+    "id": "09b344c78f57"
+  },
+  {
+    "name": "New Age Dental Clinic",
+    "address": "Paseo del Centenario 9580, Zona Urbana Río Tijuana, Tijuana, Baja California, Mexico",
+    "website": "https://www.newagedental.mx/prices/",
+    "checked": "2026-12-29",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Titanium implant, abutment and metal-ceramic crown",
+        "url": "https://www.newagedental.mx/prices/",
+        "price": "USD 1,800 per restored tooth",
+        "note": "Listed package includes a porcelain-fused-to-metal crown. Confirm imaging and any grafting separately.",
+        "priceUrl": "https://www.newagedental.mx/prices/"
+      }
+    ],
+    "area": "tijuana",
+    "id": "87319c423b39",
+    "pin": [
+      32.523534,
+      -117.012681
+    ],
+    "pinSource": "https://www.newagedental.mx/prices/"
+  },
+  {
+    "name": "Obesity Control Center",
+    "address": "Paseo de los Héroes 9111, Suite 100, Zona Urbana Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://www.obesitycontrolcenter.com/patient-info/",
+    "services": [
+      {
+        "key": "bariatric",
+        "label": "Gastric sleeve and gastric bypass surgery",
+        "url": "https://www.obesitycontrolcenter.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "0e916fb80e6f",
+    "area": "tijuana",
+    "pin": [
+      32.53094,
+      -117.026677
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "BCSMP008003"
+  },
+  {
+    "name": "Tijuana Eye Center",
+    "address": "Ignacio Comonfort 9350, Int. 105, Zona Urbana Río Tijuana, Tijuana, Baja California 22010, Mexico",
+    "website": "https://clinicadeojosdetijuana.com/",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Cataract surgery",
+        "url": "https://clinicadeojosdetijuana.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "id": "b59499d633f7",
+    "area": "tijuana",
+    "pin": [
+      32.528861,
+      -117.024879
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx",
+    "registryId": "BCSMP007636"
+  }
+]
