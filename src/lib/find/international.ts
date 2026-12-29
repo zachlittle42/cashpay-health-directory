@@ -30,6 +30,7 @@ export interface Office {
   pinSource?: string;
   campus?: boolean;
   locatorName?: string;
+  practice?: { role: 'owner-operator' | 'clinician-led'; source: string };
   registryId?: string;
   services: {
     key: keyof typeof treatments;
@@ -94,7 +95,9 @@ export function searchOffices(rows: Office[], areas: Area[], text: string) {
   if (!parts.length) return rows;
   const lookup = new Map(areas.map(a => [a.key, a.city + ' ' + a.nation]));
   return rows.filter(o => {
-    const haystack = normalize([o.name, o.address, o.registryId, lookup.get(o.area),
+    const practice = o.practice?.role === 'owner-operator' ? 'owner-operator practicing owner clinician-led'
+      : o.practice?.role === 'clinician-led' ? 'clinician-led' : '';
+    const haystack = normalize([o.name, o.address, o.registryId, lookup.get(o.area), practice,
       ...o.services.map(s => s.label + ' ' + treatments[s.key])].join(' '));
     return parts.every(part => haystack.includes(part));
   });

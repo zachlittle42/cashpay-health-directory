@@ -190,6 +190,52 @@
     "registryId": "hospital-29"
   },
   {
+    "name": "Adalya Dental Clinic",
+    "address": "Bahçeyaka, Atatürk Blv. No:430, 07190 Döşemealtı, Antalya, Türkiye",
+    "website": "https://adalyadentalclinic.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental veneers and oral surgery",
+        "url": "https://adalyadentalclinic.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://adalyadentalclinic.com/",
+    "pin": [
+      37.02129,
+      30.601645
+    ],
+    "area": "antalya",
+    "id": "ec2d7e0f932e",
+    "registryId": "other-119"
+  },
+  {
+    "name": "DentArma Dental Clinic",
+    "address": "Güzeloba Mah. Lara Cad. B Blok No:395 BD, Muratpaşa, Antalya, Türkiye",
+    "website": "https://dentarma.com/contact/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and periodontics",
+        "url": "https://dentarma.com/founders/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://dentarma.com/contact/",
+    "pin": [
+      36.854903,
+      30.799036
+    ],
+    "area": "antalya",
+    "id": "8c5e9e6bfa3c",
+    "registryId": "other-214",
+    "practice": {
+      "role": "owner-operator",
+      "source": "https://dentarma.com/founders/"
+    }
+  },
+  {
     "name": "DentaFly Antalya",
     "address": "Çağlayan, Barınaklar Blv. No:24, 07230 Muratpaşa, Antalya, Türkiye",
     "website": "https://dentafly.com/contact/",
@@ -326,6 +372,146 @@
     "registryId": "other-261"
   },
   {
+    "name": "Laura Dental Center",
+    "address": "Güzeloba Mah. Çağlayangil Cad. No:19/B, Muratpaşa, Antalya, Türkiye",
+    "website": "https://lauradentalcenter.com/contact/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and zirconium crowns",
+        "url": "https://lauradentalcenter.com/dental-clinic-in-antalya/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://lauradentalcenter.com/dental-clinic-in-antalya/",
+    "pin": [
+      36.861782,
+      30.784986
+    ],
+    "area": "antalya",
+    "id": "8700608eacd5",
+    "registryId": "other-286"
+  },
+  {
+    "name": "Lumos Dental Clinic",
+    "address": "Siteler Mah., Üniversite Cd. No:5/A, 07070 Konyaaltı, Antalya, Türkiye",
+    "website": "https://lumosdentalclinic.com/contact/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://lumosdentalclinic.com/dental-prices-antalya/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://lumosdentalclinic.com/dental-prices-antalya/",
+    "pin": [
+      36.888678,
+      30.627322
+    ],
+    "area": "antalya",
+    "id": "3db9c0aecd46",
+    "registryId": "other-292"
+  },
+  {
+    "name": "Myra Dental Centre",
+    "address": "Şirinyalı, İsmet Gökşen Cd. Osman Eceoğlu Sitesi B Blok No:114/A, 07160 Muratpaşa, Antalya, Türkiye",
+    "website": "https://www.myradental.co.uk/contact-us/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Porcelain laminate veneer",
+        "url": "https://www.myradental.co.uk/dental-treatment-prices-in-turkey/",
+        "price": "From GBP 265 per tooth",
+        "note": "2026 Antalya treatment list. Starting rate for porcelain laminate veneers.",
+        "priceUrl": "https://www.myradental.co.uk/dental-treatment-prices-in-turkey/"
+      },
+      {
+        "key": "dental",
+        "label": "Neodent implant with titanium abutment",
+        "url": "https://www.myradental.co.uk/dental-treatment-prices-in-turkey/",
+        "price": "GBP 400 per implant",
+        "note": "2026 Antalya listing includes titanium abutment. Crown inclusion is unspecified.",
+        "priceUrl": "https://www.myradental.co.uk/dental-treatment-prices-in-turkey/"
+      },
+      {
+        "key": "dental",
+        "label": "Straumann Roxolid SLActive implant with titanium abutment",
+        "url": "https://www.myradental.co.uk/dental-treatment-prices-in-turkey/",
+        "price": "GBP 800 per implant",
+        "note": "2026 Antalya listing includes titanium abutment. Crown inclusion is unspecified.",
+        "priceUrl": "https://www.myradental.co.uk/dental-treatment-prices-in-turkey/"
+      },
+      {
+        "key": "dental",
+        "label": "Laser teeth bleaching",
+        "url": "https://www.myradental.co.uk/dental-treatment-prices-in-turkey/",
+        "price": "GBP 350 per treatment",
+        "note": "Clinic lists one visit for laser bleaching.",
+        "priceUrl": "https://www.myradental.co.uk/dental-treatment-prices-in-turkey/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.myradental.co.uk/contact-us/",
+    "pin": [
+      36.858153,
+      30.743387
+    ],
+    "area": "antalya",
+    "id": "95e22a99fcc2",
+    "registryId": "other-276"
+  },
+  {
+    "name": "Umut Dental Clinic Antalya",
+    "address": "Kanal Mah. Antalya Bulvarı No:110, 07080 Kepez, Antalya, Türkiye",
+    "website": "https://umutdentalclinicantalya.com/en",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://umutdentalclinicantalya.com/en/about-us"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://umutdentalclinicantalya.com/en",
+    "pin": [
+      36.930956,
+      30.661516
+    ],
+    "area": "antalya",
+    "id": "fd0430511207",
+    "registryId": "other-398",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://umutdentalclinicantalya.com/en/about-us"
+    }
+  },
+  {
+    "name": "Yalın Dental Clinic",
+    "address": "Öğretmenevleri Mah. Çamlık Cad. Çamlık Apt. No:40/A, 07070 Konyaaltı, Antalya, Türkiye",
+    "website": "https://www.yalindentalclinic.com/contact-us",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://www.yalindentalclinic.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.yalindentalclinic.com/contact-us",
+    "pin": [
+      36.8704,
+      30.634384
+    ],
+    "area": "antalya",
+    "id": "15c084ad112f",
+    "registryId": "other-408",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.yalindentalclinic.com/"
+    }
+  },
+  {
     "name": "Sorridents — SE Aracaju Jardins",
     "address": "Av. Francisco Porto, 95 · Jardins, Aracaju / SE, 49025-230, Brazil",
     "website": "https://sorridents.com.br/unidades/",
@@ -387,6 +573,26 @@
     "area": "atibaia",
     "id": "8dfb3a0bef76",
     "locatorName": "Atibaia Centro"
+  },
+  {
+    "name": "Absolute Hair Clinic",
+    "address": "134/2 Krung Thonburi Road, Khlong Ton Sai, Khlong San, Bangkok, Thailand",
+    "website": "https://absolutehairclinic.com/en/contact-us-2/",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Hair transplantation",
+        "url": "https://absolutehairclinic.com/en/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://absolutehairclinic.com/en/contact-us-2/",
+    "pin": [
+      13.7211,
+      100.5005
+    ],
+    "area": "bangkok",
+    "id": "40582240e4b8"
   },
   {
     "name": "BFC Dental - Bangna",
@@ -482,6 +688,26 @@
       100.6269
     ],
     "pinSource": "https://dbnfertility.com/"
+  },
+  {
+    "name": "Dental Hospital Bangkok",
+    "address": "7 Soi On Nut 1/1, Sukhumvit 77, Watthana, Bangkok 10110, Thailand",
+    "website": "https://www.dentalhospitalbangkok.com/contact.php",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Implant dentistry and orthodontics",
+        "url": "https://www.dentalhospitalbangkok.com/about_us.php"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.dentalhospitalbangkok.com/contact.php",
+    "pin": [
+      13.713762,
+      100.601306
+    ],
+    "area": "bangkok",
+    "id": "6be6ecbd198b"
   },
   {
     "name": "Prime Fertility Clinic",
@@ -1070,6 +1296,31 @@
     "registryId": "M-2025-02-08-8795"
   },
   {
+    "name": "Gray’s Dermatologic Clinic",
+    "address": "10F, 6 Jwadongsunhwan-ro, Haeundae-gu, Busan",
+    "website": "https://graysbusan.com/about",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Acne care",
+        "url": "https://graysbusan.com/about"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      35.167226,
+      129.168056
+    ],
+    "area": "busan",
+    "id": "6e456065d323",
+    "registryId": "M-2023-02-08-7275",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://graysbusan.com/about"
+    }
+  },
+  {
     "name": "JRYN Dermatology - Seomyeon",
     "address": "4F, 672 Jungang-daero, Busanjin-gu, Busan",
     "website": "https://www.busanskin.clinic/",
@@ -1089,6 +1340,129 @@
     "area": "busan",
     "id": "a19b0e3b9509",
     "registryId": "M-2024-02-08-7908"
+  },
+  {
+    "name": "Jae-Young Seong Ease Dermatology Clinic",
+    "address": "4F, 10 Seomyeonmunhwa-ro, Busanjin-gu, Busan",
+    "website": "https://easeskin.co.kr/about/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Laser treatment of burn scars",
+        "url": "https://easeskin.co.kr/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      35.158824,
+      129.057614
+    ],
+    "area": "busan",
+    "id": "cf4f1af9e0f6",
+    "registryId": "M-2021-02-08-6322",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://easeskin.co.kr/about/"
+    }
+  },
+  {
+    "name": "K Dermatology Clinic",
+    "address": "6F, 693 Suyeong-ro, Suyeong-gu, Busan",
+    "website": "https://www.kskin.kr/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Laser hair removal",
+        "url": "https://www.kskin.kr/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      35.167902,
+      129.115476
+    ],
+    "area": "busan",
+    "id": "6abc5acd4d35",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.kskin.kr/"
+    }
+  },
+  {
+    "name": "Liftree Plastic Surgery",
+    "address": "3F and 4F, 25 Gaya-daero 784beon-gil, Busanjin-gu, Busan",
+    "website": "https://www.liftreeps.com/",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Thread lifting",
+        "url": "https://www.liftreeps.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      35.15636,
+      129.057434
+    ],
+    "area": "busan",
+    "id": "caf0edc88e1b",
+    "registryId": "M-2025-02-08-09411",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.liftreeps.com/"
+    }
+  },
+  {
+    "name": "Lisse Skin Clinic",
+    "address": "6F, 769 Gaya-daero, Busanjin-gu, Busan",
+    "website": "https://www.lissederma.co.kr/about/doctor.php",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Laser hair removal",
+        "url": "https://www.lissederma.co.kr/about/doctor.php"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      35.158006,
+      129.055779
+    ],
+    "area": "busan",
+    "id": "d4be1319e413",
+    "registryId": "M-2022-02-08-6429",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.lissederma.co.kr/about/doctor.php"
+    }
+  },
+  {
+    "name": "Misoan Clinic",
+    "address": "12F, 40 Gudeok-ro, Jung-gu, Busan",
+    "website": "https://themisoan.com/about/doctors/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Botox injections",
+        "url": "https://themisoan.com/about/doctors/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      35.098462,
+      129.031568
+    ],
+    "area": "busan",
+    "id": "191e2a0a1d3c",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://themisoan.com/about/doctors/"
+    }
   },
   {
     "name": "PPEUM Global Clinic - Busan",
@@ -1168,6 +1542,55 @@
     ],
     "area": "busan",
     "id": "8277f48a14c3"
+  },
+  {
+    "name": "Solid Dermatology Clinic",
+    "address": "5F, 407 Haeun-daero, Haeundae-gu, Busan",
+    "website": "https://solid-derma.com/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Acne care",
+        "url": "https://solid-derma.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      35.167826,
+      129.140683
+    ],
+    "area": "busan",
+    "id": "819e442e465a",
+    "registryId": "M-2025-02-08-09412",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://solid-derma.com/about/doctor/"
+    }
+  },
+  {
+    "name": "Suyeong Jey Dermatology",
+    "address": "2F, 675 Suyeong-ro, Suyeong-gu, Busan",
+    "website": "https://jeyderma.com/sub/about/about.php",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Laser hair removal",
+        "url": "https://jeyderma.com/sub/about/about.php"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      35.165953,
+      129.114494
+    ],
+    "area": "busan",
+    "id": "c9ab48bc21ce",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://jeyderma.com/sub/about/about.php"
+    }
   },
   {
     "name": "YOU&I Skin Clinic - Busan",
@@ -1469,6 +1892,92 @@
     "area": "caxias-do-sul",
     "id": "788251c95424",
     "locatorName": "Rs Caxias Do Sul Centro"
+  },
+  {
+    "name": "Dental Excellence by LERTs",
+    "address": "1 Atsadathon Road, Si Phum, Mueang Chiang Mai 50200, Thailand",
+    "website": "https://www.dentalexcellencebylerts.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Scaling and polishing",
+        "url": "https://www.dentalexcellencebylerts.com/pricing",
+        "price": "THB 1,100–1,500 per visit",
+        "note": "Standard rate varies by case. The clinic also lists a THB 200 clinical service fee per visit.",
+        "priceUrl": "https://www.dentalexcellencebylerts.com/pricing"
+      },
+      {
+        "key": "dental",
+        "label": "Surgical removal of impacted tooth",
+        "url": "https://www.dentalexcellencebylerts.com/pricing",
+        "price": "THB 2,000–5,000 per tooth",
+        "note": "Standard rate varies by case. The clinic also lists a THB 200 clinical service fee per visit.",
+        "priceUrl": "https://www.dentalexcellencebylerts.com/pricing"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.dentalexcellencebylerts.com/",
+    "pin": [
+      18.795935,
+      98.993843
+    ],
+    "area": "chiang-mai",
+    "id": "5e7f33eb3830",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.dentalexcellencebylerts.com/"
+    }
+  },
+  {
+    "name": "Dental World Clinic",
+    "address": "180/1 Raj Chiang Saen Rd., Haiya, Mueang Chiang Mai 50100, Thailand",
+    "website": "https://www.dentalworldchiangmai.com/contactus-eng.html",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Ceramic veneer with digital impression",
+        "url": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "price": "THB 16,000–18,000 per tooth",
+        "note": "Standard case. The clinic adds THB 100 per visit for sterilization. Complex cases may cost more.",
+        "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html"
+      },
+      {
+        "key": "dental",
+        "label": "Tooth extraction excluding wisdom teeth",
+        "url": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "price": "THB 1,000–2,000 per tooth",
+        "note": "Standard case. The clinic adds THB 100 per visit for sterilization. Complex cases may cost more.",
+        "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.dentalworldchiangmai.com/contactus-eng.html",
+    "pin": [
+      18.780842,
+      98.992413
+    ],
+    "area": "chiang-mai",
+    "id": "042b89c0fc50"
+  },
+  {
+    "name": "Empress Dental Care Clinic",
+    "address": "224/1 M. 12 Klong Chonprathan Rd, Nong Kwai, Hang Dong, Chiang Mai, Thailand",
+    "website": "https://www.empressdentalclinic.com/contact",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Periodontics and implant dentistry",
+        "url": "https://www.empressdentalclinic.com/about-us"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.empressdentalclinic.com/contact",
+    "pin": [
+      18.740729,
+      98.936766
+    ],
+    "area": "chiang-mai",
+    "id": "7e1247070183"
   },
   {
     "name": "Sorridents — Cianorte",
@@ -1833,6 +2342,25 @@
       -84.155267
     ],
     "pinSource": "https://www.amdentalcr.com/en/dental-implants-costa-rica"
+  },
+  {
+    "name": "STAR Dental Implant Center",
+    "address": "Hospital CIMA, Torre 2, piso 6, consultorio 624, Autopista Próspero Fernández, San Rafael de Escazú, Costa Rica",
+    "website": "https://stardentalimplant.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://stardentalimplant.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "area": "escazu",
+    "id": "bc9a6cbabe2f",
+    "practice": {
+      "role": "owner-operator",
+      "source": "https://stardentalimplant.com/imprint/"
+    }
   },
   {
     "name": "Sorridents — Fortaleza Aldeota",
@@ -2309,6 +2837,31 @@
     "registryId": "M-2019-04-08-5412"
   },
   {
+    "name": "Elite Plastic Surgery",
+    "address": "7F, 593 Inju-daero, Namdong-gu, Incheon",
+    "website": "https://www.elitelady.co.kr/",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Eyelid surgery",
+        "url": "https://www.elitelady.co.kr/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.450356,
+      126.702874
+    ],
+    "area": "incheon",
+    "id": "b8def4da11d2",
+    "registryId": "M-2023-04-08-7413",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.elitelady.co.kr/"
+    }
+  },
+  {
     "name": "Lienjang Clinic - Incheon",
     "address": "7F, 4 Inha-ro 489beon-gil, Namdong-gu, Incheon",
     "website": "https://incheon.lienjang.com/page/map",
@@ -2328,6 +2881,79 @@
     "area": "incheon",
     "id": "33b816550d9c",
     "registryId": "M-2019-04-08-5348"
+  },
+  {
+    "name": "Rit Clinic",
+    "address": "4F, 15 Technopark-ro 111beon-gil, Yeonsu-gu, Incheon",
+    "website": "https://www.ritclinic.co.kr/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Full-face laser toning",
+        "url": "https://www.ritclinic.co.kr/%ED%94%84%EB%A1%9C%EB%AA%A8%EC%85%98-%EB%B0%8F-%EC%A0%84%EC%B2%B4%EC%8B%9C%EC%88%A0"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.384979,
+      126.643836
+    ],
+    "area": "incheon",
+    "id": "2f5f8c10290c",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.ritclinic.co.kr/%EC%9D%98%EB%A3%8C%EC%A7%84-%EC%86%8C%EA%B0%9C"
+    }
+  },
+  {
+    "name": "Serophim Dermatology Clinic",
+    "address": "2F, 153 Sinsong-ro, Yeonsu-gu, Incheon",
+    "website": "https://serophim.com/sub/sub1-2.php",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Thread lifting",
+        "url": "https://serophim.com/sub/sub1-2.php"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.39717,
+      126.64915
+    ],
+    "area": "incheon",
+    "id": "4e5c1747a291",
+    "registryId": "M-2025-04-08-09451",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://serophim.com/sub/sub1-2.php"
+    }
+  },
+  {
+    "name": "The Yul Dermatology",
+    "address": "4F, 588 Jungbong-daero, Seo-gu, Incheon",
+    "website": "https://the-yul.co.kr/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Pigmentation treatment",
+        "url": "https://the-yul.co.kr/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.532109,
+      126.650265
+    ],
+    "area": "incheon",
+    "id": "93097be4400e",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://the-yul.co.kr/sub/sub01"
+    }
   },
   {
     "name": "Toxnfill Clinic - Bupyeong",
@@ -2655,6 +3281,50 @@
     "id": "3fc25d0923c0"
   },
   {
+    "name": "CityDent Istanbul",
+    "address": "Cumhuriyet Caddesi No:32, Kat:1, 34367 Şişli, İstanbul, Türkiye",
+    "website": "https://www.citydentistanbul.com/contact/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "One-surface white filling",
+        "url": "https://www.citydentistanbul.com/dental-treatment-prices-istanbul/",
+        "price": "EUR 46 per filling",
+        "note": "The clinic lists separate charges for two or three surfaces.",
+        "priceUrl": "https://www.citydentistanbul.com/dental-treatment-prices-istanbul/"
+      },
+      {
+        "key": "dental",
+        "label": "Simple tooth extraction",
+        "url": "https://www.citydentistanbul.com/dental-treatment-prices-istanbul/",
+        "price": "EUR 35 per tooth",
+        "note": "Surgical and impacted-tooth extractions have separate fees.",
+        "priceUrl": "https://www.citydentistanbul.com/dental-treatment-prices-istanbul/"
+      },
+      {
+        "key": "dental",
+        "label": "Osstem implant",
+        "url": "https://www.citydentistanbul.com/dental-implants-istanbul-citydent/",
+        "price": "EUR 500 standard per implant",
+        "note": "Includes abutment. Crown separate. The clinic also advertises EUR 400 per implant after discount. Confirm the applicable rate.",
+        "priceUrl": "https://www.citydentistanbul.com/dental-treatment-prices-istanbul/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.citydentistanbul.com/contact/",
+    "pin": [
+      41.041575,
+      28.987021
+    ],
+    "area": "istanbul",
+    "id": "7770d5a077df",
+    "registryId": "other-686",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.citydentistanbul.com/dental-implants-istanbul-citydent/"
+    }
+  },
+  {
     "name": "Cosmedica Clinic",
     "address": "Esentepe, Kore Şehitleri Cd. No:2/1, 34394 Şişli, İstanbul, Türkiye",
     "website": "https://cosmedica.com/contact/",
@@ -2677,6 +3347,31 @@
     ],
     "pinSource": "https://cosmedica.com/contact/",
     "registryId": "medical-center-57"
+  },
+  {
+    "name": "Dent Avrasya",
+    "address": "Şemsettin Günaltay Caddesi No:49, Suadiye, Kadıköy, İstanbul, Türkiye",
+    "website": "https://www.dentavrasya.com/iletisim/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and veneers",
+        "url": "https://www.dentavrasya.com/iletisim/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.dentavrasya.com/iletisim/",
+    "pin": [
+      40.962041,
+      29.09164
+    ],
+    "area": "istanbul",
+    "id": "51f8e528e078",
+    "registryId": "other-718",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.dentavrasya.com/page_category/doktorlar/"
+    }
   },
   {
     "name": "Dentakay Bağcılar",
@@ -2763,6 +3458,56 @@
     "registryId": "other-755"
   },
   {
+    "name": "Dr. Ayhan Işık Erdal",
+    "address": "Teşvikiye Caddesi No:9/12, Şişli, İstanbul, Türkiye",
+    "website": "https://ayhanisikerdal.com/",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Rhinoplasty and facial surgery",
+        "url": "https://ayhanisikerdal.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://ayhanisikerdal.com/",
+    "pin": [
+      41.0491,
+      28.9931
+    ],
+    "area": "istanbul",
+    "id": "b43237c6cdbd",
+    "registryId": "private-practice-661",
+    "practice": {
+      "role": "owner-operator",
+      "source": "https://ayhanisikerdal.com/about"
+    }
+  },
+  {
+    "name": "Dr. Terziler Exclusive Clinic",
+    "address": "Akat Mah., Ebulula Mardin St. No:20, Beşiktaş, İstanbul, Türkiye",
+    "website": "https://drterziler.com/contact/",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Hair transplantation",
+        "url": "https://drterziler.com/frequently-asked-questions/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://drterziler.com/contact/",
+    "pin": [
+      41.083802,
+      29.021281
+    ],
+    "area": "istanbul",
+    "id": "ce916655accc",
+    "registryId": "other-818",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://drterziler.com/frequently-asked-questions/"
+    }
+  },
+  {
     "name": "Esteworld Altunizade Surgical Complex",
     "address": "Altunizade, Kısıklı Cd. No:7, 34662 Üsküdar, İstanbul, Türkiye",
     "website": "https://esteworld.com.tr/sac-ekimi/",
@@ -2803,6 +3548,30 @@
     "area": "istanbul",
     "id": "6bbc98a162a2",
     "registryId": "hospital-256"
+  },
+  {
+    "name": "Hairpol",
+    "address": "Nida Kule, Barbaros, Begonya Sk. No:3J/1, 34750 Ataşehir, İstanbul, Türkiye",
+    "website": "https://hairpol.com/",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Hair transplant package",
+        "url": "https://hairpol.com/hair-transplant-cost/",
+        "price": "USD 2,500 cash or USD 2,800 by card per package",
+        "note": "2026 international patient package. Includes 2–3 hotel nights, private transfers and aftercare. Flights excluded. Technique and package choice affect the quote.",
+        "priceUrl": "https://hairpol.com/hair-transplant-cost/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://hairpol.com/",
+    "pin": [
+      40.999562,
+      29.098132
+    ],
+    "area": "istanbul",
+    "id": "a28efb6cacfc",
+    "registryId": "other-1251"
   },
   {
     "name": "Hermest Hair Clinic – Kadıköy",
@@ -3031,6 +3800,31 @@
     "id": "0130083424ae"
   },
   {
+    "name": "Istanbul Dental Center",
+    "address": "Rumeli Caddesi No:71, Kat:4, Nişantaşı, Şişli, İstanbul, Türkiye",
+    "website": "https://istanbuldentalcenter.com/contact-us/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://istanbuldentalcenter.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://istanbuldentalcenter.com/contact-us/",
+    "pin": [
+      41.05354,
+      28.987648
+    ],
+    "area": "istanbul",
+    "id": "b68bb1ca220f",
+    "registryId": "other-952",
+    "practice": {
+      "role": "owner-operator",
+      "source": "https://istanbuldentalcenter.com/doctors/prof-dr-turker-sandalli/"
+    }
+  },
+  {
     "name": "Istanbul Florence Nightingale Hospital",
     "address": "Abide-i Hürriyet Cad. No:166, Şişli, İstanbul, Türkiye",
     "website": "https://www.florence.com.tr/hastanelerimiz/istanbul-florence-nightingale-hastanesi",
@@ -3076,6 +3870,27 @@
     "area": "istanbul",
     "id": "0381eab10b0a",
     "registryId": "hospital-268"
+  },
+  {
+    "name": "Koşuyolu Park Dental Clinic",
+    "address": "Koşuyolu Mah. Muhittin Üstündağ Cad. No:23, Kadıköy, İstanbul, Türkiye",
+    "website": "https://www.kosuyolupark.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://www.kosuyolupark.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.kosuyolupark.com/",
+    "pin": [
+      41.00652,
+      29.037316
+    ],
+    "area": "istanbul",
+    "id": "7fa4af5f539a",
+    "registryId": "other-1002"
   },
   {
     "name": "Liv Hospital Ulus",
@@ -3250,6 +4065,31 @@
     "pinSource": "https://www.smilehairclinic.com/"
   },
   {
+    "name": "Soho Dental Clinic",
+    "address": "Halaskargazi, Rumeli Cd. No:71, Kat:5, 34371 Şişli, İstanbul, Türkiye",
+    "website": "https://sohodent.com/en/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://sohodent.com/en/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://sohodent.com/en/",
+    "pin": [
+      41.053504,
+      28.987529
+    ],
+    "area": "istanbul",
+    "id": "38d773489c08",
+    "registryId": "other-1180",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://sohodent.com/en/"
+    }
+  },
+  {
     "name": "Şişli Kolan International Hospital",
     "address": "Merkez Mah. Darülaceze Cad. No:14, Şişli, İstanbul, Türkiye",
     "website": "https://kolanhastanesi.com.tr/istun-sisli-kolan-international-hospital/",
@@ -3417,6 +4257,49 @@
     "locatorName": "Jundiaí"
   },
   {
+    "name": "Algodones Dental Center",
+    "address": "Calle Álamo 289, Local 1, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "BHI Shark titanium implant",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 790 per implant",
+        "note": "Case-dependent. Confirm restoration and any payment fees separately.",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+    "pin": [
+      32.713561,
+      -114.736445
+    ],
+    "area": "los-algodones",
+    "id": "1115d4e05e52"
+  },
+  {
+    "name": "Baja Dental Care",
+    "address": "Av. A 207, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://bajadental.com.mx/contact/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Implants, crowns and root canals",
+        "url": "https://bajadental.com.mx/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://bajadental.com.mx/contact/",
+    "pin": [
+      32.717123,
+      -114.729994
+    ],
+    "area": "los-algodones",
+    "id": "cd59f4c445b8"
+  },
+  {
     "name": "CLIA Dental",
     "address": "Calle 2 #102, Los Algodones, Baja California 21970, Mexico",
     "website": "https://www.cliadental.com/",
@@ -3435,6 +4318,30 @@
       -114.729097
     ],
     "pinSource": "https://www.cliadental.com/"
+  },
+  {
+    "name": "Castle Dental",
+    "address": "Calle Primera 76, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://www.castledentalgroup.com/locations/los-algodones-office/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and crowns",
+        "url": "https://www.castledentalgroup.com/locations/los-algodones-office/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.castledentalgroup.com/locations/los-algodones-office/",
+    "pin": [
+      32.717142,
+      -114.729531
+    ],
+    "area": "los-algodones",
+    "id": "49a1e58f0c9d",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.castledentalgroup.com/"
+    }
   },
   {
     "name": "DDS Algodones",
@@ -3498,6 +4405,104 @@
     "pinSource": "https://dentalsolutionsalgodones.com/price-list/"
   },
   {
+    "name": "Dental del Río",
+    "address": "Calle Encino, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://dentaldelrioalgodones.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Standard titanium dental implant",
+        "url": "https://dentaldelrioalgodones.com/",
+        "price": "From USD 850 per implant",
+        "note": "Implant only. Crown and abutment listed separately.",
+        "priceUrl": "https://dentaldelrioalgodones.com/price-list/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://dentaldelrioalgodones.com/",
+    "pin": [
+      32.715352,
+      -114.725742
+    ],
+    "area": "los-algodones",
+    "id": "61ac6c4f25f1",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://dentaldelrioalgodones.com/"
+    }
+  },
+  {
+    "name": "Jimenez Dental Group",
+    "address": "Calle Álamo at Francisco I. Madero, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://www.jimenezdentalgroup.com/contact.html",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Single-tooth implant restoration",
+        "url": "https://www.jimenezdentalgroup.com/pricing.html",
+        "price": "USD 1,200–1,800 per restored tooth",
+        "note": "Includes implant post and porcelain crown. Confirm abutment and any grafting separately.",
+        "priceUrl": "https://www.jimenezdentalgroup.com/pricing.html"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.jimenezdentalgroup.com/contact.html",
+    "pin": [
+      32.715234,
+      -114.729421
+    ],
+    "area": "los-algodones",
+    "id": "75dd00e47ba9",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.jimenezdentalgroup.com/"
+    }
+  },
+  {
+    "name": "LOVAL Dental",
+    "address": "Av. Robles s/n, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://www.lovaldental.com/locations/los-algodones-office/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Implants and dental crowns",
+        "url": "https://www.lovaldental.com/locations/los-algodones-office/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.lovaldental.com/locations/los-algodones-office/",
+    "pin": [
+      32.715072,
+      -114.726074
+    ],
+    "area": "los-algodones",
+    "id": "4ab480ff4b5b",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.lovaldental.com/doctors/rafael-lopez-dds/"
+    }
+  },
+  {
+    "name": "Marietta Dental Care – Los Algodones",
+    "address": "Av. A between Calle 3ra and 4ta, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://www.mariettadentalcare.com.mx/locations/vicente-guerrero-office/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and crowns",
+        "url": "https://www.mariettadentalcare.com.mx/locations/vicente-guerrero-office/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.mariettadentalcare.com.mx/locations/vicente-guerrero-office/",
+    "pin": [
+      32.71685,
+      -114.731254
+    ],
+    "area": "los-algodones",
+    "id": "85ab405841f8"
+  },
+  {
     "name": "St. Thomas Dental Center",
     "address": "Calle 2 No. 125, Los Algodones, Baja California 21970, Mexico",
     "website": "https://www.sttdentalmexico.com/locations/los-algodones-office/",
@@ -3516,6 +4521,26 @@
       -114.729178
     ],
     "pinSource": "https://www.sttdentalmexico.com/locations/los-algodones-office/"
+  },
+  {
+    "name": "Supreme Dental Clinic",
+    "address": "Avenida A 224, Suite 26, Los Algodones, Baja California 21970, Mexico",
+    "website": "https://www.supremedentalmx.com/locations/los-algodones-office/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://www.supremedentalmx.com/services/dental-implants/cost/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.supremedentalmx.com/locations/los-algodones-office/",
+    "pin": [
+      32.716734,
+      -114.729482
+    ],
+    "area": "los-algodones",
+    "id": "d24292bb2f31"
   },
   {
     "name": "Clínica Tambre Madrid",
@@ -4584,6 +5609,27 @@
     "registryId": "NLSMP000105"
   },
   {
+    "name": "Centro Médico del Dolor",
+    "address": "Av. Paseo de los Leones 572, Mitras Centro, Monterrey, Nuevo León 64460, Mexico",
+    "website": "https://www.centromedicodeldolor.mx/",
+    "services": [
+      {
+        "key": "other",
+        "label": "Chronic pain care",
+        "url": "https://www.centromedicodeldolor.mx/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.centromedicodeldolor.mx/",
+    "pin": [
+      25.69642,
+      -100.34634
+    ],
+    "area": "monterrey",
+    "id": "37d37802ab3a",
+    "registryId": "NLSMP008901"
+  },
+  {
     "name": "Doctors Hospital",
     "address": "Ecuador 2331, Balcones de Galerías, Monterrey, Nuevo León 64620, Mexico",
     "website": "https://doctorshospital.mx/ubicacion-2/",
@@ -4887,6 +5933,54 @@
     "pinSource": "https://clinicaboyd.com/contacto/"
   },
   {
+    "name": "Dermaclínica - El Dorado",
+    "address": "Dorado City Center, Vía Ricardo J. Alfaro, entrada de Villa de las Fuentes, Ciudad de Panamá, Panama",
+    "website": "https://www.dermaclinica.com/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Clinical dermatology consultation",
+        "url": "https://www.dermaclinica.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.dermaclinica.com/",
+    "pin": [
+      9.01519,
+      -79.53467
+    ],
+    "area": "panama-city",
+    "id": "3341dedc7b6d",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.dermaclinica.com/"
+    }
+  },
+  {
+    "name": "Dermaclínica - Paitilla",
+    "address": "Centro Médico Paitilla, piso 6 norte, consultorio 604, Avenida Balboa con Calle 53 Este, Ciudad de Panamá, Panama",
+    "website": "https://www.dermaclinica.com/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Clinical dermatology consultation",
+        "url": "https://www.dermaclinica.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.dermaclinica.com/",
+    "pin": [
+      8.97867,
+      -79.51793
+    ],
+    "area": "panama-city",
+    "id": "5d482810f8e4",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.dermaclinica.com/"
+    }
+  },
+  {
     "name": "Panamá Sonríe - Vía Israel",
     "address": "Plaza Sunset Strip, Vía Israel, piso 1, local 126, Ciudad de Panamá, Panama",
     "website": "https://panamasonrie.com/en/",
@@ -5004,6 +6098,42 @@
     "area": "peruibe",
     "id": "9f6eed78b641",
     "locatorName": "Peruibe"
+  },
+  {
+    "name": "DentalJoy Phuket",
+    "address": "238 Rat-U-Thit-Songroipi Rd, Patong Beach, Kathu, Phuket 83150, Thailand",
+    "website": "https://www.dentaljoyphuket.com/contact",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental examinations and cleaning",
+        "url": "https://www.dentaljoyphuket.com/"
+      },
+      {
+        "key": "dental",
+        "label": "Consultation and oral examination",
+        "price": "From THB 500 per consultation",
+        "url": "https://www.dentaljoyphuket.com/pricing",
+        "priceUrl": "https://www.dentaljoyphuket.com/pricing",
+        "note": "The clinic separately lists a sterilization charge from THB 200. Its application to this service is unspecified."
+      },
+      {
+        "key": "dental",
+        "label": "Cone beam dental X-ray (CBCT)",
+        "price": "From THB 4,500 per quadrant",
+        "url": "https://www.dentaljoyphuket.com/pricing",
+        "priceUrl": "https://www.dentaljoyphuket.com/pricing",
+        "note": "The clinic separately lists a sterilization charge from THB 200. Its application to this service is unspecified."
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.dentaljoyphuket.com/contact",
+    "pin": [
+      7.885326,
+      98.293282
+    ],
+    "area": "phuket",
+    "id": "6bdf568fc16d"
   },
   {
     "name": "Phuket Dental Signature - Patong",
@@ -5546,6 +6676,51 @@
     "area": "rolandia",
     "id": "ff20c0cddd88",
     "locatorName": "Rolândia Centro"
+  },
+  {
+    "name": "DCW Dental Center",
+    "address": "Hospital Clínica Bíblica, avenidas 14 y 16, calles Central y Primera, San José, Costa Rica",
+    "website": "https://dcwdental.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://dcwdental.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://dcwdental.com/",
+    "pin": [
+      9.928322,
+      -84.080912
+    ],
+    "area": "san-jose",
+    "id": "efef2780cef8",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://dcwdental.com/our-dentists/"
+    },
+    "campus": true
+  },
+  {
+    "name": "DaVinci’s Dental Care",
+    "address": "Plaza Mayor, tercer piso, locales 10 y 11, Boulevard Ernesto Rohrmoser, San José, Costa Rica",
+    "website": "https://www.davincisdentalcare.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental crowns and bridges",
+        "url": "https://www.davincisdentalcare.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.davincisdentalcare.com/",
+    "pin": [
+      9.945018,
+      -84.118291
+    ],
+    "area": "san-jose",
+    "id": "558b08cf7756"
   },
   {
     "name": "Hospital Clínica Bíblica - Sede Central",
@@ -7867,6 +9042,31 @@
     "registryId": "M-2009-01-01-0357"
   },
   {
+    "name": "Cleartone Clinic",
+    "address": "10F, Suite 2, 21 Teheran-ro 87-gil, Gangnam-gu, Seoul",
+    "website": "https://blog.cleartone.co.kr/what-is-cleartone-clinic/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Pigmentation laser treatment",
+        "url": "https://blog.cleartone.co.kr/what-is-cleartone-clinic/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.509057,
+      127.058269
+    ],
+    "area": "seoul",
+    "id": "c9396ee08df2",
+    "registryId": "M-2026-01-08-709394",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://blog.cleartone.co.kr/what-is-cleartone-clinic/"
+    }
+  },
+  {
     "name": "Delight Dermatology Clinic",
     "address": "4th Floor, Building B, 509 Gangnam-daero, Seocho-gu, Seoul 06536, South Korea",
     "website": "https://www.seouldermatologyclinic.com/",
@@ -8140,6 +9340,31 @@
     "id": "8c130f8b2b33"
   },
   {
+    "name": "Glow Dermatology",
+    "address": "14F, 318 Dosan-daero, Gangnam-gu, Seoul",
+    "website": "https://glowderm.kr/access/",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Ultrasound lifting",
+        "url": "https://glowderm.kr/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.521843,
+      127.036895
+    ],
+    "area": "seoul",
+    "id": "60068d3e3921",
+    "registryId": "M-2022-01-08-6563",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://glowderm.kr/"
+    }
+  },
+  {
     "name": "Kangbuk Samsung Hospital - Musculoskeletal Center",
     "address": "29 Saemunan-ro, Jongno-gu, Seoul 03181, South Korea",
     "website": "https://main.kbsmc.co.kr/main/contents.do?idx=20485",
@@ -8160,6 +9385,31 @@
     "pinSource": "https://mapcarta.com/W463187627",
     "registryId": "M-2010-01-01-1560",
     "campus": true
+  },
+  {
+    "name": "Kojunga Clinic",
+    "address": "11F, 134 Dosan-daero, Gangnam-gu, Seoul",
+    "website": "https://kojungaclinic.co.kr/theme/koclinic/sub/medical-team.php",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Ultrasound lifting",
+        "url": "https://kojungaclinic.co.kr/theme/koclinic/sub/medical-team.php"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.517357,
+      127.023409
+    ],
+    "area": "seoul",
+    "id": "2d4874587fe8",
+    "registryId": "M-2017-01-08-4840",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://kojungaclinic.co.kr/theme/koclinic/sub/medical-team.php"
+    }
   },
   {
     "name": "Konkuk University Medical Center - Healthcare Center",
@@ -8371,6 +9621,31 @@
     "registryId": "M-2009-01-01-0078"
   },
   {
+    "name": "Seoul H Dermatology Clinic",
+    "address": "6F, 669 Seolleung-ro, Gangnam-gu, Seoul",
+    "website": "https://h-dermatology.com/seoulh",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Acne scar treatment",
+        "url": "https://h-dermatology.com/seoulh"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.516638,
+      127.041237
+    ],
+    "area": "seoul",
+    "id": "0ea1c42eee9f",
+    "registryId": "M-2024-01-08-8331",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://h-dermatology.com/seoulh"
+    }
+  },
+  {
     "name": "Seoul National University Hospital - Gangnam Center",
     "address": "Floors 38–40, Gangnam Finance Center, 152 Teheran-ro, Gangnam-gu, Seoul 06236, South Korea",
     "website": "https://en-healthcare.snuh.org/en/web/main/contents/EN-01-01",
@@ -8412,6 +9687,34 @@
     "pinSource": "https://mapcarta.com/W184583238",
     "registryId": "M-2009-01-01-0382",
     "campus": true
+  },
+  {
+    "name": "Skinique Clinic",
+    "address": "4F, 10 Gangnam-daero 69-gil, Seocho-gu, Seoul",
+    "website": "https://skinique.co.kr/en/about",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Xeomin for jaw or temple muscles",
+        "url": "https://skinique.co.kr/policy/treatment-prices-botox",
+        "price": "KRW 200,000 per 50 units",
+        "note": "KRW 250,000 for 50 units with the head physician by request. Both rates exclude 10% VAT.",
+        "priceUrl": "https://skinique.co.kr/policy/treatment-prices-botox"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.501769,
+      127.024257
+    ],
+    "area": "seoul",
+    "id": "c1d11bc57cd5",
+    "registryId": "M-2026-01-08-708989",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://skinique.co.kr/ko/content/laser-omakase-the-philosophy-behind-skinique-clinic"
+    }
   },
   {
     "name": "Snow Global Clinic",
@@ -8732,6 +10035,31 @@
     "id": "3c2070554b7b"
   },
   {
+    "name": "Woori Plastic Surgery",
+    "address": "312 Teheran-ro, Gangnam-gu, Seoul",
+    "website": "https://www.woori-ps.com/",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Rhinoplasty",
+        "url": "https://www.woori-ps.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php",
+    "pin": [
+      37.502939,
+      127.045057
+    ],
+    "area": "seoul",
+    "id": "4cbac2a08807",
+    "registryId": "M-2021-01-08-6030",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.woori-ps.com/medical/kang.jsp"
+    }
+  },
+  {
     "name": "YOU&I Skin Clinic - Gangnam",
     "address": "6F, 470 Gangnam-daero, Gangnam-gu, Seoul",
     "website": "https://www.uni114.com/",
@@ -9027,6 +10355,49 @@
     "locatorName": "RJ TERESOPOLIS"
   },
   {
+    "name": "Aesthetic Smiles Studio",
+    "address": "Frida Kahlo 10410, Torre Quatro, Suite 202, Zona Urbana Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://tijuanasmiledentistry.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental cleaning",
+        "url": "https://tijuanasmiledentistry.com/",
+        "price": "From USD 60 per cleaning",
+        "note": "Starting fee. Evaluation and whitening are separate items.",
+        "priceUrl": "https://tijuanasmiledentistry.com/prices/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://tijuanasmiledentistry.com/",
+    "pin": [
+      32.52299,
+      -117.010834
+    ],
+    "area": "tijuana",
+    "id": "57dd7f87dac3"
+  },
+  {
+    "name": "BioDental Care",
+    "address": "Paseo del Centenario 10310, floor 11, offices 1101 and 1102, Zona Urbana Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://www.biodentalcare.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Ceramic dental implants and crowns",
+        "url": "https://www.biodentalcare.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.biodentalcare.com/",
+    "pin": [
+      32.531277,
+      -117.014904
+    ],
+    "area": "tijuana",
+    "id": "8660e990e3b1"
+  },
+  {
     "name": "CORE Medical & Surgery Center",
     "address": "Blvd. Padre Kino 10014, Zona Río, Tijuana, Baja California, Mexico",
     "website": "https://www.coremedical.mx/contact",
@@ -9046,6 +10417,124 @@
     "area": "tijuana",
     "id": "6f374be1db76",
     "registryId": "BCSMP007810"
+  },
+  {
+    "name": "Dental Brush",
+    "address": "Av. de la Amistad 1305, Col. Federal, Tijuana, Baja California 22010, Mexico",
+    "website": "https://mydentalbrush.com/contact-dental-brush-tijuana/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Implant dentistry and crowns",
+        "url": "https://mydentalbrush.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://mydentalbrush.com/contact-dental-brush-tijuana/",
+    "pin": [
+      32.539612,
+      -117.030243
+    ],
+    "area": "tijuana",
+    "id": "56d3767e8eae",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://mydentalbrush.com/dental-clinic-in-tijuana-for-international-patients/"
+    }
+  },
+  {
+    "name": "Dental Integral",
+    "address": "Blvd. Sánchez Taboada 1600, Int. 16, Zona Río, Tijuana, Baja California, Mexico",
+    "website": "https://www.dentalintegral.com/contact-us-your-dentist-in-tijuana/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Zirconia crown",
+        "url": "https://www.dentalintegral.com/tijuana-dentist-price-list/",
+        "price": "USD 497 per crown",
+        "note": "Metal-free crown. Implant-supported crowns are listed separately.",
+        "priceUrl": "https://www.dentalintegral.com/tijuana-dentist-price-list/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.dentalintegral.com/contact-us-your-dentist-in-tijuana/",
+    "pin": [
+      32.524692,
+      -117.022697
+    ],
+    "area": "tijuana",
+    "id": "8a8d9eec3182"
+  },
+  {
+    "name": "Dentiland",
+    "address": "Ignacio Comonfort 9350, Suite 204, Zona Río, Tijuana, Baja California 22320, Mexico",
+    "website": "https://www.dentiland.net/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Pediatric and family dentistry",
+        "url": "https://www.dentiland.net/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.dentiland.net/",
+    "pin": [
+      32.528899,
+      -117.024786
+    ],
+    "area": "tijuana",
+    "id": "d215f7a539b9",
+    "practice": {
+      "role": "owner-operator",
+      "source": "https://www.dentiland.net/"
+    }
+  },
+  {
+    "name": "Doctor Dalia Dental Care",
+    "address": "Paseo del Centenario 9211, Centro Comercial Pueblo Amigo, Local 13, Zona Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://doctordalia.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Standard implant, abutment and crown",
+        "url": "https://doctordalia.com/",
+        "price": "From USD 1,950 per restored tooth",
+        "note": "Includes implant, abutment and crown. Confirm imaging and any other procedures separately.",
+        "priceUrl": "https://doctordalia.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://doctordalia.com/",
+    "pin": [
+      32.537254,
+      -117.026304
+    ],
+    "area": "tijuana",
+    "id": "2880d7af48cd"
+  },
+  {
+    "name": "Harmony Dental Studio",
+    "address": "Blvd. Sánchez Taboada 1250, Suite 402, Zona Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://www.harmonydentaltijuana.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Orthodontics and family dentistry",
+        "url": "https://www.harmonydentaltijuana.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.harmonydentaltijuana.com/",
+    "pin": [
+      32.530665,
+      -117.029095
+    ],
+    "area": "tijuana",
+    "id": "b294fa9d4c36",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.harmonydentaltijuana.com/"
+    }
   },
   {
     "name": "Hospital Angeles Tijuana",
@@ -9212,6 +10701,29 @@
     "registryId": "BCSMP000250"
   },
   {
+    "name": "In Style Dental",
+    "address": "Guadalupe Victoria 9460-I, Zona Urbana Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://instyledentaltj.com/pricing/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Zirconia dental crown",
+        "url": "https://instyledentaltj.com/pricing/",
+        "price": "From USD 450 per crown",
+        "note": "Starting price for one zirconia crown. Additional procedures require a quote.",
+        "priceUrl": "https://instyledentaltj.com/pricing/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://instyledentaltj.com/pricing/",
+    "pin": [
+      32.527321,
+      -117.023067
+    ],
+    "area": "tijuana",
+    "id": "02a6ef717b69"
+  },
+  {
     "name": "LIMARP",
     "address": "Blvd. Agua Caliente 4558, Int. 601, Aviación, Tijuana, Baja California 22014, Mexico",
     "website": "https://www.limarp.com/en/contact/",
@@ -9251,9 +10763,52 @@
     "id": "09b344c78f57"
   },
   {
+    "name": "Marietta Dental Care – Tijuana",
+    "address": "Av. José Clemente Orozco 2410, Suite 3002, Zona Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://www.mariettadentalcare.com.mx/locations/tijuana-office/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants and crowns",
+        "url": "https://www.mariettadentalcare.com.mx/locations/tijuana-office/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.mariettadentalcare.com.mx/locations/tijuana-office/",
+    "pin": [
+      32.522664,
+      -117.014838
+    ],
+    "area": "tijuana",
+    "id": "b61bb8e1d92f"
+  },
+  {
+    "name": "Molar House",
+    "address": "Paseo del Centenario 9580, Int. 2402, Zona Río, Tijuana, Baja California 22010, Mexico",
+    "website": "https://molarhouse.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implant and crown",
+        "url": "https://molarhouse.com/",
+        "price": "From USD 1,850 per implant and crown",
+        "note": "Includes the crown. Confirm abutment and imaging. Bone grafting is priced separately.",
+        "priceUrl": "https://molarhouse.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://molarhouse.com/",
+    "pin": [
+      32.536247,
+      -117.022825
+    ],
+    "area": "tijuana",
+    "id": "0d9db959e29b"
+  },
+  {
     "name": "New Age Dental Clinic",
-    "address": "Paseo del Centenario 9580, Zona Urbana Río Tijuana, Tijuana, Baja California, Mexico",
-    "website": "https://www.newagedental.mx/prices/",
+    "address": "Paseo del Centenario 9580, Suite 1001, Zona Urbana Río Tijuana, Tijuana, Baja California, Mexico",
+    "website": "https://www.newagedental.mx/contact/",
     "checked": "2026-12-29",
     "services": [
       {
@@ -9266,12 +10821,7 @@
       }
     ],
     "area": "tijuana",
-    "id": "87319c423b39",
-    "pin": [
-      32.523534,
-      -117.012681
-    ],
-    "pinSource": "https://www.newagedental.mx/prices/"
+    "id": "87319c423b39"
   },
   {
     "name": "Obesity Control Center",
@@ -9314,6 +10864,50 @@
     "area": "tijuana",
     "id": "4b8df1f0fd7f",
     "registryId": "BCSMP007863"
+  },
+  {
+    "name": "Santana Dental Group",
+    "address": "Benito Juárez 6550, Zona Centro, Tijuana, Baja California 22200, Mexico",
+    "website": "https://www.santanadentalgroup.com/contact",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Implants and cosmetic dentistry",
+        "url": "https://www.santanadentalgroup.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://www.santanadentalgroup.com/contact",
+    "pin": [
+      32.534044,
+      -117.054621
+    ],
+    "area": "tijuana",
+    "id": "df44641fe29d",
+    "practice": {
+      "role": "clinician-led",
+      "source": "https://www.santanadentalgroup.com/"
+    }
+  },
+  {
+    "name": "Smile Builders",
+    "address": "Av. Revolución 993, Zona Centro, Tijuana, Baja California 22000, Mexico",
+    "website": "https://smilebuildersclinic.com/",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Composite veneers",
+        "url": "https://smilebuildersclinic.com/"
+      }
+    ],
+    "checked": "2026-12-29",
+    "pinSource": "https://smilebuildersclinic.com/",
+    "pin": [
+      32.53291,
+      -117.036864
+    ],
+    "area": "tijuana",
+    "id": "8770f51e71b3"
   },
   {
     "name": "Tijuana Eye Center",

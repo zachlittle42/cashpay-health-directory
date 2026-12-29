@@ -342,6 +342,10 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
                   {o.pin ? <button onClick={() => select(o.id)} className={action}>Show {o.campus ? 'campus' : 'on map'} <MapPin size={15}/></button>
                     : <span className={small + ' py-3'}>Address only</span>}
                 </div>
+                {o.practice && <p className={small}>
+                  {o.practice.role === 'owner-operator' ? 'The clinic names a practicing owner.' : 'The clinic names its clinical lead.'}{' '}
+                  <Source href={o.practice.source}>View clinic profile</Source>
+                </p>}
                 {o.services.filter(s => (!service || s.key === service) && (!priced || s.price)).map(s =>
                   <div key={s.key + s.label} className="border-t border-slate-200 pt-2">
                     <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">{treatments[s.key]}</p>

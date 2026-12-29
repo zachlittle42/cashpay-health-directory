@@ -122,3 +122,28 @@ test('Brazilian locator records carry intact postal codes and never infer treatm
     assert.ok(o.services.every(s => s.key === 'dental' && !s.price));
   }
 });
+
+test('practice searches require a provider statement and keep clinical leadership separate from ownership', () => {
+  const role = o => o.practice?.role;
+  const owner = offices.filter(o => role(o) === 'owner-operator');
+  const clinical = offices.filter(o => role(o) === 'clinician-led');
+  assert.ok(owner.length && clinical.length);
+  assert.deepEqual(lib.searchOffices(offices, areas, 'owner-operator'), owner);
+  assert.deepEqual(lib.searchOffices(offices, areas, 'practicing owner'), owner);
+  assert.deepEqual(lib.searchOffices(offices, areas, 'clinician-led'), offices.filter(o => o.practice));
+  for (const o of offices.filter(o => o.practice)) {
+    assert.ok(['owner-operator', 'clinician-led'].includes(role(o)));
+    assert.equal(new URL(o.practice.source).protocol, 'https:');
+    assert.equal(!!o.pin, !!o.pinSource);
+    assert.ok(!o.locatorName);
+  }
+});
+
+test('disputed offices stay address-only and are never plotted on a neighboring suite', () => {
+  for (const id of ['87319c423b39', 'bc9a6cbabe2f']) {
+    const o = offices.find(item => item.id === id);
+    assert.ok(o.address && o.website);
+    assert.ok(!o.pin && !o.pinSource && !o.campus);
+    assert.deepEqual(lib.mainPins([o], areas), []);
+  }
+});
