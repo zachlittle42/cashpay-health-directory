@@ -48,11 +48,11 @@ export default function Navigation() {
         </Link>
 
         {/* Utility bar — spans the content column */}
-        <div className="flex flex-1 items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-1 items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
           {/* Logo for mobile (no sidebar logo block) */}
           <Link href="/" className="flex items-center gap-2 lg:hidden">
             <LogoMark className="h-6 w-auto text-blue-600" />
-            <span className="text-lg font-bold tracking-tight text-gray-900">VitalityScout</span>
+            <span className="text-base min-[400px]:text-lg font-bold tracking-tight text-gray-900">VitalityScout</span>
           </Link>
 
           {/* Search (desktop) */}
@@ -72,12 +72,12 @@ export default function Navigation() {
           </div>
 
           {/* Mobile: search + menu */}
-          <div className="ml-auto flex items-center gap-1 lg:hidden">
-            <RequestQuoteButton placement="nav_mobile" className="whitespace-nowrap px-3 py-2 text-sm font-semibold max-[339px]:hidden">
-              <span className="min-[375px]:hidden">Quote</span>
-              <span className="max-[374px]:hidden">Get a quote</span>
+          <div className="ml-auto flex items-center lg:hidden">
+            <RequestQuoteButton placement="nav_mobile" className="min-h-11 whitespace-nowrap px-3 py-2 text-sm font-semibold max-[339px]:hidden">
+              <span className="min-[400px]:hidden">Quote</span>
+              <span className="max-[399px]:hidden">Get a quote</span>
             </RequestQuoteButton>
-            <Link href="/search" aria-label="Search" className="rounded-md p-2 text-gray-500 hover:bg-gray-100">
+            <Link href="/search" aria-label="Search" className="rounded-md p-3 text-gray-500 hover:bg-gray-100">
               <Search className="h-5 w-5" />
             </Link>
             <button onClick={() => setMobileOpen(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={mobileOpen} className="-mr-1 inline-flex h-11 w-11 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100">
