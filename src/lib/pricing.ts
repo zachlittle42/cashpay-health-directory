@@ -16,11 +16,28 @@ import { ClinicPrice, PriceType } from './pricing-types';
 import { DEXA_PRICING } from '@/data/pricing/dexa-pricing';
 import { dexaScanClinics } from '@/data/dexa-clinics-index';
 import { LABS_PRICING } from '@/data/pricing/labs-pricing';
-import { WEIGHTLOSS_PRICING } from '@/data/pricing/weightloss-pricing';
+import { WEIGHTLOSS_PRICING as storedWeightLossPrices } from '@/data/pricing/weightloss-pricing';
 import { DESTINATION_PRICING } from '@/data/pricing/destination-pricing';
 import { publishHormoneRow } from './hormone-terms';
 import { HORMONE_PRICING as storedHormonePrices } from '@/data/pricing/hormone-pricing';
 import { MEDSPA_PRICING } from '@/data/pricing/medspa-pricing';
+
+// Preserve the original ingest while the four-shot unit, treatment and
+// promotional discrepancies are reviewed. The same filter must cover
+// finder menus, program comparisons and national statistics.
+export const WEIGHTLOSS_PRICING = storedWeightLossPrices.filter(p => {
+  if (p.clinicId === 'c_ac0c1f7877') {
+    return p.serviceKey === 'weight-loss-program' && /^Phentermine /.test(p.serviceLabel ?? '');
+  }
+  if (p.clinicId === 'c_da354c2eb2') {
+    return p.serviceKey === 'weight-loss-program' && p.unit === 'week' && p.priceType === 'floor';
+  }
+  if (p.clinicId === 'c_51ac147390') return p.display === '$250/mo' && p.medsIncluded === false;
+  // The corresponding service pages show a different period, offer or setting.
+  // Keep the previous menu private until the office and terms are reconciled.
+  return !['c_9cddf9951a', 'c_644e0110d3', 'c_f0ff647e83', 'c_e3615aee65',
+    'c_110c6a6fa8', 'c_4cfdd91f27', 'c_e7df9af803'].includes(p.clinicId);
+});
 
 export const HORMONE_PRICING = storedHormonePrices.filter(publishHormoneRow);
 
