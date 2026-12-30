@@ -126,19 +126,35 @@ export default function ClinicMap({ world = false, unit = 'clinics', mixed, list
         const group = 'cluster_id' in feature.properties ? feature.properties : null;
         const listing = group ? null : byKey.current[feature.properties.key];
         const id = group ? 'c' + group.cluster_id : feature.properties.key;
+        // At street level a counted marker can represent independent suites.
+        // Keep the real coordinates and let each tap open the next clinic.
+        const zoom = group ? index.getClusterExpansionZoom(group.cluster_id) : 0;
+        const shared = group && world && props.current.unit === 'clinics' && zoom > SITE_ZOOM
+          ? index.getLeaves(group.cluster_id, group.point_count).map(l => l.properties.key)
+          : null;
         live[id] = true;
         if (!markers.current[id]) {
           const made = group
             ? button(CLUSTER, `${group.point_count} ${props.current.unit} here. Zoom in.`, String(group.point_count), (event) => {
-              const zoom = index.getClusterExpansionZoom(group.cluster_id);
-              // Clinics at one address never separate: open the first instead.
-              if (zoom > (world ? SITE_ZOOM : MAX_ZOOM)) props.current.onSelect(index.getLeaves(group.cluster_id, 1)[0].properties.key);
+              if (shared) {
+                const current = shared.indexOf(props.current.selected ?? '');
+                props.current.onSelect(shared[(current + 1) % shared.length]);
+              } else if (zoom > (world ? SITE_ZOOM : MAX_ZOOM)) props.current.onSelect(index.getLeaves(group.cluster_id, 1)[0].properties.key);
               else instance.flyTo({ center: [lng, lat], zoom, speed: SPEED }, { originalEvent: event });
             })
             : button(PIN, ...label(listing!, props.current.mixed), () => props.current.onSelect(id));
           markers.current[id] = new Marker({ element: made.element }).setLngLat([lng, lat]).addTo(instance);
           // After addTo, which gives every marker the same generic label.
           made.element.setAttribute('aria-label', made.label);
+        }
+        if (shared) {
+          const element = markers.current[id].getElement();
+          const current = shared.indexOf(props.current.selected ?? '');
+          const next = byKey.current[shared[(current + 1) % shared.length]];
+          element.textContent = current < 0 ? String(shared.length) : (current + 1) + '/' + shared.length + ' ›';
+          element.setAttribute('aria-label', shared.length + ' clinics here. Open ' + next.name + '. Tap again for the next clinic.');
+          element.title = 'Open ' + next.name;
+          element.dataset.shared = 'clinics';
         }
         if (listing) {
           const element = markers.current[id].getElement();
