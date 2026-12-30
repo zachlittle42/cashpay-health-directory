@@ -80,6 +80,7 @@ test('registry pin IDs are traceable, distinct, nonhistorical and separate from 
     if (a.country === 'mexico') {
       // These provider directions are separate from CLUES. Do not create a registry point.
       const directions = {
+        DFSMP023260: ['https://www.clinicadentalcentauro.com.mx/sucursales', [19.488998, -99.134147]],
         DFSMP022251: ['https://cdcesarperez.com/', [19.398533, -99.138395]],
         DFSMP011874: ['https://clinicacruztalonia.com/', [19.377222, -99.133332]],
       }[o.registryId];
