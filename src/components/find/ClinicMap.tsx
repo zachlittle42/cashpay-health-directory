@@ -129,9 +129,12 @@ export default function ClinicMap({ world = false, unit = 'clinics', mixed, list
         // At street level a counted marker can represent independent suites.
         // Keep the real coordinates and let each tap open the next clinic.
         const zoom = group ? index.getClusterExpansionZoom(group.cluster_id) : 0;
-        const shared = group && world && props.current.unit === 'clinics' && zoom > SITE_ZOOM
+        const closeKeys = group && props.current.unit === 'clinics' && zoom > (world ? SITE_ZOOM : MAX_ZOOM)
           ? index.getLeaves(group.cluster_id, group.point_count).map(l => l.properties.key)
           : null;
+        // The main finder mixes domestic listings and international offices.
+        // Only international offices use this interaction on either map.
+        const shared = closeKeys && (world || closeKeys.every(key => key.startsWith('intl-'))) ? closeKeys : null;
         live[id] = true;
         if (!markers.current[id]) {
           const made = group
