@@ -165,7 +165,12 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
     window.history.pushState(state, '', '/find/international' + (params.size ? '?' + params : ''));
     setScope(next); reset();
   }
-  function openCity(a: Area) { change({ ...scope, country: a.country, city: a.key }); }
+  function openCity(a: Area, keepSearch = false) {
+    change({ ...scope, country: a.country, city: a.key });
+    // A city result can contain a matching clinic without a precise pin.
+    // Keep that search visible locally, without writing it to history or URLs.
+    if (keepSearch && !registry) setQuery(query);
+  }
   function switchSource() {
     const next = areas.filter(a => !registry ? a.registry : offices.some(o => o.area === a.key));
     change({ ...initial, registry: !registry, city: next.some(a => a.key === city) ? city : '',
@@ -306,8 +311,9 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
             {!place && <>
               <p className={small + ' mb-3'}>{registry
                 ? 'Choose an area to see public records and mapped sites. Registry entries can overlap clinic profiles. Confirm services with the provider.'
-                : 'Blue circles count nearby clinics. Zoom in or choose a city to see individual offices.'}</p>
-              {groups.map(({ area: a, count }) => <button key={a.key} onClick={() => openCity(a)}
+                : !markers.length && total ? 'These clinics have a confirmed address. Choose a city to see their details while we check exact map locations.'
+                : 'Circles count mapped clinics. Choose a city to see all offices, including those with an address only.'}</p>
+              {groups.map(({ area: a, count }) => <button key={a.key} onClick={() => openCity(a, true)}
                 className="mb-2 flex min-h-16 w-full items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-left hover:border-blue-500">
                 <span className="min-w-0 flex-1"><strong className="block text-slate-900">{a.city}</strong>
                   <span className={small}>{a.nation}{registry && a.registry?.region !== a.city ? ' · ' + a.registry?.region : ''}

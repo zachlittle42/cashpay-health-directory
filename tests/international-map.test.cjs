@@ -56,6 +56,11 @@ test('fee filters cannot borrow a fee from another procedure or city', () => {
 test('registry pin IDs are traceable, distinct, nonhistorical and separate from offices', () => {
   const mx = require('../src/data/registries/mexico.json').rows;
   assert.ok(!points.QRSMP002300);
+  // Escandón has a confirmed address. Its registry coordinate conflicts with that branch.
+  assert.ok(!points.DFSMP011821);
+  const escandon = offices.find(o => o.registryId === 'DFSMP011821');
+  assert.ok(escandon && !escandon.pin && !escandon.pinSource);
+  assert.ok(!lib.mainPins(offices, areas).some(o => o.key === 'intl-' + escandon.id));
   const ids = new Set(mx.filter(r => !r.historical).map(r => r.id));
   assert.ok(Object.keys(points).length > 0);
   for (const [id, [lat, lon]] of Object.entries(points)) {
@@ -72,7 +77,19 @@ test('registry pin IDs are traceable, distinct, nonhistorical and separate from 
     assert.ok(!['other-576', 'QRSMP002300'].includes(o.registryId));
     assert.ok(!pairs.has(a.country + o.registryId));
     pairs.add(a.country + o.registryId);
-    if (a.country === 'mexico') assert.deepEqual(o.pin, points[o.registryId]);
+    if (a.country === 'mexico') {
+      // These provider directions are separate from CLUES. Do not create a registry point.
+      const directions = {
+        DFSMP022251: ['https://cdcesarperez.com/', [19.398533, -99.138395]],
+        DFSMP011874: ['https://clinicacruztalonia.com/', [19.377222, -99.133332]],
+      }[o.registryId];
+      if (directions) {
+        assert.equal(points[o.registryId], undefined);
+        assert.equal(o.pinSource, directions[0]);
+        assert.equal(o.pinSource, o.website);
+        assert.deepEqual(o.pin, directions[1]);
+      } else assert.deepEqual(o.pin, points[o.registryId]);
+    }
   }
 });
 
@@ -146,4 +163,14 @@ test('disputed offices stay address-only and are never plotted on a neighboring 
     assert.ok(!o.pin && !o.pinSource && !o.campus);
     assert.deepEqual(lib.mainPins([o], areas), []);
   }
+});
+
+test('verified addresses can be found without a marker, fee or ownership claim', () => {
+  const row = { ...offices[0], name: 'Test clinic', registryId: 'address-example', services: [{key:'eye', label:'Eye exams', url:'https://example.org/eye'}] };
+  for (const key of ['pin','pinSource','practice','campus','locatorName']) delete row[key];
+  const visible = lib.matching([row], '', row.area, 'eye', false, areas);
+  assert.deepEqual(lib.searchOffices(visible, areas, 'address-example'), [row]);
+  assert.deepEqual(lib.mainPins(visible, areas), []);
+  assert.deepEqual(lib.matching([row], '', row.area, 'eye', true, areas), []);
+  assert.deepEqual(lib.searchOffices(visible, areas, 'owner-operator'), []);
 });
