@@ -56,6 +56,11 @@ test('fee filters cannot borrow a fee from another procedure or city', () => {
 test('registry pin IDs are traceable, distinct, nonhistorical and separate from offices', () => {
   const mx = require('../src/data/registries/mexico.json').rows;
   assert.ok(!points.QRSMP002300);
+  // Escandón has a confirmed address. Its registry coordinate conflicts with that branch.
+  assert.ok(!points.DFSMP011821);
+  const escandon = offices.find(o => o.registryId === 'DFSMP011821');
+  assert.ok(escandon && !escandon.pin && !escandon.pinSource);
+  assert.ok(!lib.mainPins(offices, areas).some(o => o.key === 'intl-' + escandon.id));
   const ids = new Set(mx.filter(r => !r.historical).map(r => r.id));
   assert.ok(Object.keys(points).length > 0);
   for (const [id, [lat, lon]] of Object.entries(points)) {
@@ -72,7 +77,19 @@ test('registry pin IDs are traceable, distinct, nonhistorical and separate from 
     assert.ok(!['other-576', 'QRSMP002300'].includes(o.registryId));
     assert.ok(!pairs.has(a.country + o.registryId));
     pairs.add(a.country + o.registryId);
-    if (a.country === 'mexico') assert.deepEqual(o.pin, points[o.registryId]);
+    if (a.country === 'mexico') {
+      // These provider directions are separate from CLUES. Do not create a registry point.
+      const directions = {
+        DFSMP022251: ['https://cdcesarperez.com/', [19.398533, -99.138395]],
+        DFSMP011874: ['https://clinicacruztalonia.com/', [19.377222, -99.133332]],
+      }[o.registryId];
+      if (directions) {
+        assert.equal(points[o.registryId], undefined);
+        assert.equal(o.pinSource, directions[0]);
+        assert.equal(o.pinSource, o.website);
+        assert.deepEqual(o.pin, directions[1]);
+      } else assert.deepEqual(o.pin, points[o.registryId]);
+    }
   }
 });
 
@@ -88,4 +105,72 @@ test('main map uses one card per located office and no unreviewed registry point
   for (const missing of ['pinSource','website','checked','pin']) {
     assert.deepEqual(lib.mainPins([{...o, [missing]: undefined}], areas), []);
   }
+});
+
+test('Bogotá points identify a single public site, apart from the main office layer', () => {
+  const bog = require('../src/data/international/bogota-points.json');
+  const r = require('../src/data/registries/colombia.json').rows;
+  const ids = new Set(r.filter(x => x.regionSlug === 'bogota-d-c' && !x.historical).map(x => x.id));
+  for (const [key,[lat, lon]] of Object.entries(bog)) {
+    assert.ok(ids.has(key) && lat > 4.45 && lat < 4.86 && lon > -74.23 && lon < -73.97);
+  }
+  assert.equal(new Set(Object.values(bog).map(String)).size, Object.keys(bog).length);
+  const matches = offices.filter(o => o.area === 'bogota' && bog[o.registryId]);
+  assert.ok(matches.length && matches.length < Object.keys(bog).length);
+  for (const o of matches) assert.deepEqual(bog[o.registryId], o.pin);
+});
+
+test('typed search finds city, office, treatment and street without hiding address-only entries', () => {
+  const rows = lib.searchOffices(offices, areas, 'sao paulo dental');
+  assert.ok(rows.length > 20);
+  assert.ok(rows.some(o => o.locatorName && o.name.includes(o.locatorName)));
+  assert.equal(lib.searchOffices(offices, areas, '').length, offices.length);
+  assert.equal(lib.searchOffices(offices, areas, 'xxx-no-site-0123456789').length, 0);
+  assert.ok(lib.searchOffices(offices, areas, 'Tambre madrid').some(o => !o.pin));
+  assert.ok(lib.searchOffices(offices, areas, 'Bogota 163A').some(o => o.name.includes('LaCardio')));
+  assert.equal(lib.searchOffices(offices, areas, 'BCSMP007636').length, 1);
+});
+
+test('Brazilian locator records carry intact postal codes and never infer treatment prices', () => {
+  const rows = offices.filter(o => o.locatorName && o.name.startsWith('Sorridents'));
+  assert.ok(rows.length);
+  for (const o of rows) {
+    assert.match(o.address, /\b\d{5}-\d{3}, Brazil$/);
+    assert.ok(o.services.every(s => s.key === 'dental' && !s.price));
+  }
+});
+
+test('practice searches require a provider statement and keep clinical leadership separate from ownership', () => {
+  const role = o => o.practice?.role;
+  const owner = offices.filter(o => role(o) === 'owner-operator');
+  const clinical = offices.filter(o => role(o) === 'clinician-led');
+  assert.ok(owner.length && clinical.length);
+  assert.deepEqual(lib.searchOffices(offices, areas, 'owner-operator'), owner);
+  assert.deepEqual(lib.searchOffices(offices, areas, 'practicing owner'), owner);
+  assert.deepEqual(lib.searchOffices(offices, areas, 'clinician-led'), offices.filter(o => o.practice));
+  for (const o of offices.filter(o => o.practice)) {
+    assert.ok(['owner-operator', 'clinician-led'].includes(role(o)));
+    assert.equal(new URL(o.practice.source).protocol, 'https:');
+    assert.equal(!!o.pin, !!o.pinSource);
+    assert.ok(!o.locatorName);
+  }
+});
+
+test('disputed offices stay address-only and are never plotted on a neighboring suite', () => {
+  for (const id of ['87319c423b39', 'bc9a6cbabe2f']) {
+    const o = offices.find(item => item.id === id);
+    assert.ok(o.address && o.website);
+    assert.ok(!o.pin && !o.pinSource && !o.campus);
+    assert.deepEqual(lib.mainPins([o], areas), []);
+  }
+});
+
+test('verified addresses can be found without a marker, fee or ownership claim', () => {
+  const row = { ...offices[0], name: 'Test clinic', registryId: 'address-example', services: [{key:'eye', label:'Eye exams', url:'https://example.org/eye'}] };
+  for (const key of ['pin','pinSource','practice','campus','locatorName']) delete row[key];
+  const visible = lib.matching([row], '', row.area, 'eye', false, areas);
+  assert.deepEqual(lib.searchOffices(visible, areas, 'address-example'), [row]);
+  assert.deepEqual(lib.mainPins(visible, areas), []);
+  assert.deepEqual(lib.matching([row], '', row.area, 'eye', true, areas), []);
+  assert.deepEqual(lib.searchOffices(visible, areas, 'owner-operator'), []);
 });
