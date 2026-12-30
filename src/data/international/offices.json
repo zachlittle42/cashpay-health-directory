@@ -149,6 +149,22 @@
     "id": "4936b9b2c1c6"
   },
   {
+    "name": "Dental Estetik Center",
+    "address": "Oran Mahallesi, Kudüs Caddesi, Park Oran Ofis 1/21, Kat 16, Daire 54, Çankaya, Ankara",
+    "website": "https://dentalestetikcenter.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://dentalestetikcenter.com/"
+      }
+    ],
+    "registryId": "other-49",
+    "id": "8f78f32be00a",
+    "area": "ankara"
+  },
+  {
     "name": "Dr. Dt. Aziz Bağdatlı Muayenehanesi",
     "address": "Harbiye Mah. Sokullu Mehmet Paşa Cad. No:27/A Çankaya/Ankara",
     "website": "https://drdtazizbagdatli.com/",
@@ -163,6 +179,59 @@
     "registryId": "private-practice-98",
     "area": "ankara",
     "id": "c8ce1f789b57"
+  },
+  {
+    "name": "Dr. Esra Demir Yüzer",
+    "address": "Mustafa Kemal Mah., 2159 Sok. No:4/5, Çankaya, Ankara",
+    "website": "https://www.esrademiryuzer.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Gynecology",
+        "url": "https://www.esrademiryuzer.com/"
+      }
+    ],
+    "registryId": "private-practice-138",
+    "id": "09a58b724e03",
+    "area": "ankara"
+  },
+  {
+    "name": "Dr. Gözde Erten",
+    "address": "Ümit Mahallesi 2494/3 Sokak No:9 Çankaya/Ankara",
+    "website": "https://drgozde.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Mini facelift",
+        "url": "https://drgozde.com/"
+      }
+    ],
+    "registryId": "private-practice-143",
+    "id": "e395771c70a3",
+    "area": "ankara",
+    "pin": [
+      39.89345,
+      32.701626
+    ],
+    "pinSource": "https://drgozde.com/"
+  },
+  {
+    "name": "Dr. Mehmet Hakan Korkmaz",
+    "address": "Mustafa Kemal Mah. Dumlupınar Bulvarı No:274/7 İç Kapı No:14 Çankaya/Ankara",
+    "website": "https://drhakankorkmaz.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Rhinoplasty",
+        "url": "https://drhakankorkmaz.com/"
+      }
+    ],
+    "registryId": "private-practice-215",
+    "id": "2ece8712540c",
+    "area": "ankara"
   },
   {
     "name": "Dt. Pakize Ceyran Gençer Muayenehanesi",
@@ -183,6 +252,22 @@
       "role": "owner-operator",
       "source": "https://www.pakizeceyran.com/"
     }
+  },
+  {
+    "name": "Engin Tıp Merkezi",
+    "address": "Emek Mahallesi Şehit Meryem Yılmaztürk Caddesi No:13 Çankaya/Ankara",
+    "website": "https://www.engintipmerkezi.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "General surgery",
+        "url": "https://www.engintipmerkezi.com/"
+      }
+    ],
+    "registryId": "medical-center-6",
+    "id": "6cbbd7fbfbb4",
+    "area": "ankara"
   },
   {
     "name": "Hospitadent Çayyolu",
@@ -359,6 +444,27 @@
     "id": "be22ac2e1bcc"
   },
   {
+    "name": "Rosedent – Etlik",
+    "address": "Aşağı Eğlence Mah. Halil Sezai Erkut Cad. No: 8/B Keçiören/Ankara",
+    "website": "https://rosedent.com.tr/en/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://rosedent.com.tr/en/"
+      }
+    ],
+    "registryId": "other-104",
+    "id": "352b97c2bac4",
+    "area": "ankara",
+    "pin": [
+      39.9690016,
+      32.8307044
+    ],
+    "pinSource": "https://rosedent.com.tr/en/"
+  },
+  {
     "name": "Uzm. Dr. Tevfik Sözen Muayenehanesi",
     "address": "Mustafa Kemal Mah. 2118 Cad. No:4 Maidan İş Merkezi B Blok Kat:14-141 Çankaya / Ankara",
     "website": "https://www.tevfiksozen.com/",
@@ -526,7 +632,12 @@
     "checked": "2026-12-30",
     "registryId": "hospital-50",
     "area": "ankara",
-    "id": "1ebf94727036"
+    "id": "1ebf94727036",
+    "pin": [
+      39.978921,
+      32.836826
+    ],
+    "pinSource": "https://lokmanhekim.com.tr/iletisim/"
   },
   {
     "name": "Özel Medipark Tıp Merkezi",
@@ -787,6 +898,22 @@
     "id": "cf96d3818819"
   },
   {
+    "name": "Dentaest Diş Kliniği",
+    "address": "Mehmetçik Mah., Termessos Bulvarı No:20 B/A, Muratpaşa, Antalya",
+    "website": "https://www.dentaestdispoliklinigi.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://www.dentaestdispoliklinigi.com/"
+      }
+    ],
+    "registryId": "other-201",
+    "id": "4d66cda356d0",
+    "area": "antalya"
+  },
+  {
     "name": "Dentakay Antalya",
     "address": "Fener Mah. 47/D, 07160 Muratpaşa, Antalya, Türkiye",
     "website": "https://dentakay.com/location/antalya-clinic",
@@ -821,6 +948,22 @@
     ],
     "area": "antalya",
     "id": "0a35ad88c33a"
+  },
+  {
+    "name": "Dr. Avni Hakan Ölmeztürk",
+    "address": "Çağlayan Mah., Barınaklar Bulvarı No:20/1, Bağımsız Bölüm 4, Muratpaşa, Antalya",
+    "website": "https://www.drhakanolmezturk.com/tr",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.drhakanolmezturk.com/tr"
+      }
+    ],
+    "registryId": "private-practice-434",
+    "id": "53b7ef69fd83",
+    "area": "antalya"
   },
   {
     "name": "Dr. Neslihan Üstün Yüksel Muayenehanesi",
@@ -1025,7 +1168,12 @@
     "practice": {
       "role": "owner-operator",
       "source": "https://drberkayyuksel.com/"
-    }
+    },
+    "pin": [
+      36.852274,
+      30.752987
+    ],
+    "pinSource": "https://drberkayyuksel.com/"
   },
   {
     "name": "Op. Dr. Mehmet Ali Korkmaz Muayenehanesi",
@@ -1079,6 +1227,27 @@
       30.73981
     ],
     "pinSource": "https://www.opdrzuhalgulozpinar.com/"
+  },
+  {
+    "name": "Smilepod Dental Clinic",
+    "address": "Doğuyaka Mahallesi, Termesos Bulvarı No:40 D/A, Muratpaşa, Antalya",
+    "website": "https://www.smilepodturkey.com/en/contact-us",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.smilepodturkey.com/en/contact-us"
+      }
+    ],
+    "registryId": "other-379",
+    "id": "1d326e80614b",
+    "area": "antalya",
+    "pin": [
+      36.9004913,
+      30.7356998
+    ],
+    "pinSource": "https://www.smilepodturkey.com/en/contact-us"
   },
   {
     "name": "Umut Dental Clinic Antalya",
@@ -1154,6 +1323,118 @@
         "note": "The practice lists the same rate for local and international visitors. Confirm suitability and the total with the clinic.",
         "url": "https://antalyaskincare.com/en/prices",
         "priceUrl": "https://antalyaskincare.com/en/prices"
+      },
+      {
+        "key": "dermatology",
+        "label": "Dermatology consultation",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 4,500 per visit",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. Medical aesthetics consultations are listed separately at no charge."
+      },
+      {
+        "key": "dermatology",
+        "label": "Microneedling",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 4,000 per session",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. One session only."
+      },
+      {
+        "key": "dermatology",
+        "label": "Radiofrequency microneedling",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 12,000 per session",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. One session only."
+      },
+      {
+        "key": "dermatology",
+        "label": "Chemical peel",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 8,500 per session",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. One session only."
+      },
+      {
+        "key": "dermatology",
+        "label": "TCA peel",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 13,000 per session",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. One session only."
+      },
+      {
+        "key": "dermatology",
+        "label": "Broadband light treatment",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 12,000 per session",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. One session only."
+      },
+      {
+        "key": "dermatology",
+        "label": "Fractional laser",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 14,000 per session",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. One session only."
+      },
+      {
+        "key": "dermatology",
+        "label": "Q-switch laser for pigmentation",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 7,000 per session",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. One session only."
+      },
+      {
+        "key": "dermatology",
+        "label": "Eye-area mesotherapy",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 5,500 per session",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. One session only."
+      },
+      {
+        "key": "dermatology",
+        "label": "Platelet-rich plasma for face or scalp",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 6,500 per session",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. One session only."
+      },
+      {
+        "key": "dermatology",
+        "label": "Skin tag removal",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 2,000 per lesion",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. Each lesion is billed separately."
+      },
+      {
+        "key": "dermatology",
+        "label": "Wart removal",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 4,000 per lesion",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. Each lesion is billed separately."
+      },
+      {
+        "key": "dermatology",
+        "label": "Mole removal with biopsy and pathology",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 9,500 per lesion",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. Each lesion is billed separately."
+      },
+      {
+        "key": "dermatology",
+        "label": "Hyperhidrosis treatment",
+        "url": "https://antalyaskincare.com/en/prices",
+        "price": "TRY 18,000 per area",
+        "priceUrl": "https://antalyaskincare.com/en/prices",
+        "note": "The same list price applies to local and visiting patients. The clinic lists underarms, palms and soles as separate areas."
       }
     ],
     "checked": "2026-12-30",
@@ -1358,7 +1639,12 @@
     "checked": "2026-12-30",
     "registryId": "other-195",
     "area": "antalya",
-    "id": "5678d5a1be42"
+    "id": "5678d5a1be42",
+    "pin": [
+      36.8844877,
+      30.6560342
+    ],
+    "pinSource": "https://www.dentlotustr.com/"
   },
   {
     "name": "Özel Dentroya Ağız ve Diş Sağlığı Polikliniği",
@@ -1921,7 +2207,7 @@
     "name": "Bumrungrad International Hospital - Fertility Center",
     "address": "2nd Floor, North Wing, Building B, 33 Sukhumvit 3, Wattana, Bangkok 10110, Thailand",
     "website": "https://www.bumrungrad.com/en/centers/fertility-ivf-center-bangkok-thailand",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "fertility",
@@ -1930,18 +2216,56 @@
       }
     ],
     "area": "bangkok",
-    "id": "32e495251f0d"
+    "id": "32e495251f0d",
+    "pin": [
+      13.746066,
+      100.5526867
+    ],
+    "pinSource": "https://www.bumrungrad.com/en/contact-us/map-bumrungrad-directions",
+    "campus": true
   },
   {
     "name": "DBN Infertility Clinic",
     "address": "999/9 Rama 9 Road, Suan Luang, Bangkok 10250, Thailand",
     "website": "https://dbnfertility.com/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "fertility",
         "label": "IVF, ICSI and egg freezing",
         "url": "https://dbnfertility.com/"
+      },
+      {
+        "key": "fertility",
+        "label": "AMH test",
+        "url": "https://dbnfertility.com/pricing",
+        "price": "Approx. THB 1,800–2,500 per test",
+        "priceUrl": "https://dbnfertility.com/pricing",
+        "note": "Estimate only. Confirm medicines and tests at the free first consultation. Payment in full."
+      },
+      {
+        "key": "fertility",
+        "label": "4D ultrasound",
+        "url": "https://dbnfertility.com/pricing",
+        "price": "Approx. THB 2,500–4,500 per scan",
+        "priceUrl": "https://dbnfertility.com/pricing",
+        "note": "Estimate only. Confirm medicines and tests at the free first consultation. Payment in full."
+      },
+      {
+        "key": "fertility",
+        "label": "IVF with ICSI",
+        "url": "https://dbnfertility.com/pricing",
+        "price": "Approx. THB 450,000 per cycle",
+        "priceUrl": "https://dbnfertility.com/pricing",
+        "note": "Estimate only. Confirm medicines and tests at the free first consultation. Payment in full. Includes blastocyst culture. Genetic testing is an optional extra."
+      },
+      {
+        "key": "fertility",
+        "label": "Egg storage after freezing",
+        "url": "https://dbnfertility.com/pricing",
+        "price": "THB 8,000 per year",
+        "priceUrl": "https://dbnfertility.com/pricing",
+        "note": "Estimate only. Confirm medicines and tests at the free first consultation. Payment in full. Storage only. Egg freezing priced separately."
       }
     ],
     "area": "bangkok",
@@ -2126,6 +2450,22 @@
     "id": "094dff21ad48"
   },
   {
+    "name": "Clínica El Carmen – Consulta Oncológica",
+    "address": "Calle 71 #38-04, Barranquilla, Colombia",
+    "website": "https://www.clinicaelcarmen.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Outpatient oncology consultations",
+        "url": "https://www.clinicaelcarmen.com/"
+      }
+    ],
+    "registryId": "080010137410",
+    "id": "4300ca9a2bd8",
+    "area": "barranquilla"
+  },
+  {
     "name": "Clínica General del Norte – Centro Oncológico",
     "address": "Carrera 50 #80-54, Barranquilla, Colombia",
     "website": "https://clinicageneraldelnorte.com/",
@@ -2139,7 +2479,12 @@
     "checked": "2026-12-30",
     "registryId": "080010003716",
     "area": "barranquilla",
-    "id": "bcf6b2ab4714"
+    "id": "bcf6b2ab4714",
+    "pin": [
+      11.0020851,
+      -74.813045
+    ],
+    "pinSource": "https://clinicageneraldelnorte.com/"
   },
   {
     "name": "Clínica Iberoamérica",
@@ -2500,6 +2845,22 @@
     "id": "04a18043442a"
   },
   {
+    "name": "Audífonos Alcira Ramírez",
+    "address": "Calle 63 #11-45, Oficina 209, Bogotá, Colombia",
+    "website": "https://audifonosalcira.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Audiology",
+        "url": "https://audifonosalcira.com/"
+      }
+    ],
+    "registryId": "110012134001",
+    "id": "a7510cd3b573",
+    "area": "bogota"
+  },
+  {
     "name": "Bienaventuranza IPS",
     "address": "Avenida Calle 53 #71A-13, Normandía, Bogotá, Colombia",
     "website": "https://bienaventuranzaips.com/",
@@ -2529,13 +2890,18 @@
     "checked": "2026-12-30",
     "registryId": "110012214601",
     "area": "bogota",
-    "id": "69e99847a118"
+    "id": "69e99847a118",
+    "pin": [
+      4.6755085,
+      -74.0479247
+    ],
+    "pinSource": "https://bocanova.com.co/contacto/"
   },
   {
     "name": "Burbano Dental Studio",
     "address": "Carrera 17 #89-31, Edificio Gaia, Oficina 706, Chicó, Bogotá, Colombia",
     "website": "https://burbanodentalstudio.com/en/contact",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "dental",
@@ -2544,6 +2910,94 @@
         "price": "From USD 600 per tooth",
         "note": "International starting price for 1–14 teeth. Full-smile packages have separate pricing.",
         "priceUrl": "https://burbanodentalstudio.com/en/prices"
+      },
+      {
+        "key": "dental",
+        "label": "Single implant with abutment and crown",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 1,700 per restored tooth",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case. Implant, abutment and crown included. Imaging or additional procedures may cost extra."
+      },
+      {
+        "key": "dental",
+        "label": "Dental implant and abutment",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 950 per implant",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case. Crown excluded."
+      },
+      {
+        "key": "dental",
+        "label": "Porcelain or zirconia implant crown",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 750 per crown",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case. Implant and abutment excluded."
+      },
+      {
+        "key": "dental",
+        "label": "All-on-4 with fixed provisional",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 9,500 per arch",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case. Excludes final prosthesis, listed separately from USD 5,000."
+      },
+      {
+        "key": "dental",
+        "label": "20 porcelain veneers",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 8,400 per package",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case. Twenty veneers only."
+      },
+      {
+        "key": "dental",
+        "label": "Zirconia crown",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 900 per crown",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case."
+      },
+      {
+        "key": "dental",
+        "label": "Porcelain crown",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 600 per crown",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case."
+      },
+      {
+        "key": "dental",
+        "label": "Composite filling",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 100 per filling",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case."
+      },
+      {
+        "key": "dental",
+        "label": "Root canal treatment (endodontics)",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 250 per treatment",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case."
+      },
+      {
+        "key": "dental",
+        "label": "Composite veneer",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 450 per tooth",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case."
+      },
+      {
+        "key": "dental",
+        "label": "In-office teeth whitening",
+        "url": "https://burbanodentalstudio.com/en/prices",
+        "price": "From USD 300 per treatment",
+        "priceUrl": "https://burbanodentalstudio.com/en/prices",
+        "note": "International starting price in Bogotá. Request a written quote for your case."
       }
     ],
     "area": "bogota",
@@ -2586,6 +3040,22 @@
     "registryId": "110010431101",
     "area": "bogota",
     "id": "e462d3767f13"
+  },
+  {
+    "name": "Centro Vascular del Lago",
+    "address": "Calle 116 #9-72, Consultorios 602 y 603, Bogotá, Colombia",
+    "website": "https://centrovasculardellago.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Vascular care",
+        "url": "https://centrovasculardellago.com/"
+      }
+    ],
+    "registryId": "110011623901",
+    "id": "072516d3cab0",
+    "area": "bogota"
   },
   {
     "name": "Centro de Ortopedia y Traumatología",
@@ -3156,6 +3626,27 @@
     "id": "e0160e72d874"
   },
   {
+    "name": "IPS Odontológica Dra. Patricia Caicedo – Palo Blanco",
+    "address": "Carrera 70G #71B-26, Palo Blanco, Bogotá, Colombia",
+    "website": "https://www.drapatriciacaicedo.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.drapatriciacaicedo.com/"
+      }
+    ],
+    "registryId": "110013853901",
+    "id": "d176c28b7b73",
+    "area": "bogota",
+    "pin": [
+      4.6851375,
+      -74.0932516
+    ],
+    "pinSource": "https://www.drapatriciacaicedo.com/"
+  },
+  {
     "name": "Immagin Odontología – Sede 1",
     "address": "Carrera 102B #150-19, Local 5, Bogotá, Colombia",
     "website": "https://immaginodontologia.com/",
@@ -3570,6 +4061,22 @@
     "id": "173a051efb40"
   },
   {
+    "name": "Unidad Médica Diagnóstica Espinosa Gómez – Chapinero",
+    "address": "Carrera 11 #73-40, Bogotá, Colombia",
+    "website": "https://www.espinosagomez.com/sedes/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Clinical laboratory testing",
+        "url": "https://www.espinosagomez.com/sedes/"
+      }
+    ],
+    "registryId": "110010440401",
+    "id": "eab0842b9d80",
+    "area": "bogota"
+  },
+  {
     "name": "Unidad Médica Rionegro",
     "address": "Calle 76 #20C-42, Bogotá, Colombia",
     "website": "https://www.unidadmedicarionegro.com/contacto/",
@@ -3693,7 +4200,7 @@
     "name": "Medicare Dental Clinic Budapest",
     "address": "Eiffel Square, Teréz krt. 55–57, 1062 Budapest, Hungary",
     "website": "https://www.mdentalclinic.eu/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "dental",
@@ -3702,6 +4209,30 @@
         "price": "EUR 636 per implant including surgical fee",
         "note": "EUR 381 implant plus EUR 255 surgery. Confirm separate crown, abutment, scans and any ancillary care.",
         "priceUrl": "https://www.mdentalclinic.eu/prices"
+      },
+      {
+        "key": "dental",
+        "label": "Alpha Bio All-on-4 travel package",
+        "url": "https://www.mdentalclinic.eu/prices",
+        "price": "EUR 8,494 per jaw",
+        "priceUrl": "https://www.mdentalclinic.eu/prices",
+        "note": "Four implants, zirconia bridge, 14 nights, airport transfers, consultations and X-rays. Excludes sinus lift and bone graft."
+      },
+      {
+        "key": "dental",
+        "label": "Straumann All-on-4 travel package",
+        "url": "https://www.mdentalclinic.eu/prices",
+        "price": "EUR 10,287 per jaw",
+        "priceUrl": "https://www.mdentalclinic.eu/prices",
+        "note": "Four implants, zirconia bridge, 14 nights, airport transfers, consultations and X-rays. Excludes sinus lift and bone graft."
+      },
+      {
+        "key": "dental",
+        "label": "24 zirconia crowns with accommodation",
+        "url": "https://www.mdentalclinic.eu/prices",
+        "price": "EUR 9,669 per package",
+        "priceUrl": "https://www.mdentalclinic.eu/prices",
+        "note": "Includes temporaries, ten nights, airport transfers, consultations and X-rays. Excludes root canals and core build-ups."
       }
     ],
     "area": "budapest",
@@ -3731,12 +4262,12 @@
         "key": "dermatology",
         "label": "Domestic wrinkle toxin",
         "url": "https://busanskinclinicabijou.com/en/",
-        "price": "KRW 16,500 per session for one area",
-        "note": "VAT excluded. Branch menu dated December 15, 2026. Prices may change.",
+        "price": "KRW 15,000 per session for one area",
+        "note": "VAT excluded. December 15, 2026 branch menu. Prices can change daily. Confirm eligibility and the total.",
         "priceUrl": "https://busanskinclinicabijou.com/en/"
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://busanskinclinicabijou.com/en/",
     "pin": [
       35.155668,
@@ -3750,7 +4281,7 @@
     "name": "Baro Dental Clinic - Seomyeon",
     "address": "5th Floor, SJ Medical Building, 698-1 Jungang-daero, Busanjin-gu, Busan 47295, South Korea",
     "website": "https://www.busandentalclinic.com/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "dental",
@@ -3759,6 +4290,38 @@
         "price": "From KRW 800,000 per tooth",
         "note": "Includes fixture, custom abutment and crown. Bone graft or sinus lift costs extra if needed.",
         "priceUrl": "https://www.busandentalclinic.com/implants"
+      },
+      {
+        "key": "dental",
+        "label": "Straumann premium implant with abutment and crown",
+        "url": "https://www.busandentalclinic.com/pricing",
+        "price": "KRW 1,750,000 per restored tooth",
+        "priceUrl": "https://www.busandentalclinic.com/pricing",
+        "note": "Non-covered, VAT-exempt fee. Confirm the plan and final cost at the visit. Includes a custom abutment and crown. Grafting or sinus lift costs extra."
+      },
+      {
+        "key": "dental",
+        "label": "Osstem KS premium implant with abutment and crown",
+        "url": "https://www.busandentalclinic.com/pricing",
+        "price": "KRW 1,200,000 per restored tooth",
+        "priceUrl": "https://www.busandentalclinic.com/pricing",
+        "note": "Non-covered, VAT-exempt fee. Confirm the plan and final cost at the visit. Includes a custom abutment and crown. Grafting or sinus lift costs extra."
+      },
+      {
+        "key": "dental",
+        "label": "Dental CT scan",
+        "url": "https://www.busandentalclinic.com/pricing",
+        "price": "KRW 30,000 per scan",
+        "priceUrl": "https://www.busandentalclinic.com/pricing",
+        "note": "Non-covered, VAT-exempt fee. Confirm the plan and final cost at the visit."
+      },
+      {
+        "key": "dental",
+        "label": "Orthodontic diagnosis",
+        "url": "https://www.busandentalclinic.com/pricing",
+        "price": "KRW 100,000 per assessment",
+        "priceUrl": "https://www.busandentalclinic.com/pricing",
+        "note": "Non-covered, VAT-exempt fee. Confirm the plan and final cost at the visit. Credited toward treatment if you proceed."
       }
     ],
     "area": "busan",
@@ -3784,6 +4347,22 @@
     ],
     "area": "busan",
     "id": "ced07b904822"
+  },
+  {
+    "name": "Dariahn Vein Clinic",
+    "address": "17F, 74, Seomyeon-ro, Busanjin-gu, Busan, Korea",
+    "website": "https://www.okvein.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Varicose vein care",
+        "url": "https://www.okvein.co.kr/"
+      }
+    ],
+    "registryId": "M-2021-02-08-6049",
+    "id": "d5207f604b8d",
+    "area": "busan"
   },
   {
     "name": "Daybeau Clinic - Seomyeon",
@@ -3923,6 +4502,27 @@
     }
   },
   {
+    "name": "Keunhim Hospital",
+    "address": "246, Sincheon-daero, Busanjin-gu, Busan, Korea",
+    "website": "https://keunhim.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Orthopedics",
+        "url": "https://keunhim.com/"
+      }
+    ],
+    "registryId": "M-2024-02-03-7638",
+    "id": "6936456fb4cd",
+    "area": "busan",
+    "pin": [
+      35.163658,
+      129.051169
+    ],
+    "pinSource": "https://keunhim.com/"
+  },
+  {
     "name": "Kosin University Gospel Hospital",
     "address": "262, Gamcheon-ro, Seo-gu, Busan",
     "website": "https://www.kosinmed.or.kr/",
@@ -3936,7 +4536,12 @@
     "checked": "2026-12-30",
     "registryId": "M-2009-02-01-1333",
     "area": "busan",
-    "id": "eceadb813610"
+    "id": "eceadb813610",
+    "pin": [
+      35.0803993,
+      129.0159305
+    ],
+    "pinSource": "https://www.kosinmed.or.kr/use/use_5.php"
   },
   {
     "name": "Liftree Plastic Surgery",
@@ -4027,6 +4632,59 @@
       "role": "clinician-led",
       "source": "https://themisoan.com/about/doctors/"
     }
+  },
+  {
+    "name": "Myungeun Hospital",
+    "address": "184, World cup-daero, Yeonje-gu, Busan, Korea",
+    "website": "https://www.myungeun.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Health screening",
+        "url": "https://www.myungeun.co.kr/"
+      }
+    ],
+    "registryId": "M-2025-02-03-08843",
+    "id": "a218f22962d3",
+    "area": "busan"
+  },
+  {
+    "name": "New York Dental Hospital – Seomyeon",
+    "address": "4F, 704 Jungang-daero, Busanjin-gu, Busan, Republic of Korea",
+    "website": "https://www.nydc.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.nydc.co.kr/"
+      }
+    ],
+    "registryId": "M-2026-02-05-09711",
+    "id": "2a914d553d6b",
+    "area": "busan"
+  },
+  {
+    "name": "New York Seoul Dental Clinic",
+    "address": "3F, 1111 Jungang-daero, Yeonje-gu, Busan, Republic of Korea",
+    "website": "https://www.nyseoul.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.nyseoul.com/"
+      }
+    ],
+    "registryId": "M-2026-02-05-709210",
+    "id": "8499441cf26b",
+    "area": "busan",
+    "pin": [
+      35.186748,
+      129.081145
+    ],
+    "pinSource": "https://www.nyseoul.com/"
   },
   {
     "name": "PPEUM Global Clinic - Busan",
@@ -4155,6 +4813,43 @@
       "role": "clinician-led",
       "source": "https://jeyderma.com/sub/about/about.php"
     }
+  },
+  {
+    "name": "UK Plastic Surgery Clinic",
+    "address": "6F, 365 Haeun-daero, Haeundae-gu, Busan, Republic of Korea",
+    "website": "https://ukps.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://ukps.co.kr/"
+      }
+    ],
+    "registryId": "M-2026-02-08-708967",
+    "id": "de3a8b45587d",
+    "area": "busan",
+    "pin": [
+      35.1704318,
+      129.1374368
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
+  },
+  {
+    "name": "Vista Eye Clinic",
+    "address": "505, Jwadongsunhwan-ro, Haeundae-gu, Busan, Korea",
+    "website": "https://www.vistaeye.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Ophthalmology",
+        "url": "https://www.vistaeye.co.kr/"
+      }
+    ],
+    "registryId": "M-2021-02-08-6133",
+    "id": "f1077561f5f5",
+    "area": "busan"
   },
   {
     "name": "YOU&I Skin Clinic - Busan",
@@ -4289,6 +4984,22 @@
     "id": "a4dada8d9c8d"
   },
   {
+    "name": "Centro de Implantes Dentales",
+    "address": "Carrera 44 #6A-46, Nueva Tequendama, Cali, Colombia",
+    "website": "https://centrodeimplantesdentales.co/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental implants",
+        "url": "https://centrodeimplantesdentales.co/"
+      }
+    ],
+    "registryId": "760010820801",
+    "id": "d34d3767a563",
+    "area": "cali"
+  },
+  {
     "name": "Clínica Cuerpo y Color",
     "address": "Carrera 66A #6-168, Cali, Colombia",
     "website": "https://clinicacuerpoycolor.com.co/",
@@ -4318,7 +5029,12 @@
     "checked": "2026-12-30",
     "registryId": "760010043801",
     "area": "cali",
-    "id": "8628038ea151"
+    "id": "8628038ea151",
+    "pin": [
+      3.4615585,
+      -76.5290685
+    ],
+    "pinSource": "https://www.dime.com.co/"
   },
   {
     "name": "Clínica Dali",
@@ -4465,6 +5181,22 @@
     "id": "b04f928a29db"
   },
   {
+    "name": "Clínica de Fracturas de Cali",
+    "address": "Calle 6 #42-38, Cali, Colombia",
+    "website": "https://www.clinicadefracturascali.com/contacto/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Orthopedics",
+        "url": "https://www.clinicadefracturascali.com/contacto/"
+      }
+    ],
+    "registryId": "760010250801",
+    "id": "b089916fa8fa",
+    "area": "cali"
+  },
+  {
     "name": "Clínica de Otorrinolaringología y Cirugía Plástica",
     "address": "Avenida 4 Norte #14N-38, Cali, Colombia",
     "website": "https://otorrinoscali.com/",
@@ -4566,6 +5298,22 @@
     "id": "f163ba055224"
   },
   {
+    "name": "Prisma Odontología Estética",
+    "address": "Calle 5D #38A-35, Torre 2, Piso 10, Consultorio 1015, Cali, Colombia",
+    "website": "https://prismaodontologiaestetica.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://prismaodontologiaestetica.com/"
+      }
+    ],
+    "registryId": "760010981201",
+    "id": "da54bd943dff",
+    "area": "cali"
+  },
+  {
     "name": "Hospital Amerimed Cancún",
     "address": "Av. Tulum Sur 260, Supermanzana 7, Centro, Cancún, Quintana Roo 77500, Mexico",
     "website": "https://amerimedcancun.com/check-ups/",
@@ -4634,10 +5382,31 @@
     "registryId": "QRSMP002592"
   },
   {
+    "name": "Hospital Quirúrgica del Sur",
+    "address": "Av. López Portillo, SM 59, Mza. 37, Lotes 2–3, Quintana Roo, Cancún, Mexico",
+    "website": "https://quirurgicadelsur.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Emergency care",
+        "url": "https://quirurgicadelsur.com/"
+      }
+    ],
+    "registryId": "QRSMP001334",
+    "id": "935ec8b8ed80",
+    "area": "cancun",
+    "pin": [
+      21.15887,
+      -86.857496
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx"
+  },
+  {
     "name": "Prime Advanced Dentistry",
     "address": "Blvd. Kukulcan km 7.9, Punta Cancún, Zona Hotelera, Cancún, Quintana Roo 77500, Mexico",
     "website": "https://primeadvanceddentistry.com/prices/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "dental",
@@ -4646,6 +5415,38 @@
         "price": "From USD 10,000 per arch",
         "note": "One arch. Confirm the prosthesis, number of visits, and costs for travel and other procedures.",
         "priceUrl": "https://primeadvanceddentistry.com/prices/"
+      },
+      {
+        "key": "dental",
+        "label": "Zirconia crown",
+        "url": "https://primeadvanceddentistry.com/prices/",
+        "price": "USD 450 per tooth",
+        "priceUrl": "https://primeadvanceddentistry.com/prices/",
+        "note": "Cancún price. Confirm any additional procedures and travel separately."
+      },
+      {
+        "key": "dental",
+        "label": "E-max porcelain crown",
+        "url": "https://primeadvanceddentistry.com/prices/",
+        "price": "USD 450 per tooth",
+        "priceUrl": "https://primeadvanceddentistry.com/prices/",
+        "note": "Cancún price. Confirm any additional procedures and travel separately."
+      },
+      {
+        "key": "dental",
+        "label": "12 E-max veneers",
+        "url": "https://primeadvanceddentistry.com/prices/",
+        "price": "USD 5,400 per package",
+        "priceUrl": "https://primeadvanceddentistry.com/prices/",
+        "note": "Cancún price. Confirm any additional procedures and travel separately. Six per arch. Hotel, clinic and airport transfers listed. Confirm lodging separately."
+      },
+      {
+        "key": "dental",
+        "label": "20 mixed-material crowns",
+        "url": "https://primeadvanceddentistry.com/prices/",
+        "price": "USD 9,000 per package",
+        "priceUrl": "https://primeadvanceddentistry.com/prices/",
+        "note": "Cancún price. Confirm any additional procedures and travel separately. Ten E-max and ten zirconia molar crowns. Transfers listed. Confirm lodging separately."
       }
     ],
     "area": "cancun",
@@ -4739,6 +5540,22 @@
     "area": "cariacica",
     "id": "234825b3b893",
     "locatorName": "Cariacica"
+  },
+  {
+    "name": "Atendemos IPS – Manga",
+    "address": "Avenida Jiménez, Calle 26 #17-142, Manga, Cartagena, Colombia",
+    "website": "https://atendemosips.com/contactanos-nuevo/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "General medicine",
+        "url": "https://atendemosips.com/"
+      }
+    ],
+    "registryId": "130010320001",
+    "id": "746841c3ef9a",
+    "area": "cartagena"
   },
   {
     "name": "Cedimagen – Manga",
@@ -4933,9 +5750,65 @@
         "price": "THB 1,000–2,000 per tooth",
         "note": "Standard case. The clinic adds THB 100 per visit for sterilization. Complex cases may cost more.",
         "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html"
+      },
+      {
+        "key": "dental",
+        "label": "Intraoral digital X-ray",
+        "url": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "price": "THB 150 per film",
+        "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "note": "Add THB 100 for sterilization at each visit. Fees apply to standard cases and can change after examination."
+      },
+      {
+        "key": "dental",
+        "label": "Extraoral digital X-ray",
+        "url": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "price": "THB 500 per film",
+        "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "note": "Add THB 100 for sterilization at each visit. Fees apply to standard cases and can change after examination."
+      },
+      {
+        "key": "dental",
+        "label": "Dental CT scan",
+        "url": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "price": "THB 3,500 per scan",
+        "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "note": "Add THB 100 for sterilization at each visit. Fees apply to standard cases and can change after examination."
+      },
+      {
+        "key": "dental",
+        "label": "In-office tooth whitening",
+        "url": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "price": "THB 9,000 per full mouth",
+        "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "note": "Add THB 100 for sterilization at each visit. Fees apply to standard cases and can change after examination."
+      },
+      {
+        "key": "dental",
+        "label": "Composite veneer",
+        "url": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "price": "THB 4,000–6,000 per tooth",
+        "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "note": "Add THB 100 for sterilization at each visit. Fees apply to standard cases and can change after examination."
+      },
+      {
+        "key": "dental",
+        "label": "Cleaning and polishing",
+        "url": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "price": "THB 800–1,700 per full mouth",
+        "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "note": "Add THB 100 for sterilization at each visit. Fees apply to standard cases and can change after examination."
+      },
+      {
+        "key": "dental",
+        "label": "Deep cleaning and gum treatment",
+        "url": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "price": "THB 2,000–8,000 per full mouth",
+        "priceUrl": "https://www.dentalworldchiangmai.com/price-eng.html",
+        "note": "Add THB 100 for sterilization at each visit. Fees apply to standard cases and can change after examination."
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://www.dentalworldchiangmai.com/contactus-eng.html",
     "pin": [
       18.780842,
@@ -5474,6 +6347,27 @@
     "locatorName": "Redenção"
   },
   {
+    "name": "Americas Hospital",
+    "address": "Avenida de las Américas 932, Ayuntamiento, Jalisco 44620, Guadalajara, Mexico",
+    "website": "https://www.americashospital.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Hospital care",
+        "url": "https://www.americashospital.com/"
+      }
+    ],
+    "registryId": "JCSMP000086",
+    "id": "770ae48d6a32",
+    "area": "guadalajara",
+    "pin": [
+      20.694996,
+      -103.373105
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx"
+  },
+  {
     "name": "Hospital Angeles del Carmen",
     "address": "Calle Tarascos 3435, Monraz, 44670 Guadalajara, Jal, Mexico",
     "website": "https://hospitalangeles.com/delcarmen/servicios/unidad-integral-de-diagnostico-check-up",
@@ -5889,6 +6783,86 @@
     }
   },
   {
+    "name": "Gene Health Medical Center",
+    "address": "6F–8F, 34, Incheon tower-daero 132beon-gil, Yeonsu-gu, Incheon, Korea",
+    "website": "https://www.genehealth.or.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Health screening",
+        "url": "https://www.genehealth.or.kr/"
+      }
+    ],
+    "registryId": "M-2021-04-08-6294",
+    "id": "e6bc086ef009",
+    "area": "incheon"
+  },
+  {
+    "name": "HanGil Eye Hospital",
+    "address": "35, Bupyeong-daero, Bupyeong-gu, Incheon",
+    "website": "https://www.hangileye.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Ophthalmology",
+        "url": "https://www.hangileye.co.kr/"
+      }
+    ],
+    "registryId": "M-2009-04-03-0280",
+    "id": "dba21eb699b4",
+    "area": "incheon"
+  },
+  {
+    "name": "Incheon Terminal Orthopaedic Clinic",
+    "address": "5F, 4, Inha-ro 489beon-gil, Namdong-gu, Incheon, Korea",
+    "website": "https://www.incheonos.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Orthopedics",
+        "url": "https://www.incheonos.com/"
+      }
+    ],
+    "registryId": "M-2024-04-08-7875",
+    "id": "fa399a53f5eb",
+    "area": "incheon"
+  },
+  {
+    "name": "Inha University Hospital",
+    "address": "27 Inhang-ro, Jemulpo-gu, Incheon, Republic of Korea",
+    "website": "https://www.inha.com/page/main",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiovascular care",
+        "url": "https://www.inha.com/page/main"
+      }
+    ],
+    "registryId": "M-2009-04-01-0495",
+    "id": "736cb4b2fa6d",
+    "area": "incheon"
+  },
+  {
+    "name": "International Baro Hospital",
+    "address": "518, Seokjeong-ro, Namdong-gu, Incheon, Korea",
+    "website": "https://www.smartbaro.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Health screening",
+        "url": "https://www.smartbaro.com/"
+      }
+    ],
+    "registryId": "M-2021-04-03-6278",
+    "id": "c9ed552397fe",
+    "area": "incheon"
+  },
+  {
     "name": "Lienjang Clinic - Incheon",
     "address": "7F, 4 Inha-ro 489beon-gil, Namdong-gu, Incheon",
     "website": "https://incheon.lienjang.com/page/map",
@@ -5908,6 +6882,86 @@
     "area": "incheon",
     "id": "33b816550d9c",
     "registryId": "M-2019-04-08-5348"
+  },
+  {
+    "name": "Live Dental Hospital – Incheon",
+    "address": "2F and 3F, 52 Bupyeong-daero, Bupyeong-gu, Incheon, Republic of Korea",
+    "website": "https://liveliveh.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://liveliveh.com/"
+      }
+    ],
+    "registryId": "M-2018-04-04-5071",
+    "id": "6344854bb0aa",
+    "area": "incheon"
+  },
+  {
+    "name": "Naeun Hospital",
+    "address": "23 Wonjeok-ro, Seohae-gu, Incheon, Republic of Korea",
+    "website": "https://www.luga.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Health screening",
+        "url": "https://www.luga.co.kr/"
+      }
+    ],
+    "registryId": "M-2020-04-02-5853",
+    "id": "e667feef8e46",
+    "area": "incheon"
+  },
+  {
+    "name": "Nazareth International Hospital",
+    "address": "98, Meonugeum-ro, Yeonsu-gu, Incheon, Korea",
+    "website": "https://nasaret.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Health screening",
+        "url": "https://nasaret.co.kr/"
+      }
+    ],
+    "registryId": "M-2023-04-02-7065",
+    "id": "10d5ea28d7c2",
+    "area": "incheon"
+  },
+  {
+    "name": "Pieobom Clinic – Songdo",
+    "address": "Building A, Suite 201, 160 Central-ro, Yeonsu-gu, Incheon, Republic of Korea",
+    "website": "https://songdo.pieobom.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://songdo.pieobom.com/"
+      }
+    ],
+    "registryId": "M-2025-04-08-8660",
+    "id": "573926034df1",
+    "area": "incheon"
+  },
+  {
+    "name": "Rebom Dental Clinic",
+    "address": "6F, 22 Harmony-ro 178beon-gil, Yeonsu-gu, Incheon, Republic of Korea",
+    "website": "https://rebomdental.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://rebomdental.com/"
+      }
+    ],
+    "registryId": "M-2025-04-05-09400",
+    "id": "f71f7ab9bad0",
+    "area": "incheon"
   },
   {
     "name": "Rit Clinic",
@@ -5932,6 +6986,38 @@
       "role": "clinician-led",
       "source": "https://www.ritclinic.co.kr/%EC%9D%98%EB%A3%8C%EC%A7%84-%EC%86%8C%EA%B0%9C"
     }
+  },
+  {
+    "name": "Seoul Smart Dental Clinic – Songdo",
+    "address": "Building B, 4F, 40 Cheomdan-daero, Yeonsu-gu, Incheon, Republic of Korea",
+    "website": "https://www.seoulsmartdc.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.seoulsmartdc.com/"
+      }
+    ],
+    "registryId": "M-2025-04-05-8583",
+    "id": "aa45f63014b3",
+    "area": "incheon"
+  },
+  {
+    "name": "Seoul T Plant Dental",
+    "address": "6F, 11, Gwangjang-ro 4beon-gil, Bupyeong-gu, Incheon, Korea",
+    "website": "https://stpdental.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://stpdental.co.kr/"
+      }
+    ],
+    "registryId": "M-2021-04-05-6207",
+    "id": "59ca6ad5c3b3",
+    "area": "incheon"
   },
   {
     "name": "Serophim Dermatology Clinic",
@@ -5972,7 +7058,12 @@
     "checked": "2026-12-30",
     "registryId": "M-2024-04-08-7784",
     "area": "incheon",
-    "id": "698b5bc28e5f"
+    "id": "698b5bc28e5f",
+    "pin": [
+      37.4435996185953,
+      126.701594432935
+    ],
+    "pinSource": "https://www.tami4u.com/"
   },
   {
     "name": "The Yul Dermatology",
@@ -6038,6 +7129,22 @@
     "area": "incheon",
     "id": "cf9364bb202b",
     "registryId": "M-2018-04-08-5021"
+  },
+  {
+    "name": "Ye-On Dental Hospital",
+    "address": "5F, 6, Ieum 4-ro, Geomdan-gu, Incheon, Korea",
+    "website": "https://gd365.ye-on.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://gd365.ye-on.com/"
+      }
+    ],
+    "registryId": "M-2024-04-04-8064",
+    "id": "c07c70de0b1a",
+    "area": "incheon"
   },
   {
     "name": "Acıbadem Altunizade Hospital",
@@ -6273,6 +7380,27 @@
     "registryId": "hospital-231"
   },
   {
+    "name": "BestDent Ataşehir",
+    "address": "Küçükbakkalköy Mah., Elmalı Sk. No:8, Ataşehir, İstanbul",
+    "website": "https://bestdent.com.tr/en/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://bestdent.com.tr/en/"
+      }
+    ],
+    "registryId": "other-658",
+    "id": "bf176ab105db",
+    "area": "istanbul",
+    "pin": [
+      40.986778,
+      29.110785
+    ],
+    "pinSource": "https://bestdent.com.tr/en/"
+  },
+  {
     "name": "Beylikdüzü Kolan Hospital",
     "address": "Adnan Kahveci Mah. Osmanlı Cad. No:23, Gürpınar, Beylikdüzü, İstanbul, Türkiye",
     "website": "https://kolanhastanesi.com.tr/istun-beylikduzu-kolan-hospital/",
@@ -6292,6 +7420,27 @@
     "area": "istanbul",
     "id": "4ecebbad9b4d",
     "registryId": "hospital-244"
+  },
+  {
+    "name": "Biruni Üniversitesi Diş Hastanesi",
+    "address": "Merkezefendi Mahallesi G/75 Sokak No:1-13 Zeytinburnu/İstanbul",
+    "website": "https://www.birunidis.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.birunidis.com/"
+      }
+    ],
+    "registryId": "hospital-196",
+    "id": "23ee06d856a7",
+    "area": "istanbul",
+    "pin": [
+      41.0180166,
+      28.9146022
+    ],
+    "pinSource": "https://www.birunidis.com/"
   },
   {
     "name": "Büyükçekmece Kolan Hospital",
@@ -6390,6 +7539,22 @@
     ],
     "pinSource": "https://cosmedica.com/contact/",
     "registryId": "medical-center-57"
+  },
+  {
+    "name": "DMR Dent",
+    "address": "Levent Mah. Karanfil Sok. No:20 Beşiktaş/İstanbul",
+    "website": "https://www.dmrdent.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.dmrdent.com/"
+      }
+    ],
+    "registryId": "other-808",
+    "id": "35cfc858ca5d",
+    "area": "istanbul"
   },
   {
     "name": "DT. AYŞE KÖSE YENİTURAN MUAYENEHANESİ",
@@ -6519,6 +7684,22 @@
     "area": "istanbul",
     "id": "8d3b27adbed6",
     "registryId": "other-755"
+  },
+  {
+    "name": "Dentavega – Kadıköy",
+    "address": "Fahrettin Kerim Gökay Cad. No:187A, Kadıköy, İstanbul",
+    "website": "https://dentavega.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://dentavega.com/"
+      }
+    ],
+    "registryId": "other-762",
+    "id": "f0d4cf1d868a",
+    "area": "istanbul"
   },
   {
     "name": "Doç. Dr. Adem Binnetoğlu Muayenehanesi",
@@ -6732,6 +7913,27 @@
     "id": "fe4b296bbdba"
   },
   {
+    "name": "Dr. Ali Çetinkaya",
+    "address": "Barbaros Mah. Başak Cengiz Sok. Bina No:2 Varyap Meridian B Blok İç Kapı No:5 Ataşehir/İstanbul",
+    "website": "https://www.dralicetinkaya.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Rhinoplasty",
+        "url": "https://www.dralicetinkaya.com/"
+      }
+    ],
+    "registryId": "private-practice-1016",
+    "id": "d73fee0ed259",
+    "area": "istanbul",
+    "pin": [
+      41.0005585,
+      29.1014202
+    ],
+    "pinSource": "https://www.dralicetinkaya.com/"
+  },
+  {
     "name": "Dr. Ayhan Işık Erdal",
     "address": "Teşvikiye Caddesi No:9/12, Şişli, İstanbul, Türkiye",
     "website": "https://ayhanisikerdal.com/",
@@ -6755,6 +7957,22 @@
       "role": "owner-operator",
       "source": "https://ayhanisikerdal.com/about"
     }
+  },
+  {
+    "name": "Dr. Bahadır Baykal",
+    "address": "Mahmutbey Mah. Taşocağı Yolu Cad. Bina No:3 İç Kapı No:200 Bağcılar/İstanbul",
+    "website": "https://bahadirbaykal.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Rhinoplasty",
+        "url": "https://bahadirbaykal.com/"
+      }
+    ],
+    "registryId": "private-practice-1042",
+    "id": "8410f8d5d157",
+    "area": "istanbul"
   },
   {
     "name": "Dr. Birgül Altuntürk Muayenehanesi",
@@ -6792,6 +8010,22 @@
       29.120003
     ],
     "pinSource": "https://www.burakdemirhan.com/en"
+  },
+  {
+    "name": "Dr. Dilek Abul",
+    "address": "Göktürk Merkez Mah. Tan Sok. No:1A/9 Eyüpsultan/İstanbul",
+    "website": "https://www.drdilekabul.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Ophthalmology",
+        "url": "https://www.drdilekabul.com/"
+      }
+    ],
+    "registryId": "private-practice-1092",
+    "id": "6bb81d9abb00",
+    "area": "istanbul"
   },
   {
     "name": "Dr. Dt. Nazlı Güleç Baca Muayenehanesi",
@@ -6892,7 +8126,44 @@
     "checked": "2026-12-30",
     "registryId": "private-practice-854",
     "area": "istanbul",
-    "id": "9707cc979ba6"
+    "id": "9707cc979ba6",
+    "pin": [
+      40.9629151,
+      29.0763333
+    ],
+    "pinSource": "https://www.drmustafatan.com.tr/iletisim/"
+  },
+  {
+    "name": "Dr. Nilay Karaca",
+    "address": "Vali Konağı Cad. No:73, Kat 2, Şişli, İstanbul",
+    "website": "https://nilaykaraca.com/iletisim",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Gynecology",
+        "url": "https://nilaykaraca.com/iletisim"
+      }
+    ],
+    "registryId": "private-practice-1236",
+    "id": "fd136b982d4b",
+    "area": "istanbul"
+  },
+  {
+    "name": "Dr. Onur Yaman",
+    "address": "Ataköy, Çobançeşme E-5 Yanyol Cad., B Blok 20/2 No:65, Bakırköy, İstanbul",
+    "website": "https://profdronuryaman.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Spine care",
+        "url": "https://profdronuryaman.com/"
+      }
+    ],
+    "registryId": "private-practice-1545",
+    "id": "6305399d2dec",
+    "area": "istanbul"
   },
   {
     "name": "Dr. Sinan Akyürek Muayenehanesi",
@@ -6914,6 +8185,38 @@
       28.993474
     ],
     "pinSource": "https://sinanakyurek.com/"
+  },
+  {
+    "name": "Dr. Tamer Yavaş",
+    "address": "İncirli Cad., Kıbrıs Sok. No:1/5, Bakırköy, İstanbul",
+    "website": "https://www.tameryavas.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Rhinoplasty",
+        "url": "https://www.tameryavas.com/"
+      }
+    ],
+    "registryId": "private-practice-1311",
+    "id": "b43cc37ab2c9",
+    "area": "istanbul"
+  },
+  {
+    "name": "Dr. Taner Yiğit",
+    "address": "Harbiye Mah., Abdi İpekçi Cad., Reasürans Han 2 No:61, Kat 6, Şişli, İstanbul",
+    "website": "https://drtaneryigit.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "bariatric",
+        "label": "Bariatric surgery",
+        "url": "https://drtaneryigit.com/"
+      }
+    ],
+    "registryId": "private-practice-1408",
+    "id": "77ff2cd7dc26",
+    "area": "istanbul"
   },
   {
     "name": "Dr. Terziler Exclusive Clinic",
@@ -6957,6 +8260,22 @@
     "id": "e9e6cd36fbdd"
   },
   {
+    "name": "Dr. Yener Demirtaş",
+    "address": "Barbaros Mah. My Newwork Ihlamur Bulvarı Cd. No:3/25 Ataşehir/İstanbul",
+    "website": "https://www.yenerdemirtas.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Lipedema treatment",
+        "url": "https://www.yenerdemirtas.com/"
+      }
+    ],
+    "registryId": "private-practice-762",
+    "id": "cede93f44ceb",
+    "area": "istanbul"
+  },
+  {
     "name": "Dr. Ömer Erdoğan Muayenehanesi",
     "address": "Harbiye Mah. Maçka Cad. Bina No:18 İç Kapı No:1 Şişli/İstanbul",
     "website": "https://www.dromererdogan.com/",
@@ -6980,6 +8299,22 @@
       "role": "owner-operator",
       "source": "https://www.dromererdogan.com/"
     }
+  },
+  {
+    "name": "Dr. İlkay Hüthüt",
+    "address": "Ebulula Mardin Cad., Çağlayan Sitesi C Blok No:10, Daire 1, Beşiktaş, İstanbul",
+    "website": "https://www.ilkayhuthut.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Hair transplantation",
+        "url": "https://www.ilkayhuthut.com/"
+      }
+    ],
+    "registryId": "private-practice-1167",
+    "id": "28036945e4d0",
+    "area": "istanbul"
   },
   {
     "name": "Dr.Seda Kurban Muayenehanesi",
@@ -7160,6 +8495,22 @@
     ],
     "pinSource": "https://www.hermestclinic.com/contact-us/",
     "registryId": "other-1099"
+  },
+  {
+    "name": "Hisar Intercontinental Hospital",
+    "address": "Site Yolu Caddesi No:7, Ümraniye, İstanbul",
+    "website": "https://hisarhospital.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology",
+        "url": "https://hisarhospital.com/"
+      }
+    ],
+    "registryId": "hospital-261",
+    "id": "a472be113c6b",
+    "area": "istanbul"
   },
   {
     "name": "Hospitadent Bakırköy",
@@ -7822,7 +9173,12 @@
     "checked": "2026-12-30",
     "registryId": "private-practice-1163",
     "area": "istanbul",
-    "id": "0fc9160aa9f9"
+    "id": "0fc9160aa9f9",
+    "pin": [
+      41.0124016,
+      29.0533428
+    ],
+    "pinSource": "https://www.opdrhulyatoklucu.com/"
   },
   {
     "name": "Op. Dr. Mahmut Muhsin Yılmaz Muayenehanesi",
@@ -7838,7 +9194,12 @@
     "checked": "2026-12-30",
     "registryId": "private-practice-1182",
     "area": "istanbul",
-    "id": "9a64d020c524"
+    "id": "9a64d020c524",
+    "pin": [
+      40.9632856,
+      29.0746912
+    ],
+    "pinSource": "https://muhsinyilmaz.com/tr/iletisim"
   },
   {
     "name": "Op. Dr. Meltem Tokel Kayış Muayenehanesi",
@@ -8301,22 +9662,6 @@
     "id": "63801e2cd85d"
   },
   {
-    "name": "Prof. Dr. Mehmet Veli Karaaltın Muayenehanesi",
-    "address": "Vişnezade Mah.Bayıldım Cad. 14/3 Beşiktaş/İstanbul",
-    "website": "https://www.drkaraaltin.com/",
-    "services": [
-      {
-        "key": "cosmetic",
-        "label": "Plastic surgery consultations",
-        "url": "https://www.drkaraaltin.com/"
-      }
-    ],
-    "checked": "2026-12-30",
-    "registryId": "private-practice-1523",
-    "area": "istanbul",
-    "id": "80f390852af9"
-  },
-  {
     "name": "Prof. Dr. Nejat Güney Muayenehanesi",
     "address": "Dikilitaş Mah. Hakkı Yeten Cad. No:10, Beşiktaş, Istanbul, Türkiye",
     "website": "https://nejatguney.com.tr/",
@@ -8641,6 +9986,14 @@
         "key": "cosmetic",
         "label": "Plastic surgery consultations",
         "url": "https://www.drmehmetcomert.com/"
+      },
+      {
+        "key": "cosmetic",
+        "label": "Combined facial rejuvenation plan",
+        "url": "https://www.drmehmetcomert.com/pricing",
+        "price": "From EUR 17,000 per plan",
+        "priceUrl": "https://www.drmehmetcomert.com/pricing",
+        "note": "Surgery takes place at a partner hospital in Beşiktaş. Typically combines face, neck and forehead lifts. Confirm scope, stay and anesthesia. Flights and lodging excluded."
       }
     ],
     "checked": "2026-12-30",
@@ -8753,7 +10106,12 @@
     "practice": {
       "role": "owner-operator",
       "source": "https://www.drsalimbalin.com/"
-    }
+    },
+    "pin": [
+      40.9949373,
+      29.1248453
+    ],
+    "pinSource": "https://www.drsalimbalin.com/"
   },
   {
     "name": "Uzm. Dr. Selim Turan Muayenehanesi",
@@ -8912,7 +10270,12 @@
     "checked": "2026-12-30",
     "registryId": "private-practice-1767",
     "area": "istanbul",
-    "id": "39621d62609e"
+    "id": "39621d62609e",
+    "pin": [
+      41.0412014,
+      28.9869149
+    ],
+    "pinSource": "https://www.ibrahimoskui.com/"
   },
   {
     "name": "Uzm. Dr. İhsan Türkmen Muayenehanesi",
@@ -8950,6 +10313,27 @@
     "registryId": "private-practice-1874",
     "area": "istanbul",
     "id": "528bd833688f"
+  },
+  {
+    "name": "ÖzbuDent – Üsküdar",
+    "address": "Altunizade Mah. Nuhkuyusu Cad. No:98/A Üsküdar/İstanbul",
+    "website": "https://ozbudent.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://ozbudent.com/"
+      }
+    ],
+    "registryId": "other-1111",
+    "id": "ce01277d3e42",
+    "area": "istanbul",
+    "pin": [
+      41.020232,
+      29.03503
+    ],
+    "pinSource": "https://ozbudent.com/"
   },
   {
     "name": "Özel Aile Hastanesi",
@@ -9204,7 +10588,12 @@
     "checked": "2026-12-30",
     "registryId": "hospital-241",
     "area": "istanbul",
-    "id": "de1177df7f5f"
+    "id": "de1177df7f5f",
+    "pin": [
+      41.0797982,
+      28.9066779
+    ],
+    "pinSource": "https://basarihastanesi.com/sayfa/iletisim/"
   },
   {
     "name": "Özel Best Dental İstanbul Ağız ve Diş Sağlığı Polikliniği",
@@ -9331,7 +10720,12 @@
     "checked": "2026-12-30",
     "registryId": "other-712",
     "area": "istanbul",
-    "id": "bc91718bf9c8"
+    "id": "bc91718bf9c8",
+    "pin": [
+      41.0561494,
+      29.0736826
+    ],
+    "pinSource": "https://dent777.com/"
   },
   {
     "name": "Özel Dent Model Ağız ve Diş Sağlığı Polikliniği",
@@ -9422,6 +10816,54 @@
         "key": "dental",
         "label": "Dental care",
         "url": "https://www.denthill.com/"
+      },
+      {
+        "key": "dental",
+        "label": "Dental implant and abutment",
+        "url": "https://www.denthill.com/dental-treatment-costs",
+        "price": "From EUR 250 per implant",
+        "priceUrl": "https://www.denthill.com/dental-treatment-costs",
+        "note": "Indicative starting price for international patients. Materials and extra procedures can change the quote after examination. Crown excluded."
+      },
+      {
+        "key": "dental",
+        "label": "Crown or veneer",
+        "url": "https://www.denthill.com/dental-treatment-costs",
+        "price": "From EUR 150 per tooth",
+        "priceUrl": "https://www.denthill.com/dental-treatment-costs",
+        "note": "Indicative starting price for international patients. Materials and extra procedures can change the quote after examination. The clinic groups crowns and veneers at one starting rate."
+      },
+      {
+        "key": "dental",
+        "label": "20 crowns or veneers",
+        "url": "https://www.denthill.com/dental-treatment-costs",
+        "price": "From EUR 3,000 per package",
+        "priceUrl": "https://www.denthill.com/dental-treatment-costs",
+        "note": "Indicative starting price for international patients. Materials and extra procedures can change the quote after examination. For 20 restorations."
+      },
+      {
+        "key": "dental",
+        "label": "All-on-4 with fixed hybrid prosthesis",
+        "url": "https://www.denthill.com/dental-treatment-costs",
+        "price": "From EUR 4,100 per jaw",
+        "priceUrl": "https://www.denthill.com/dental-treatment-costs",
+        "note": "Indicative starting price for international patients. Materials and extra procedures can change the quote after examination. Includes 4 implants, abutments and a fixed hybrid prosthesis for one jaw."
+      },
+      {
+        "key": "dental",
+        "label": "All-on-6 with fixed hybrid prosthesis",
+        "url": "https://www.denthill.com/dental-treatment-costs",
+        "price": "From EUR 4,900 per jaw",
+        "priceUrl": "https://www.denthill.com/dental-treatment-costs",
+        "note": "Indicative starting price for international patients. Materials and extra procedures can change the quote after examination. Includes 6 implants, abutments and a fixed hybrid prosthesis for one jaw."
+      },
+      {
+        "key": "dental",
+        "label": "Professional teeth whitening",
+        "url": "https://www.denthill.com/dental-treatment-costs",
+        "price": "From EUR 200 per treatment",
+        "priceUrl": "https://www.denthill.com/dental-treatment-costs",
+        "note": "Indicative starting price for international patients. Materials and extra procedures can change the quote after examination."
       }
     ],
     "checked": "2026-12-30",
@@ -9475,7 +10917,12 @@
     "checked": "2026-12-30",
     "registryId": "hospital-248",
     "area": "istanbul",
-    "id": "f7eef1353b68"
+    "id": "f7eef1353b68",
+    "pin": [
+      41.051086,
+      29.00784
+    ],
+    "pinSource": "https://www.dentistanbul.com.tr/"
   },
   {
     "name": "Özel Dijident Ağız Ve Diş Sağlığı Polikliniği",
@@ -9576,7 +11023,12 @@
     "checked": "2026-12-30",
     "registryId": "other-847",
     "area": "istanbul",
-    "id": "03d9ab63b33e"
+    "id": "03d9ab63b33e",
+    "pin": [
+      41.001492,
+      28.8705026
+    ],
+    "pinSource": "https://www.esistanbuldis.com/iletisim/"
   },
   {
     "name": "Özel Esnan Ağız ve Diş Sağlığı Merkezi Topkapı",
@@ -9592,7 +11044,12 @@
     "checked": "2026-12-30",
     "registryId": "other-850",
     "area": "istanbul",
-    "id": "78ed551ca083"
+    "id": "78ed551ca083",
+    "pin": [
+      41.0103742,
+      28.9085323
+    ],
+    "pinSource": "https://www.esnandentalclinics.com/"
   },
   {
     "name": "Özel Estecenter Cerrahi Tıp Merkezi",
@@ -9827,6 +11284,22 @@
     "id": "b6da0f0d9f92"
   },
   {
+    "name": "Özel Levent Hastanesi",
+    "address": "Ortabayır Mahallesi Oto Caddesi No:3 Kağıthane/İstanbul",
+    "website": "https://www.leventhastanesi.com.tr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Health screening",
+        "url": "https://www.leventhastanesi.com.tr/"
+      }
+    ],
+    "registryId": "hospital-275",
+    "id": "c81ed9c8fa92",
+    "area": "istanbul"
+  },
+  {
     "name": "Özel Lifemed Tıp Merkezi",
     "address": "Göztepe Mah. Bağdat Cad. No:191/A Kadıköy/İstanbul",
     "website": "https://www.lifemed.com.tr/",
@@ -9919,6 +11392,30 @@
         "key": "dental",
         "label": "Dental implant care",
         "url": "https://optima-dent.fr/"
+      },
+      {
+        "key": "dental",
+        "label": "Implance implant, abutment and ceramic crown",
+        "url": "https://optima-dent.fr/",
+        "price": "EUR 440 per restored tooth",
+        "priceUrl": "https://optima-dent.fr/",
+        "note": "Final quote depends on tooth count and additional procedures. Includes implant surgery, a titanium abutment and a healing screw."
+      },
+      {
+        "key": "dental",
+        "label": "Zirconia crown on a natural tooth",
+        "url": "https://optima-dent.fr/",
+        "price": "EUR 235 per tooth",
+        "priceUrl": "https://optima-dent.fr/",
+        "note": "Final quote depends on tooth count and additional procedures. Natural tooth only."
+      },
+      {
+        "key": "dental",
+        "label": "E-max ceramic veneer",
+        "url": "https://optima-dent.fr/",
+        "price": "EUR 285 per tooth",
+        "priceUrl": "https://optima-dent.fr/",
+        "note": "Final quote depends on tooth count and additional procedures."
       }
     ],
     "checked": "2026-12-30",
@@ -10408,6 +11905,38 @@
     "id": "e37da2d7fa9d"
   },
   {
+    "name": "Dr. Cem Aslan",
+    "address": "Kazımdirik Mah., 284 Sok. No:2, Folkart Time, Kat 4, Blok 2, Kapı 411–412, Bornova, İzmir",
+    "website": "https://drcemaslan.com/iletisim/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Rhinoplasty",
+        "url": "https://drcemaslan.com/iletisim/"
+      }
+    ],
+    "registryId": "private-practice-1953",
+    "id": "517ad25518e1",
+    "area": "izmir"
+  },
+  {
+    "name": "Dr. Ezgi Aydın",
+    "address": "Korutürk Mah., Mithatpaşa Caddesi No:251 D:A2, Balçova, İzmir",
+    "website": "https://www.dtezgiaydin.com.tr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.dtezgiaydin.com.tr/"
+      }
+    ],
+    "registryId": "private-practice-1982",
+    "id": "04810c632ad1",
+    "area": "izmir"
+  },
+  {
     "name": "Dt. Burak Anıl Sarp Muayenehanesi",
     "address": "Mansuroğlu Mah. İslam Kerimov Cad. No:4/A Bayraklı/İzmir",
     "website": "https://dtburakanilsarp.com/",
@@ -10855,6 +12384,22 @@
     "pinSource": "https://www.proestetik.com.tr/"
   },
   {
+    "name": "Özel Sağlık Hastanesi",
+    "address": "Mimar Sinan Mahallesi 1399 Sokak No:25 Konak/İZMİR",
+    "website": "https://www.ozelsaglikhastanesi.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cardiac",
+        "label": "Cardiology",
+        "url": "https://www.ozelsaglikhastanesi.com/"
+      }
+    ],
+    "registryId": "hospital-367",
+    "id": "2f28fb3b5bc1",
+    "area": "izmir"
+  },
+  {
     "name": "Özel Venta Klinik Ağız ve Diş Sağlığı Polikliniği",
     "address": "Fatih Mah. Atatürk Cad. B1 Blok No:76/3A Gaziemir/İzmir",
     "website": "https://www.ventaclinic.com/",
@@ -10986,9 +12531,81 @@
         "price": "USD 790 per implant",
         "note": "Case-dependent. Confirm restoration and any payment fees separately.",
         "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/"
+      },
+      {
+        "key": "dental",
+        "label": "Standard dental cleaning",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 35 per cleaning",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "note": "Los Algodones list price. Case-dependent. Payment-method fees may apply."
+      },
+      {
+        "key": "dental",
+        "label": "Deep dental cleaning",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 60 per quadrant",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "note": "Los Algodones list price. Case-dependent. Payment-method fees may apply. Each quadrant is priced separately."
+      },
+      {
+        "key": "dental",
+        "label": "Full-mouth laser cleaning",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 190 per cleaning",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "note": "Los Algodones list price. Case-dependent. Payment-method fees may apply."
+      },
+      {
+        "key": "dental",
+        "label": "Zirconia crown",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 490 per crown",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "note": "Los Algodones list price. Case-dependent. Payment-method fees may apply."
+      },
+      {
+        "key": "dental",
+        "label": "E-max crown",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 395 per crown",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "note": "Los Algodones list price. Case-dependent. Payment-method fees may apply."
+      },
+      {
+        "key": "dental",
+        "label": "MIS titanium implant",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 890 per implant",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "note": "Los Algodones list price. Case-dependent. Payment-method fees may apply. Implant only. Confirm a separate price for the abutment and crown."
+      },
+      {
+        "key": "dental",
+        "label": "Nobel Biocare Active titanium implant",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 1,200 per implant",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "note": "Los Algodones list price. Case-dependent. Payment-method fees may apply. Implant only. Confirm a separate price for the abutment and crown."
+      },
+      {
+        "key": "dental",
+        "label": "Straumann SLA titanium implant",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 1,290 per implant",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "note": "Los Algodones list price. Case-dependent. Payment-method fees may apply. Implant only. Confirm a separate price for the abutment and crown."
+      },
+      {
+        "key": "dental",
+        "label": "Straumann BLX titanium implant",
+        "url": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "price": "USD 1,350 per implant",
+        "priceUrl": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
+        "note": "Los Algodones list price. Case-dependent. Payment-method fees may apply. Implant only. Confirm a separate price for the abutment and crown."
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://www.algodonesdentalcenter.com/los-algodones-dental-price-list/",
     "pin": [
       32.713561,
@@ -11083,12 +12700,36 @@
     "name": "Dental Algodones",
     "address": "Fresno St, Los Algodones, Baja California 21970, Mexico",
     "website": "https://dentalalgodones.com/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "dental",
         "label": "Dental implant treatment",
         "url": "https://dentalalgodones.com/"
+      },
+      {
+        "key": "dental",
+        "label": "Titanium implant",
+        "url": "https://dentalalgodones.com/pricing/",
+        "price": "From USD 950 per implant",
+        "priceUrl": "https://dentalalgodones.com/pricing/",
+        "note": "Clinic price in Los Algodones. Confirm the full treatment plan before travel. Implant only. Crown and abutment priced separately."
+      },
+      {
+        "key": "dental",
+        "label": "Implant crown and abutment",
+        "url": "https://dentalalgodones.com/pricing/",
+        "price": "USD 600 per set",
+        "priceUrl": "https://dentalalgodones.com/pricing/",
+        "note": "Clinic price in Los Algodones. Confirm the full treatment plan before travel. Implant placement is separate."
+      },
+      {
+        "key": "dental",
+        "label": "Zirconia implant crown and abutment",
+        "url": "https://dentalalgodones.com/pricing/",
+        "price": "USD 800 per set",
+        "priceUrl": "https://dentalalgodones.com/pricing/",
+        "note": "Clinic price in Los Algodones. Confirm the full treatment plan before travel. Implant placement is separate."
       }
     ],
     "area": "los-algodones",
@@ -11134,9 +12775,65 @@
         "price": "From USD 850 per implant",
         "note": "Implant only. Crown and abutment listed separately.",
         "priceUrl": "https://dentaldelrioalgodones.com/price-list/"
+      },
+      {
+        "key": "dental",
+        "label": "Standard dental cleaning",
+        "url": "https://dentaldelrioalgodones.com/price-list/",
+        "price": "USD 70 per cleaning",
+        "priceUrl": "https://dentaldelrioalgodones.com/price-list/",
+        "note": "Los Algodones list price. Confirm case-specific fees before treatment. Deep and laser cleaning are separate."
+      },
+      {
+        "key": "dental",
+        "label": "Simple extraction",
+        "url": "https://dentaldelrioalgodones.com/price-list/",
+        "price": "USD 80 per extraction",
+        "priceUrl": "https://dentaldelrioalgodones.com/price-list/",
+        "note": "Los Algodones list price. Confirm case-specific fees before treatment. Surgical extractions are listed separately."
+      },
+      {
+        "key": "dental",
+        "label": "Zirconia crown",
+        "url": "https://dentaldelrioalgodones.com/price-list/",
+        "price": "USD 500 per crown",
+        "priceUrl": "https://dentaldelrioalgodones.com/price-list/",
+        "note": "Los Algodones list price. Confirm case-specific fees before treatment. Implant crowns are listed separately."
+      },
+      {
+        "key": "dental",
+        "label": "Porcelain veneer",
+        "url": "https://dentaldelrioalgodones.com/price-list/",
+        "price": "USD 400 per veneer",
+        "priceUrl": "https://dentaldelrioalgodones.com/price-list/",
+        "note": "Los Algodones list price. Confirm case-specific fees before treatment."
+      },
+      {
+        "key": "dental",
+        "label": "Root canal treatment",
+        "url": "https://dentaldelrioalgodones.com/price-list/",
+        "price": "USD 220 per treatment",
+        "priceUrl": "https://dentaldelrioalgodones.com/price-list/",
+        "note": "Los Algodones list price. Confirm case-specific fees before treatment. Post and core build-up, retreatment and crowns are separate."
+      },
+      {
+        "key": "dental",
+        "label": "Straumann implant",
+        "url": "https://dentaldelrioalgodones.com/price-list/",
+        "price": "USD 1,300 per implant",
+        "priceUrl": "https://dentaldelrioalgodones.com/price-list/",
+        "note": "Los Algodones list price. Confirm case-specific fees before treatment. Implant only. Crown and abutment priced separately."
+      },
+      {
+        "key": "dental",
+        "label": "Implant crown and abutment",
+        "url": "https://dentaldelrioalgodones.com/price-list/",
+        "price": "USD 500 per set",
+        "priceUrl": "https://dentaldelrioalgodones.com/price-list/",
+        "note": "Los Algodones list price. Confirm case-specific fees before treatment. Implant placement is separate."
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://dentaldelrioalgodones.com/",
     "pin": [
       32.715352,
@@ -11819,7 +13516,13 @@
     "checked": "2026-12-30",
     "registryId": "050011026402",
     "area": "medellin",
-    "id": "100637013fe1"
+    "id": "100637013fe1",
+    "pin": [
+      6.206814,
+      -75.5712422
+    ],
+    "pinSource": "https://www.medicinafetal.com.co/sedes/",
+    "campus": true
   },
   {
     "name": "Medicina Fetal – El Rosario",
@@ -11835,7 +13538,13 @@
     "checked": "2026-12-30",
     "registryId": "050011026401",
     "area": "medellin",
-    "id": "0b520d318579"
+    "id": "0b520d318579",
+    "pin": [
+      6.1939217,
+      -75.5573628
+    ],
+    "pinSource": "https://www.medicinafetal.com.co/sedes/",
+    "campus": true
   },
   {
     "name": "Oftalmólogos El Tesoro",
@@ -11852,6 +13561,22 @@
     "registryId": "050011388401",
     "area": "medellin",
     "id": "5c32cd579dd1"
+  },
+  {
+    "name": "Ortolíder – Centro Playa",
+    "address": "Calle 52 #43-24, Piso 2, Medellín, Colombia",
+    "website": "https://ortolider.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://ortolider.com/"
+      }
+    ],
+    "registryId": "050012253202",
+    "id": "f0050468251e",
+    "area": "medellin"
   },
   {
     "name": "PROMTA – Centro",
@@ -11952,7 +13677,12 @@
     "checked": "2026-12-30",
     "registryId": "050011214301",
     "area": "medellin",
-    "id": "3b1969528e12"
+    "id": "3b1969528e12",
+    "pin": [
+      6.223243,
+      -75.574796
+    ],
+    "pinSource": "https://www.unidadalergologica.com/contactenos/"
   },
   {
     "name": "BellaDent",
@@ -12026,7 +13756,12 @@
     "checked": "2026-12-30",
     "registryId": "DFSMP023260",
     "area": "mexico-city",
-    "id": "56e5946d8f79"
+    "id": "56e5946d8f79",
+    "pin": [
+      19.488998,
+      -99.134147
+    ],
+    "pinSource": "https://www.clinicadentalcentauro.com.mx/sucursales"
   },
   {
     "name": "Clínica Dental Dr. César Pérez",
@@ -12482,6 +14217,27 @@
     "pin": [
       19.494884,
       -99.123313
+    ],
+    "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx"
+  },
+  {
+    "name": "Hospital ECOFEM – Santiago",
+    "address": "Flor de Campomo 46, 2a Ampliación Santiago Acahualtepec, Iztapalapa, 09609, Mexico City, Mexico",
+    "website": "https://www.hospitalecofem.com.mx/contacto/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Gynecology",
+        "url": "https://www.hospitalecofem.com.mx/contacto/"
+      }
+    ],
+    "registryId": "DFSMP015980",
+    "id": "d042aaeacbba",
+    "area": "mexico-city",
+    "pin": [
+      19.348921,
+      -99.015757
     ],
     "pinSource": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx"
   },
@@ -13725,12 +15481,36 @@
     "name": "Panamá Sonríe - Vía Israel",
     "address": "Plaza Sunset Strip, Vía Israel, piso 1, local 126, Ciudad de Panamá, Panama",
     "website": "https://panamasonrie.com/en/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "dental",
         "label": "Dental implants and ceramic veneers",
         "url": "https://panamasonrie.com/en/"
+      },
+      {
+        "key": "dental",
+        "label": "Zirconia or lithium disilicate crown",
+        "url": "https://panamasonrie.com/en/prices/",
+        "price": "From USD 598.50 per crown",
+        "priceUrl": "https://panamasonrie.com/en/prices/",
+        "note": "Dental fees only. Flights and lodging are separate. Standard schedule. Root canal or core build-up priced separately."
+      },
+      {
+        "key": "dental",
+        "label": "8 ceramic veneers or crowns",
+        "url": "https://panamasonrie.com/en/prices/",
+        "price": "From USD 4,560 per package",
+        "priceUrl": "https://panamasonrie.com/en/prices/",
+        "note": "Dental fees only. Flights and lodging are separate. E-max or zirconia. Prior treatment and mock-up cost extra if needed."
+      },
+      {
+        "key": "dental",
+        "label": "24–28 zirconia crowns",
+        "url": "https://panamasonrie.com/en/prices/",
+        "price": "USD 14,995 per package",
+        "priceUrl": "https://panamasonrie.com/en/prices/",
+        "note": "Dental fees only. Flights and lodging are separate. Includes smile design and a night guard. Implants, grafts or prior treatment priced separately."
       }
     ],
     "area": "panama-city",
@@ -13963,12 +15743,28 @@
     "name": "Europe IVF",
     "address": "Evropská 859/115, 160 00 Praha 6, Czech Republic",
     "website": "https://europeivf.com/en/contact/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "fertility",
         "label": "IVF with own or donated eggs",
         "url": "https://europeivf.com/en/contact/"
+      },
+      {
+        "key": "fertility",
+        "label": "IVF with ICSI, basic package",
+        "url": "https://europeivf.com/en/ivf-cost/",
+        "price": "From EUR 3,190 per package",
+        "priceUrl": "https://europeivf.com/en/ivf-cost/",
+        "note": "Own eggs with ICSI. Nonrefundable deposit valid seven months from invoice. Confirm medication and testing inclusions."
+      },
+      {
+        "key": "fertility",
+        "label": "IVF with ICSI, plus package",
+        "url": "https://europeivf.com/en/ivf-cost/",
+        "price": "EUR 3,790 per package",
+        "priceUrl": "https://europeivf.com/en/ivf-cost/",
+        "note": "Own eggs with ICSI. Nonrefundable deposit valid seven months from invoice. Confirm medication and testing inclusions."
       }
     ],
     "area": "prague",
@@ -16612,6 +18408,22 @@
     "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
   },
   {
+    "name": "AM Plastic Surgery Clinic",
+    "address": "4F, 104, Dosan-daero, Gangnam-gu, Seoul, Korea",
+    "website": "https://am-ps.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://am-ps.co.kr/"
+      }
+    ],
+    "registryId": "M-2023-01-08-7580",
+    "id": "4e89324ca0d5",
+    "area": "seoul"
+  },
+  {
     "name": "ATOP Plastic Surgery Clinic",
     "address": "10, Gangnam-daero 94-gil, Gangnam-gu, Seoul, Korea",
     "website": "https://en.atopps.com/intro/location/",
@@ -16636,12 +18448,12 @@
         "key": "dermatology",
         "label": "Domestic wrinkle toxin",
         "url": "https://cheongdamskinclinicabijou.com/en/",
-        "price": "KRW 16,500 per session for one area",
-        "note": "VAT excluded. Branch menu dated December 15, 2026. Prices may change.",
+        "price": "KRW 15,000 per session for one area",
+        "note": "VAT excluded. December 15, 2026 branch menu. Prices can change daily. Confirm eligibility and the total.",
         "priceUrl": "https://cheongdamskinclinicabijou.com/en/"
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://cheongdamskinclinicabijou.com/en/",
     "pin": [
       37.525558,
@@ -16660,12 +18472,12 @@
         "key": "dermatology",
         "label": "Domestic wrinkle toxin",
         "url": "https://cheongnyangniskinclinicabijou.com/en/",
-        "price": "KRW 16,500 per session for one area",
-        "note": "VAT excluded. Branch menu dated December 15, 2026. Prices may change.",
+        "price": "KRW 15,000 per session for one area",
+        "note": "VAT excluded. December 15, 2026 branch menu. Prices can change daily. Confirm eligibility and the total.",
         "priceUrl": "https://cheongnyangniskinclinicabijou.com/en/"
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://cheongnyangniskinclinicabijou.com/en/",
     "pin": [
       37.580684,
@@ -16708,12 +18520,12 @@
         "key": "dermatology",
         "label": "Domestic wrinkle toxin",
         "url": "https://gangseoskinclinicabijou.com/en/",
-        "price": "KRW 16,500 per session for one area",
-        "note": "VAT excluded. Branch menu dated December 15, 2026. Prices may change.",
+        "price": "KRW 15,000 per session for one area",
+        "note": "VAT excluded. December 15, 2026 branch menu. Prices can change daily. Confirm eligibility and the total.",
         "priceUrl": "https://gangseoskinclinicabijou.com/en/"
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://gangseoskinclinicabijou.com/en/",
     "pin": [
       37.558542,
@@ -16732,12 +18544,12 @@
         "key": "dermatology",
         "label": "Domestic wrinkle toxin",
         "url": "https://hongdaeskinclinicabijou.com/en/",
-        "price": "KRW 16,500 per session",
-        "note": "VAT excluded. Branch menu dated December 15, 2026. Prices may change. Area count unspecified.",
+        "price": "KRW 15,000 per session",
+        "note": "VAT excluded. December 15, 2026 branch menu. Prices can change daily. Confirm eligibility and the total. Area count unspecified.",
         "priceUrl": "https://hongdaeskinclinicabijou.com/en/"
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://hongdaeskinclinicabijou.com/en/",
     "pin": [
       37.555753,
@@ -16756,12 +18568,12 @@
         "key": "dermatology",
         "label": "Domestic wrinkle toxin",
         "url": "https://jamsilskinclinicabijou.com/en/",
-        "price": "KRW 16,500 per session for one area",
-        "note": "VAT excluded. Branch menu dated December 15, 2026. Prices may change.",
+        "price": "KRW 15,000 per session for one area",
+        "note": "VAT excluded. December 15, 2026 branch menu. Prices can change daily. Confirm eligibility and the total.",
         "priceUrl": "https://jamsilskinclinicabijou.com/en/"
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://jamsilskinclinicabijou.com/en/",
     "pin": [
       37.511472,
@@ -16779,12 +18591,12 @@
         "key": "dermatology",
         "label": "Domestic wrinkle toxin",
         "url": "https://myeongdongskinclinicabijou.com/en/",
-        "price": "KRW 16,500 per session",
-        "note": "VAT excluded. Branch menu dated December 15, 2026. Prices may change. Area count unspecified.",
+        "price": "KRW 15,000 per session",
+        "note": "VAT excluded. December 15, 2026 branch menu. Prices can change daily. Confirm eligibility and the total. Area count unspecified.",
         "priceUrl": "https://myeongdongskinclinicabijou.com/en/"
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://myeongdongskinclinicabijou.com/en/",
     "pin": [
       37.564364,
@@ -16816,6 +18628,38 @@
     "registryId": "M-2026-01-08-708983"
   },
   {
+    "name": "Able Dermatology Clinic",
+    "address": "4F, 140 Jungdae-ro, Songpa-gu, Seoul, Republic of Korea",
+    "website": "https://www.able-derm.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.able-derm.com/"
+      }
+    ],
+    "registryId": "M-2026-01-08-709358",
+    "id": "3d484f356c1d",
+    "area": "seoul"
+  },
+  {
+    "name": "AgingL Plastic Surgery Clinic",
+    "address": "720 Seolleung-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.agingl.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.agingl.com/"
+      }
+    ],
+    "registryId": "M-2026-01-08-709234",
+    "id": "11c35a5d9910",
+    "area": "seoul"
+  },
+  {
     "name": "All Liting Plastic Surgery Clinic",
     "address": "5F and 6F, 107 Teheran-ro, Gangnam-gu, Seoul, Republic of Korea",
     "website": "https://en.alllitingps.co.kr/",
@@ -16829,7 +18673,49 @@
     "checked": "2026-12-30",
     "registryId": "M-2022-01-08-6706",
     "area": "seoul",
-    "id": "0e2a4845d8fd"
+    "id": "0e2a4845d8fd",
+    "pin": [
+      37.4987007,
+      127.0287606
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
+  },
+  {
+    "name": "Apgujeong Seoul Plastic Surgery",
+    "address": "840 Nonhyeon-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.asps.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.asps.co.kr/"
+      }
+    ],
+    "registryId": "M-2020-01-08-5878",
+    "id": "8d2672aac27b",
+    "area": "seoul"
+  },
+  {
+    "name": "Arumdaun Nara Dermatology – Gangnam",
+    "address": "12F, 390 Gangnam-daero, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.anacli.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.anacli.co.kr/"
+      }
+    ],
+    "registryId": "M-2009-01-08-0739",
+    "id": "b1fda5c33ee3",
+    "area": "seoul",
+    "pin": [
+      37.497901,
+      127.028709
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
   },
   {
     "name": "Asan Medical Center - Health Screening and Promotion Center",
@@ -16857,6 +18743,22 @@
     "registryId": "M-2009-01-01-0357"
   },
   {
+    "name": "Asanbone Internal Medicine",
+    "address": "4F, 1465 Yangjae-daero, Gangdong-gu, Seoul, Republic of Korea",
+    "website": "https://www.asanbone.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Internal medicine",
+        "url": "https://www.asanbone.com/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6694",
+    "id": "0fb871fa2046",
+    "area": "seoul"
+  },
+  {
     "name": "B&VIIT Eye Center",
     "address": "411 Seocho-daero, Seocho-gu, Seoul, Republic of Korea",
     "website": "https://bnviit.com/en/bnviit/hours-and-location",
@@ -16870,7 +18772,76 @@
     "checked": "2026-12-30",
     "registryId": "M-2009-01-08-0966",
     "area": "seoul",
-    "id": "0fbca14f0281"
+    "id": "0fbca14f0281",
+    "pin": [
+      37.4980633,
+      127.0259442
+    ],
+    "pinSource": "https://bnviit.com/"
+  },
+  {
+    "name": "BGN Eye Clinic",
+    "address": "11F, 300, Olympic-ro, Songpa-gu, Seoul, Korea",
+    "website": "https://bgneyeclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "eye",
+        "label": "LASIK",
+        "url": "https://bgneyeclinic.com/"
+      }
+    ],
+    "registryId": "M-2019-01-08-5413",
+    "id": "74a58c3b1b84",
+    "area": "seoul"
+  },
+  {
+    "name": "BLS Clinic – Jamsil",
+    "address": "3F, 61 Seokchonhosu-ro, Songpa-gu, Seoul, Republic of Korea",
+    "website": "https://www.blsclinic6.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://www.blsclinic6.com/"
+      }
+    ],
+    "registryId": "M-2026-01-08-09583",
+    "id": "fa3d1259f4ed",
+    "area": "seoul"
+  },
+  {
+    "name": "BLS Clinic – Myeongdong",
+    "address": "6F and 7F, 11 Myeongdong 8ga-gil, Jung-gu, Seoul, Republic of Korea",
+    "website": "https://www.blsclinic7.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://www.blsclinic7.com/"
+      }
+    ],
+    "registryId": "M-2026-01-08-09710",
+    "id": "ff0cb0606be5",
+    "area": "seoul"
+  },
+  {
+    "name": "BSM Eye Clinic – Gangnam",
+    "address": "3F and 16F–18F, 110, Teheran-ro, Gangnam-gu, Seoul, Korea",
+    "website": "https://www.oklasik.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Ophthalmology",
+        "url": "https://www.oklasik.com/"
+      }
+    ],
+    "registryId": "M-2010-01-08-1694",
+    "id": "f9f295e0a8cc",
+    "area": "seoul"
   },
   {
     "name": "Bailor Clinic",
@@ -16887,6 +18858,64 @@
     "registryId": "M-2024-01-08-8262",
     "area": "seoul",
     "id": "a8977008b097"
+  },
+  {
+    "name": "Banal Plastic Surgery Clinic",
+    "address": "66 Sinbanpo-ro 47-gil, Seocho-gu, Seoul, Republic of Korea",
+    "website": "https://banalps.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Hair transplantation",
+        "url": "https://banalps.com/"
+      }
+    ],
+    "registryId": "M-2023-01-08-7484",
+    "id": "19e07e5d8e00",
+    "area": "seoul",
+    "pin": [
+      37.5132273,
+      127.0184587
+    ],
+    "pinSource": "https://banalps.com/"
+  },
+  {
+    "name": "Benjamin Clinic – Sinsa",
+    "address": "6F, 138, Dosan-daero, Gangnam-gu, Seoul, Korea",
+    "website": "https://benjaminclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://benjaminclinic.com/"
+      }
+    ],
+    "registryId": "M-2024-01-08-8148",
+    "id": "d813f9c67eb2",
+    "area": "seoul"
+  },
+  {
+    "name": "Bioface Clinic – Sinsa",
+    "address": "10F, 605, Gangnam-daero, Seocho-gu, Seoul, Korea",
+    "website": "https://www.bioface.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://www.bioface.kr/"
+      }
+    ],
+    "registryId": "M-2016-01-08-4527",
+    "id": "57496c48524b",
+    "area": "seoul",
+    "pin": [
+      37.5157646,
+      127.0192069
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
   },
   {
     "name": "Braun Plastic Surgery Clinic",
@@ -16919,6 +18948,54 @@
     "registryId": "M-2015-01-08-4218",
     "area": "seoul",
     "id": "d5f6f16da82e"
+  },
+  {
+    "name": "CNU Clinic",
+    "address": "Building B, 2F, 452, Yangcheon-ro, Gangseo-gu, Seoul, Korea",
+    "website": "https://www.cnuclinic.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.cnuclinic.co.kr/"
+      }
+    ],
+    "registryId": "M-2021-01-08-6150",
+    "id": "ccfc3979cfb4",
+    "area": "seoul"
+  },
+  {
+    "name": "Cellon Dermatology Clinic",
+    "address": "3F, 90-19 Cheongdam-dong, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://cellonclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://cellonclinic.com/"
+      }
+    ],
+    "registryId": "M-2023-01-08-7145",
+    "id": "9180b9084d9c",
+    "area": "seoul"
+  },
+  {
+    "name": "Chang Dermatology Clinic",
+    "address": "153-36, Samseong-dong, Gangnam-gu, Seoul, Korea",
+    "website": "https://www.changskin.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.changskin.com/"
+      }
+    ],
+    "registryId": "M-2020-01-08-5849",
+    "id": "cb23dfab42d4",
+    "area": "seoul"
   },
   {
     "name": "Cheongdam Circle Clinic - Main Building",
@@ -16999,15 +19076,126 @@
     }
   },
   {
+    "name": "Clinic BAUS",
+    "address": "4F, 9 Dosan-daero 49-gil, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.clinicbaus.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.clinicbaus.com/"
+      }
+    ],
+    "registryId": "M-2025-01-08-8438",
+    "id": "46a07a7f34b0",
+    "area": "seoul",
+    "pin": [
+      37.523299,
+      127.037049
+    ],
+    "pinSource": "https://www.clinicbaus.com/"
+  },
+  {
+    "name": "DA Plastic Surgery",
+    "address": "125 Teheran-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://daprs.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://daprs.com/"
+      }
+    ],
+    "registryId": "M-2013-01-08-3109",
+    "id": "492cd168b39b",
+    "area": "seoul"
+  },
+  {
+    "name": "DNE Clinic",
+    "address": "2F, 58, Nonhyeon-ro 175-gil, Gangnam-gu, Seoul, Korea",
+    "website": "https://www.dneclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Botulinum toxin injections",
+        "url": "https://www.dneclinic.com/"
+      }
+    ],
+    "registryId": "M-2023-01-08-7451",
+    "id": "105168c5ed9b",
+    "area": "seoul",
+    "pin": [
+      37.5244809,
+      127.024167
+    ],
+    "pinSource": "https://www.dneclinic.com/"
+  },
+  {
+    "name": "Dayone Clinic",
+    "address": "5F, 437, Gangnam-daero, Seocho-gu, Seoul, Korea",
+    "website": "https://dayoneclinic.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://dayoneclinic.co.kr/"
+      }
+    ],
+    "registryId": "M-2023-01-08-6822",
+    "id": "a74188618809",
+    "area": "seoul",
+    "pin": [
+      37.5013657,
+      127.0255201
+    ],
+    "pinSource": "https://dayoneclinic.co.kr/"
+  },
+  {
     "name": "Delight Dermatology Clinic",
     "address": "4th Floor, Building B, 509 Gangnam-daero, Seocho-gu, Seoul 06536, South Korea",
     "website": "https://www.seouldermatologyclinic.com/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "dermatology",
         "label": "Pico laser toning",
         "url": "https://www.seouldermatologyclinic.com/pico-toning-korea"
+      },
+      {
+        "key": "dermatology",
+        "label": "Dermatology consultation with Dr. Yun",
+        "url": "https://www.seouldermatologyclinic.com/",
+        "price": "KRW 55,000 per visit",
+        "priceUrl": "https://www.seouldermatologyclinic.com/",
+        "note": "Diagnosis and treatment plan. Treatment and optional imaging cost extra."
+      },
+      {
+        "key": "dermatology",
+        "label": "Dermatology consultation with Dr. Park",
+        "url": "https://www.seouldermatologyclinic.com/",
+        "price": "KRW 33,000 per visit",
+        "priceUrl": "https://www.seouldermatologyclinic.com/",
+        "note": "Consultation fee only. Treatment and optional imaging cost extra."
+      },
+      {
+        "key": "dermatology",
+        "label": "Meta View skin imaging",
+        "url": "https://www.seouldermatologyclinic.com/",
+        "price": "From KRW 55,000 per session",
+        "priceUrl": "https://www.seouldermatologyclinic.com/",
+        "note": "Optional imaging of pigment, redness and texture. Consultation priced separately."
+      },
+      {
+        "key": "dermatology",
+        "label": "Skin tag removal",
+        "url": "https://www.seouldermatologyclinic.com/",
+        "price": "From KRW 30,000 per lesion",
+        "priceUrl": "https://www.seouldermatologyclinic.com/",
+        "note": "CO2 laser after a dermatologist check. Confirm consultation costs."
       }
     ],
     "area": "seoul",
@@ -17027,7 +19215,33 @@
     "checked": "2026-12-30",
     "registryId": "M-2025-01-08-8579",
     "area": "seoul",
-    "id": "3683d91cfdd8"
+    "id": "3683d91cfdd8",
+    "pin": [
+      37.5171359,
+      127.0187869
+    ],
+    "pinSource": "https://en.dewydclinic.com/"
+  },
+  {
+    "name": "Dove Clinic",
+    "address": "7F and 8F, 174 Dosan-daero, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.doveclinic.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://www.doveclinic.co.kr/"
+      }
+    ],
+    "registryId": "M-2025-01-08-8643",
+    "id": "c64601f16cdf",
+    "area": "seoul",
+    "pin": [
+      37.5191256,
+      127.0276753
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
   },
   {
     "name": "Dr. Designer Clinic - Yeongdeungpo",
@@ -17240,6 +19454,22 @@
     "registryId": "M-2023-01-08-7579"
   },
   {
+    "name": "EO Clinic",
+    "address": "7F, 415 Hakdong-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.eoclinic.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://www.eoclinic.kr/"
+      }
+    ],
+    "registryId": "M-2024-01-08-8039",
+    "id": "52be7f2ea3f5",
+    "area": "seoul"
+  },
+  {
     "name": "Eight Plastic Surgery",
     "address": "1F, 2F, B1 and B2, 828, Nonhyeon-ro, Gangnam-gu, Seoul, Korea",
     "website": "https://en.eightprs.com/",
@@ -17299,6 +19529,22 @@
     "id": "cee790fc91e3"
   },
   {
+    "name": "First Samsung Eye Clinic",
+    "address": "5F, 22 Seocho-daero 78-gil, Seocho-gu, Seoul, Republic of Korea",
+    "website": "https://www.firstsamsung.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Ophthalmology",
+        "url": "https://www.firstsamsung.com/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6783",
+    "id": "507d02231f87",
+    "area": "seoul"
+  },
+  {
     "name": "Forever Plastic Surgery & Dermatology - Gangnam",
     "address": "5th Floor, Patio9, 742 Nonhyeon-ro, Gangnam-gu, Seoul, South Korea",
     "website": "https://picolaserkorea.com/",
@@ -17325,6 +19571,54 @@
     "id": "8c130f8b2b33"
   },
   {
+    "name": "Galleria Dermatology",
+    "address": "2F, 33-2, Jamwon-ro 4-gil, Seocho-gu, Seoul, Korea",
+    "website": "https://galleriaskin.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://galleriaskin.com/"
+      }
+    ],
+    "registryId": "M-2023-01-08-6865",
+    "id": "932679d45fd0",
+    "area": "seoul"
+  },
+  {
+    "name": "Gangnam Apple Tree Dental Clinic",
+    "address": "2F, 175, Saimdang-ro, Seocho-gu, Seoul, Korea",
+    "website": "https://dentapple.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://dentapple.com/"
+      }
+    ],
+    "registryId": "M-2022-01-05-6393",
+    "id": "fd7b21d8ba17",
+    "area": "seoul"
+  },
+  {
+    "name": "Gangnam Bright Smile Eye Clinic",
+    "address": "3F, 408 Gangnam-daero, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.saveeye.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Ophthalmology",
+        "url": "https://www.saveeye.co.kr/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6457",
+    "id": "b1e811b7403b",
+    "area": "seoul"
+  },
+  {
     "name": "Gangnam Smile Eye Clinic",
     "address": "405 Gangnam-daero, Seocho-gu, Seoul, Republic of Korea",
     "website": "https://smile-i.com/contact/",
@@ -17339,6 +19633,22 @@
     "registryId": "M-2025-01-08-8437",
     "area": "seoul",
     "id": "2d3306477109"
+  },
+  {
+    "name": "Garnet Plastic Surgery",
+    "address": "5F, 51 Apgujeong-ro 30-gil, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://garnetps.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://garnetps.co.kr/"
+      }
+    ],
+    "registryId": "M-2023-01-08-6867",
+    "id": "35352038cd90",
+    "area": "seoul"
   },
   {
     "name": "Glam Plastic Surgery",
@@ -17453,7 +19763,28 @@
     "checked": "2026-12-30",
     "registryId": "M-2019-01-08-5376",
     "area": "seoul",
-    "id": "6ea3a9e3ff44"
+    "id": "6ea3a9e3ff44",
+    "pin": [
+      37.5240574,
+      127.0279161
+    ],
+    "pinSource": "https://ru.grandsurgery.com/"
+  },
+  {
+    "name": "Highend Plastic Surgery",
+    "address": "6F, 1, Gangnam-daero 65-gil, Seocho-gu, Seoul, Korea",
+    "website": "https://highendps.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://highendps.co.kr/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6375",
+    "id": "efcfa1a76a92",
+    "area": "seoul"
   },
   {
     "name": "Hit Plastic Surgery",
@@ -17488,6 +19819,149 @@
     "id": "c1cd518f2f57"
   },
   {
+    "name": "Honest Women's Clinic",
+    "address": "Suite 401, 70 Gukjegeumyung-ro, Yeongdeungpo-gu, Seoul, Republic of Korea",
+    "website": "https://www.honestclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Gynecology",
+        "url": "https://www.honestclinic.com/"
+      }
+    ],
+    "registryId": "M-2025-01-08-8602",
+    "id": "ea7ae7eb6a38",
+    "area": "seoul"
+  },
+  {
+    "name": "ID Hospital",
+    "address": "142 Dosan-daero, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.idhospital.com/en",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.idhospital.com/en"
+      }
+    ],
+    "registryId": "M-2009-01-03-0144",
+    "id": "7403c8d63aaa",
+    "area": "seoul"
+  },
+  {
+    "name": "Idea Plastic Surgery",
+    "address": "2F, 176, Dosan-daero, Gangnam-gu, Seoul, Korea",
+    "website": "https://www.idea-clinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.idea-clinic.com/"
+      }
+    ],
+    "registryId": "M-2023-01-08-7422",
+    "id": "9a1ab5c2b25d",
+    "area": "seoul",
+    "pin": [
+      37.519076604983994,
+      127.02795721356534
+    ],
+    "pinSource": "https://www.idea-clinic.com/"
+  },
+  {
+    "name": "Inae Korean Medicine Clinic – Seocho",
+    "address": "8F, 332 Seocho-daero, Seocho-gu, Seoul, Republic of Korea",
+    "website": "https://omdi.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Korean medicine",
+        "url": "https://omdi.co.kr/"
+      }
+    ],
+    "registryId": "M-2026-01-07-709097",
+    "id": "b2d6eabedc81",
+    "area": "seoul"
+  },
+  {
+    "name": "Intercare Health Promotion Center",
+    "address": "5F, 322, Teheran-ro, Gangnam-gu, Seoul, Korea",
+    "website": "https://www.intercarehpc.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Health screening",
+        "url": "https://www.intercarehpc.com/"
+      }
+    ],
+    "registryId": "M-2023-01-08-7159",
+    "id": "dc0157689069",
+    "area": "seoul"
+  },
+  {
+    "name": "JC Bitsomang Eye Clinic",
+    "address": "6F, 33, Gukjegeumyung-ro 6-gil, Yeongdeungpo-gu, Seoul, Korea",
+    "website": "https://jceye.co.kr/ko",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Ophthalmology",
+        "url": "https://jceye.co.kr/ko"
+      }
+    ],
+    "registryId": "M-2023-01-08-7393",
+    "id": "088792927173",
+    "area": "seoul",
+    "pin": [
+      37.520786,
+      126.926898
+    ],
+    "pinSource": "https://jceye.co.kr/ko"
+  },
+  {
+    "name": "Jein Hospital",
+    "address": "243, Gwangnaru-ro, Seongdong-gu, Seoul, Korea",
+    "website": "https://www.jeinmedi.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Rehabilitation",
+        "url": "https://www.jeinmedi.com/"
+      }
+    ],
+    "registryId": "M-2023-01-03-7399",
+    "id": "4d49848918fa",
+    "area": "seoul"
+  },
+  {
+    "name": "Jewelry Plastic Surgery",
+    "address": "120, Dosan-daero, Gangnam-gu, Seoul, Korea",
+    "website": "https://www.jewelryps.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.jewelryps.kr/"
+      }
+    ],
+    "registryId": "M-2010-01-08-1781",
+    "id": "7b16fce953f4",
+    "area": "seoul",
+    "pin": [
+      37.5167,
+      127.0219
+    ],
+    "pinSource": "https://www.jewelryps.kr/"
+  },
+  {
     "name": "Kangbuk Samsung Hospital - Musculoskeletal Center",
     "address": "29 Saemunan-ro, Jongno-gu, Seoul 03181, South Korea",
     "website": "https://main.kbsmc.co.kr/main/contents.do?idx=20485",
@@ -17508,6 +19982,43 @@
     "pinSource": "https://mapcarta.com/W463187627",
     "registryId": "M-2010-01-01-1560",
     "campus": true
+  },
+  {
+    "name": "Kate Clinic",
+    "address": "7F, 148, Yanghwa-ro, Mapo-gu, Seoul, Korea",
+    "website": "https://www.kateclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://www.kateclinic.com/"
+      }
+    ],
+    "registryId": "M-2023-01-08-7556",
+    "id": "44f58b535a73",
+    "area": "seoul",
+    "pin": [
+      37.5555736,
+      126.9225937
+    ],
+    "pinSource": "https://www.kateclinic.com/"
+  },
+  {
+    "name": "Kobijou Clinic",
+    "address": "14F, 463, Gangnam-daero, Seocho-gu, Seoul, Korea",
+    "website": "https://kobijou.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Revision rhinoplasty",
+        "url": "https://kobijou.co.kr/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6473",
+    "id": "bfa5d8f27277",
+    "area": "seoul"
   },
   {
     "name": "Kojunga Clinic",
@@ -17588,7 +20099,52 @@
     "checked": "2026-12-30",
     "registryId": "M-2012-01-08-2721",
     "area": "seoul",
-    "id": "58d79b7a34cb"
+    "id": "58d79b7a34cb",
+    "pin": [
+      37.5241,
+      127.039
+    ],
+    "pinSource": "https://www.lavianps.com/"
+  },
+  {
+    "name": "Leemoonwon Korean Medicine Clinic",
+    "address": "1F, 33, Seolleung-ro 132-gil, Gangnam-gu, Seoul, Korea",
+    "website": "https://leemoonwon.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "hair",
+        "label": "Hair loss care",
+        "url": "https://leemoonwon.com/"
+      },
+      {
+        "key": "hair",
+        "label": "Medical scalp spa",
+        "url": "https://leemoonwon.com/",
+        "priceUrl": "https://leemoonwon.com/",
+        "price": "KRW 210,000–695,000 per visit",
+        "note": "One session, from basic to the 12-step program. The clinic allows about 120–180 minutes including assessment and drying. Confirm package, tax and visitor pricing."
+      }
+    ],
+    "registryId": "M-2023-01-07-7270",
+    "id": "8d1b47827b6b",
+    "area": "seoul"
+  },
+  {
+    "name": "Lesarts Plastic Surgery",
+    "address": "4F and 5F, 40, Nonhyeon-ro 168-gil, Gangnam-gu, Seoul, Korea",
+    "website": "https://lesarts2080.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://lesarts2080.com/"
+      }
+    ],
+    "registryId": "M-2020-01-08-5985",
+    "id": "2fbf3ec66fa4",
+    "area": "seoul"
   },
   {
     "name": "Lienjang Clinic - Gangnam",
@@ -17670,6 +20226,43 @@
     "id": "e125e3d66b9d"
   },
   {
+    "name": "Lifilltox Clinic",
+    "address": "6F, 557, Gangnam-daero, Seocho-gu, Seoul, Korea",
+    "website": "https://www.lifilltoxclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://www.lifilltoxclinic.com/"
+      }
+    ],
+    "registryId": "M-2019-01-08-5467",
+    "id": "6923a12c5258",
+    "area": "seoul"
+  },
+  {
+    "name": "Liol Clinic",
+    "address": "11F, 138 Dosan-daero, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.liolclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.liolclinic.com/"
+      }
+    ],
+    "registryId": "M-2025-01-08-09519",
+    "id": "ef193eeaa937",
+    "area": "seoul",
+    "pin": [
+      37.5174754,
+      127.0238282
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
+  },
+  {
     "name": "Louvre Plastic Surgery Clinic",
     "address": "10F, 476, Gangnam-daero, Gangnam-gu, Seoul, Korea",
     "website": "https://www.louvreps.com/en/htm/intro_guide.php",
@@ -17686,6 +20279,59 @@
     "id": "afe9d9fb0785"
   },
   {
+    "name": "Lucid Dental Clinic",
+    "address": "606 Nonhyeon-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.teethlucid.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.teethlucid.com/"
+      }
+    ],
+    "registryId": "M-2023-01-05-7183",
+    "id": "872c53c51fbc",
+    "area": "seoul"
+  },
+  {
+    "name": "Luho Plastic Surgery",
+    "address": "4F, 616, Gangnam-daero, Gangnam-gu, Seoul, Korea",
+    "website": "https://luho.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://luho.kr/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6408",
+    "id": "000b7eba70dc",
+    "area": "seoul",
+    "pin": [
+      37.5168560197204,
+      127.01979818833
+    ],
+    "pinSource": "https://luho.kr/"
+  },
+  {
+    "name": "Mate Plastic Surgery",
+    "address": "5F, 108, Bongeunsa-ro, Gangnam-gu, Seoul, Korea",
+    "website": "https://mateps.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://mateps.co.kr/"
+      }
+    ],
+    "registryId": "M-2024-01-08-8079",
+    "id": "a0d5447e242c",
+    "area": "seoul"
+  },
+  {
     "name": "Midline Plastic Surgery",
     "address": "7F, 9 Seocho-daero 73-gil, Seocho-gu, Seoul, Republic of Korea",
     "website": "https://midlineps.com/",
@@ -17699,7 +20345,12 @@
     "checked": "2026-12-30",
     "registryId": "M-2020-01-08-5810",
     "area": "seoul",
-    "id": "142e143e7b78"
+    "id": "142e143e7b78",
+    "pin": [
+      37.498311,
+      127.025231
+    ],
+    "pinSource": "https://midlineps.com/"
   },
   {
     "name": "Miho Plastic Surgery",
@@ -17715,7 +20366,12 @@
     "checked": "2026-12-30",
     "registryId": "M-2020-01-08-5635",
     "area": "seoul",
-    "id": "96ac68a34186"
+    "id": "96ac68a34186",
+    "pin": [
+      37.5062072384237,
+      127.024113155649
+    ],
+    "pinSource": "https://en.mihops.co.kr/htm/intro_map.php"
   },
   {
     "name": "Mina Plastic Surgery",
@@ -17731,7 +20387,12 @@
     "checked": "2026-12-30",
     "registryId": "M-2017-01-08-4904",
     "area": "seoul",
-    "id": "66558beec678"
+    "id": "66558beec678",
+    "pin": [
+      37.4985785,
+      127.0285842
+    ],
+    "pinSource": "https://minaprs.com/overview"
   },
   {
     "name": "Mine Plastic Surgery",
@@ -17771,6 +20432,70 @@
     "pinSource": "https://www.minish.co.kr/"
   },
   {
+    "name": "Miraeyeon Fertility Clinic",
+    "address": "Suite 202, 42, Olympic-ro 35da-gil, Songpa-gu, Seoul, Korea",
+    "website": "https://www.miraeyeon.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "Fertility care",
+        "url": "https://www.miraeyeon.com/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6390",
+    "id": "51627a61274b",
+    "area": "seoul"
+  },
+  {
+    "name": "MizMedi Hospital",
+    "address": "295, Gangseo-ro, Gangseo-gu, Seoul, Korea",
+    "website": "https://www.mizmedi.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "fertility",
+        "label": "Fertility care",
+        "url": "https://www.mizmedi.com/"
+      }
+    ],
+    "registryId": "M-2009-01-02-0752",
+    "id": "4ddc3f835aab",
+    "area": "seoul"
+  },
+  {
+    "name": "Motive Plastic Surgery Clinic",
+    "address": "4F, 838 Nonhyeon-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.motiveps.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.motiveps.co.kr/"
+      }
+    ],
+    "registryId": "M-2020-01-08-5819",
+    "id": "0679392c24d4",
+    "area": "seoul"
+  },
+  {
+    "name": "Must Plastic Surgery",
+    "address": "8F, 528, Gangnam-daero, Gangnam-gu, Seoul, Korea",
+    "website": "https://mustps.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://mustps.com/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6701",
+    "id": "28d956bc9e46",
+    "area": "seoul"
+  },
+  {
     "name": "NU Plastic Surgery Clinic",
     "address": "121, Eunpyeong-ro, Eunpyeong-gu, Seoul, Korea",
     "website": "https://www.nuplasticsurgery.com/",
@@ -17784,7 +20509,28 @@
     "checked": "2026-12-30",
     "registryId": "M-2019-01-08-5466",
     "area": "seoul",
-    "id": "0e35c98b0cfc"
+    "id": "0e35c98b0cfc",
+    "pin": [
+      37.6004562,
+      126.92107570000007
+    ],
+    "pinSource": "https://www.nuplasticsurgery.com/"
+  },
+  {
+    "name": "Namkise Hospital",
+    "address": "1133, Cheonho-daero, Gangdong-gu, Seoul, Korea",
+    "website": "https://namkise.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Joint care",
+        "url": "https://namkise.co.kr/"
+      }
+    ],
+    "registryId": "M-2023-01-03-7295",
+    "id": "c38ae7a4eb88",
+    "area": "seoul"
   },
   {
     "name": "Nana Plastic Surgery Clinic",
@@ -17800,7 +20546,12 @@
     "checked": "2026-12-30",
     "registryId": "M-2018-01-08-5117",
     "area": "seoul",
-    "id": "a3f83a2e2b64"
+    "id": "a3f83a2e2b64",
+    "pin": [
+      37.52737320793706,
+      127.04121642591595
+    ],
+    "pinSource": "https://cn.nanahospital.com/"
   },
   {
     "name": "Nanoori Hospital - Gangnam",
@@ -17816,7 +20567,45 @@
     "checked": "2026-12-30",
     "registryId": "M-2020-01-03-5800",
     "area": "seoul",
-    "id": "a5a033fd2dee"
+    "id": "a5a033fd2dee",
+    "pin": [
+      37.5202957,
+      127.0339776
+    ],
+    "pinSource": "https://www.koreaspineclinic.com/",
+    "campus": true
+  },
+  {
+    "name": "Neulchan Hospital",
+    "address": "643, Dongil-ro, Jungnang-gu, Seoul, Korea",
+    "website": "https://neulchan.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Orthopedics",
+        "url": "https://neulchan.co.kr/"
+      }
+    ],
+    "registryId": "M-2022-01-03-6611",
+    "id": "f2c55a3232ce",
+    "area": "seoul"
+  },
+  {
+    "name": "Nine Dermatology Clinic",
+    "address": "855-8, Tongil-ro, Eunpyeong-gu, Seoul, Korea",
+    "website": "https://www.9skin.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.9skin.co.kr/"
+      }
+    ],
+    "registryId": "M-2024-01-08-8134",
+    "id": "3f905d8e2d81",
+    "area": "seoul"
   },
   {
     "name": "Note Plastic Surgery",
@@ -17835,6 +20624,42 @@
     "id": "9b9d0c7136a1"
   },
   {
+    "name": "Nuel Clinic",
+    "address": "5F, 134, Dosan-daero, Gangnam-gu, Seoul, Korea",
+    "website": "https://www.nuelclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://www.nuelclinic.com/"
+      }
+    ],
+    "registryId": "M-2024-01-08-7602",
+    "id": "b7b504104cf2",
+    "area": "seoul",
+    "practice": {
+      "source": "https://www.nuelclinic.com/",
+      "role": "clinician-led"
+    }
+  },
+  {
+    "name": "Nunemiso Eye Center",
+    "address": "7F and 8F, 364 Gangnam-daero, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.eyemiso.com/main/main.html",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "eye",
+        "label": "Ophthalmology",
+        "url": "https://www.eyemiso.com/main/main.html"
+      }
+    ],
+    "registryId": "M-2025-01-08-8790",
+    "id": "9b6ab5b15df8",
+    "area": "seoul"
+  },
+  {
     "name": "Oaks Dental Clinic",
     "address": "7F, 105, Teheran-ro, Gangnam-gu, Seoul, Korea",
     "website": "https://oaksdentalkorea.com/",
@@ -17849,6 +20674,117 @@
     "registryId": "M-2021-01-05-6093",
     "area": "seoul",
     "id": "b9f98fbd4891"
+  },
+  {
+    "name": "Ocean Clinic – Gangnam",
+    "address": "6F and 7F, 363, Gangnam-daero, Seocho-gu, Seoul, Korea",
+    "website": "https://gangnam.oceanclinic.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Botulinum toxin injections",
+        "url": "https://gangnam.oceanclinic.co.kr/"
+      }
+    ],
+    "registryId": "M-2021-01-08-6345",
+    "id": "7f8279e8b1a1",
+    "area": "seoul"
+  },
+  {
+    "name": "Pind Dermatology Clinic",
+    "address": "5F, 820 Nonhyeon-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.pindderma.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.pindderma.com/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6709",
+    "id": "ac535272f195",
+    "area": "seoul",
+    "pin": [
+      37.5216281,
+      127.028599
+    ],
+    "pinSource": "https://www.pindderma.com/"
+  },
+  {
+    "name": "Pitangui Clinic",
+    "address": "114, Dosan-daero, Gangnam-gu, Seoul, Korea",
+    "website": "https://ipitangui.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://ipitangui.com/"
+      }
+    ],
+    "registryId": "M-2022-01-08-6711",
+    "id": "d608953c4b3e",
+    "area": "seoul"
+  },
+  {
+    "name": "Pixelab Plastic Surgery",
+    "address": "3F, 42 Seocho-daero 73-gil, Seocho-gu, Seoul, Republic of Korea",
+    "website": "https://www.pixelab.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.pixelab.co.kr/"
+      }
+    ],
+    "registryId": "M-2023-01-08-6937",
+    "id": "6e780e96cbdc",
+    "area": "seoul",
+    "pin": [
+      37.5012293,
+      127.024457
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
+  },
+  {
+    "name": "Planet Plastic Surgery",
+    "address": "7F, 831 Nonhyeon-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://planetps.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://planetps.co.kr/"
+      }
+    ],
+    "registryId": "M-2026-01-08-709099",
+    "id": "0212f98812bd",
+    "area": "seoul",
+    "pin": [
+      37.5225882,
+      127.027873
+    ],
+    "pinSource": "https://planetps.co.kr/"
+  },
+  {
+    "name": "Remember Dermatology Clinic – Gangseo",
+    "address": "3F, 385 Gangseo-ro, Gangseo-gu, Seoul, Republic of Korea",
+    "website": "https://remembergs.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://remembergs.com/"
+      }
+    ],
+    "registryId": "M-2025-01-08-08915",
+    "id": "bdf2c8afb949",
+    "area": "seoul"
   },
   {
     "name": "Renewme Skin Clinic - Dongdaemun",
@@ -17935,6 +20871,64 @@
     "registryId": "M-2020-01-08-5966"
   },
   {
+    "name": "Reone Dermatology",
+    "address": "327 Dosan-daero, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.reoneskin.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.reoneskin.com/"
+      }
+    ],
+    "registryId": "M-2017-01-08-4811",
+    "id": "fa7c78021deb",
+    "area": "seoul",
+    "pin": [
+      37.523145,
+      127.0376251
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
+  },
+  {
+    "name": "Rera Dermatology Clinic",
+    "address": "7F, 806, Seolleung-ro, Gangnam-gu, Seoul, Korea",
+    "website": "https://reraskin.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://reraskin.com/"
+      }
+    ],
+    "registryId": "M-2024-01-08-7762",
+    "id": "211ab9b2b99e",
+    "area": "seoul",
+    "pin": [
+      37.5238321,
+      127.039629
+    ],
+    "pinSource": "https://reraskin.com/"
+  },
+  {
+    "name": "Roen Gynecology Clinic – Jongno",
+    "address": "4F, 78 Jong-ro, Jongno-gu, Seoul, Republic of Korea",
+    "website": "https://www.roen.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Gynecology",
+        "url": "https://www.roen.kr/"
+      }
+    ],
+    "registryId": "M-2025-01-08-09524",
+    "id": "77391e28be7c",
+    "area": "seoul"
+  },
+  {
     "name": "Ryan Plastic Surgery Clinic",
     "address": "6F, 429, Gangnam-daero, Seocho-gu, Seoul, Korea",
     "website": "https://ryanps.com/",
@@ -17949,6 +20943,48 @@
     "registryId": "M-2017-01-08-4634",
     "area": "seoul",
     "id": "57a8942992a9"
+  },
+  {
+    "name": "SH Plastic Surgery",
+    "address": "3F, 487, Gangnam-daero, Seocho-gu, Seoul, Korea",
+    "website": "https://ksh-ps.com/ko/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://ksh-ps.com/ko/"
+      }
+    ],
+    "registryId": "M-2021-01-08-6226",
+    "id": "9803676804a8",
+    "area": "seoul",
+    "pin": [
+      37.505782,
+      127.023508
+    ],
+    "pinSource": "https://ksh-ps.com/ko/"
+  },
+  {
+    "name": "SM Plastic Surgery",
+    "address": "435, Gangnam-daero, Seocho-gu, Seoul, Korea",
+    "website": "https://sm-ps.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://sm-ps.co.kr/"
+      }
+    ],
+    "registryId": "M-2021-01-08-6303",
+    "id": "cd140eb6665c",
+    "area": "seoul",
+    "pin": [
+      37.5011548,
+      127.0256056
+    ],
+    "pinSource": "https://sm-ps.co.kr/"
   },
   {
     "name": "Samsung Medical Center - Health Promotion Center",
@@ -17986,7 +21022,70 @@
     "checked": "2026-12-30",
     "registryId": "M-2025-01-08-08948",
     "area": "seoul",
-    "id": "8588a8a81dc4"
+    "id": "8588a8a81dc4",
+    "pin": [
+      37.5254486801722,
+      127.039058468288
+    ],
+    "pinSource": "https://www.sartine.kr/"
+  },
+  {
+    "name": "Secret Plastic Surgery",
+    "address": "4F, 372, Gangnam-daero, Gangnam-gu, Seoul, Korea",
+    "website": "https://www.secretps.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.secretps.com/"
+      }
+    ],
+    "registryId": "M-2020-01-08-5845",
+    "id": "0c96f89e967c",
+    "area": "seoul",
+    "pin": [
+      37.49601,
+      127.029056
+    ],
+    "pinSource": "https://www.secretps.com/"
+  },
+  {
+    "name": "Seo Jae-gon Linker Hospital",
+    "address": "436 Baekjegobun-ro, Songpa-gu, Seoul, Republic of Korea",
+    "website": "https://www.linkerhospital.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Spine care",
+        "url": "https://www.linkerhospital.com/"
+      }
+    ],
+    "registryId": "M-2026-01-03-709445",
+    "id": "9758d61c1cd3",
+    "area": "seoul"
+  },
+  {
+    "name": "Seoul Gorden Hospital",
+    "address": "600 Yangcheon-ro, Gangseo-gu, Seoul, Republic of Korea",
+    "website": "https://www.godn.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Spine care",
+        "url": "https://www.godn.co.kr/"
+      }
+    ],
+    "registryId": "M-2025-01-03-8560",
+    "id": "baf2fdb803af",
+    "area": "seoul",
+    "pin": [
+      37.5554954,
+      126.86467
+    ],
+    "pinSource": "https://www.godn.co.kr/"
   },
   {
     "name": "Seoul H Dermatology Clinic",
@@ -18014,6 +21113,22 @@
     }
   },
   {
+    "name": "Seoul Hospital – Songpa",
+    "address": "290 Ogeum-ro, Songpa-gu, Seoul, Republic of Korea",
+    "website": "https://www.seoulmedicalcenter.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Orthopedics",
+        "url": "https://www.seoulmedicalcenter.co.kr/"
+      }
+    ],
+    "registryId": "M-2026-01-03-709119",
+    "id": "3a2e16f24740",
+    "area": "seoul"
+  },
+  {
     "name": "Seoul National University Hospital - Gangnam Center",
     "address": "Floors 38–40, Gangnam Finance Center, 152 Teheran-ro, Gangnam-gu, Seoul 06236, South Korea",
     "website": "https://en-healthcare.snuh.org/en/web/main/contents/EN-01-01",
@@ -18033,6 +21148,43 @@
     ],
     "pinSource": "https://mapcarta.com/W117823787",
     "registryId": "M-2009-01-08-0281"
+  },
+  {
+    "name": "Seoul Sacred Heart General Hospital",
+    "address": "259, Wangsan-ro, Dongdaemun-gu, Seoul, Korea",
+    "website": "https://www.sshosp.co.kr/main/main.html",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Spine care",
+        "url": "https://www.sshosp.co.kr/main/main.html"
+      }
+    ],
+    "registryId": "M-2023-01-02-6945",
+    "id": "2397553fc498",
+    "area": "seoul",
+    "pin": [
+      37.5841890473051,
+      127.049819830411
+    ],
+    "pinSource": "https://www.sshosp.co.kr/main/main.html"
+  },
+  {
+    "name": "Seoul Seok Hospital",
+    "address": "148, Songi-ro, Songpa-gu, Seoul, Korea",
+    "website": "https://seoulseokhospital.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "orthopedic",
+        "label": "Orthopedics",
+        "url": "https://seoulseokhospital.com/"
+      }
+    ],
+    "registryId": "M-2023-01-03-6979",
+    "id": "a26d193ed08c",
+    "area": "seoul"
   },
   {
     "name": "Seoul St. Mary’s Hospital - Health Promotion Center",
@@ -18055,6 +21207,38 @@
     "pinSource": "https://mapcarta.com/W184583238",
     "registryId": "M-2009-01-01-0382",
     "campus": true
+  },
+  {
+    "name": "Seran General Hospital",
+    "address": "256, Tongil-ro, Jongno-gu, Seoul, Korea",
+    "website": "https://www.seran.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "screening",
+        "label": "Health screening",
+        "url": "https://www.seran.co.kr/"
+      }
+    ],
+    "registryId": "M-2023-01-02-7432",
+    "id": "bb90cf65e006",
+    "area": "seoul"
+  },
+  {
+    "name": "Sia Clinic – Gangnam",
+    "address": "4F and 5F, 488 Gangnam-daero, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://gangnam.sia-clinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://gangnam.sia-clinic.com/"
+      }
+    ],
+    "registryId": "M-2025-01-08-09550",
+    "id": "50b500b28f33",
+    "area": "seoul"
   },
   {
     "name": "Skinique Clinic",
@@ -18134,7 +21318,12 @@
     "checked": "2026-12-30",
     "registryId": "M-2021-01-08-6227",
     "area": "seoul",
-    "id": "be47d9a20b79"
+    "id": "be47d9a20b79",
+    "pin": [
+      37.522389,
+      127.022522
+    ],
+    "pinSource": "https://thelineclinic.com/"
   },
   {
     "name": "The Other Dermatology",
@@ -18150,7 +21339,70 @@
     "checked": "2026-12-30",
     "registryId": "M-2026-01-08-709118",
     "area": "seoul",
-    "id": "6c947d2cd508"
+    "id": "6c947d2cd508",
+    "pin": [
+      37.5223424,
+      127.0348808
+    ],
+    "pinSource": "https://theotherskin.com/"
+  },
+  {
+    "name": "The Pride Plastic Surgery",
+    "address": "4F, 842 Nonhyeon-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://www.thepride.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Plastic surgery",
+        "url": "https://www.thepride.co.kr/"
+      }
+    ],
+    "registryId": "M-2025-01-08-08930",
+    "id": "3fb1e1eda904",
+    "area": "seoul",
+    "pin": [
+      37.5240509,
+      127.0287459
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
+  },
+  {
+    "name": "The Standard Dental Clinic",
+    "address": "9F, 562, Songpa-daero, Songpa-gu, Seoul, Korea",
+    "website": "https://www.standard-dental.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.standard-dental.co.kr/"
+      }
+    ],
+    "registryId": "M-2024-01-05-7910",
+    "id": "d64ff82a81e8",
+    "area": "seoul",
+    "pin": [
+      37.51528,
+      127.099464
+    ],
+    "pinSource": "https://www.standard-dental.co.kr/"
+  },
+  {
+    "name": "The Wise Dental Hospital",
+    "address": "186, Hwagok-ro, Gangseo-gu, Seoul, Korea",
+    "website": "https://www.thewisedental.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://www.thewisedental.com/"
+      }
+    ],
+    "registryId": "M-2024-01-04-7930",
+    "id": "79ea12b531a1",
+    "area": "seoul"
   },
   {
     "name": "Toxnfill Clinic - Apgujeong",
@@ -18441,6 +21693,22 @@
     "id": "a06673d4c229"
   },
   {
+    "name": "Upic Clinic – Myeongdong",
+    "address": "5F, 14 Myeongdong-gil, Jung-gu, Seoul, Republic of Korea",
+    "website": "https://md.upicclinic.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "cosmetic",
+        "label": "Dermal fillers",
+        "url": "https://md.upicclinic.com/"
+      }
+    ],
+    "registryId": "M-2025-01-08-09281",
+    "id": "beaeb3b80fd9",
+    "area": "seoul"
+  },
+  {
     "name": "VSLine Clinic",
     "address": "51, Apgujeong-ro 30-gil, Gangnam-gu, Seoul, Korea",
     "website": "https://vslineclinic.com/",
@@ -18454,7 +21722,12 @@
     "checked": "2026-12-30",
     "registryId": "M-2023-01-08-7327",
     "area": "seoul",
-    "id": "f3e7f9671f33"
+    "id": "f3e7f9671f33",
+    "pin": [
+      37.5240207,
+      127.0292355
+    ],
+    "pinSource": "https://vslineclinic.com/"
   },
   {
     "name": "Vanny Plastic Surgery Clinic",
@@ -18486,7 +21759,12 @@
     "checked": "2026-12-30",
     "registryId": "M-2022-01-08-6584",
     "area": "seoul",
-    "id": "120338d1a0d9"
+    "id": "120338d1a0d9",
+    "pin": [
+      37.5049158,
+      127.0248029
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
   },
   {
     "name": "View Plastic Surgery",
@@ -18508,7 +21786,7 @@
     "name": "WJ Wonjin Plastic Surgery Hospital",
     "address": "Pagoda Tower, 419 Gangnam-daero, Seocho-gu, Seoul, South Korea",
     "website": "https://www.k-wonjin.co.kr/hospitalinfo/location",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "cosmetic",
@@ -18517,7 +21795,97 @@
       }
     ],
     "area": "seoul",
-    "id": "3c2070554b7b"
+    "id": "3c2070554b7b",
+    "pin": [
+      37.4998132,
+      127.02624
+    ],
+    "pinSource": "https://merz.co.kr/wp-content/find-hospital.php"
+  },
+  {
+    "name": "Weedahm Oriental Hospital",
+    "address": "402 Samseong-ro, Gangnam-gu, Seoul, Republic of Korea",
+    "website": "https://weedahm.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Korean medicine",
+        "url": "https://weedahm.com/"
+      }
+    ],
+    "registryId": "M-2023-01-06-7100",
+    "id": "2b04674e289d",
+    "area": "seoul"
+  },
+  {
+    "name": "Wells Dermatology",
+    "address": "8F, 842, Nonhyeon-ro, Gangnam-gu, Seoul, Korea",
+    "website": "https://www.wellsclinic.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.wellsclinic.co.kr/"
+      }
+    ],
+    "registryId": "M-2024-01-08-7719",
+    "id": "f9a54d009eba",
+    "area": "seoul"
+  },
+  {
+    "name": "White Style Dental Clinic",
+    "address": "17, Gangnam-daero 92-gil, Gangnam-gu, Seoul, Korea",
+    "website": "https://whitestyle.com/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dental",
+        "label": "Dental care",
+        "url": "https://whitestyle.com/"
+      },
+      {
+        "key": "dental",
+        "url": "https://whitestyle.com/",
+        "priceUrl": "https://whitestyle.com/",
+        "label": "Biotem implant, PFM or zirconia",
+        "price": "KRW 800,000 per tooth",
+        "note": "Clinic list price per tooth. Ask about scans, grafts and sinus lifts separately. Confirm visitor pricing, tax and the full written estimate."
+      },
+      {
+        "key": "dental",
+        "url": "https://whitestyle.com/",
+        "priceUrl": "https://whitestyle.com/",
+        "label": "Osstem implant, PFM or zirconia",
+        "price": "KRW 900,000 per tooth",
+        "note": "Clinic list price per tooth. Ask about scans, grafts and sinus lifts separately. Confirm visitor pricing, tax and the full written estimate."
+      },
+      {
+        "key": "dental",
+        "url": "https://whitestyle.com/",
+        "priceUrl": "https://whitestyle.com/",
+        "label": "Biotem implant, gold",
+        "price": "KRW 1,400,000 per tooth",
+        "note": "Clinic list price per tooth. Ask about scans, grafts and sinus lifts separately. Confirm visitor pricing, tax and the full written estimate."
+      },
+      {
+        "key": "dental",
+        "url": "https://whitestyle.com/",
+        "priceUrl": "https://whitestyle.com/",
+        "label": "Osstem implant, gold",
+        "price": "KRW 1,500,000 per tooth",
+        "note": "Clinic list price per tooth. Ask about scans, grafts and sinus lifts separately. Confirm visitor pricing, tax and the full written estimate."
+      }
+    ],
+    "registryId": "M-2023-01-05-7301",
+    "id": "d674bf168ce3",
+    "area": "seoul",
+    "pin": [
+      37.4988802,
+      127.0286304
+    ],
+    "pinSource": "https://whitestyle.com/"
   },
   {
     "name": "Woori Plastic Surgery",
@@ -18543,6 +21911,22 @@
       "role": "clinician-led",
       "source": "https://www.woori-ps.com/medical/kang.jsp"
     }
+  },
+  {
+    "name": "Wooribest Internal Medicine",
+    "address": "3F, 308 Dobong-ro, Gangbuk-gu, Seoul, Republic of Korea",
+    "website": "https://wooribestclinic.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "other",
+        "label": "Internal medicine",
+        "url": "https://wooribestclinic.co.kr/"
+      }
+    ],
+    "registryId": "M-2024-01-08-7946",
+    "id": "0383461a5f9f",
+    "area": "seoul"
   },
   {
     "name": "YOU&I Skin Clinic - Gangnam",
@@ -18648,6 +22032,22 @@
     "area": "seoul",
     "id": "c49cc34d4891",
     "registryId": "M-2018-01-08-5309"
+  },
+  {
+    "name": "YSBB Skin Clinic",
+    "address": "4F, 551 Siheung-daero, Guro-gu, Seoul, Republic of Korea",
+    "website": "https://www.ysbb.co.kr/",
+    "checked": "2026-12-30",
+    "services": [
+      {
+        "key": "dermatology",
+        "label": "Dermatology",
+        "url": "https://www.ysbb.co.kr/"
+      }
+    ],
+    "registryId": "M-2025-01-08-8439",
+    "id": "ab4ace71285d",
+    "area": "seoul"
   },
   {
     "name": "Yeouido St. Mary’s Hospital",
@@ -18875,29 +22275,6 @@
     "area": "teresopolis",
     "id": "8a5acb8ba973",
     "locatorName": "RJ TERESOPOLIS"
-  },
-  {
-    "name": "Aesthetic Smiles Studio",
-    "address": "Frida Kahlo 10410, Torre Quatro, Suite 202, Zona Urbana Río, Tijuana, Baja California 22010, Mexico",
-    "website": "https://tijuanasmiledentistry.com/",
-    "services": [
-      {
-        "key": "dental",
-        "label": "Dental cleaning",
-        "url": "https://tijuanasmiledentistry.com/",
-        "price": "From USD 60 per cleaning",
-        "note": "Starting fee. Evaluation and whitening are separate items.",
-        "priceUrl": "https://tijuanasmiledentistry.com/prices/"
-      }
-    ],
-    "checked": "2026-12-29",
-    "pinSource": "https://tijuanasmiledentistry.com/",
-    "pin": [
-      32.52299,
-      -117.010834
-    ],
-    "area": "tijuana",
-    "id": "57dd7f87dac3"
   },
   {
     "name": "BioDental Care",
@@ -19328,7 +22705,7 @@
     "name": "Makeover Dental Studio",
     "address": "Frida Kahlo 10410, Torre Quatro, piso 1, oficina 106, Zona Urbana Río, Tijuana, Baja California 22010, Mexico",
     "website": "https://makeoverdentalstudio.com.mx/prices/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "dental",
@@ -19337,6 +22714,86 @@
         "price": "USD 550 per tooth",
         "note": "Provider confirms pricing by written estimate after examination and imaging.",
         "priceUrl": "https://makeoverdentalstudio.com.mx/prices/"
+      },
+      {
+        "key": "dental",
+        "label": "Initial dental consultation",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 60 per visit",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs. Includes X-rays. CT imaging listed separately."
+      },
+      {
+        "key": "dental",
+        "label": "Dental CT scan",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 120 per scan",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs."
+      },
+      {
+        "key": "dental",
+        "label": "E-max porcelain veneer",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 600 per tooth",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs."
+      },
+      {
+        "key": "dental",
+        "label": "Prepless E-max veneer",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 500 per tooth",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs."
+      },
+      {
+        "key": "dental",
+        "label": "Direct composite veneer",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 250 per tooth",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs."
+      },
+      {
+        "key": "dental",
+        "label": "Injected composite veneer",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 300 per tooth",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs."
+      },
+      {
+        "key": "dental",
+        "label": "In-office whitening",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 230 per treatment",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs."
+      },
+      {
+        "key": "dental",
+        "label": "Hiossen implant screw",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 1,100 per screw",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs. Screw only. Abutment and crown priced separately."
+      },
+      {
+        "key": "dental",
+        "label": "Straumann implant screw",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 1,150 per screw",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs. Screw only. Abutment and crown priced separately."
+      },
+      {
+        "key": "dental",
+        "label": "Nobel Biocare implant screw",
+        "url": "https://makeoverdentalstudio.com.mx/prices/",
+        "price": "USD 1,250 per screw",
+        "priceUrl": "https://makeoverdentalstudio.com.mx/prices/",
+        "note": "Written estimate after imaging and clinical evaluation governs. Screw only. Abutment and crown priced separately."
       }
     ],
     "area": "tijuana",
@@ -19395,9 +22852,33 @@
         "price": "From USD 1,850 per implant and crown",
         "note": "Includes the crown. Confirm abutment and imaging. Bone grafting is priced separately.",
         "priceUrl": "https://molarhouse.com/"
+      },
+      {
+        "key": "dental",
+        "label": "Dental diagnosis",
+        "url": "https://molarhouse.com/",
+        "price": "From USD 60 per assessment",
+        "priceUrl": "https://molarhouse.com/",
+        "note": "Tijuana starting price. Confirm inclusions and any additional procedures directly. Confirm whether imaging is included."
+      },
+      {
+        "key": "dental",
+        "label": "90-minute crown",
+        "url": "https://molarhouse.com/",
+        "price": "From USD 590 per crown",
+        "priceUrl": "https://molarhouse.com/",
+        "note": "Tijuana starting price. Confirm inclusions and any additional procedures directly. Material is unspecified."
+      },
+      {
+        "key": "dental",
+        "label": "Veneer smile makeover, 10 teeth",
+        "url": "https://molarhouse.com/",
+        "price": "From USD 4,490 per package",
+        "priceUrl": "https://molarhouse.com/",
+        "note": "Tijuana starting price. Confirm inclusions and any additional procedures directly. Package for 10 teeth."
       }
     ],
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "pinSource": "https://molarhouse.com/",
     "pin": [
       32.536247,
@@ -19410,7 +22891,7 @@
     "name": "New Age Dental Clinic",
     "address": "Paseo del Centenario 9580, Suite 1001, Zona Urbana Río Tijuana, Tijuana, Baja California, Mexico",
     "website": "https://www.newagedental.mx/contact/",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "services": [
       {
         "key": "dental",
@@ -19419,6 +22900,38 @@
         "price": "USD 1,800 per restored tooth",
         "note": "Listed package includes a porcelain-fused-to-metal crown. Confirm imaging and any grafting separately.",
         "priceUrl": "https://www.newagedental.mx/prices/"
+      },
+      {
+        "key": "dental",
+        "label": "General dental consultation",
+        "url": "https://www.newagedental.mx/prices/",
+        "price": "USD 50 per visit",
+        "priceUrl": "https://www.newagedental.mx/prices/",
+        "note": "The clinic uses MXN 19.50 per USD. Booking requires a deposit credited to the visit or treatment. Specialist visits are listed separately."
+      },
+      {
+        "key": "dental",
+        "label": "Specialist dental consultation",
+        "url": "https://www.newagedental.mx/prices/",
+        "price": "USD 100 per visit",
+        "priceUrl": "https://www.newagedental.mx/prices/",
+        "note": "The clinic uses MXN 19.50 per USD. Booking requires a deposit credited to the visit or treatment."
+      },
+      {
+        "key": "dental",
+        "label": "Dental CT scan",
+        "url": "https://www.newagedental.mx/prices/",
+        "price": "USD 120 per scan",
+        "priceUrl": "https://www.newagedental.mx/prices/",
+        "note": "The clinic uses MXN 19.50 per USD. Booking requires a deposit credited to the visit or treatment."
+      },
+      {
+        "key": "dental",
+        "label": "Dental extraction",
+        "url": "https://www.newagedental.mx/prices/",
+        "price": "USD 150 per extraction",
+        "priceUrl": "https://www.newagedental.mx/prices/",
+        "note": "The clinic uses MXN 19.50 per USD. Booking requires a deposit credited to the visit or treatment. Impacted tooth surgery is priced separately."
       }
     ],
     "area": "tijuana",
