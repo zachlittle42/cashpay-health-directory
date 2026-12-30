@@ -13,7 +13,7 @@ new Function('exports', ts.transpileModule(source('lib/find/international.ts'), 
 }).outputText)(lib);
 
 test('international office and service provenance is separate from city navigation', () => {
-  const pins = new Set(), countries = new Set(), ids = new Set();
+  const pins = new Map(), countries = new Set(), ids = new Set();
   const https = url => assert.equal(new URL(url).protocol, 'https:');
   for (const o of offices) {
     assert.ok(o.name && o.address && o.services.length);
@@ -25,7 +25,10 @@ test('international office and service provenance is separate from city navigati
     if (o.pin) {
       https(o.pinSource);
       assert.notDeepEqual(o.pin, a.center);
-      assert.ok(!pins.has(o.pin.join(','))); pins.add(o.pin.join(','));
+      const at = o.pin.join(',');
+      const tenants = pins.get(at) || [];
+      tenants.push(o);
+      pins.set(at, tenants);
       assert.ok(o.pin.every((n, i) => Number.isFinite(n) && Math.abs(n - a.center[i]) < 1));
       countries.add(a.country);
     }
@@ -39,6 +42,37 @@ test('international office and service provenance is separate from city navigati
       }
     }
   }
+  // Both clinics independently identify this building and distinct suites.
+  // An unreviewed neighbor, substitution or additional tenant is a regression.
+  const reviewed = new Map([
+    ['37.498646,127.0285428', ['4394cee03242', 'c25189cdc7e6']],
+    ['37.4998132,127.02624', ['3c2070554b7b', '8adcb7579dfe']],
+    ['37.5090965,127.0218693', ['7a3a168d02dc', 'a23d1c6ba63e']],
+    ['37.5173225,127.0214762', ['5c96e55170b3', 'e344c2fbdc91']],
+    ['37.5174754,127.0238282', ['d813f9c67eb2', 'ef193eeaa937']],
+    ['37.5204994,127.0321606', ['46db9b6bd19c', '606ab9e4a4df']],
+    ['37.5240509,127.0287459', ['3fb1e1eda904', 'f9a54d009eba']],
+    ['37.5609568,126.9838808', ['1fe1d2f26881', '89ba66f75716']],
+  ]);
+  for (const [point, tenants] of pins) {
+    if (tenants.length === 1) continue;
+    assert.deepEqual(tenants.map(o => o.id).sort(), reviewed.get(point), point);
+    // Wonjin's directions identify Pagoda Tower separately from the
+    // ninth-floor practice. Its original profile has no registry ID.
+    for (const o of tenants) {
+      if (o.id === '3c2070554b7b') {
+        assert.equal(o.website, 'https://www.k-wonjin.co.kr/hospitalinfo/location');
+        assert.match(o.address, /^Pagoda Tower, 419 Gangnam-daero/);
+      } else assert.ok(o.registryId);
+    }
+    assert.equal(new Set(tenants.map(o => o.registryId)).size, tenants.length);
+    for (const field of ['address', 'name', 'website']) {
+      assert.ok(tenants.every(o => o[field]));
+      assert.equal(new Set(tenants.map(o => o[field])).size, tenants.length);
+    }
+    reviewed.delete(point);
+  }
+  assert.equal(reviewed.size, 0);
   assert.equal(new Set(areas.map(a => a.key)).size, areas.length);
   assert.deepEqual(countries, new Set(areas.map(a => a.country)));
 });
