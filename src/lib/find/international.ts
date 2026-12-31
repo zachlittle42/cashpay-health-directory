@@ -28,6 +28,8 @@ export interface Office {
   checked: string;
   pin?: Point;
   pinSource?: string;
+  entrance?: boolean;
+  catalanCode?: string;
   campus?: boolean;
   locatorName?: string;
   practice?: { role: 'owner-operator' | 'clinician-led'; source: string };
@@ -83,8 +85,8 @@ export function mainPins(offices: Office[], areas: Area[]): MappedOffice[] {
     if (!o.pin || !o.pinSource || !a || !o.website || !o.checked || !o.services.length) return [];
     return [{
       key: 'intl-' + o.id, area: o.area, city: a.city, nation: a.nation, name: o.name, address: o.address, pin: o.pin,
-      services: Array.from(new Set(o.services.map(s => treatments[s.key]))).join(' · '),
-      priced: o.services.some(s => Boolean(s.price && s.priceUrl)), registered: Boolean(o.registryId),
+      services: Array.from(new Set(o.services.map(s => treatments[s.key]))).join(' · ') + (o.entrance ? ' · Building entrance' : ''),
+      priced: o.services.some(s => Boolean(s.price && s.priceUrl)), registered: Boolean(o.registryId || o.catalanCode),
     }];
   });
 }
@@ -97,7 +99,7 @@ export function searchOffices(rows: Office[], areas: Area[], text: string) {
   return rows.filter(o => {
     const practice = o.practice?.role === 'owner-operator' ? 'owner-operator practicing owner clinician-led'
       : o.practice?.role === 'clinician-led' ? 'clinician-led' : '';
-    const haystack = normalize([o.name, o.address, o.registryId, lookup.get(o.area), practice,
+    const haystack = normalize([o.name, o.address, o.registryId, o.catalanCode, lookup.get(o.area), practice,
       ...o.services.map(s => s.label + ' ' + treatments[s.key])].join(' '));
     return parts.every(part => haystack.includes(part));
   });

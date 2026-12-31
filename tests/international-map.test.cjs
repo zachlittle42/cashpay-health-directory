@@ -45,6 +45,10 @@ test('international office and service provenance is separate from city navigati
   // Both clinics independently identify this building and distinct suites.
   // An unreviewed neighbor, substitution or additional tenant is a regression.
   const reviewed = new Map([
+    ['4.712186746,-74.032082756', ['04a18043442a', '173a051efb40']],
+    ['4.649220882,-74.062971166', ['95dde16f63f5', 'a7510cd3b573']],
+    ['4.694993523,-74.036280832', ['072516d3cab0', '81d29197dbf0']],
+    ['37.5076446,127.0224917', ['9dd621b375f8', 'dd48b26a583e']],
     ['37.498646,127.0285428', ['4394cee03242', 'c25189cdc7e6']],
     ['37.4998132,127.02624', ['3c2070554b7b', '8adcb7579dfe']],
     ['37.5090965,127.0218693', ['7a3a168d02dc', 'a23d1c6ba63e']],
@@ -63,6 +67,11 @@ test('international office and service provenance is separate from city navigati
       if (o.id === '3c2070554b7b') {
         assert.equal(o.website, 'https://www.k-wonjin.co.kr/hospitalinfo/location');
         assert.match(o.address, /^Pagoda Tower, 419 Gangnam-daero/);
+      } else if (o.id === '9dd621b375f8') {
+        assert.equal(o.website, 'https://www.seouldermatologyclinic.com/');
+        assert.equal(o.pinSource, 'https://merz.co.kr/wp-content/find-hospital.php');
+        assert.match(o.address, /^4th Floor, Building B, 509 Gangnam-daero/);
+        assert.match(tenants.find(t => t.id === 'dd48b26a583e').address, /^7F, Building B, 509/);
       } else assert.ok(o.registryId);
     }
     assert.equal(new Set(tenants.map(o => o.registryId)).size, tenants.length);
@@ -208,4 +217,37 @@ test('verified addresses can be found without a marker, fee or ownership claim',
   assert.deepEqual(lib.mainPins(visible, areas), []);
   assert.deepEqual(lib.matching([row], '', row.area, 'eye', true, areas), []);
   assert.deepEqual(lib.searchOffices(visible, areas, 'owner-operator'), []);
+});
+
+test('municipal entrances, named facilities and dental offices retain their own sources', () => {
+  const pins = new Map(lib.mainPins(offices, areas).map(p => [p.key, p]));
+  const codes = new Set();
+  let doors = 0, facilities = 0;
+  for (const o of offices) {
+    const sourceHost = o.pinSource && new URL(o.pinSource).hostname;
+    const mapped = pins.get('intl-' + o.id);
+    assert.equal(!!o.entrance, o.pinSource === 'https://datosabiertos.bogota.gov.co/dataset/placa-domiciliaria');
+    assert.equal(!!o.catalanCode, sourceHost === 'analisi.transparenciacatalunya.cat');
+    if (o.entrance) {
+      assert.equal(o.area, 'bogota');
+      assert.ok(o.registryId && mapped.registered);
+      assert.match(mapped.services, /Building entrance/);
+      assert.match(o.pinSource, /\/placa-domiciliaria$/);
+      doors++;
+    } else if (mapped) assert.doesNotMatch(mapped.services, /Building entrance/);
+    if (sourceHost === 'acikveri.kadikoy.bel.tr') {
+      assert.equal(o.area, 'istanbul');
+      assert.ok(o.registryId && mapped.registered);
+      facilities++;
+    }
+    if (o.catalanCode) {
+      assert.equal(o.area, 'barcelona');
+      assert.match(o.pinSource, /67jd-4x4g$/);
+      assert.ok(mapped.registered && !codes.has(o.catalanCode));
+      codes.add(o.catalanCode);
+      assert.ok(o.services.every(s => s.key === 'dental'));
+      assert.deepEqual(lib.searchOffices([o], areas, o.catalanCode), [o]);
+    }
+  }
+  assert.ok(doors >= 32 && facilities >= 4 && codes.size >= 88);
 });
