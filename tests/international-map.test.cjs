@@ -42,9 +42,25 @@ test('international office and service provenance is separate from city navigati
       }
     }
   }
-  // Both clinics independently identify this building and distinct suites.
+  // Each tenant independently identifies the building and a distinct suite or floor.
   // An unreviewed neighbor, substitution or additional tenant is a regression.
   const reviewed = new Map([
+    ['4.701302883,-74.049648071', ['e2e344cb0317', 'f62a281a0de9']],
+    ['4.669971903,-74.058721775', ['6e4f6bd91dcb', 'd2640b563060']],
+    ['37.5160774603566,127.020341155484', ['1339858439cb', '4e89324ca0d5', '9b009039fd62']],
+    ['37.5228295670581,127.027894925038', ['043fbc9a8bc9', '87ef1691a337']],
+    ['37.5115409433608,127.020640675895', ['480bd3ea3e49', '538eb97355b0']],
+    ['37.5676347080798,126.978984811389', ['4f8126c0aab8', 'b9aacdf32832']],
+    ['37.5205474869076,127.049641966891', ['021adb16bbc3', 'f9f4b261d0ff']],
+    ['37.4986813605293,127.028754000454', ['0a5c495b1bcc', '7598f03afd80']],
+    ['37.5086333777282,127.058591804414', ['4b5319e48922', 'a467d0df727b']],
+    ['37.5605784919404,126.985079559392', ['005c1b1787e0', '76bd91183947']],
+    ['37.5243711341168,127.041029133889', ['81ca832dd9b3', 'a9a6338f63a7']],
+    ['37.5052902844477,127.024555185432', ['1ec7e6147840', '97f4de86d91e']],
+    ['37.5119461613615,127.020431538347', ['9b9d0c7136a1', 'c1cd518f2f57']],
+    ['37.4990612091283,127.029905723263', ['42319954dedf', '8c324c1a5126', 'cbbd54f7d511']],
+    ['37.4955498697675,127.029293901519', ['9b6ab5b15df8', 'f2717f8c75b1']],
+    ['4.691014573,-74.038598414', ['9e846fa10310', 'bf01b6fedc63']],
     ['4.712186746,-74.032082756', ['04a18043442a', '173a051efb40']],
     ['4.649220882,-74.062971166', ['95dde16f63f5', 'a7510cd3b573']],
     ['4.694993523,-74.036280832', ['072516d3cab0', '81d29197dbf0']],
@@ -161,7 +177,13 @@ test('Bogotá points identify a single public site, apart from the main office l
   assert.equal(new Set(Object.values(bog).map(String)).size, Object.keys(bog).length);
   const matches = offices.filter(o => o.area === 'bogota' && bog[o.registryId]);
   assert.ok(matches.length && matches.length < Object.keys(bog).length);
-  for (const o of matches) assert.deepEqual(bog[o.registryId], o.pin);
+  // The provider's marker for Juan N. Corpas differs from the city record
+  // by over 100 m. Keep the source record and the address-only clinic separate.
+  const corpas = matches.find(o => o.registryId === '110010910401');
+  assert.equal(corpas.id, '661fe7998c1d');
+  assert.ok(!corpas.pin && !corpas.pinSource);
+  assert.deepEqual(lib.mainPins([corpas], areas), []);
+  for (const o of matches) if (o !== corpas) assert.deepEqual(bog[o.registryId], o.pin);
 });
 
 test('typed search finds city, office, treatment and street without hiding address-only entries', () => {
@@ -241,7 +263,8 @@ test('municipal entrances, named facilities and dental offices retain their own 
       facilities++;
     }
     if (o.catalanCode) {
-      assert.equal(o.area, 'barcelona');
+      assert.equal(areas.find(a => a.key === o.area).country, 'spain');
+      assert.ok(o.address.includes(areas.find(a => a.key === o.area).city));
       assert.match(o.pinSource, /67jd-4x4g$/);
       assert.ok(mapped.registered && !codes.has(o.catalanCode));
       codes.add(o.catalanCode);
@@ -249,5 +272,25 @@ test('municipal entrances, named facilities and dental offices retain their own 
       assert.deepEqual(lib.searchOffices([o], areas, o.catalanCode), [o]);
     }
   }
-  assert.ok(doors >= 32 && facilities >= 4 && codes.size >= 88);
+  assert.ok(doors >= 53 && facilities >= 4 && codes.size >= 154);
+});
+
+test('Seoul clinic coordinates identify a named municipal facility without implying foreign-patient registration', () => {
+  const codes = new Set();
+  const positions = new Map(lib.mainPins(offices, areas).map(p => [p.key, p]));
+  for (const o of offices) {
+    const municipal = o.pinSource === 'https://data.seoul.go.kr/dataList/OA-20337/S/1/datasetView.do';
+    assert.equal(!!o.seoulCode, municipal);
+    if (!municipal) continue;
+    assert.equal(o.area, 'seoul');
+    assert.match(o.seoulCode, /^[ABC]\d{7}$/);
+    assert.ok(!codes.has(o.seoulCode));
+    codes.add(o.seoulCode);
+    const mapped = positions.get('intl-' + o.id);
+    assert.ok(mapped.registered);
+    assert.deepEqual(mapped.pin, o.pin);
+    assert.deepEqual(lib.searchOffices([o], areas, o.seoulCode), [o]);
+    if (!o.registryId) assert.match(o.address, /서울|Seoul/);
+  }
+  assert.ok(codes.size >= 237);
 });

@@ -32,6 +32,10 @@ function Source({ href, children }: { href: string; children: ReactNode }) {
 
 function LocationSource({ office: o }: { office: Office }) {
   if (!o.pinSource) return null;
+  if (o.seoulCode) return <>
+    <Source href={o.pinSource}>Seoul hospital and clinic locations · {o.seoulCode}</Source>
+    <span className="block">Seoul Metropolitan Government · 8 Dec 2026</span>
+  </>;
   if (o.catalanCode) return <>
     <Source href={o.pinSource}>Catalonia dental register · {o.catalanCode}</Source>
     <span className="block">Generalitat de Catalunya. Departament de Salut · 30 Dec 2026</span>
