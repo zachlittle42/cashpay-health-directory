@@ -279,7 +279,8 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
             <option value="">All countries</option>
             {countries.map(a => <option key={a.country} value={a.country}>{a.nation}</option>)}
           </select>
-          <select aria-label="City or region" className={control + ' sm:max-w-[190px]'} value={city} onChange={e => {
+          {/* Keep long native option labels inside the city control on mobile WebKit. */}
+          <select aria-label="City or region" className={control + ' [contain:paint] sm:max-w-[190px]'} value={city} onChange={e => {
             const a = choices.find(c => c.key === e.target.value);
             if (a) openCity(a); else change({ ...scope, city: '' });
           }}>
