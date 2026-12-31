@@ -30,6 +30,25 @@ function Source({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" className={action}>{children}<span aria-hidden>↗</span></a>;
 }
 
+function LocationSource({ office: o }: { office: Office }) {
+  if (!o.pinSource) return null;
+  if (o.catalanCode) return <>
+    <Source href={o.pinSource}>Catalonia dental register · {o.catalanCode}</Source>
+    <span className="block">Generalitat de Catalunya. Departament de Salut · 30 Dec 2026</span>
+  </>;
+  const license = <Source href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Source>;
+  if (o.entrance) return <>
+    <Source href={o.pinSource}>UAECD · Placa Domiciliaria, Bogotá D.C.</Source>
+    <span className="block">29 Nov 2026 · Converted to WGS84 · {license}</span>
+  </>;
+  if (o.pinSource.startsWith('https://acikveri.kadikoy.bel.tr/')) return <>
+    <Source href={o.pinSource}>Kadıköy Belediyesi · Sağlık İşleri Müdürlüğü</Source>
+    <span className="block" lang="tr">Kadıköy İlçesi Sağlık Kurum ve Kuruluşlarına İlişkin Bilgiler</span>
+    <span className="block">11 Apr 2025 · {license}</span>
+  </>;
+  return <Source href={o.pinSource}>Location source</Source>;
+}
+
 function frame(points: Point[], city?: Area): MapView {
   if (!points.length) return { center: city?.center || [20, 5], zoom: city ? 10 : 0, jump: true };
   if (points.length === 1) return { center: points[0], zoom: city ? 13 : 7, jump: true };
@@ -200,12 +219,12 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
     }));
     if (!place) return filtered.flatMap(o => o.pin ? [{
       key: o.id, name: o.name, pin: o.pin, marker: o.services.some(s => s.price) ? 'Fees' : 'Clinic',
-      description: 'Open ' + o.name + ', ' + o.address, style: 'office' as const,
+      description: 'Open ' + o.name + ', ' + o.address + (o.entrance ? ', building entrance' : ''), style: 'office' as const,
     }] : []);
     const rows = registry ? records : filtered;
     return rows.flatMap((r, i) => r.pin ? [{
       key: r.id, name: r.name, pin: r.pin, marker: '#' + (i + 1),
-      description: `${i + 1}. ${r.name}`, style: registry ? 'registry' as const : 'office' as const,
+      description: `${i + 1}. ${r.name}` + ('entrance' in r && r.entrance ? ', building entrance' : ''), style: registry ? 'registry' as const : 'office' as const,
     }] : []);
   }, [groups, place, filtered, records, registry]);
   const view = useMemo(() => frame(markers.map(r => r.pin), place), [markers, place]);
@@ -338,6 +357,7 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
                   {o.name}
                 </h3>
                 <p className="mt-2 text-sm text-slate-700">{o.address}</p>
+                {o.entrance && <p className={small + ' mt-1'}>The pin marks the building entrance. Check the suite with the clinic.</p>}
                 {o.locatorName && <p className={small + ' mt-1'}>In the clinic directory, look for <strong>{o.locatorName}</strong>.</p>}
                 {o.registryId && place.registry && <Link className={action} prefetch={false}
                   href={`/find/international?source=registry&city=${place.key}&site=${encodeURIComponent(o.registryId)}`}>
@@ -361,7 +381,7 @@ export default function InternationalFinder({ areas, offices }: { areas: Area[];
                       <p className={small}>{s.note}</p>
                     </div> : <p className={small + ' pb-2'}>Confirm fees with the clinic.</p>}
                   </div>)}
-                <p className={small}>Website reviewed {o.checked}{o.pinSource && <> · <Source href={o.pinSource}>Location source</Source></>}</p>
+                <p className={small}>Website reviewed {o.checked}{o.pinSource && <> · <LocationSource office={o} /></>}</p>
               </article>)}
               {filtered.length > 0 && <RequestQuoteButton placement="international_map" where={where} service={chosen}
                 className="mb-3 min-h-11 w-full px-3 py-2 text-sm font-semibold">Request a quote in {place.city}</RequestQuoteButton>}
