@@ -1361,5 +1361,291 @@
       -23.54667,
       -47.43778
     ]
+  },
+  {
+    "key": "badalona",
+    "country": "spain",
+    "city": "Badalona",
+    "nation": "Spain",
+    "center": [
+      41.45004,
+      2.24741
+    ],
+    "geo": 3129028
+  },
+  {
+    "key": "barbera-del-valles",
+    "country": "spain",
+    "city": "Barberà del Vallès",
+    "nation": "Spain",
+    "center": [
+      41.5159,
+      2.12457
+    ],
+    "geo": 3109804
+  },
+  {
+    "key": "cerdanyola-del-valles",
+    "country": "spain",
+    "city": "Cerdanyola del Vallès",
+    "nation": "Spain",
+    "center": [
+      41.49109,
+      2.14079
+    ],
+    "geo": 3109402
+  },
+  {
+    "key": "cornella-de-llobregat",
+    "country": "spain",
+    "city": "Cornellà de Llobregat",
+    "nation": "Spain",
+    "center": [
+      41.35,
+      2.08333
+    ],
+    "geo": 3124569
+  },
+  {
+    "key": "el-masnou",
+    "country": "spain",
+    "city": "El Masnou",
+    "nation": "Spain",
+    "center": [
+      41.47978,
+      2.3188
+    ],
+    "geo": 3117232
+  },
+  {
+    "key": "el-prat-de-llobregat",
+    "country": "spain",
+    "city": "El Prat de Llobregat",
+    "nation": "Spain",
+    "center": [
+      41.32784,
+      2.09472
+    ],
+    "geo": 3123329
+  },
+  {
+    "key": "esplugues-de-llobregat",
+    "country": "spain",
+    "city": "Esplugues de Llobregat",
+    "nation": "Spain",
+    "center": [
+      41.37732,
+      2.08809
+    ],
+    "geo": 3122826
+  },
+  {
+    "key": "gava",
+    "country": "spain",
+    "city": "Gavà",
+    "nation": "Spain",
+    "center": [
+      41.30605,
+      2.00123
+    ],
+    "geo": 3121519
+  },
+  {
+    "key": "l-hospitalet-de-llobregat",
+    "country": "spain",
+    "city": "L'Hospitalet de Llobregat",
+    "nation": "Spain",
+    "center": [
+      41.35967,
+      2.10028
+    ],
+    "geo": 3120619
+  },
+  {
+    "key": "mollet-del-valles",
+    "country": "spain",
+    "city": "Mollet del Vallès",
+    "nation": "Spain",
+    "center": [
+      41.54026,
+      2.21306
+    ],
+    "geo": 3116553
+  },
+  {
+    "key": "montcada-i-reixac",
+    "country": "spain",
+    "city": "Montcada i Reixac",
+    "nation": "Spain",
+    "center": [
+      41.48333,
+      2.18333
+    ],
+    "geo": 3116527
+  },
+  {
+    "key": "montornes-del-valles",
+    "country": "spain",
+    "city": "Montornès del Vallès",
+    "nation": "Spain",
+    "center": [
+      41.54206,
+      2.26748
+    ],
+    "geo": 3116262
+  },
+  {
+    "key": "parets-del-valles",
+    "country": "spain",
+    "city": "Parets del Vallès",
+    "nation": "Spain",
+    "center": [
+      41.57481,
+      2.23306
+    ],
+    "geo": 3114267
+  },
+  {
+    "key": "premia-de-mar",
+    "country": "spain",
+    "city": "Premià de Mar",
+    "nation": "Spain",
+    "center": [
+      41.49206,
+      2.36524
+    ],
+    "geo": 3112866
+  },
+  {
+    "key": "ripollet",
+    "country": "spain",
+    "city": "Ripollet",
+    "nation": "Spain",
+    "center": [
+      41.49686,
+      2.15739
+    ],
+    "geo": 3111605
+  },
+  {
+    "key": "rubi",
+    "country": "spain",
+    "city": "Rubí",
+    "nation": "Spain",
+    "center": [
+      41.49226,
+      2.03305
+    ],
+    "geo": 3111294
+  },
+  {
+    "key": "sabadell",
+    "country": "spain",
+    "city": "Sabadell",
+    "nation": "Spain",
+    "center": [
+      41.54329,
+      2.10942
+    ],
+    "geo": 3111199
+  },
+  {
+    "key": "sant-boi-de-llobregat",
+    "country": "spain",
+    "city": "Sant Boi de Llobregat",
+    "nation": "Spain",
+    "center": [
+      41.34357,
+      2.03659
+    ],
+    "geo": 3110834
+  },
+  {
+    "key": "sant-cugat-del-valles",
+    "country": "spain",
+    "city": "Sant Cugat del Vallès",
+    "nation": "Spain",
+    "center": [
+      41.47063,
+      2.08611
+    ],
+    "geo": 3110718
+  },
+  {
+    "key": "sant-feliu-de-llobregat",
+    "country": "spain",
+    "city": "Sant Feliu de Llobregat",
+    "nation": "Spain",
+    "center": [
+      41.38333,
+      2.05
+    ],
+    "geo": 3110642
+  },
+  {
+    "key": "sant-joan-despi",
+    "country": "spain",
+    "city": "Sant Joan Despí",
+    "nation": "Spain",
+    "center": [
+      41.36718,
+      2.0574
+    ],
+    "geo": 3110519
+  },
+  {
+    "key": "sant-just-desvern",
+    "country": "spain",
+    "city": "Sant Just Desvern",
+    "nation": "Spain",
+    "center": [
+      41.38389,
+      2.06758
+    ],
+    "geo": 3109546
+  },
+  {
+    "key": "sant-quirze-del-valles",
+    "country": "spain",
+    "city": "Sant Quirze del Vallès",
+    "nation": "Spain",
+    "center": [
+      41.53333,
+      2.08333
+    ],
+    "geo": 3110101
+  },
+  {
+    "key": "santa-coloma-de-gramenet",
+    "country": "spain",
+    "city": "Santa Coloma de Gramenet",
+    "nation": "Spain",
+    "center": [
+      41.45152,
+      2.2081
+    ],
+    "geo": 3109981
+  },
+  {
+    "key": "santa-perpetua-de-mogoda",
+    "country": "spain",
+    "city": "Santa Perpètua de Mogoda",
+    "nation": "Spain",
+    "center": [
+      41.53333,
+      2.18333
+    ],
+    "geo": 3109689
+  },
+  {
+    "key": "viladecans",
+    "country": "spain",
+    "city": "Viladecans",
+    "nation": "Spain",
+    "center": [
+      41.31405,
+      2.01427
+    ],
+    "geo": 3105935
   }
 ]
