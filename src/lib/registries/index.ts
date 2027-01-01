@@ -27,6 +27,7 @@ export interface RegistryRow {
   address: string;
   phone: string;
   historical?: boolean;
+  clinicContact?: { street?: string; name?: string; phoneDiffers?: boolean };
   website?: string;
   email?: string;
   /** Short official flag shown as a badge, e.g. "CSG certificate valid to 2028-11-23". */
@@ -216,7 +217,7 @@ const COLOMBIA_CONFIG: RegistryConfig = {
 
 const REGISTRIES: Record<string, Registry> = {
   turkey: { config: TURKEY_CONFIG, meta: turkey.meta as RegistryMeta, rows: (turkey.rows as RegistryRow[]).map(reviewContact) },
-  'south-korea': { config: KOREA_CONFIG, meta: korea.meta as RegistryMeta, rows: korea.rows as RegistryRow[] },
+  'south-korea': { config: KOREA_CONFIG, meta: korea.meta as RegistryMeta, rows: (korea.rows as RegistryRow[]).map(reviewContact) },
   mexico: { config: MEXICO_CONFIG, meta: mexico.meta as RegistryMeta, rows: mexico.rows as RegistryRow[] },
   thailand: { config: THAILAND_CONFIG, meta: thailand.meta as RegistryMeta, rows: thailand.rows as RegistryRow[] },
   colombia: { config: COLOMBIA_CONFIG, meta: colombia.meta as RegistryMeta, rows: colombia.rows as RegistryRow[] },
@@ -346,7 +347,7 @@ export function searchRegistry(slug: string, q: string, limit = 200): RegistryRo
   if (!reg || needle.length < 2) return [];
   const out: RegistryRow[] = [];
   for (const r of reg.rows) {
-    if (fold(`${r.name} ${r.district} ${r.region} ${r.address}`).includes(needle)) {
+    if (fold(`${r.name} ${r.district} ${r.region} ${r.address}${r.clinicContact?.street ? ' ' + r.clinicContact.street : ''}`).includes(needle)) {
       out.push(r);
       if (out.length >= limit) break;
     }

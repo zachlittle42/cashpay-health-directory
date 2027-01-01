@@ -139,7 +139,7 @@ function check(fx, readings, opts = {}) {
 }
 const one = (res) => (res.items.length ? { ok: true, flags: res.items[0].flags, item: res.items[0] } : { ok: false, why: res.rejected[0]?.why });
 const codeOf = (res) => reasonOf(one(res).why);
-function applied(fx, items, { agreed = [], decisions = [], date = '2026-12-31' } = {}) {
+function applied(fx, items, { agreed = [], decisions = [], date = new Date().toISOString().slice(0, 10) } = {}) {
   const out = applyPlan({ runDir: fx.run, stateDir: fx.state, accepted: { runId: 'TESTRUN', items, rejected: [] }, date, root: fx.root, agreed, decisions });
   return { ...out, rows: stores.parseStore(fs.readFileSync(fx.store, 'utf8')).rows };
 }
