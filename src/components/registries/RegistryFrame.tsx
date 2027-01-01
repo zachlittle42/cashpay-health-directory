@@ -133,7 +133,7 @@ export function RegistryRows({
               {g.rows.map((r) => {
                 const profile = profiled.get(r.id);
                 return (
-                  <li key={r.id} data-search={fold(`${r.name} ${r.district} ${r.address} ${r.typeLabel}`)} className="px-4 py-3 text-sm">
+                  <li key={r.id} data-search={fold(`${r.name} ${r.district} ${r.address} ${r.typeLabel}${r.clinicContact?.street ? ' ' + r.clinicContact.street : ''}`)} className="px-4 py-3 text-sm">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                       <p className="font-semibold text-gray-900">
                         {r.website ? <a href={r.website} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-purple-700 hover:underline">{r.name}</a> : r.name}
@@ -144,6 +144,12 @@ export function RegistryRows({
                       <p className="mt-1 text-sm text-amber-900">
                         Historical entry. We’ve hidden contact details while we check this record.
                       </p>
+                    ) : r.clinicContact ? (
+                      <div className="mt-0.5 text-gray-600">
+                        <p>{r.clinicContact.street && 'Registry address · '}{r.address}</p>
+                        <p>{r.clinicContact.name ?? 'Clinic'} · {r.clinicContact.street && r.clinicContact.street + ' · '}{r.phone}</p>
+                        {r.clinicContact.phoneDiffers && <p className="text-xs">This number comes from the clinic’s website and differs from the Ministry list.</p>}
+                      </div>
                     ) : (
                       <p className="mt-0.5 text-gray-600">{r.address}{r.phone ? ` · ${r.phone}` : ''}</p>
                     )}
