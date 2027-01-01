@@ -9,9 +9,9 @@ import EmailCaptureCard from '@/components/forms/EmailCaptureCard';
 import { buildFAQSchema } from '@/lib/jsonLd';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Cheapest DEXA Scan: How to Pay Under $50 (2026)' },
+  title: { absolute: 'Cheapest DEXA Scan: Single Visits, Packages and Memberships' },
   alternates: { canonical: 'https://vitalityscout.com/guides/cheapest-dexa-scan' },
-  description: 'The cheapest ways to get a DEXA scan in 2026 — mobile vans, memberships (from $39.95 a month), multi-scan packages, and university labs — plus what to watch for.',
+  description: 'Compare the cost of one body-composition DEXA scan with prepaid packs and recurring plans. See how a $50 visit compares with a $60 membership minimum in Duluth, GA.',
 };
 
 // Real conversational / People-Also-Ask questions, answered only from facts
@@ -22,17 +22,17 @@ const FAQ_ITEMS = [
   {
     question: 'What is the cheapest way to get a DEXA scan?',
     answer:
-      'The cheapest single body-composition DEXA scan is usually a mobile-van provider — BodySpec charges $59.95 for a single scan in most cities ($109.95 in New York). If you plan to scan more than once, a membership or multi-scan package lowers the per-scan price further; BodySpec has a monthly membership at $39.95 (one scan a month, about $40 per scan) with credits that do not expire. University human-performance labs sometimes run cheaper than boutique studios too. These are advertised prices that change; confirm current pricing directly with the provider.',
+      'For one visit, compare the total price at nearby studios, mobile vans and university labs. Basemarks in Duluth, Georgia lists a single body-composition scan for $50. Its $20 monthly plan requires at least three payments, or $60. Check current prices and travel costs before you book.',
   },
   {
     question: 'How much does the cheapest DEXA scan cost in 2026?',
     answer:
-      'Out-of-pocket body-composition DEXA scans run roughly $40 to $300 in 2026. The low end is monthly membership pricing (around $40 per scan) and mobile vans (single scans about $60). Boutique studios sit at $99-$250, university labs around $80-$150 (Colorado State University lists $210), and hospital bone-density scans without insurance can reach $150-$400 or more. The cash prices here are body-composition scans, not diagnostic bone-density studies. Verify current pricing with each provider before booking.',
+      'Basemarks lists a single scan for $50 in Duluth, Georgia. BodySpec lists $59.95 in most cities and $109.95 in New York. The $120 three-pack averages $40 per scan if you use all three. Basemarks also charges $40 to add a scan to a $100 RMR or VO₂ max test. Confirm the price and location before booking.',
   },
   {
     question: 'Do DEXA scan packages or memberships actually save money?',
     answer:
-      'Usually, if you scan more than once or twice a year. Multi-scan packages and memberships typically cut the per-scan cost by about 20% to 40% versus a single scan, and some membership credits roll over or do not expire. If you only want one baseline scan, a single mobile-van or studio scan is cheaper than committing to a package. Compare the math against how often you plan to scan, and confirm package terms with the provider.',
+      'Divide the total you will pay by the number of scans you will use. At Basemarks, three single scans cost $150. A prepaid pack costs $120 and can be shared. Membership costs at least $60 for three monthly payments and adds one personal credit per payment. Unused membership credits expire when membership ends. Verify current terms with the studio.',
   },
   {
     question: 'Can I get a DEXA scan at a university or research lab?',
@@ -63,52 +63,55 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
   );
 }
 
-// The cheapest routes to a body-composition DEXA, cheapest-first. Prices are
-// advertised national estimates checked in June 2026 against the cited sources
-// (BodySpec re-checked on its own city pages, December 2026);
-// they are estimates to confirm with the provider, never stated as fact.
+// Individual examples have different dates and purchase requirements.
 const CHEAP_ROUTES = [
+  {
+    route: 'Single studio visit',
+    example: 'Basemarks · Duluth, GA',
+    price: '$50 once',
+    bestFor: 'One scan without a subscription',
+  },
   {
     route: 'Mobile vans / pop-ups',
     example: 'BodySpec mobile vans',
     price: '$59.95/scan (one-time)',
-    bestFor: 'Lowest single-scan price; quick baseline',
-    note: 'Vans and pop-ups skip leased storefront overhead, so they post some of the lowest single-scan prices nationally — a BodySpec single scan is $59.95 in most cities. Scan takes under 15 minutes; you book a slot at a host gym, office, or public site.',
+    bestFor: 'One visit at a nearby mobile stop',
   },
   {
-    route: 'Membership',
+    route: 'Mobile provider membership',
     example: 'BodySpec monthly membership',
     price: '$39.95/month (membership)',
     bestFor: 'Frequent scanners tracking over time',
-    note: 'BodySpec advertises a monthly membership at $39.95 — about $40 per scan — with credits that never expire; its quarterly plan runs $49.95. A membership only wins if you scan more than once or twice a year.',
   },
   {
     route: 'Multi-scan package',
-    example: 'Studio 3-pack / bundle',
-    price: '20-40% off single price',
-    bestFor: 'Tracking a 3-6 month recomp block',
-    note: 'Buying scans in a bundle typically cuts the per-scan cost by 20% to 40% versus a single scan. Confirm the package terms and expiry before buying.',
+    example: 'Basemarks · Duluth, GA',
+    price: '$120 for three ($40 each)',
+    bestFor: 'Sharing scans or spacing visits out. No expiration.',
+  },
+  {
+    route: 'Monthly studio membership',
+    example: 'Basemarks · Duluth, GA',
+    price: '$20 a month ($60 minimum)',
+    bestFor: 'One person who can use a credit each month',
   },
   {
     route: 'University / performance lab',
     example: 'CSU Human Performance Lab',
     price: '~$80-$150 (CSU lists $210)',
     bestFor: 'Public-access scan with lab oversight',
-    note: 'Some exercise-science and human-performance labs sell DEXA scans to the public. CSU’s lab lists $210 and notes its composition scan does not report bone-mineral density. Pricing varies widely by school.',
   },
   {
     route: 'Research study',
     example: 'ClinicalTrials.gov recruiting study',
     price: 'Often free (if eligible)',
     bestFor: 'Free scan if you qualify and enroll',
-    note: 'Many body-composition and metabolic studies include DEXA at no cost to enrolled participants. Search ClinicalTrials.gov for recruiting studies near you; eligibility criteria apply and timelines are fixed by the study.',
   },
   {
     route: 'Boutique studio',
     example: 'Fitness / longevity studio',
     price: '~$99-$250/scan',
     bestFor: 'In-person consult + add-on testing',
-    note: 'Storefront studios cost more because of rent, staffing, and bundled extras (VO2 max, RMR, bloodwork). Convenient and full-service, but rarely the cheapest standalone scan.',
   },
 ];
 
@@ -116,9 +119,9 @@ export default function CheapestDexaScan() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
-    name: 'Cheapest DEXA Scan: How to Get One for Less (2026)',
+    name: 'Cheapest DEXA Scan: Single Visits, Packages and Memberships',
     description:
-      'A 2026 guide to the cheapest ways to get a body-composition DEXA scan — mobile vans, multi-scan packages and memberships, university labs, and research studies — and what to watch for before booking the lowest price.',
+      'Compare the cost of one body-composition DEXA scan with prepaid packs and recurring plans. See how a $50 visit compares with a $60 membership minimum in Duluth, GA.',
     url: 'https://vitalityscout.com/guides/cheapest-dexa-scan',
     mainEntity: { '@type': 'FAQPage', '@id': 'https://vitalityscout.com/guides/cheapest-dexa-scan#faq' },
     inLanguage: 'en-US',
@@ -130,8 +133,11 @@ export default function CheapestDexaScan() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-12-06',
-    dateModified: '2026-12-06',
+    dateModified: '2026-12-31',
     citation: [
+      { '@type': 'CreativeWork', name: 'Basemarks pricing in Duluth, Georgia', url: 'https://basemarks.health/pricing' },
+      { '@type': 'CreativeWork', name: 'Membership and three-pack comparison', url: 'https://basemarks.health/membership' },
+      { '@type': 'CreativeWork', name: 'Basemarks credit and cancellation terms', url: 'https://basemarks.health/faq' },
       { '@type': 'CreativeWork', name: 'BodySpec — Pricing & Packages', url: 'https://www.bodyspec.com/pricing-packages' },
       { '@type': 'CreativeWork', name: 'BodySpec — What’s the Real Cost of a DEXA Scan?', url: 'https://www.bodyspec.com/blog/post/whats_the_real_cost_of_a_dexa_scan' },
       { '@type': 'CreativeWork', name: 'BodySpec — What Is a DEXA Membership?', url: 'https://www.bodyspec.com/blog/post/what_is_a_dexa_membership' },
@@ -168,33 +174,30 @@ export default function CheapestDexaScan() {
           </h1>
 
           <p className="text-xl text-gray-600 mb-6">
-            How to get a body-composition DEXA scan for the least money in 2026 — and
-            the one thing to check before you book the lowest price you find.
+            Compare what you pay for one visit with the full cost of a package or recurring plan.
           </p>
 
           {/* Direct-answer lead: a self-contained 40-80 word summary of the head
               query, restating facts detailed below — the extractable answer box. */}
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
-              The cheapest DEXA scan is usually a <strong>mobile-van provider</strong>, with
-              BodySpec charging <strong>$59.95</strong> for a single scan in most cities. To pay less
-              per scan, use a <strong>membership</strong> (BodySpec&apos;s monthly plan is $39.95,
-              about $40 per scan) or a <strong>multi-scan package</strong> (roughly 20-40% off).
-              University performance labs and recruiting research studies are other low-cost routes.
-              Body-composition scans run about $40-$300 out of pocket. These are advertised estimates
-              to confirm with the provider. This is information, not medical advice.
+              For one body-composition scan, compare the total you would owe. In Duluth, Georgia,
+              Basemarks charges <strong>$50 for one visit</strong>. Its $20 monthly plan requires
+              three payments, so one visit on that plan costs at least <strong>$60</strong>. A
+              three-pack costs <strong>$120 up front</strong>, or $40 each if you use all three.
+              Confirm prices before booking.
             </p>
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: December 2026 • 9 min read
+            Price example updated December 31, 2026 • 9 min read
           </p>
         </div>
       </section>
 
       {/* Cheapest routes table */}
       <section className="mx-auto max-w-6xl px-4 py-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Cheapest DEXA Scan Routes, Compared (2026)</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">What you pay for a DEXA scan</h2>
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
@@ -220,8 +223,8 @@ export default function CheapestDexaScan() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised national estimates checked in June 2026 (BodySpec re-checked in
-          December 2026) and change frequently.
+          Basemarks is a local example checked December 31, 2026. Other estimates date from
+          June 2026, with BodySpec checked again in December 2026.
           Confirm current pricing, location, and equipment directly with each provider before booking.
           To find providers near you, browse the{' '}
           <Link href="/dexa-scans" className="text-blue-600 hover:underline">
@@ -234,54 +237,46 @@ export default function CheapestDexaScan() {
       {/* Route 1 — mobile vans */}
       <section className="bg-gray-50 px-4 py-12">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">1. Mobile Vans: The Cheapest Single Scan</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">1. Compare single visits near you</h2>
           <div className="prose prose-lg max-w-none">
             <p>
-              The lowest entry price nationally comes from mobile DEXA providers. A van skips the rent
-              and front-desk staffing of a leased storefront, so the per-scan price drops. BodySpec, a
-              national mobile chain, charges <strong>$59.95</strong> for a single scan in most cities
-              ($109.95 in New York), and drops the per-scan rate
-              to roughly <strong>$40</strong> on its $39.95 monthly membership. For context, Primary.MD&apos;s
-              2026 cost breakdown puts body-composition scans at wellness centers at <strong>$40 to $200</strong>
-              and per-scan costs through mobile providers at <strong>$65 to $150</strong> — so a $59.95
-              mobile-van scan sits at the bottom of the national range.
-            </p>
-            <p>
-              You book a slot when a van or pop-up is hosted at a gym, office, or public space near you.
-              The scan itself takes under 15 minutes and returns a segmental body-fat, lean-mass, and
-              visceral-fat breakdown. If you just want one accurate baseline at the lowest price, this is
-              usually the route.
+              A nearby mobile van may cost less once you include travel. BodySpec lists a single scan at
+              <strong> $59.95</strong> in most cities and $109.95 in New York. Compare the nearest
+              stop with local studio prices. In the Atlanta area, for example, Basemarks in Duluth
+              lists a single visit for <strong>$50</strong>.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Route 2 — packages + memberships */}
-      <section className="mx-auto max-w-4xl px-4 py-12">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">2. Packages and Memberships: Cheapest Per Scan Over Time</h2>
-        <div className="prose prose-lg max-w-none">
-          <p>
-            If you plan to scan more than once — to watch fat loss and muscle retention across a recomp
-            block — the per-scan price, not the sticker price, is what matters. Two levers lower it:
-          </p>
-          <ul>
-            <li>
-              <strong>Multi-scan packages.</strong> Buying scans as a bundle typically cuts the per-scan
-              cost by <strong>20% to 40%</strong> versus a single scan, per Primary.MD&apos;s 2026 cost breakdown.
-            </li>
-            <li>
-              <strong>Memberships.</strong> Monthly or quarterly plans drop the per-scan rate. BodySpec, for
-              example, advertises a <strong>$39.95 monthly membership</strong> (about $40 per scan) and a
-              $49.95 quarterly plan, with credits that <strong>never expire</strong> — so an unused scan is
-              not money lost.
-            </li>
-          </ul>
-          <p>
-            The trade-off: a package or membership only beats a single mobile-van scan if you actually use
-            the extra scans. For a one-time baseline, the single scan is cheaper. Run the math against how
-            often you realistically plan to scan, and confirm expiry terms before you commit.
-          </p>
-        </div>
+      <section id="basemarks" className="mx-auto max-w-4xl scroll-mt-24 px-4 py-12">
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">2. What if you want three scans?</h2>
+        <p className="text-gray-700 mb-5">
+          At Basemarks in Duluth, Georgia, three single visits cost $150. Which plan costs less
+          depends on when you visit and who uses the scans.
+        </p>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded-lg border border-gray-200 p-5">
+            <dt className="font-semibold">Prepaid pack · $120 once</dt>
+            <dd className="mt-2 text-gray-700">
+              All three scans are available up front. They cost $40 each if you use all three,
+              can be shared and have no expiration. If you only use two, you pay $60 per scan.
+            </dd>
+          </div>
+          <div className="rounded-lg border border-gray-200 p-5">
+            <dt className="font-semibold">Membership · $20 a month</dt>
+            <dd className="mt-2 text-gray-700">
+              Each payment adds one personal credit. You can cancel after three payments
+              ($60 minimum). Billing continues monthly until you cancel. Credits roll over
+              while active and expire at the end of the paid term.
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-4 text-sm text-gray-600">
+          Checked December 31, 2026 against the{' '}
+          <a className="text-blue-700 underline" href="https://basemarks.health/membership" rel="noopener noreferrer nofollow" target="_blank">membership terms</a>.
+          These prices cover whole-body composition scans. Hip and spine bone density testing is priced separately.
+        </p>
       </section>
 
       {/* Route 3 — university labs + research */}
@@ -374,17 +369,13 @@ export default function CheapestDexaScan() {
           <h2 className="text-2xl font-bold text-gray-900 mb-6">How the Cheap Options Compare to Studios and Hospitals</h2>
           <div className="prose prose-lg max-w-none">
             <p>
-              Body-composition DEXA scans run roughly <strong>$40 to $300</strong> out of pocket in 2026.
-              The cheap end is membership pricing (about $40 per scan) and mobile vans (single scans
-              about $60); boutique studios sit at <strong> $99-$250</strong>; university labs land around
-              <strong> $80-$150</strong> (Colorado State University&apos;s lab lists $210); and hospital
-              bone-density scans without insurance can reach <strong>$150-$400+</strong>. GoodRx data
-              cited by BodySpec puts hospital-based bone-density exams above $300 on average.
+              Compare the same service across locations. A basic body-composition scan at a
+              studio may cost less than a visit that includes a consultation or other tests.
+              University labs vary too. Colorado State University lists $210.
             </p>
             <p>
-              The takeaway: you do not need a hospital or a premium studio for a body-composition scan. A
-              mobile van or membership gets you the same gold-standard measurement at a fraction of the
-              price — as long as you stick with one machine for tracking.
+              A hospital quote for a hip and spine bone density exam covers a different service.
+              Check which scan is included before comparing those prices.
             </p>
           </div>
         </div>
@@ -468,6 +459,9 @@ export default function CheapestDexaScan() {
         <div className="border-t border-gray-200 pt-8">
           <h3 className="text-lg font-bold text-gray-900 mb-4">Sources</h3>
           <ul className="text-sm text-gray-600 space-y-2">
+            <li>• <a href="https://basemarks.health/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Basemarks pricing in Duluth, Georgia</a></li>
+            <li>• <a href="https://basemarks.health/membership" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Membership and three-pack comparison</a></li>
+            <li>• <a href="https://basemarks.health/faq" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Basemarks credit and cancellation terms</a></li>
             <li>• <a href="https://www.bodyspec.com/pricing-packages" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">BodySpec — Pricing &amp; Packages</a></li>
             <li>• <a href="https://www.bodyspec.com/blog/post/whats_the_real_cost_of_a_dexa_scan" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">BodySpec — What&apos;s the Real Cost of a DEXA Scan?</a></li>
             <li>• <a href="https://www.bodyspec.com/blog/post/what_is_a_dexa_membership" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">BodySpec — What Is a DEXA Membership?</a></li>

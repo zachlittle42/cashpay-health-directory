@@ -22,7 +22,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does a VO2 max test cost?',
     answer:
-      'A submaximal or fitness-grade VO2 max test at a body-composition studio typically costs about $99 to $175 — DexaFit Nashua advertises $119 and DexaFit Seattle $175, for example. A full clinical cardiopulmonary exercise test (CPET) with physician interpretation generally runs $300 to $600 or more. University and sports-science labs sit in between, often around $150. These are advertised cash prices that change frequently; confirm current pricing directly with the provider.',
+      'A submaximal or fitness-grade VO2 max test at a body-composition studio typically costs about $99 to $175 — Basemarks in Duluth, Georgia lists $100, DexaFit Nashua lists $119 and DexaFit Seattle lists $175. A full clinical cardiopulmonary exercise test (CPET) with physician interpretation generally runs $300 to $600 or more. University and sports-science labs sit in between, often around $150. These are advertised cash prices that change frequently; confirm current pricing directly with the provider.',
   },
   {
     question: 'Is a VO2 max test worth the money?',
@@ -68,7 +68,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 const SETTING_ROWS = [
   {
     setting: 'Body-composition / fitness studio',
-    example: 'DexaFit, Dexaslim, local performance labs',
+    example: 'Basemarks in Duluth, GA ($100), DexaFit Nashua ($119), DexaFit Seattle ($175)',
     price: '$99-$175',
     includes: 'Mask-based VO2 max, fitness number, training zones, take-home report',
   },
@@ -110,8 +110,10 @@ export default function Vo2MaxTestCost() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-31',
     citation: [
+      { '@type': 'CreativeWork', name: 'Basemarks VO₂ max testing FAQ', url: 'https://basemarks.health/faq' },
+      { '@type': 'CreativeWork', name: 'Basemarks pricing in Duluth, Georgia', url: 'https://basemarks.health/pricing' },
       { '@type': 'CreativeWork', name: 'DexaFit Nashua — Pricing (VO2 max, DEXA, RMR)', url: 'https://www.nashua.dexafit.com/pricing' },
       { '@type': 'CreativeWork', name: 'DexaFit Seattle — VO2 Max Test', url: 'https://www.seattle.dexafit.com/vo2-max' },
       { '@type': 'CreativeWork', name: 'PNOĒ — VO2 Max Lab Test: What to Expect & Cost', url: 'https://pnoe.com/blog/vo2-max/vo2-max-lab-test/' },
@@ -156,7 +158,7 @@ export default function Vo2MaxTestCost() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A VO2 max test costs roughly <strong>$99 to $175</strong> at a fitness or
-              body-composition studio (DexaFit advertises $119-$175), about{' '}
+              body-composition studio (Basemarks in Duluth, Georgia lists $100), about{' '}
               <strong>$150</strong> at a university lab, and{' '}
               <strong>$300 to $600+</strong> for a clinical cardiopulmonary exercise test
               (CPET) with a physician&apos;s read. Fitness testing is almost always cash-pay;
@@ -166,7 +168,7 @@ export default function Vo2MaxTestCost() {
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 10 min read
+            Price example updated December 31, 2026 • 10 min read
           </p>
         </div>
       </section>
@@ -198,8 +200,18 @@ export default function Vo2MaxTestCost() {
           </table>
         </div>
 
+        <div id="basemarks" className="mt-5 scroll-mt-24 rounded-lg border border-gray-200 p-5">
+          <h3 className="font-semibold text-gray-900">Duluth, Georgia · VO₂ max test or bundle?</h3>
+          <p className="mt-2 text-gray-700">
+            <a href="https://basemarks.health/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-700 underline">Basemarks</a>{' '}
+            lists a stationary bike VO₂ max fitness test for <strong>$100</strong>. Adding a
+            body-composition DEXA scan costs $40 extra, bringing the visit to <strong>$140</strong>.
+            The package with both tests and a resting metabolic rate test costs <strong>$200</strong>.
+            Compare this offer with other fitness tests. Clinical CPET is a separate service.
+          </p>
+        </div>
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. Confirm current
+          Basemarks pricing was checked December 31, 2026. Other examples date from June 2026. Confirm current
           pricing, what is included, and physician interpretation directly with each provider before
           booking. Many studios that run VO2 max also offer{' '}
           <Link href="/dexa-scans" className="text-blue-600 hover:underline">
@@ -429,6 +441,8 @@ export default function Vo2MaxTestCost() {
         <div className="border-t border-gray-200 pt-8">
           <h3 className="text-lg font-bold text-gray-900 mb-4">Sources</h3>
           <ul className="text-sm text-gray-600 space-y-2">
+            <li>• <a href="https://basemarks.health/faq" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Basemarks VO₂ max testing FAQ</a></li>
+            <li>• <a href="https://basemarks.health/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Basemarks pricing in Duluth, Georgia</a></li>
             <li>• <a href="https://www.nashua.dexafit.com/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">DexaFit Nashua — Pricing (VO2 max $119; bundles)</a></li>
             <li>• <a href="https://www.seattle.dexafit.com/vo2-max" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">DexaFit Seattle — VO2 Max Test ($175; 7-15 min protocol)</a></li>
             <li>• <a href="https://pnoe.com/blog/vo2-max/vo2-max-lab-test/" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">PNOĒ — VO2 Max Lab Test: cost ($300-$600+ CPET) &amp; metrics</a></li>

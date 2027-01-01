@@ -22,7 +22,7 @@ const FAQ_ITEMS = [
   {
     question: 'How much does an RMR test cost?',
     answer:
-      'A cash-pay resting metabolic rate (RMR) test typically costs about $85 to $179. University and lower-cost labs run roughly $85-$110 (UC Davis Health lists $85; Fitnescity starts at $110), while DEXA and metabolic studios charge $129-$179 (DexaScan $129; DexaFit about $179). Standalone tests at major-metro studios can run higher — Fitnescity lists single RMR tests from $165 to $245 across its New York sites. The test itself is the same indirect-calorimetry breath measurement; price reflects setting, equipment, and whether a results consult is included. These are advertised estimates that change — confirm current pricing directly with the provider.',
+      'A cash-pay resting metabolic rate test typically costs about $85 to $179. UC Davis Health lists $85, Basemarks in Duluth, Georgia lists $100 and DexaScan lists $129. A consultation or additional tests can change the total. Confirm the current price and what it includes before booking.',
   },
   {
     question: 'What is a resting metabolic rate (RMR) test and how does it work?',
@@ -63,7 +63,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
   );
 }
 
-// Real, currently-listed RMR providers with advertised prices checked June 2026
+// Advertised RMR prices from June 2026 and the December 2026 Duluth check
 // against each source. Prices are estimates to confirm with the provider.
 const RMR_PROVIDERS = [
   {
@@ -72,6 +72,14 @@ const RMR_PROVIDERS = [
     price: '$85',
     note: 'Academic metabolic-testing lab; estimates calories burned at rest and reports fat-vs-carbohydrate utilization.',
     website: 'https://health.ucdavis.edu/sports-medicine/sports-performance/metabolic-tests',
+  },
+  {
+    name: 'Basemarks (Duluth, GA)',
+    anchor: 'basemarks',
+    setting: 'Body-composition studio',
+    price: '$100',
+    note: 'Standalone RMR breath test. RMR with a body-composition DEXA scan costs $140. Adding VO₂ max brings the full package to $200.',
+    website: 'https://basemarks.health/pricing',
   },
   {
     name: 'Fitnescity (via Quest Health)',
@@ -114,8 +122,9 @@ export default function RmrTestCost() {
     author: { '@type': 'Organization', name: 'VitalityScout', url: 'https://vitalityscout.com' },
     reviewedBy: { '@type': 'Organization', name: 'VitalityScout Editorial Team' },
     lastReviewed: '2026-06-24',
-    dateModified: '2026-06-24',
+    dateModified: '2026-12-31',
     citation: [
+      { '@type': 'CreativeWork', name: 'Basemarks pricing in Duluth, Georgia', url: 'https://basemarks.health/pricing' },
       { '@type': 'CreativeWork', name: 'UC Davis Health — Metabolic Tests (RMR pricing)', url: 'https://health.ucdavis.edu/sports-medicine/sports-performance/metabolic-tests' },
       { '@type': 'CreativeWork', name: 'Fitnescity Resting Metabolic Rate Test (Quest Health)', url: 'https://www.questhealth.com/fitnescity-metabolic-resting-test.html' },
       { '@type': 'CreativeWork', name: 'DexaScan — Resting Metabolic Rate (RMR) pricing', url: 'https://dexascan.com/products/resting-metabolic-rate-rmr' },
@@ -162,16 +171,16 @@ export default function RmrTestCost() {
           <div className="rounded-lg border-l-4 border-green-600 bg-green-50 p-5">
             <p className="aeo-answer text-base text-gray-800">
               A cash-pay <strong>RMR (resting metabolic rate) test typically costs $85 to $179</strong>.
-              University and lower-cost labs run about $85-$110 (UC Davis Health lists $85; Fitnescity
-              starts at $110), while DEXA and metabolic studios charge $129-$179 (DexaScan $129; DexaFit
-              about $179); standalone tests at major-metro studios can run higher. It is a 10-20 minute
+              UC Davis Health lists $85, Basemarks in Duluth, Georgia lists $100 and DexaScan
+              lists $129. Some studios charge more, especially when a consultation is included.
+              The test is a 10-20 minute
               indirect-calorimetry breath test that measures the calories you burn at rest. Prices are
               advertised estimates to confirm with the provider. This is information, not medical advice.
             </p>
           </div>
 
           <p className="mt-4 text-sm text-gray-500">
-            Last updated: June 2026 • 9 min read
+            Price example updated December 31, 2026 • 9 min read
           </p>
         </div>
       </section>
@@ -204,7 +213,7 @@ export default function RmrTestCost() {
         </div>
 
         <p className="text-sm text-gray-600 mt-4">
-          Prices are advertised rates checked in June 2026 and change frequently. Confirm current
+          Basemarks pricing was checked December 31, 2026. Other examples date from June 2026. Confirm current
           pricing and whether a results consultation is included directly with each provider before
           booking. Find body-composition and metabolic studios near you on the{' '}
           <Link href="/dexa-scans" className="text-blue-600 hover:underline">
@@ -374,15 +383,14 @@ export default function RmrTestCost() {
         <div className="mx-auto max-w-4xl">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Where to Get an RMR Test</h2>
           <p className="text-gray-600 mb-6">
-            Four real, currently-listed RMR providers, with advertised prices checked against each
-            source in June 2026. Many DEXA and body-composition studios also offer RMR — check your
-            local clinic.
+            Compare the standalone RMR price first. Ask whether the quoted rate covers a results
+            consultation and whether any additional tests are optional.
           </p>
 
           <div className="grid gap-4 md:grid-cols-2">
             {RMR_PROVIDERS.map((p) => (
-              <div key={p.name} className="bg-white rounded-lg border border-gray-200 p-5">
-                <div className="flex items-start justify-between mb-2">
+              <div key={p.name} id={p.anchor} className="scroll-mt-24 bg-white rounded-lg border border-gray-200 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                   <h3 className="font-bold text-gray-900">{p.name}</h3>
                   <span className="text-sm font-semibold text-green-700 whitespace-nowrap pl-2">{p.price}</span>
                 </div>
@@ -521,6 +529,7 @@ export default function RmrTestCost() {
         <div className="border-t border-gray-200 pt-8">
           <h3 className="text-lg font-bold text-gray-900 mb-4">Sources</h3>
           <ul className="text-sm text-gray-600 space-y-2">
+            <li>• <a href="https://basemarks.health/pricing" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Basemarks pricing in Duluth, Georgia</a></li>
             <li>• <a href="https://health.ucdavis.edu/sports-medicine/sports-performance/metabolic-tests" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">UC Davis Health — Metabolic Tests (RMR $85)</a></li>
             <li>• <a href="https://www.questhealth.com/fitnescity-metabolic-resting-test.html" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">Fitnescity Resting Metabolic Rate Test via Quest Health (from $110)</a></li>
             <li>• <a href="https://dexascan.com/products/resting-metabolic-rate-rmr" target="_blank" rel="noopener noreferrer nofollow" className="text-blue-600 hover:underline">DexaScan — Resting Metabolic Rate (RMR) ($129)</a></li>

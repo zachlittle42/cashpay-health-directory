@@ -1199,8 +1199,8 @@ const guides = [
   },
   {
     slug: 'cheapest-dexa-scan',
-    title: 'Cheapest DEXA Scan (2026): How to Pay Under $50',
-    description: 'The cheapest ways to get a body-composition DEXA scan in 2026 — mobile vans, memberships (from $39.95 a month), multi-scan packages, and university labs — plus what to watch for before booking the lowest price.',
+    title: 'Cheapest DEXA Scan: Single Visits, Packages and Memberships',
+    description: 'Compare the cost of one body-composition DEXA scan with prepaid packs and recurring plans. See how a $50 visit compares with a $60 membership minimum in Duluth, GA.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '💰',
@@ -1236,7 +1236,7 @@ const guides = [
     slug: 'rmr-test-cost',
     title: 'RMR Test Cost (2026): Resting Metabolic Rate Prices',
     description:
-      'What a resting metabolic rate (RMR) test costs in 2026 — typically $50-$179 cash-pay (UC Davis $85, Fitnescity from $110, DexaScan $129, DexaFit ~$179) — how the indirect-calorimetry breath test works, and how the result sets your calorie target.',
+      'Compare cash prices for an RMR breath test, including an $85 university lab and a $100 Georgia studio. See how add-ons affect the total.',
     category: 'Local Services',
     readTime: '9 min',
     icon: '🔥',
